@@ -1,4 +1,5 @@
 import LeanBatfish.IR.Ospf
+import LeanBatfish.IR.Isis
 
 /-!
 # Interfaces
@@ -57,6 +58,7 @@ structure Interface where
   outgoingFilter : Option String
   proxyArp : Bool
   ospf : Option OspfInterfaceSettings
+  isis : Option IsisInterfaceSettings := none
   deriving Inhabited, Repr
 
 end LeanBatfish

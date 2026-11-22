@@ -11,7 +11,7 @@ repository runs a network to its converged data plane and answers the same quest
 Batfish answers: the main routing tables (`routes`), the forwarding tables (`fibs`) and the
 BGP tables (`bgpRib`). The answers are compared with Batfish's for the same network
 (differential testing). On every network inside the modeled subset (connected, static and
-aggregate routes, OSPF, and BGP with route reflection, communities, AS-path policies,
+aggregate routes, OSPF, IS-IS, and BGP with route reflection, communities, AS-path policies,
 multipath, add-path and aggregation, on Cisco, Juniper and Arista), the answers match.
 
 The library also gives the network a *dynamic* semantics, after Daggitt and Griffin. Each
@@ -43,11 +43,17 @@ of routing policies that is proved sound against the policy interpreter.
 
 ## How it is organized
 
-- `LeanBatfish` is the library: the IR types, the strict JSON decoder, and the semantics
-  (routing policies, routing tables, OSPF, BGP, forwarding). `Theory/` formalizes routing
-  dynamics in general (schedules, routing systems, stable states, invariants, data planes);
-  `Model/` makes a snapshot such a system; `Reasoning/` holds what is proved about the
-  semantics and the model.
+- `LeanBatfish` is the specification: the IR types, the strict JSON decoder, and the
+  semantics (routing policies, routing tables, OSPF, IS-IS, BGP, forwarding). `Theory/`
+  defines routing dynamics in general (schedules, routing systems, runs, stable states,
+  invariants and eventually stable properties, data planes); `Model/` makes a snapshot such
+  a system. It holds definitions only, so that properties can be stated against it without
+  any proof machinery.
+- `LeanBatfishLib` is what is proved, and theory to prove things with: results about runs
+  (invariants hold at any time, stable states are absorbing), checks of forwarding by
+  computation, routing algebras, converges-before graphs (`Theory/CBGraph`, a method for
+  proving eventually stable properties), and the proofs about the semantics and the model
+  (`Reasoning/`: policy analyses, confinement).
 - `LeanBatfishSim` is the simulator, an executable of the semantics, with the
   `lean-batfish-sim` command.
 - `tests/` holds the unit tests (`lake test`).
@@ -62,7 +68,10 @@ of routing policies that is proved sound against the policy interpreter.
 The decoder is strict. It understands a chosen subset of Batfish's model, and it rejects
 any input that uses something outside that subset, naming the feature. A network is
 therefore either simulated with the modeled semantics or refused; it is never simulated
-as if an unmodeled feature were absent.
+as if an unmodeled feature were absent. The one exception is explicit: a snapshot's
+`abstractions.json` may name features to leave out (rib groups, forwarding-table export
+policies, VRRP, additional ARP addresses, static routes into other VRFs; see
+`LeanBatfish.Decode.Abstraction`), for networks whose studied VRF they do not affect.
 
 ## Setup
 
@@ -125,6 +134,14 @@ which reads the export next to it when the file is built and defines the snapsho
 network (`network.system`, `network.dataPlane`) and its converged state. Since the exports
 are tracked, building the models needs neither Batfish nor Docker. Proofs about a
 concrete network evaluate the semantics with `native_decide`.
+
+Ask what the network sends to BGP peers outside it, or what each router does with a packet,
+at the fixed point of the dynamics:
+
+```sh
+.lake/build/bin/lean-batfish-sim exports <export-dir> <prefix>
+.lake/build/bin/lean-batfish-sim forward <export-dir> <ip>
+```
 
 See which exported snapshots are inside the modeled subset, and why the others are not:
 

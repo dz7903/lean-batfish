@@ -33,6 +33,7 @@ structure Vrf where
   staticRoutes : Array StaticRoute
   bgpProcess : Option BgpProcess
   ospfProcesses : Array (String × OspfProcess)
+  isisProcess : Option IsisProcess := none
   /-- A policy restricting which routes may be used to resolve next hops. -/
   resolutionPolicy : Option String
   generatedRoutes : Array GeneratedRoute

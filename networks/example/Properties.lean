@@ -1,5 +1,6 @@
 import networks.«example».Model
-import LeanBatfish.Reasoning.Confinement
+import LeanBatfishLib.Reasoning.Confinement
+import LeanBatfishLib.Model.Network
 
 /-!
 # Properties of the `example` network

@@ -1,3 +1,4 @@
+import LeanBatfish.Decode.Abstraction
 import LeanBatfish.Decode.Acl
 import LeanBatfish.Decode.Bgp
 import LeanBatfish.Decode.GeneratedRoute
@@ -41,7 +42,6 @@ def vrf : Decoder Vrf := object do
   gateEmpty "eigrpProcesses" "EIGRP"
   gateEmpty "fibExportPolicy" "FIB export policies"
   gateEmpty "firewallSessionVrfInfo" "firewall sessions"
-  gateEmpty "isisProcess" "IS-IS"
   gateEmpty "kernelRoutes" "kernel routes"
   gateEmpty "ripProcess" "RIP"
   gateEmpty "vrfLeakConfig" "VRF route leaking"
@@ -50,6 +50,7 @@ def vrf : Decoder Vrf := object do
     staticRoutes := ← dflt "staticRoutes" #[] (array staticRoute)
     bgpProcess := ← opt "bgpProcess" bgpProcess
     ospfProcesses := ← dflt "ospfProcesses" #[] (map ospfProcess)
+    isisProcess := ← opt "isisProcess" isisProcess
     resolutionPolicy := ← opt "resolutionPolicy" str
     generatedRoutes := ← dflt "aggregateRoutes" #[] (array generatedRoute) }
 
@@ -100,12 +101,15 @@ def configuration : Decoder Configuration := object do
     asPathExprs := ← named "asPathExprs" asPathExpr
     asPathMatchExprs := ← named "asPathMatchExprs" asPathMatchExpr }
 
-/-- Decode every node of a `viModel` answer. The first rejection stops decoding. -/
-def network (answer : Json) : Except Rejection (Array Configuration) := do
+/-- Decode every node of a `viModel` answer, without the `abstracted` features. The first
+rejection stops decoding. -/
+def network (answer : Json) (abstracted : List Abstraction := []) :
+    Except Rejection (Array Configuration) := do
   let nodes ← match viModelNodes answer with
     | .ok n => pure n
     | .error e => throw { kind := .malformed, path := "", message := e }
   nodes.mapM fun (host, j) =>
+    let j := abstracted.foldl (fun j a => a.apply j) j
     (DecodeM.within "nodes" <| DecodeM.within host <| configuration j).run
 
 end LeanBatfish.Decode

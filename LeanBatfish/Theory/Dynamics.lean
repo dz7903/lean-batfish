@@ -73,80 +73,27 @@ schedule, the network reaches the same stable state. -/
 def AbsolutelyConvergent (e : Fin n → S.Input) : Prop :=
   ∃ Y, ∀ ψ : Schedule n, ψ.Fair → ∀ X, S.ConvergesTo ψ (fun _ => e) X Y
 
-/-! ## Results -/
+/-! ## Properties of runs
 
-/-- Under the synchronous schedule, the run is the synchronous iteration. -/
-theorem run_synchronous (e : Fin n → S.Input) (X : S.States) :
-    ∀ t, S.run (Schedule.synchronous n) (fun _ => e) X t = S.iterate e X t := by
-  intro t
-  induction t with
-  | zero => rw [run]; rfl
-  | succ t ih =>
-    funext i
-    rw [run]
-    show S.update i (fun k => S.run _ _ X t k) (e i) = S.iterate e X (t + 1) i
-    rw [ih]
-    rfl
+Two forms of property of a network's behavior: *invariants*, which hold at every time, and
+*eventually stable* properties, which hold of the converged state. Both quantify over the
+schedule and over the environment, and an environment is *admissible* when every input it
+gives satisfies `Adm`: `Adm i x` says that router `i` may receive `x` from outside the
+network. A property `P` is about the states of all routers at one time. -/
 
-/-- A stable state is absorbing: started there, the network stays there under every
-schedule. -/
-theorem run_stable (e : Fin n → S.Input) (X : S.States) (hX : S.Stable e X)
-    (ψ : Schedule n) : ∀ t, S.run ψ (fun _ => e) X t = X := by
-  intro t
-  induction t using Nat.strongRecOn with
-  | _ t ih =>
-    match t with
-    | 0 => rw [run]
-    | t + 1 =>
-      funext i
-      rw [run]
-      dsimp only
-      split
-      · have : (fun k => S.run ψ (fun _ => e) X (ψ.dataTime (t + 1) i k) k) = X := by
-          funext k
-          rw [ih _ (Nat.lt_succ_of_le (ψ.causal t i k))]
-        rw [this]
-        exact congrFun hX i
-      · rw [ih t (Nat.lt_succ_self t)]
+/-- `P` holds at every time: from states `X`, whatever the schedule, and whatever admissible
+input the routers receive. -/
+def Invariant (Adm : Fin n → S.Input → Prop) (X : S.States) (P : S.States → Prop) : Prop :=
+  ∀ (ψ : Schedule n) (env : S.Env), (∀ t i, Adm i (env t i)) → ∀ t, P (S.run ψ env X t)
 
-/-- If the synchronous iteration reaches a state that one more step leaves unchanged,
-that state is stable and the iteration stays there. -/
-theorem iterate_stable (e : Fin n → S.Input) (X : S.States) (t : Nat)
-    (h : S.step (S.iterate e X t) e = S.iterate e X t) :
-    S.Stable e (S.iterate e X t) ∧ ∀ s, t ≤ s → S.iterate e X s = S.iterate e X t := by
-  refine ⟨h, fun s hs => ?_⟩
-  induction s with
-  | zero => have : t = 0 := by omega
-            subst this; rfl
-  | succ s ih =>
-    rcases Nat.lt_or_ge s t with hlt | hge
-    · have : t = s + 1 := by omega
-      subst this; rfl
-    · show S.step (S.iterate e X s) e = _
-      rw [ih hge, h]
-
-/-- *Invariants hold at any time.* If every router's initial state satisfies `P`, and an
-update keeps `P` whenever all routers satisfy it, whatever the input, then `P` holds of
-every router at every time, for every schedule and every environment.
-
-The invariant must be a property of each router separately: an update may combine
-states from different times, so a property relating several routers' states at the same
-time is not preserved in general. -/
-theorem run_invariant (P : Fin n → S.State → Prop) (X : S.States) (hX : ∀ i, P i (X i))
-    (hupdate : ∀ i (Y : S.States) x, (∀ k, P k (Y k)) → P i (S.update i Y x))
-    (ψ : Schedule n) (env : S.Env) : ∀ t i, P i (S.run ψ env X t i) := by
-  intro t
-  induction t using Nat.strongRecOn with
-  | _ t ih =>
-    match t with
-    | 0 => intro i; rw [run]; exact hX i
-    | t + 1 =>
-      intro i
-      rw [run]
-      dsimp only
-      split
-      · exact hupdate i _ _ fun k => ih _ (Nat.lt_succ_of_le (ψ.causal t i k)) k
-      · exact ih t (Nat.lt_succ_self t) i
+/-- `P` is *eventually stable*: from states `X`, under every fair schedule and every admissible
+environment, there is a time after which `P` holds forever. This is what "`P` holds of the
+converged state" means: it does not assume that the network reaches a single state, only
+that the states it keeps visiting all satisfy `P`. -/
+def EventuallyStable (Adm : Fin n → S.Input → Prop) (X : S.States) (P : S.States → Prop) :
+    Prop :=
+  ∀ ψ : Schedule n, ψ.Fair → ∀ env : S.Env, (∀ t i, Adm i (env t i)) →
+    ∃ T, ∀ t, T ≤ t → P (S.run ψ env X t)
 
 end System
 

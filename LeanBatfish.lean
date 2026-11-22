@@ -6,6 +6,7 @@ import LeanBatfish.Net.IpProtocol
 import LeanBatfish.Net.Community
 import LeanBatfish.Net.AsPath
 import LeanBatfish.Decode.Core
+import LeanBatfish.Decode.Abstraction
 import LeanBatfish.Decode.VIModel
 import LeanBatfish.IR.Basic
 import LeanBatfish.IR.IpSpace
@@ -17,6 +18,7 @@ import LeanBatfish.IR.RoutingPolicy.AsPath
 import LeanBatfish.IR.RoutingPolicy.Statement
 import LeanBatfish.IR.NextHop
 import LeanBatfish.IR.Ospf
+import LeanBatfish.IR.Isis
 import LeanBatfish.IR.Interface
 import LeanBatfish.IR.Bgp
 import LeanBatfish.IR.Configuration
@@ -25,6 +27,7 @@ import LeanBatfish.Decode.Acl
 import LeanBatfish.Decode.RoutingPolicy
 import LeanBatfish.Decode.Bgp
 import LeanBatfish.Decode.Ospf
+import LeanBatfish.Decode.Isis
 import LeanBatfish.Decode.Interface
 import LeanBatfish.Decode.Configuration
 import LeanBatfish.Data.Regex
@@ -37,6 +40,7 @@ import LeanBatfish.Semantics.Forwarding.Fib
 import LeanBatfish.Topology.Edge
 import LeanBatfish.Decode.Topology
 import LeanBatfish.Semantics.Routing.Ospf
+import LeanBatfish.Semantics.Routing.Isis
 import LeanBatfish.Semantics.Bgp.Session
 import LeanBatfish.Semantics.Bgp.Transform
 import LeanBatfish.Semantics.Bgp.Preference
@@ -44,11 +48,8 @@ import LeanBatfish.Semantics.Bgp.JavaHash
 import LeanBatfish.Semantics.Bgp.Aggregate
 import LeanBatfish.Semantics.Bgp.Announcement
 import LeanBatfish.Theory.Schedule
-import LeanBatfish.Theory.Algebra
 import LeanBatfish.Theory.Dynamics
-import LeanBatfish.Theory.AlgebraDynamics
 import LeanBatfish.Theory.DataPlane
-import LeanBatfish.Theory.ShortestPath
 import LeanBatfish.Semantics.Routing.Generated
 import LeanBatfish.IR.Announcement
 import LeanBatfish.Decode.Announcement
@@ -60,9 +61,3 @@ import LeanBatfish.Model.ToExpr
 import LeanBatfish.Model.Router
 import LeanBatfish.Model.Network
 import LeanBatfish.Model.Command
-import LeanBatfish.Reasoning.Policy
-import LeanBatfish.Reasoning.Ranges
-import LeanBatfish.Reasoning.Accept
-import LeanBatfish.Reasoning.Transfer
-import LeanBatfish.Reasoning.Selection
-import LeanBatfish.Reasoning.Confinement

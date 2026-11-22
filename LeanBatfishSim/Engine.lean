@@ -1,5 +1,6 @@
 import LeanBatfishSim.Bgp.Process
 import LeanBatfishSim.Ospf
+import LeanBatfishSim.Isis
 import LeanBatfishSim.Schedule
 import LeanBatfish.Model.Router
 
@@ -173,7 +174,7 @@ def VrfState.activate (s : VrfState) : EvalM VrfState := do
 
 /-- The routing tables of each VRF as router states of the declarative dynamics. BGP routes
 are listed in the order they arrived. -/
-def tables (vrfs : Array VrfState) (ospf : OspfWorld) (procs : Array BgpProc) :
+def tables (vrfs : Array VrfState) (ospf : OspfWorld) (isis : IsisNet) (procs : Array BgpProc) :
     Array (String × String × Model.RouterState) :=
   vrfs.map fun s =>
     let host := s.config.hostname
@@ -187,6 +188,8 @@ def tables (vrfs : Array VrfState) (ospf : OspfWorld) (procs : Array BgpProc) :
       ospfInter := (o.map fun i => ospf.net.states[i]!.inter.routes).getD #[]
       ospfE1 := (o.map fun i => ospf.ext[i]!.e1.routes).getD #[]
       ospfE2 := (o.map fun i => ospf.ext[i]!.e2.routes).getD #[]
+      isisL1 := (isis.tables host vrf).1
+      isisL2 := (isis.tables host vrf).2
       bgp := (b.map fun p =>
         let kept := p.rib.tree.fold (fun acc _ rs => acc ++ rs) #[]
         kept.qsort fun x y => p.rib.arrival.getD x 0 < p.rib.arrival.getD y 0).getD #[]
@@ -205,12 +208,24 @@ def simulate (configs : Array Configuration) (topology : Topology)
       vrfs := vrfs.push (VrfState.init c v)
   let vrfIndex (host vrf : String) : Option Nat :=
     vrfs.findIdx? fun s => s.config.hostname == host && s.vrf.name == vrf
-  -- IGP: OSPF internal routes, then static routes.
+  -- IGP: OSPF internal and IS-IS routes, then static routes; then IS-IS again with the
+  -- routes it redistributes from the main RIBs.
   let mut ospf := OspfWorld.init (← (← OspfNet.build byHost topology.ospf).internal)
+  let mut isis ← (← IsisNet.build sorted topology.layer3).converge
   let mut next := #[]
   for s in vrfs do
-    next := next.push (← s.refresh (ospf.mainRibRoutes s.config.hostname s.vrf.name))
+    next := next.push (← s.refresh (ospf.mainRibRoutes s.config.hostname s.vrf.name ++
+      isis.mainRibRoutes s.config.hostname s.vrf.name))
   vrfs := next
+  if isis.procs.any (·.exportPolicy.isSome) then
+    isis ← (← isis.redistribute fun host vrf =>
+      ((vrfs.find? fun s => s.config.hostname == host && s.vrf.name == vrf).map
+        (·.rib.routes)).getD #[]).converge
+    next := #[]
+    for s in vrfs do
+      next := next.push (← s.refresh (ospf.mainRibRoutes s.config.hostname s.vrf.name ++
+        isis.mainRibRoutes s.config.hostname s.vrf.name))
+    vrfs := next
   let ospfVrf : Array Nat := ospf.net.procs.map fun p => (vrfIndex p.id.host p.id.vrf).getD 0
   -- EGP: BGP and everything that depends on the main RIBs.
   let mut procs ← buildBgp byHost sorted topology.bgp
@@ -223,7 +238,8 @@ def simulate (configs : Array Configuration) (topology : Topology)
     let p := procs[i]!
     if p.anyAddPath && !p.exportFromBgpRib then
       procs := procs.set! i (← p.preallocate (p.mainRibPrev.filter (!·.isBgpRoute)))
-  let ospfRoutes (s : VrfState) (o : OspfWorld) := o.mainRibRoutes s.config.hostname s.vrf.name
+  let ospfRoutes (s : VrfState) (o : OspfWorld) := o.mainRibRoutes s.config.hostname s.vrf.name ++
+    isis.mainRibRoutes s.config.hostname s.vrf.name
   let bgpRoutes (ps : Array BgpProc) (k : Nat) : Array Route := Id.run do
     let mut out := #[]
     for i in [0:ps.size] do
@@ -276,7 +292,7 @@ def simulate (configs : Array Configuration) (topology : Topology)
         out := out.push { node := s.config.hostname, vrf := s.vrf.name, rib := s.rib
                           fib := ← computeFib s.config s.vrf s.rib : VrfDataPlane }
       return { vrfs := out, bgp := procs.map fun p => (p.host, p.vrf, p.rib.routes)
-               states := tables vrfs ospf procs }
+               states := tables vrfs ospf isis procs }
   throw "the data plane did not converge"
 
 end LeanBatfishSim

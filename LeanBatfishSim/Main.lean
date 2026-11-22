@@ -21,6 +21,13 @@ def usage : String :=
   "  check-stable <snapshot-dir>\n" ++
   "            check that the simulator's converged state is a stable state of the\n" ++
   "            declarative dynamics (LeanBatfish.Model); print the routers it is not stable at\n" ++
+  "  exports <snapshot-dir> <prefix>\n" ++
+  "            run the declarative dynamics to a fixed point and list, for each BGP peer\n" ++
+  "            outside the network, the routes for networks overlapping <prefix> that\n" ++
+  "            the network sends it\n" ++
+  "  forward <snapshot-dir> <ip>\n" ++
+  "            run the declarative dynamics to a fixed point and list what each router\n" ++
+  "            does with a packet to <ip> (`LeanBatfish.Model.Network.forward`)\n" ++
   "  inspect <viModel.json>\n" ++
   "            list the nodes and VRFs of a Batfish viModel export\n" ++
   "  decode <viModel.json>...\n" ++
@@ -92,6 +99,58 @@ def checkStable (dir : System.FilePath) : IO UInt32 := do
       IO.println (Json.mkObj [("stable", unstable.isEmpty), ("unstable", Json.arr rows)]).compress
       pure (if unstable.isEmpty then 0 else 1)
 
+/-- What the network sends its peers outside the network for networks overlapping `p`, in the
+fixed point of the declarative dynamics. -/
+def exports (dir : System.FilePath) (p : Prefix) : IO UInt32 := do
+  match ← Decode.snapshot dir with
+  | .error (.rejected r) => IO.println (Json.mkObj [("rejected", toString r)]).compress; pure 3
+  | .error (.failed e) => throw <| .userError e
+  | .ok s =>
+    let result : EvalM (Array Json) := do
+      let N ← Model.Network.build s
+      let (X, _) ← runDynamics N
+      let mut rows := #[]
+      for r in N.routers do
+        for (ip, sess) in r.externalPeers do
+          for x in ← r.exports (X.getD r.index {}) sess do
+            if !(x.network.containsIp p.addr || p.containsIp x.network.addr) then continue
+            rows := rows.push (Json.mkObj [("node", r.config.hostname), ("vrf", r.vrf.name),
+              ("peer", toString ip), ("peerAs", sess.remoteAs), ("network", toString x.network),
+              ("asPath", toString (repr x.asPath)),
+              ("communities", toJson (x.communities.toArray.map (toString ·.toInt)))])
+      return rows
+    match result with
+    | .error e => IO.println (Json.mkObj [("failed", e)]).compress; pure 4
+    | .ok rows => IO.println (Json.arr rows).compress; pure 0
+
+/-- What each router does with a packet to `dst`, in the fixed point of the dynamics. -/
+def forward (dir : System.FilePath) (dst : Ip) : IO UInt32 := do
+  match ← Decode.snapshot dir with
+  | .error (.rejected r) => IO.println (Json.mkObj [("rejected", toString r)]).compress; pure 3
+  | .error (.failed e) => throw <| .userError e
+  | .ok s =>
+    let result : EvalM (Array Json) := do
+      let N ← Model.Network.build s
+      let (X, _) ← runDynamics N
+      let st := N.ofArray X
+      return (List.finRange N.size).toArray.map fun i =>
+        let r := N.routers[i]
+        let hops := (N.forward i (st i) dst).map fun (h : Theory.Hop N.size) => match h with
+          | .forward j => Json.mkObj [("forward", N.routers[j].config.hostname ++ ":" ++ N.routers[j].vrf.name)]
+          | .accept => "accept"
+          | .drop => "drop"
+          | .exit => "exit"
+        let exits := match Model.Network.fibActions r (st i).main dst with
+          | .ok acts => acts.toList.filterMap fun (a : FibAction) => match a with
+              | .forward iface arp => some s!"{iface} {(arp.getD dst)}"
+              | _ => none
+          | .error e => [e]
+        Json.mkObj [("node", r.config.hostname), ("vrf", r.vrf.name), ("hops", toJson hops),
+          ("actions", toJson exits)]
+    match result with
+    | .error e => IO.println (Json.mkObj [("failed", e)]).compress; pure 4
+    | .ok rows => IO.println (Json.arr rows).compress; pure 0
+
 end LeanBatfishSim
 
 def main (args : List String) : IO UInt32 := do
@@ -99,6 +158,12 @@ def main (args : List String) : IO UInt32 := do
   | "answer" :: "--dynamics" :: dir :: qs@(_ :: _) => LeanBatfishSim.answer dir qs true
   | "answer" :: dir :: qs@(_ :: _) => LeanBatfishSim.answer dir qs
   | ["check-stable", dir] => LeanBatfishSim.checkStable dir
+  | ["exports", dir, p] => match Prefix.parse? p with
+    | some p => LeanBatfishSim.exports dir p
+    | none => IO.eprintln s!"bad prefix {p}"; pure 2
+  | ["forward", dir, ip] => match Ip.parse? ip with
+    | some ip => LeanBatfishSim.forward dir ip
+    | none => IO.eprintln s!"bad address {ip}"; pure 2
   | ["inspect", path] => LeanBatfishSim.inspect path
   | "decode" :: paths@(_ :: _) => LeanBatfishSim.decode paths
   | _ => IO.eprintln LeanBatfishSim.usage; pure 2

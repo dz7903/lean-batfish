@@ -28,7 +28,8 @@ CONFIG_DIRS = {"configs", "hosts", "iptables"}
 # nodes) and the adjacencies (layer-1 topology).
 MODELED_INPUTS = {"external_bgp_announcements.json", "interface_blacklist", "runtime_data.json",
                   "layer1_topology.json", "isp_config.json", "aws_configs", "azure_configs"}
-NOT_INPUTS = {"README.md", "BUILD.bazel", "BUILD", ".gitignore", EXPORT}
+# `abstractions.json` is ours: features the decoder leaves out (`LeanBatfish.Decode.Abstraction`).
+NOT_INPUTS = {"README.md", "BUILD.bazel", "BUILD", ".gitignore", EXPORT, "abstractions.json"}
 # Lean modules about a network (`Model.lean`, `Properties.lean`) live next to its snapshot.
 NOT_INPUT_SUFFIXES = (".png", ".jpg", ".svg", ".lean")
 

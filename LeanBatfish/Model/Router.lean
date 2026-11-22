@@ -4,6 +4,7 @@ import LeanBatfish.Semantics.Bgp.JavaHash
 import LeanBatfish.Semantics.Bgp.Preference
 import LeanBatfish.Semantics.Routing.Generated
 import LeanBatfish.Semantics.Routing.Ospf
+import LeanBatfish.Semantics.Routing.Isis
 
 /-!
 # Routers
@@ -49,6 +50,9 @@ structure RouterState where
   ospfInter : Array Route := #[]
   ospfE1 : Array Route := #[]
   ospfE2 : Array Route := #[]
+  /-- The IS-IS tables: for each prefix, the most preferred routes of each level. -/
+  isisL1 : Array Route := #[]
+  isisL2 : Array Route := #[]
   /-- The BGP RIB: for each prefix, the routes kept as best, in the order they arrived. -/
   bgp : Array Route := #[]
   /-- The best path of each prefix, among `bgp`. -/
@@ -63,6 +67,12 @@ structure OspfLink where
   sender : Nat
   senderAbr : Bool
   adj : Ospf.Adjacency
+  deriving Inhabited
+
+/-- An IS-IS adjacency on which a router receives routes. -/
+structure IsisLink where
+  sender : Nat
+  adj : Isis.Adjacency
   deriving Inhabited
 
 /-- A BGP session on which a router receives routes from another router. -/
@@ -91,6 +101,13 @@ structure Router where
   ospfExport : Option RoutingPolicy
   ospfLocal : Array Route
   ospfLinks : Array OspfLink
+  isis : Option IsisProcess := none
+  isisExport : Option RoutingPolicy := none
+  /-- The IS-IS routes the router originates at each level from its interfaces (and, at level
+  1, its attached default route). -/
+  isisLocal1 : Array Route := #[]
+  isisLocal2 : Array Route := #[]
+  isisLinks : Array IsisLink := #[]
   bgp : Option BgpProcess
   bgpLinks : Array BgpLink
   /-- Sessions with peers outside the network, by the peer's address, seen from the router. -/
@@ -105,15 +122,6 @@ structure Router where
   deriving Inhabited
 
 /-! ## Selecting routes -/
-
-/-- `rs` without repeated routes, in order. -/
-def dedup (rs : Array Route) : Array Route :=
-  rs.foldl (fun acc r => if acc.contains r then acc else acc.push r) #[]
-
-/-- For each prefix, the routes of least `key`, without repetitions. -/
-def bestBy (key : Route → Nat × Nat) (rs : Array Route) : Array Route :=
-  dedup <| rs.filter fun r =>
-    rs.all fun r' => r'.network != r.network || !Rib.morePreferred (key r') (key r)
 
 /-- The main RIB from the routes offered to it: the best routes of each prefix by
 administrative distance, then metric. Non-routing routes never enter it. -/
@@ -314,6 +322,36 @@ def ospfStep (r : Router) (X : Nat → RouterState) (old : RouterState) :
   let toMain := (bestBy (fun x => (Ospf.kindRank x.protocol, 0)) offered).filter (!·.nonRouting)
   return (intraT, interT, e1, e2, toMain)
 
+/-- The IS-IS routes a router redistributes from its main RIB `old.main`. -/
+def isisOwn (r : Router) (p : IsisProcess) (old : RouterState) : EvalM (Array Route) :=
+  match r.isisExport with
+  | none => pure #[]
+  | some pol => collect old.main.toList fun x =>
+    return (← Isis.redistribute r.config p pol x).toArray
+
+/-- The IS-IS routes a router receives at `level` from the adjacent processes. -/
+def isisReceived (net : Array Router) (r : Router) (X : Nat → RouterState) (level : IsisLevel)
+    (admin : RoutingProtocol → Nat) : EvalM (Array Route) :=
+  collect r.isisLinks.toList fun l => do
+    if l.adj.level != level then return #[]
+    let some k := net[l.sender]? | throw "IS-IS adjacency from an unknown router"
+    let some kp := k.isis | return #[]
+    let ka ← Isis.admins k.config
+    let ks := X l.sender
+    return (Isis.sent ka kp level ks.isisL1 ks.isisL2).map (Isis.receive admin l.adj)
+
+/-- The IS-IS tables after an update, and the IS-IS routes offered to the main RIB. -/
+def isisStep (net : Array Router) (r : Router) (X : Nat → RouterState) (old : RouterState) :
+    EvalM (Array Route × Array Route × Array Route) := do
+  let some p := r.isis | return (#[], #[], #[])
+  let admin ← Isis.admins r.config
+  let ext ← r.isisOwn p old
+  let rec1 ← r.isisReceived net X .level1 admin
+  let rec2 ← r.isisReceived net X .level2 admin
+  let l1 := Isis.best (r.isisLocal1 ++ (if p.level1 then ext else #[]) ++ rec1)
+  let l2 := Isis.level2Table admin p (r.isisLocal2 ++ (if p.level1 then #[] else ext)) rec2 l1
+  return (l1, l2, Isis.mainRibRoutes p l1 l2)
+
 /-- The BGP RIB after an update: kept routes and best paths. -/
 def bgpStep (net : Array Router) (r : Router) (X : Nat → RouterState) (old : RouterState)
     (oldMain : Rib) (input : Input) : EvalM (Array Route × Array Route) := do
@@ -379,14 +417,15 @@ def step (net : Array Router) (r : Router) (X : Nat → RouterState) (input : In
   let old := X r.index
   let oldMain := Rib.ofRoutes old.main
   let (ospfIntra, ospfInter, ospfE1, ospfE2, ospfMain) ← r.ospfStep X old
+  let (isisL1, isisL2, isisMain) ← r.isisStep net X old
   let (bgp, bgpBest) ← r.bgpStep net X old oldMain input
   let bgpExposed := match r.bgp with
     | some p => exposed (Bgp.ribSettings p) bgp bgpBest
     | none => #[]
   let main := mainRib (r.base ++ (← r.activeStatics oldMain) ++ (← r.generated old.main) ++
-    ospfMain ++ bgpExposed.filter (!·.nonRouting))
+    ospfMain ++ isisMain ++ bgpExposed.filter (!·.nonRouting))
   -- Number the routes the router now sends with add-path.
-  let new : RouterState := { main, ospfIntra, ospfInter, ospfE1, ospfE2, bgp, bgpBest,
+  let new : RouterState := { main, ospfIntra, ospfInter, ospfE1, ospfE2, isisL1, isisL2, bgp, bgpBest,
                              pathIds := old.pathIds }
   let sent ← collect r.addPathSessions.toList fun s => return (← r.exportPairs new s).map (·.1)
   return { new with pathIds := ← r.assignPathIds old.pathIds sent }

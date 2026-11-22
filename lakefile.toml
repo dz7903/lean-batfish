@@ -1,11 +1,17 @@
 name = "LeanBatfish"
 version = "0.1.0"
-defaultTargets = ["LeanBatfish", "lean-batfish-sim", "networks"]
+defaultTargets = ["LeanBatfish", "LeanBatfishLib", "lean-batfish-sim", "networks"]
 testDriver = "tests"
 
-# The semantics of Batfish's vendor-independent IR (API only).
+# The semantics of Batfish's vendor-independent IR: definitions only, the specification
+# that properties are stated against.
 [[lean_lib]]
 name = "LeanBatfish"
+
+# Proofs about the semantics and general theory to prove things with: results about
+# routing dynamics, CB-graphs, routing algebras, checks by computation, policy analyses.
+[[lean_lib]]
+name = "LeanBatfishLib"
 
 # The simulator: an executable of the semantics.
 [[lean_lib]]
@@ -28,3 +34,4 @@ globs = ["tests.+"]
 name = "networks"
 roots = []
 globs = ["networks.+"]
+

@@ -1,4 +1,4 @@
-import LeanBatfish.Theory.Algebra
+import LeanBatfishLib.Theory.Algebra
 import LeanBatfish.Theory.Dynamics
 
 /-!

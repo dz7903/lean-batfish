@@ -278,6 +278,15 @@ def AsPathMatchExpr.eval (config : Configuration) (fuel : Nat) (e : AsPathMatchE
     | .regex r => regexFind r p.render
     | .any es => es.anyM fun e => e.eval config fuel p
     | .hasLength c n => pure (c.apply p.length n)
+    | .asSetsMatchingRanges anchorStart anchorEnd ranges =>
+      let n := ranges.size
+      let matchAt (i : Nat) : Bool := (List.range n).all fun k =>
+        let (lo, hi) := ranges[k]!
+        p[i + k]!.asns.any fun a => lo ≤ a && a ≤ hi
+      pure <| if p.size < n then false
+        else if anchorStart then (!anchorEnd || p.size == n) && matchAt 0
+        else if anchorEnd then matchAt (p.size - n)
+        else (List.range (p.size - n + 1)).any matchAt
     | .reference name =>
       match config.asPathMatchExprs.find? name with
       | some e => e.eval config fuel p

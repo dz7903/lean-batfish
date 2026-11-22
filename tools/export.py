@@ -83,7 +83,8 @@ def export(bf: Session, path: Path, force: bool, version: dict) -> dict:
         # Upload the snapshot without the Lean modules and the export that live next to it.
         with tempfile.TemporaryDirectory() as tmp:
             copy = Path(tmp) / path.name
-            shutil.copytree(path, copy, ignore=shutil.ignore_patterns("*.lean", EXPORT))
+            shutil.copytree(path, copy,
+                            ignore=shutil.ignore_patterns("*.lean", EXPORT, "abstractions.json"))
             bf.init_snapshot(str(copy), name=name, overwrite=True)
     except Exception as e:  # parse failures are data too
         meta["errors"]["init"] = "".join(traceback.format_exception_only(e)).strip()
@@ -105,7 +106,7 @@ def export(bf: Session, path: Path, force: bool, version: dict) -> dict:
         except Exception:
             pass
     # Side inputs the simulator reads, next to the answers.
-    for side in ("external_bgp_announcements.json",):
+    for side in ("external_bgp_announcements.json", "abstractions.json"):
         for candidate in (path / side, path / "batfish" / side):
             if candidate.exists():
                 shutil.copy(candidate, out / side)

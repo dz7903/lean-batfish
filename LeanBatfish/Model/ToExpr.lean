@@ -67,6 +67,10 @@ deriving instance ToExpr for OspfNetworkType
 deriving instance ToExpr for OspfInterfaceSettings
 deriving instance ToExpr for OspfArea
 deriving instance ToExpr for OspfProcess
+deriving instance ToExpr for IsisLevel
+deriving instance ToExpr for IsisInterfaceLevelSettings
+deriving instance ToExpr for IsisInterfaceSettings
+deriving instance ToExpr for IsisProcess
 deriving instance ToExpr for InterfaceAddress
 deriving instance ToExpr for ConnectedRouteMetadata
 deriving instance ToExpr for Interface

@@ -181,13 +181,22 @@ partial def asPathExpr : Decoder AsPathExpr := byClass "AS-path expression" [
 def intComparison : Decoder (IntComparator × IntExpr) := byClass "int comparison" [
   expr "IntComparison" (Prod.mk <$> req "comparator" intComparator <*> req "expr" intExpr)]
 
+/-- A range of AS numbers (Guava's `Range`); only ranges including both ends are modeled. -/
+def asRange : Decoder (Asn × Asn) := object do
+  gate "lowerBoundType" "open AS ranges" (· == .str "CLOSED")
+  gate "upperBoundType" "open AS ranges" (· == .str "CLOSED")
+  pure (← req "lowerEndpoint" nat, ← req "upperEndpoint" nat)
+
 partial def asPathMatchExpr : Decoder AsPathMatchExpr := byClass "AS-path match" [
   asp "AsPathMatchRegex" (.regex <$> req "regex" str),
   asp "AsPathMatchAny" (.any <$> dflt "disjuncts" #[] (array asPathMatchExpr)),
   asp "HasAsPathLength" (do
     let (c, n) ← req "comparison" intComparison
     pure (.hasLength c n)),
-  asp "AsPathMatchExprReference" (.reference <$> req "name" str)]
+  asp "AsPathMatchExprReference" (.reference <$> req "name" str),
+  asp "AsSetsMatchingRanges" (do
+    pure (.asSetsMatchingRanges (← req "anchorStart" bool) (← req "anchorEnd" bool)
+      (← req "asRanges" (array asRange))))]
 
 def asPathAccessList : Decoder AsPathAccessList := object do
   pure {

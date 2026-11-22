@@ -1,4 +1,5 @@
 import LeanBatfish.IR.RoutingPolicy.Expr
+import LeanBatfish.Net.AsPath
 
 /-!
 # AS-path expressions
@@ -31,6 +32,10 @@ inductive AsPathMatchExpr
   | any (disjuncts : Array AsPathMatchExpr)
   | hasLength (comparator : IntComparator) (length : IntExpr)
   | reference (name : String)
+  /-- Consecutive AS sets of the path, one per range, each containing an AS in its range
+  (both ends included); anchored at the start or end of the path if asked. Batfish uses it
+  for Juniper AS-path regexes that are only AS ranges, such as `.* 64512-65535 .*`. -/
+  | asSetsMatchingRanges (anchorStart anchorEnd : Bool) (ranges : Array (Asn × Asn))
   deriving Inhabited, Repr
 
 structure AsPathAccessListLine where

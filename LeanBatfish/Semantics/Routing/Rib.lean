@@ -81,4 +81,13 @@ def longestPrefixMatch [Monad m] (rib : Rib) (ip : Ip) (allowed : Route → m Bo
 
 end Rib
 
+/-- `rs` without repeated routes, in order. -/
+def dedup (rs : Array Route) : Array Route :=
+  rs.foldl (fun acc r => if acc.contains r then acc else acc.push r) #[]
+
+/-- For each prefix, the routes of least `key`, without repetitions. -/
+def bestBy (key : Route → Nat × Nat) (rs : Array Route) : Array Route :=
+  dedup <| rs.filter fun r =>
+    rs.all fun r' => r'.network != r.network || !Rib.morePreferred (key r') (key r)
+
 end LeanBatfish

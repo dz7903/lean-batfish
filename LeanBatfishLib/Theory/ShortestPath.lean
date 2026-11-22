@@ -1,4 +1,4 @@
-import LeanBatfish.Theory.AlgebraDynamics
+import LeanBatfishLib.Theory.AlgebraDynamics
 
 /-!
 # The shortest-path algebra
