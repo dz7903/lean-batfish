@@ -1,5 +1,5 @@
 import LeanBatfish.Model.Router
-import LeanBatfishLib.Reasoning.Accept
+import LeanBatfishLib.Lemmas.Policy.Accept
 
 /-!
 # Which networks routes take as they move

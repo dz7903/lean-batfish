@@ -1,5 +1,5 @@
 import LeanBatfish.Model.Network
-import LeanBatfishLib.Theory.DataPlane
+import LeanBatfishLib.Lemmas.Theory.DataPlane
 
 /-!
 # Facts about the network of a snapshot

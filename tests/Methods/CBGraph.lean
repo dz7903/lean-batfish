@@ -1,4 +1,4 @@
-import LeanBatfishLib.Theory.CBGraph
+import LeanBatfishLib.Methods.CBGraph
 
 namespace Tests.CBGraph
 open LeanBatfish.Theory CBGraph

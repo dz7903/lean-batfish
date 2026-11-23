@@ -1,5 +1,5 @@
 import LeanBatfish.Theory.DataPlane
-import LeanBatfishLib.Theory.Dynamics
+import LeanBatfishLib.Lemmas.Theory.Dynamics
 
 /-!
 # Facts about data planes

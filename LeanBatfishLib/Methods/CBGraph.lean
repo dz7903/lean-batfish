@@ -1,4 +1,4 @@
-import LeanBatfishLib.Theory.Dynamics
+import LeanBatfishLib.Lemmas.Theory.Dynamics
 
 /-!
 # Converges-before graphs (CB-graphs)

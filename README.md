@@ -49,11 +49,19 @@ of routing policies that is proved sound against the policy interpreter.
   invariants and eventually stable properties, data planes); `Model/` makes a snapshot such
   a system. It holds definitions only, so that properties can be stated against it without
   any proof machinery.
-- `LeanBatfishLib` is what is proved, and theory to prove things with: results about runs
-  (invariants hold at any time, stable states are absorbing), checks of forwarding by
-  computation, routing algebras, converges-before graphs (`Theory/CBGraph`, a method for
-  proving eventually stable properties), and the proofs about the semantics and the model
-  (`Reasoning/`: policy analyses, confinement).
+- `LeanBatfishLib` is what is proved, in two parts:
+  - `Lemmas/` states what the definitions do, organized like `LeanBatfish`: routing policies
+    (`Policy/`: they keep the network, never fail when checked, leave distances and marks
+    alone; a sound acceptance analysis), how routes move and are selected (`Routing/`: BGP
+    import, export and best-route selection, IS-IS spreading and distances), next-hop
+    resolution and forwarding actions (`Forwarding/`), one router's update (`Model/`: it
+    succeeds, keeps routes in blocks or ranges, its parts), and runs and data planes
+    (`Theory/`: the induction principle for invariants, stable states, paths and checks of
+    forwarding by computation).
+  - `Methods/` holds methods for proving properties of whole networks: converges-before graphs
+    (`CBGraph`, for eventually stable properties), routing algebras and shortest paths, and
+    invariants of every run computed and checked on a network (`BlockSets`, `Confinement`,
+    `Forwarding`).
 - `LeanBatfishSim` is the simulator, an executable of the semantics, with the
   `lean-batfish-sim` command.
 - `tests/` holds the unit tests (`lake test`).
