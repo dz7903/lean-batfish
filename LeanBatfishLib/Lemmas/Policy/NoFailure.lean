@@ -254,6 +254,32 @@ theorem apm_ok (c : Configuration) : ∀ f e p, apmOk c f e = true →
       · cases h
     · exact ok_pure _
 
+/-- An AS-path access list whose regexes all parse. -/
+def aplOk (l : AsPathAccessList) : Bool := l.lines.all fun line => regexOk line.regex
+
+theorem ok_list_forIn {α β : Type} {xs : List α} {f : α → β → EvalM (ForInStep β)}
+    (h : ∀ x ∈ xs, ∀ b, Ok (f x b)) : ∀ init, Ok (forIn xs init f) := by
+  induction xs with
+  | nil => intro init; exact ⟨init, rfl⟩
+  | cons x xs ih =>
+    intro init
+    rw [List.forIn_cons]
+    refine ok_bind (h x (by simp) init) fun step _ => ?_
+    cases step with
+    | done b => exact ok_pure _
+    | yield b => exact ih (fun y hy => h y (by simp [hy])) b
+
+theorem permits_ok {l : AsPathAccessList} (h : aplOk l = true) (p : AsPath) :
+    Ok (l.permits p) := by
+  unfold AsPathAccessList.permits
+  simp only [aplOk, Array.all_eq_true'] at h
+  dsimp only
+  rw [← Array.forIn_toList]
+  refine ok_bind (ok_list_forIn (fun line hline b => ?_) _) fun r _ => ?_
+  · refine ok_bind (regexFind_ok (h line (Array.mem_toList_iff.mp hline)) _) fun a _ => ?_
+    cases a <;> exact ok_pure _
+  · split <;> exact ok_pure _
+
 /-! ## Policies that never fail -/
 
 /-- An AS expression that cannot fail. -/
@@ -341,7 +367,10 @@ def evalOk (c : Configuration) (D : Array String) : Nat → Bool → BooleanExpr
     | .matchMetric .. => false
     | .matchCommunities se me => csOk c policyFuel se && csmOk c policyFuel me
     | .matchAsPath pe me => (match pe with | .input => true | _ => false) && apmOk c policyFuel me
-    | .legacyMatchAsPath _ => false
+    | .legacyMatchAsPath name =>
+      match c.asPathAccessLists.find? name with
+      | some l => aplOk l
+      | none => true
     | _ => true
 
 /-- Calling the default policy (`callDefaultPolicy`) cannot fail: one is set, and every policy
@@ -647,8 +676,27 @@ theorem ok_sound (c : Configuration) (D : Array String) : ∀ fuel,
                  List.mem_append_right _ List.mem_cons_self)
                first | exact hc _ hmem | exact hc.1 _ hmem
              · cases hnil)
-      case withEnvironment | matchMetric | legacyMatchAsPath =>
+      case withEnvironment | matchMetric =>
         intro ctx s ⟨_, h⟩; simp [evalOk] at h
+      case legacyMatchAsPath name =>
+        intro ctx s ⟨hg, h⟩
+        have hc : ctx.config = c := hg.1
+        simp only [evalOk] at h
+        cases hl : c.asPathAccessLists.find? name with
+        | none =>
+          mvcgen [eval, intermediate]
+          all_goals first
+            | good
+            | (exfalso; simp_all; done)
+        | some l =>
+          rw [hl] at h
+          have hp : ∀ p, Ok (l.permits p) := permits_ok h
+          mvcgen [eval, intermediate, hLift]
+          all_goals first
+            | good
+            | (exfalso; simp_all; done)
+            | exact ⟨by good, by simp_all⟩
+            | (refine ⟨by good, ?_⟩; simp only [hc, hl, Option.some.injEq] at *; subst_vars; exact hp _)
       all_goals mvcgen [eval, hE, hC, hLong, hLift, lookupPolicy, communityContext, readCommunities,
         readTag, readLocalPreference, readAsPath, intermediate]
       all_goals clear hLong hLift hE hD hC

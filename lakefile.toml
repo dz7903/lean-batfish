@@ -7,11 +7,15 @@ testDriver = "tests"
 # that properties are stated against.
 [[lean_lib]]
 name = "LeanBatfish"
+# Compiled to shared libraries, so that `native_decide` runs the semantics as native code
+# rather than in the interpreter.
+precompileModules = true
 
 # Proofs about the semantics and general theory to prove things with: results about
 # routing dynamics, CB-graphs, routing algebras, checks by computation, policy analyses.
 [[lean_lib]]
 name = "LeanBatfishLib"
+precompileModules = true
 
 # The simulator: an executable of the semantics.
 [[lean_lib]]

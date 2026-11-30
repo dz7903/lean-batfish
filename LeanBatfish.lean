@@ -49,6 +49,8 @@ import LeanBatfish.Semantics.Bgp.Aggregate
 import LeanBatfish.Semantics.Bgp.Announcement
 import LeanBatfish.Theory.Schedule
 import LeanBatfish.Theory.Dynamics
+import LeanBatfish.Theory.Protocol
+import LeanBatfish.Theory.SystemProtocol
 import LeanBatfish.Theory.DataPlane
 import LeanBatfish.Semantics.Routing.Generated
 import LeanBatfish.IR.Announcement

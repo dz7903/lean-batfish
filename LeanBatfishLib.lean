@@ -1,9 +1,13 @@
 import LeanBatfishLib.Lemmas.Theory.Dynamics
+import LeanBatfishLib.Lemmas.Theory.Protocol
+import LeanBatfishLib.Lemmas.Theory.SystemProtocol
 import LeanBatfishLib.Lemmas.Theory.DataPlane
 import LeanBatfishLib.Methods.Algebra
 import LeanBatfishLib.Methods.AlgebraDynamics
 import LeanBatfishLib.Methods.ShortestPath
-import LeanBatfishLib.Methods.CBGraph
+import LeanBatfishLib.CBGraph.Indexed
+import LeanBatfishLib.CBGraph.Chains
+import LeanBatfishLib.CBGraph.System
 import LeanBatfishLib.Methods.BlockSets
 import LeanBatfishLib.Methods.Confinement
 import LeanBatfishLib.Methods.Forwarding

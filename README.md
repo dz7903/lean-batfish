@@ -45,11 +45,12 @@ of routing policies that is proved sound against the policy interpreter.
 
 - `LeanBatfish` is the specification: the IR types, the strict JSON decoder, and the
   semantics (routing policies, routing tables, OSPF, IS-IS, BGP, forwarding). `Theory/`
-  defines routing dynamics in general (schedules, routing systems, runs, stable states,
-  invariants and eventually stable properties, data planes); `Model/` makes a snapshot such
+  defines routing dynamics in general (schedules and link failures, routing systems,
+  protocols given by transfer and merge (and every routing system as one), runs, stable states, invariants and eventually
+  stable properties, data planes); `Model/` makes a snapshot such
   a system. It holds definitions only, so that properties can be stated against it without
   any proof machinery.
-- `LeanBatfishLib` is what is proved, in two parts:
+- `LeanBatfishLib` is what is proved, in three parts:
   - `Lemmas/` states what the definitions do, organized like `LeanBatfish`: routing policies
     (`Policy/`: they keep the network, never fail when checked, leave distances and marks
     alone; a sound acceptance analysis), how routes move and are selected (`Routing/`: BGP
@@ -58,10 +59,15 @@ of routing policies that is proved sound against the policy interpreter.
     succeeds, keeps routes in blocks or ranges, its parts), and runs and data planes
     (`Theory/`: the induction principle for invariants, stable states, paths and checks of
     forwarding by computation).
-  - `Methods/` holds methods for proving properties of whole networks: converges-before graphs
-    (`CBGraph`, for eventually stable properties), routing algebras and shortest paths, and
-    invariants of every run computed and checked on a network (`BlockSets`, `Confinement`,
-    `Forwarding`).
+  - `CBGraph/` holds converges-before graphs, for eventually stable properties of protocols,
+    also when links fail: `Indexed`, with several converged predicates per router, such as
+    one per prefix; `Chains`, fault tolerance from a certificate of disjoint chains (the easy
+    direction of Menger's theorem), checked by `decide` or `native_decide`; and `System`,
+    CB-graphs whose conditions are stated on a routing system's update, such as a network's,
+    through the system's protocol (`System.toProtocol`).
+  - `Methods/` holds the other methods for proving properties of whole networks: routing
+    algebras and shortest paths, and invariants of every run computed and checked on a network
+    (`BlockSets`, `Confinement`, `Forwarding`).
 - `LeanBatfishSim` is the simulator, an executable of the semantics, with the
   `lean-batfish-sim` command.
 - `tests/` holds the unit tests (`lake test`).

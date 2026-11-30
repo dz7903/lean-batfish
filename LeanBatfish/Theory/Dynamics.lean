@@ -95,6 +95,13 @@ def EventuallyStable (Adm : Fin n → S.Input → Prop) (X : S.States) (P : S.St
   ∀ ψ : Schedule n, ψ.Fair → ∀ env : S.Env, (∀ t i, Adm i (env t i)) →
     ∃ T, ∀ t, T ≤ t → P (S.run ψ env X t)
 
+/-- `P` is eventually stable even when the links in `F` fail: as `EventuallyStable`, under
+every schedule that is fair except on the links in `F` (`Schedule.FairExcept`). -/
+def EventuallyStableExcept (F : List (Fin n × Fin n)) (Adm : Fin n → S.Input → Prop)
+    (X : S.States) (P : S.States → Prop) : Prop :=
+  ∀ ψ : Schedule n, ψ.FairExcept F → ∀ env : S.Env, (∀ t i, Adm i (env t i)) →
+    ∃ T, ∀ t, T ≤ t → P (S.run ψ env X t)
+
 end System
 
 end LeanBatfish.Theory
