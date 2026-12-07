@@ -27,7 +27,9 @@ elab "private% " n:ident : term => do
 
 elab "private_unfold " n:ident : tactic => do
   let c ← findPrivate n.getId
-  let some eq ← getUnfoldEqnFor? c | throwError "no unfolding equation for {c}"
+  let some eq ← getUnfoldEqnFor? c
+    | -- Not recursive: unfold by delta.
+      replaceMainGoal [← (← getMainGoal).deltaTarget (· == c)]
   let goal ← getMainGoal
   let r ← goal.rewrite (← goal.getType) (← mkConstWithFreshMVarLevels eq)
   let goal' ← goal.replaceTargetEq r.eNew r.eqProof

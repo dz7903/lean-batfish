@@ -158,10 +158,10 @@ elab "simp_bool_hyps" : tactic => do
           ↓reduceIte, Option.some.injEq, reduceCtorEq, forall_eq', exists_eq', not_true_eq_false,
           false_implies, imp_false, not_false_eq_true] at $locs* ⊢))
 
-/-- Prove a verification condition of a link, stated as a triple about `transfer` with literal
-configurations and session: run the transfer symbolically, generate the conditions of its
-branches with `vcgen`, simplify them, and discharge each with the solver. -/
-macro "link_vc" : tactic => `(tactic| (
+/-- Turn a verification condition of a link, stated as a triple about `transfer` with literal
+configurations and session, into conditions about the attributes of the route: run the transfer
+symbolically, generate the conditions of its branches with `vcgen`, and simplify them. -/
+macro "link_vc_prepare" : tactic => `(tactic| (
   simp only [LeanBatfish.Smt.transfer, transfer_simp, policy_unfold, ↓reduceIte, LeanBatfish.Smt.reduceClosed]
   resolve_regexes
   simp only [transfer_simp, policy_unfold, ↓reduceIte, LeanBatfish.Smt.reduceClosed]
@@ -175,7 +175,12 @@ macro "link_vc" : tactic => `(tactic| (
     false_and, and_imp, forall_eq', forall_eq, imp_false, not_true_eq_false,
     not_false_eq_true] at *
   all_goals try subst_vars
-  all_goals simp_bool_hyps
+  all_goals simp_bool_hyps))
+
+/-- Prove a verification condition of a link: `link_vc_prepare`, then the solver on each
+condition, trusted (`Crush.crushSorry`). -/
+macro "link_vc" : tactic => `(tactic| (
+  link_vc_prepare
   all_goals add_path_facts
   all_goals crush))
 
