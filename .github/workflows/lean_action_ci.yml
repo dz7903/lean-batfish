@@ -11,4 +11,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+      # Lake needs lean-crush (a path dependency). Fetch only that submodule:
+      # external/batfish is large and not needed to build.
+      - name: Fetch lean-crush
+        run: git submodule update --init external/lean-crush
       - uses: leanprover/lean-action@v1
