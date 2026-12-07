@@ -152,6 +152,17 @@ partial def concatComponents (e : Expr) : List Expr :=
   let i ← if (← inferType i).isConstOf ``Int then pure i else mkAppM ``Int.ofNat #[i]
   return some (mkApp3 (mkConst ``reUnfoldComp) s comps i)
 
+/-- cvc5's `str.to_code`: the code of a one-character string, else -1. cvc5's alphabet is the
+codes below 196608 (SMT-LIB's, up to 0x2FFFF), and its certificates state that bound; a Lean
+character beyond it is read as the last code of that alphabet, 196607. The queries never
+mention `str.to_code`, so this reading only has to make the certificate's steps true. -/
+def smtToCode (s : String) : Int :=
+  match s.toList with
+  | [c] => min (c.toNat : Int) 196607
+  | _ => -1
+
+register_crush_replay term << ("str.to_code" (term s : String)) => smtToCode s >>
+
 @[crush_replay "re.++"] def decodeConcat : ReplayTermHandler := decodeNary ``reConcat
 @[crush_replay "re.union"] def decodeUnion : ReplayTermHandler := decodeNary ``reUnion
 @[crush_replay "re.inter"] def decodeInter : ReplayTermHandler := decodeNary ``reInter

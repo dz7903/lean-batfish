@@ -100,22 +100,43 @@ theorem string_length_pos (t : String) :
   · right; have : 0 < t.length := Nat.pos_of_ne_zero h
     simp only [Int.ofNat_eq_natCast, gt_iff_lt]; omega
 
+open Lean Elab Tactic Meta in
+/-- Fails unless the goal is an equation of languages. -/
+elab "guard_lang_eq" : tactic => withMainContext do
+  let t ← instantiateMVars (← getMainTarget)
+  let some (ty, _, _) := t.consumeMData.eq? | throwError "not an equation"
+  unless ← isDefEq ty (mkConst ``RegLan) do throwError "not an equation of languages"
+
+open Lean Elab Tactic Meta in
+/-- Runs `tac` and states its proof with the goal as it was. `simp`'s definitional steps (such
+as merging string literals) leave the type of its proof differing from the goal by unfolding;
+replay compares the two without unfolding concatenation (see `ReplayStrings`). -/
+elab "hinted " tac:tactic : tactic => withMainContext do
+  let goal ← getMainGoal
+  let ty ← goal.getType
+  let m ← mkFreshExprSyntheticOpaqueMVar ty
+  let rest ← Tactic.run m.mvarId! (evalTactic tac)
+  unless rest.isEmpty do throwError "hinted: goals remain"
+  goal.assign (← mkExpectedTypeHint (← instantiateMVars m) ty)
+  replaceMainGoal []
+
 /-- Normalizes unions and concatenations of languages: associativity, units, literal strings
 merged, and, last, commutativity of unions. -/
-macro "lang_aci" : tactic => `(tactic|
+macro "lang_aci" : tactic => `(tactic| hinted (
+  guard_lang_eq <;>
   first
   | rfl
   | (simp only [reUnion_assoc, reUnion_self, reConcat_assoc, reConcat_empty_left,
       reConcat_empty_right, reStr_append_left, reStr_append, String.reduceAppend]; done)
   | (simp only [reUnion_assoc, reUnion_self, reConcat_assoc, reConcat_empty_left,
       reConcat_empty_right, reStr_append_left, reStr_append, String.reduceAppend, reUnion_comm,
-      reUnion_left_comm]; done))
+      reUnion_left_comm]; done)))
 
 register_replay_rule CPC high << ("aci_norm" ..) => by lang_aci >>
 register_replay_rule CPC high << ("trust" ..) => by
   first
-  | exact reRange_self (by decide)
-  | exact (reRange_self (by decide)).symm
+  | exact reRange_self (by decide +kernel)
+  | exact (reRange_self (by decide +kernel)).symm
   | lang_aci >>
 register_replay_rule CPC high << ("string_length_pos" ..) => by
   first
