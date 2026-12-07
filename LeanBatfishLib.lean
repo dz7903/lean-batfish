@@ -33,6 +33,7 @@ import LeanBatfishLib.Smt.Literal
 import LeanBatfishLib.Smt.Transfer
 import LeanBatfishLib.Smt.Replay
 import LeanBatfishLib.Smt.ReplayStrings
+import LeanBatfishLib.Smt.FindBridge
 import LeanBatfishLib.Smt.Keeps
 import LeanBatfishLib.Smt.Bridge
 import LeanBatfishLib.Smt.Links
