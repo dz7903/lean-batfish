@@ -12,10 +12,17 @@ name = "LeanBatfish"
 precompileModules = true
 
 # Proofs about the semantics and general theory to prove things with: results about
-# routing dynamics, CB-graphs, routing algebras, checks by computation, policy analyses.
+# routing dynamics, CB-graphs, routing algebras, checks by computation, policy analyses, and
+# verification conditions discharged by an SMT solver (`Smt/`).
 [[lean_lib]]
 name = "LeanBatfishLib"
 precompileModules = true
+
+# The SMT front end (`crush`), for `LeanBatfishLib.Smt`. A submodule at upstream `main`;
+# proofs that use it need Z3 (or cvc5) on `PATH`.
+[[require]]
+name = "crush"
+path = "external/lean-crush"
 
 # The simulator: an executable of the semantics.
 [[lean_lib]]

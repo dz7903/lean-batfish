@@ -1,0 +1,74 @@
+import Lean
+import LeanBatfish
+import LeanBatfishLib.Smt.Attr
+
+/-!
+# Evaluating closed terms in `simp`
+
+`policy_unfold` runs a policy on a route that is a variable, in a context whose configuration
+is a literal. Lookups in the configuration (`NameMap.find? cfg.routingPolicies "TO-CORE"`) are
+then closed terms. The simproc `reduceClosed` evaluates such a term with the compiled code
+and replaces it by its value, written out with `ToExpr`; the kernel checks the step by
+evaluating the term itself (the step is definitional), so nothing is trusted beyond the
+kernel. It applies to applications of the functions in `closedHeads` whose arguments have no
+free variables.
+-/
+
+namespace LeanBatfish.Smt
+
+open Lean Meta Simp
+
+/-- The functions whose closed applications `reduceClosed` evaluates, whatever their type. -/
+def closedHeads : List Name :=
+  [``LeanBatfish.NameMap.find?, ``LeanBatfish.Policy.useOutputAttributesFor]
+
+/-- The types of the closed terms `reduceClosed` evaluates when their head is a projection or
+one of `smallHeads`: small values, such as the fields of a session. -/
+def smallTypes : List Name :=
+  [``Nat, ``Bool, ``String, ``Int, ``LeanBatfish.Ip, ``LeanBatfish.AllowRemoteAsOut,
+   ``Option, ``LeanBatfish.Prefix, ``LeanBatfish.Policy.Session]
+
+/-- Functions of small values that are total and structurally recursive, so that the kernel
+can check their evaluation. -/
+def smallHeads : List Name :=
+  [``LeanBatfish.Bgp.adminCost, ``LeanBatfish.Bgp.clusterIds, ``LeanBatfish.Policy.toU32,
+   ``LeanBatfish.Policy.OutputKind.hasBgpAttributes, ``LeanBatfish.Bgp.Session.forPolicy,
+   ``toString, ``LeanBatfish.RouteFilterList.permits, ``Array.contains, ``bne, ``BEq.beq,
+   ``LeanBatfish.Community.isStandard, ``LeanBatfish.Community.isTransitive]
+
+/-- Whether `e` is already a value: a literal or a constructor applied to values. -/
+partial def isValue (e : Expr) : MetaM Bool := do
+  if e.isRawNatLit || e.isStringLit then return true
+  if let some _ := e.nat? then return true
+  let f := e.getAppFn
+  let some c := f.constName? | return false
+  let some (.ctorInfo _) := (← getEnv).find? c | return false
+  e.getAppArgs.allM fun a => do
+    if (← inferType a).isSort || (← isProp (← inferType a)) then return true
+    isValue a
+
+unsafe def evalToLiteral (e : Expr) : MetaM (Option Expr) := do
+  let some _ ← (try some <$> synthInstance (← mkAppM ``ToExpr #[← inferType e]) catch _ => pure none)
+    | return none
+  let toExprFn ← mkAppM ``ToExpr.toExpr #[e]
+  try
+    some <$> evalExpr Expr (mkConst ``Expr) toExprFn
+  catch _ => return none
+
+@[implemented_by evalToLiteral]
+opaque evalToLiteral' (e : Expr) : MetaM (Option Expr)
+
+/-- Replace a closed application of a function of `closedHeads` by its value. -/
+simproc_decl reduceClosed (_) := fun e => do
+  let some h := e.getAppFn.constName? | return .continue
+  if e.hasFVar || e.hasMVar || e.hasLooseBVars then return .continue
+  unless closedHeads.contains h do
+    let ty ← whnfR (← inferType e)
+    let some tn := ty.getAppFn.constName? | return .continue
+    unless smallTypes.contains tn do return .continue
+    unless smallHeads.contains h || (← isProjectionFn h) do return .continue
+    if ← isValue e then return .continue
+  let some v ← evalToLiteral' e | return .continue
+  return .done { expr := v }
+
+end LeanBatfish.Smt

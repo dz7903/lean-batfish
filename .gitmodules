@@ -2,3 +2,7 @@
 	path = external/batfish
 	url = https://github.com/dz7903/batfish.git
 	branch = lean-batfish
+[submodule "external/lean-crush"]
+	path = external/lean-crush
+	url = https://github.com/AD1024/lean-crush.git
+	branch = main

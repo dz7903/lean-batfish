@@ -29,3 +29,5 @@ import LeanBatfishLib.Lemmas.Policy.Accept
 import LeanBatfishLib.Lemmas.Routing.Transfer
 import LeanBatfishLib.Lemmas.Routing.Selection
 import LeanBatfishLib.Lemmas.Model.Confinement
+import LeanBatfishLib.Smt.Literal
+import LeanBatfishLib.Smt.Transfer
