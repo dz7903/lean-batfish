@@ -31,3 +31,5 @@ import LeanBatfishLib.Lemmas.Routing.Selection
 import LeanBatfishLib.Lemmas.Model.Confinement
 import LeanBatfishLib.Smt.Literal
 import LeanBatfishLib.Smt.Transfer
+import LeanBatfishLib.Smt.Replay
+import LeanBatfishLib.Smt.Keeps
