@@ -1,5 +1,6 @@
 import LeanBatfishLib.Smt.Staged.Classes
 import LeanBatfishLib.Smt.Staged.Tactic
+import LeanBatfishLib.Smt.RegularTactic
 
 /-!
 # The command `link_classes`
@@ -52,6 +53,14 @@ register_option smt.classes.check : Bool := {
   descr := "`link_classes` checks that every link is of a class by `native_decide`; when off, \
     the theorem takes the check as a hypothesis (`table.covered name.classes = true`), to be \
     decided together with the proof's other checks, so that the network is evaluated once"
+}
+
+register_option smt.classes.checked : Bool := {
+  defValue := false
+  descr := "`link_classes` proves each class without trusting the solver for strings: the facts \
+    about regexes are decided by `regular` (inclusions of regular languages, checked by the \
+    kernel or, with `smt.regular.native`, by `native_decide`), and what is left goes to \
+    `decide`, `simp` or `crush` as it is configured (`crush.trust`)"
 }
 
 initialize registerTraceClass `smt.classes
@@ -216,11 +225,25 @@ syntax "class_vc_prepare " ident ident ident " [" (ident num),* "]" " [" (ident 
 syntax "class_vc " ident ident ident " [" (ident num),* "]" " [" (ident num),* "]"
   " [" Lean.Parser.Tactic.simpLemma,* "]" " from " term : tactic
 
+syntax "class_vc_checked " ident ident ident " [" (ident num),* "]" " [" (ident num),* "]"
+  " [" Lean.Parser.Tactic.simpLemma,* "]" " from " term : tactic
+
 macro_rules
   | `(tactic| class_vc $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$ls,*] from $ip) =>
     `(tactic| (
     class_vc_prepare $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$ls,*] from $ip
     all_goals crush))
+
+/-- `class_vc` without trusting the solver for strings: `regular` decides the facts about
+regexes, and what is left, which mentions no string, is closed by `decide`, `simp` or
+`crush`. -/
+macro_rules
+  | `(tactic| class_vc_checked $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$ls,*] from $ip) =>
+    `(tactic| (
+    class_vc_prepare $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$ls,*] from $ip
+    all_goals regular
+    all_goals clear_strings
+    all_goals first | decide | (simp; done) | crush))
 
 /-- `class_vc` without the solver: the goals it would send to it. -/
 macro_rules
@@ -321,6 +344,7 @@ def elabLinkClasses : CommandElab := fun stx => do
   let declName := (← getCurrNamespace) ++ name.getId
   let sub (s : String) (i : Nat) : Name := declName ++ Name.mkSimple s!"{s}{i}"
   let abstractIds := smt.classes.ids.get (← getOptions)
+  let checked := smt.classes.checked.get (← getOptions)
   -- The classes, and for each the definitions of its label, residual and side condition.
   let classes ← liftTermElabM do
     let t0 ← IO.monoMsNow
@@ -419,8 +443,12 @@ def elabLinkClasses : CommandElab := fun stx => do
       #[← `(Lean.Parser.Tactic.simpLemma| $tbl:ident),
         ← `(Lean.Parser.Tactic.simpLemma| $labelId:ident)] ++ userLemmas
     let ty ← `(LeanBatfish.Staged.LinkClass.Ok $tbl $classId)
-    let tac ← `(tactic|
-      class_vc $classId $sideId $tId [$[$as $aj],*] [$[$is $ij],*] [$lemmas,*] from $ipTerm)
+    let tac ← if checked then `(tactic|
+        class_vc_checked $classId $sideId $tId [$[$as $aj],*] [$[$is $ij],*] [$lemmas,*]
+          from $ipTerm)
+      else `(tactic|
+        class_vc $classId $sideId $tId [$[$as $aj],*] [$[$is $ij],*] [$lemmas,*] from $ipTerm)
+    liftCoreM do trace[smt.classes] "class {i} is proved by: {tac}"
     jobs := jobs.push (sub "ok" i, ty, tac)
     classIds := classIds.push classId
     okIds := okIds.push okId
@@ -451,7 +479,8 @@ def elabLinkClasses : CommandElab := fun stx => do
           todo := todo.tail!
           if seen.contains n || env0.contains n then continue
           seen := seen.insert n
-          match env.find? n with
+          let info? ← try some <$> getConstInfo n catch _ => pure none
+          match info? with
           | some (.thmInfo t) =>
             aux := aux.push (.thmDecl { name := n, levelParams := t.levelParams, type := t.type
                                         value := t.value })
@@ -460,6 +489,11 @@ def elabLinkClasses : CommandElab := fun stx => do
             aux := aux.push (.defnDecl { name := n, levelParams := d.levelParams, type := d.type
                                          value := d.value, hints := d.hints, safety := d.safety })
             todo := d.value.getUsedConstants.toList ++ d.type.getUsedConstants.toList ++ todo
+          | some (.axiomInfo a) =>
+            -- The axiom `native_decide` made for a check it ran.
+            aux := aux.push (.axiomDecl { name := n, levelParams := a.levelParams, type := a.type
+                                          isUnsafe := a.isUnsafe })
+            todo := a.type.getUsedConstants.toList ++ todo
           | _ => throwError "{job.1}: the proof uses {n}, which cannot be carried over"
         pure (some (ty, pf, aux.reverse))
       catch e =>
