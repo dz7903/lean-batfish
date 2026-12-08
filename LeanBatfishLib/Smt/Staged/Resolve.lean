@@ -171,17 +171,13 @@ def rSetExpr (c : Configuration) : Nat → CommunitySetExpr → Option CSet
     | .setReference name => (c.communitySets.find? name).map .lit
     | _ => none
 
-def regexOk (re : String) : Bool :=
-  match Regex.parse re with
-  | .ok _ => true
-  | .error _ => false
-
 /-- The lines of an AS-path access list, when their regexes parse. -/
 def rAcl : List AsPathAccessListLine → Option PTest
   | [] => some .ff
   | line :: rest =>
-    if regexOk line.regex then (rAcl rest).map (.acl line.regex (line.action == .permit))
-    else none
+    match Regex.parse line.regex with
+    | .ok r => (rAcl rest).map (.acl r (line.action == .permit))
+    | .error _ => none
 
 /-! ## Statements and boolean expressions -/
 

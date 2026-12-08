@@ -127,51 +127,6 @@ elab "link_residual " h:ident : tactic => withMainContext do
   let (_, g) ← g.generalize #[{ expr := q, xName? := some `Q, hName? := some h.getId }]
   replaceMainGoal [g]
 
-/-- `regexFound lit s` when `lit` parses to `r`. -/
-theorem regexFound_of_parsesTo {lit : String} {r : Regex} (h : LeanBatfish.Smt.parsesTo lit r = true)
-    (s : String) : regexFound lit s = r.find s := by
-  simp [regexFound, LeanBatfish.Smt.parse_of_parsesTo h]
-
-/-- The literal regexes of `regexFound lit _` in `e`. -/
-partial def foundLiterals (e : Expr) (acc : Array String := #[]) : Array String :=
-  let acc := if e.isAppOfArity ``regexFound 2 then
-      match e.appFn!.appArg! with
-      | .lit (.strVal s) => if acc.contains s then acc else acc.push s
-      | _ => acc
-    else acc
-  match e with
-  | .app f a => foundLiterals a (foundLiterals f acc)
-  | .lam _ t b _ | .forallE _ t b _ => foundLiterals b (foundLiterals t acc)
-  | .letE _ t v b _ => foundLiterals b (foundLiterals v (foundLiterals t acc))
-  | .mdata _ b | .proj _ _ b => foundLiterals b acc
-  | _ => acc
-
-/-- Rewrite each `regexFound lit s` of the goal to `Regex.find r s`, where `r` is what `lit`
-parses to, checked by `native_decide`. -/
-elab "resolve_found" : tactic => withMainContext do
-  let goal ← getMainGoal
-  let mut lits := foundLiterals (← instantiateMVars (← goal.getType))
-  for d in ← getLCtx do
-    unless d.isImplementationDetail do
-      lits := foundLiterals (← instantiateMVars d.type) lits
-  for lit in lits do
-    let r ← match Regex.parse lit with
-      | .ok r => pure r
-      | .error e => throwError "regex {lit}: {e}"
-    let rExpr := toExpr r
-    let ty ← mkEq (mkApp2 (mkConst ``LeanBatfish.Smt.parsesTo) (toExpr lit) rExpr) (mkConst ``Bool.true)
-    let hMVar ← mkFreshExprMVar ty
-    let [] ← Tactic.run hMVar.mvarId! (evalTactic (← `(tactic| native_decide)))
-      | throwError "native_decide left goals"
-    let eq := mkApp3 (mkConst ``regexFound_of_parsesTo) (toExpr lit) rExpr hMVar
-    let g ← getMainGoal
-    let name ← mkFreshUserName `hre
-    let (_, g') ← (← g.assert name (← inferType eq) eq).intro name
-    replaceMainGoal [g']
-    withMainContext do
-      evalTactic (← `(tactic| simp only [$(mkIdent name):ident] at *))
-      evalTactic (← `(tactic| clear $(mkIdent name)))
-
 /-- Split a verification condition into its branches: conjunctions into goals, implications
 into hypotheses, and a conditional at the top of the goal into its two cases. -/
 partial def splitVc (g : MVarId) : MetaM (List MVarId) := g.withContext do
@@ -211,19 +166,23 @@ macro_rules
   | `(tactic| staged_route_vc []) => `(tactic| staged_route_vc [LeanBatfish.Smt.transfer])
   | `(tactic| staged_route_vc [$ls,*]) => `(tactic| (
     link_residual hQ
+    -- The residual's structure unfolds by definition; `simp` then works on the tests.
+    dsimp only [LinkRes.vc, LinkRes.vcMain, preVc, LinkRes.vcImport, Tree.vcAcc, Tree.vc,
+      Cond.holds, Act.apply, CSet.eval, CTest.holds, PTest.holds]
     simp only [$ls,*, staged_vc, transfer_simp, ↓reduceIte, LeanBatfish.Smt.reduceClosed,
       LeanBatfish.Smt.reduceClosedExtra, LeanBatfish.Smt.AsPath.render_nil,
       LeanBatfish.Smt.map_literal, List.map_cons, List.map_nil, LeanBatfish.Smt.prepend_literal, *]
     -- One goal per branch of the residual, its tests as hypotheses.
     all_goals split_vc
     all_goals subst hQ
+    -- Branches where nothing gets through, under a postcondition about what does.
+    all_goals try (intro z hz; cases hz; done)
     all_goals try simp only [$ls,*, transfer_simp, ↓reduceIte, LeanBatfish.Smt.reduceClosed,
       LeanBatfish.Smt.reduceClosedExtra, Option.some.injEq, reduceCtorEq, forall_eq', forall_eq,
       false_implies, implies_true, exists_eq_left', exists_false, true_and, and_true, and_false,
       false_and, not_true_eq_false, not_false_eq_true, LeanBatfish.Smt.AsPath.render_nil,
       LeanBatfish.Smt.map_literal, List.map_cons, List.map_nil, LeanBatfish.Smt.prepend_literal,
       Option.map_none, Option.getD_none, *]
-    all_goals resolve_found
     all_goals add_path_facts
     all_goals crush))
 

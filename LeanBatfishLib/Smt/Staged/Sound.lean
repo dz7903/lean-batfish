@@ -281,13 +281,11 @@ theorem setMatch_sound {c : Configuration} : ∀ (fuel : Nat) (m : CommunitySetM
       | some e => simp only [hf] at h ⊢; exact setMatch_sound fuel e t h input s
     | _ => cases h
 
-theorem regexFind_ok {re : String} (h : regexOk re = true) (s : String) :
-    regexFind re s = .ok (regexFound re s) := by
-  unfold regexFind regexFound
-  unfold regexOk at h
-  cases hp : Regex.parse re with
-  | ok r => rfl
-  | error e => simp [hp] at h
+theorem regexFind_ok {re : String} {r : Regex} (h : Regex.parse re = .ok r) (s : String) :
+    regexFind re s = .ok (r.find s) := by
+  unfold regexFind
+  rw [h]
+  rfl
 
 theorem parts_foldl (input : CommunitySet) : ∀ (parts : List CSet) (acc : Array Community),
     (parts.map (·.eval input)).foldl (fun acc s => acc ++ s.toArray) acc =
@@ -355,16 +353,15 @@ theorem acl_sound (n : String) : ∀ (lines : List AsPathAccessListLine) (t : PT
   | [], t, h, p => by cases h; rfl
   | a :: rest, t, h, p => by
     simp only [rAcl] at h
-    split at h
-    · rename_i hre
-      simp only [Option.map_eq_some_iff] at h
+    cases hre : Regex.parse a.regex with
+    | error e => simp [hre] at h
+    | ok r =>
+      simp only [hre, Option.map_eq_some_iff] at h
       obtain ⟨t', ht', rfl⟩ := h
       rw [permits_cons, regexFind_ok hre, acl_sound n rest t' ht' p]
-      show (if regexFound a.regex p.render = true then _ else _) = _
+      show (if r.find p.render = true then _ else _) = _
       simp only [PTest.holds]
       split <;> rfl
-    · cases h
-
 
 theorem communityContext_run (φ : Flags) (orig out : Route) (inter : Option Route) :
     (communityContext.run (ci.ctx orig)).run (φ.state out inter) =

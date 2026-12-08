@@ -1,4 +1,5 @@
 import LeanBatfish
+import LeanBatfishLib.Smt.Instances
 
 /-!
 # Residual programs of routing policies
@@ -63,27 +64,21 @@ def CTest.holds : CTest → CommunitySet → Bool
 
 /-! ## AS paths -/
 
-/-- `regexFind` when the regex parses (the resolver checks that it does). -/
-def regexFound (regex : String) (input : String) : Bool :=
-  match Regex.parse regex with
-  | .ok r => r.find input
-  | .error _ => false
-
-/-- A test of an AS path: the residual of an AS-path access list or of an `AsPathMatchExpr`.
-`acl` is a line of an access list: if the regex is found the line decides, otherwise the rest
-does. -/
+/-- A test of an AS path: the residual of an AS-path access list or of an `AsPathMatchExpr`,
+with its regexes parsed by the resolver. `acl` is a line of an access list: if the regex is
+found the line decides, otherwise the rest does. -/
 inductive PTest where
-  | regex (re : String)
+  | regex (r : Regex)
   | ff
   | or (a b : PTest)
-  | acl (re : String) (permit : Bool) (rest : PTest)
+  | acl (r : Regex) (permit : Bool) (rest : PTest)
   deriving DecidableEq, Inhabited, Repr, ToExpr
 
 def PTest.holds : PTest → AsPath → Bool
-  | .regex re, p => regexFound re p.render
+  | .regex r, p => r.find p.render
   | .ff, _ => false
   | .or a b, p => a.holds p || b.holds p
-  | .acl re permit rest, p => if regexFound re p.render then permit else rest.holds p
+  | .acl r permit rest, p => if r.find p.render then permit else rest.holds p
 
 /-! ## Tests and actions -/
 
