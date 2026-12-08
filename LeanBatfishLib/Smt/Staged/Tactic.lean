@@ -217,7 +217,8 @@ macro_rules
       false_and, not_true_eq_false, not_false_eq_true, LeanBatfish.Smt.AsPath.render_nil,
       LeanBatfish.Smt.map_literal, List.map_cons, List.map_nil, LeanBatfish.Smt.prepend_literal,
       Option.map_none, Option.getD_none, *]
-    all_goals add_path_facts))
+    all_goals add_path_facts
+    all_goals path_lengths))
 
 /-- Prove a triple about `transfer` on literal configurations and session: the link's residual
 (`link_residual`), then its verification condition (`staged_unfold`). Fails where the resolver

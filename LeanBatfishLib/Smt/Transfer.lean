@@ -114,6 +114,18 @@ elab "add_path_facts" : tactic => withMainContext do
     evalTactic (← `(tactic| simp only [LeanBatfish.AsPath.EndsDelim,
       LeanBatfish.AsPath.StartsDelim, LeanBatfish.Smt.reduceClosed] at this))
 
+/-- Replace the lengths of the AS paths that are variables, in the goal and the hypotheses, by
+numbers of their own: the solver compares them and need not know what a length is. -/
+elab "path_lengths" : tactic => withMainContext do
+  let mut es := #[← instantiateMVars (← getMainTarget)]
+  for d in ← getLCtx do
+    unless d.isImplementationDetail do es := es.push (← instantiateMVars d.type)
+  let lens := es.foldl (fun acc e => appsOf ``LeanBatfish.AsPath.length 1 e acc) #[]
+  for l in lens do
+    if l.appArg!.isFVar then
+      let t ← Term.exprToSyntax l
+      evalTactic (← `(tactic| generalize $t = n at *))
+
 /-- The hypothesis `atom = true` or `atom = false`, if there is one. -/
 def findFact (atom : Expr) : MetaM (Option LocalDecl) := do
   for d in ← getLCtx do
@@ -182,6 +194,7 @@ condition, trusted (`Crush.crushSorry`). -/
 macro "link_vc" : tactic => `(tactic| (
   link_vc_prepare
   all_goals add_path_facts
+  all_goals path_lengths
   all_goals crush))
 
 end LeanBatfish.Smt

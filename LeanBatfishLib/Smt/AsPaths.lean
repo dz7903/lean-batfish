@@ -121,6 +121,11 @@ theorem render_prepend (a : Nat) (p : AsPath) :
     simp only [this, ↓reduceIte]
     simp [render, AsSet.toString_single, String.intercalate_cons_cons]
 
+/-- Prepending an AS makes the path one longer. -/
+theorem length_prepend (a : Nat) (p : AsPath) :
+    AsPath.length (#[AsSet.single a] ++ p) = AsPath.length p + 1 := by
+  simp [AsPath.length, AsSet.single, Array.filter_append, Nat.add_comm]
+
 theorem containsAs_prepend (a b : Nat) (p : AsPath) :
     Bgp.AsPath.containsAs (#[AsSet.single a] ++ p) b = (decide (a = b) || Bgp.AsPath.containsAs p b) := by
   simp [Bgp.AsPath.containsAs, Bgp.AsSet.contains, AsSet.single, eq_comm]

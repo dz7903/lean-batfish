@@ -38,7 +38,8 @@ theorem foldl_mk {α β : Type} (f : β → α → β) (init : β) (l : List α)
 attribute [transfer_simp] foldl_mk List.foldl_toArray' Option.pure_def Option.bind_eq_bind ite_unit_bind Option.bind_some Option.bind_none anyM_is toArray_contains
   CommunitySet.contains_ofArray CommunitySet.contains_union CommunitySet.contains_filter
   CommunitySet.contains_empty CommunitySet.contains_mk_empty Array.contains_append
-  AsPath.render_prepend AsPath.containsAs_prepend
+  AsPath.render_prepend AsPath.containsAs_prepend AsPath.length_prepend
+  BgpAttrs.defaultLocalPreference
   CommunitySetExpr.eval.eq_2 CommunitySetExpr.eval.eq_3 CommunitySetExpr.eval.eq_4
   CommunitySetMatchExpr.eval.eq_2 CommunitySetMatchExpr.eval.eq_8 CommunityMatchExpr.eval.eq_2
   Array.mapM_eq_mapM_toList List.mapM_cons List.mapM_nil List.foldl_cons

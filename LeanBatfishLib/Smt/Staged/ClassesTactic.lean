@@ -203,7 +203,7 @@ macro_rules
     let gens ← as.mapM fun a => `(tactic| generalize toString $a = s at *)
     `(tactic| (
       $[$haves:tactic]*
-      try simp only [$(l1 ++ l2),*] at *
+      try simp only [$(l1 ++ l2),*, LeanBatfish.Smt.reduceClosed] at *
       $[$gens:tactic]*))
 
 /-- Prove the verification condition of a class, `LinkClass.Ok table cls`. `T` and `side` are
@@ -263,32 +263,35 @@ structure ClassAcc where
   nats : Array (Array Nat)
   ips : Array (Array Ip)
   count : Nat := 1
+  /-- The sender and the receiver of the class's first link. -/
+  first : Nat × Nat := (0, 0)
   deriving Inhabited
 
 syntax (name := linkClassesCmd) "link_classes " ident " : " ident
   (" unfolding " "[" Lean.Parser.Tactic.simpLemma,* "]")? : command
 
-unsafe def evalLinks (tbl : Ident) : TermElabM (Array (Expr × Bool × LinkRes)) := do
-  let tyStx ← `(Array (Lean.Expr × Bool × LeanBatfish.Staged.LinkRes))
+unsafe def evalLinks (tbl : Ident) : TermElabM (Array (Expr × Bool × LinkRes × Nat × Nat)) := do
+  let tyStx ← `(Array (Lean.Expr × Bool × LeanBatfish.Staged.LinkRes × Nat × Nat))
   let ty ← elabType tyStx
   let stx ← `(($tbl).links.toArray.map fun l =>
     (Lean.toExpr l.label, l.main,
       LeanBatfish.Staged.resolveLink ($tbl).net (($tbl).cfg l.sender) (($tbl).cfg l.receiver)
-        l.session))
+        l.session, l.sender, l.receiver))
   let e ← elabTermEnsuringType stx ty
   synthesizeSyntheticMVarsNoPostponing
   let e ← instantiateMVars e
-  evalExpr (Array (Expr × Bool × LinkRes)) ty e
+  evalExpr (Array (Expr × Bool × LinkRes × Nat × Nat)) ty e
 
 @[implemented_by evalLinks]
-opaque evalLinks' (tbl : Ident) : TermElabM (Array (Expr × Bool × LinkRes))
+opaque evalLinks' (tbl : Ident) : TermElabM (Array (Expr × Bool × LinkRes × Nat × Nat))
 
 /-- The classes of the links: by label, kind and skeleton, in order of first appearance. The
 classes of a label are searched from the last one a link of that label fell in. -/
-def gatherClasses (abstractIds : Bool) (links : Array (Expr × Bool × LinkRes)) : Array ClassAcc :=
+def gatherClasses (abstractIds : Bool) (links : Array (Expr × Bool × LinkRes × Nat × Nat)) :
+    Array ClassAcc :=
   let (_, classes) := links.foldl
     (init := (({} : Std.HashMap (Expr × Bool) (Array Nat)), (#[] : Array ClassAcc)))
-    fun (index, classes) (label, main, L) =>
+    fun (index, classes) (label, main, L, sender, receiver) =>
       let ρ := if abstractIds then L.ids else {}
       let skel := L.skeleton ρ
       let cands := index.getD (label, main) #[]
@@ -299,7 +302,7 @@ def gatherClasses (abstractIds : Bool) (links : Array (Expr × Bool × LinkRes))
       | none =>
         (index.insert (label, main) (cands.push classes.size),
           classes.push { label, main, rep := L, ids := ρ, skel, members := #[ρ], nats := #[],
-                         ips := #[] })
+                         ips := #[], first := (sender, receiver) })
   -- The values each identifier takes in its class, each once.
   classes.map fun c => { c with
     members := #[]
@@ -338,7 +341,8 @@ def elabLinkClasses : CommandElab := fun stx => do
       let natIdx := (List.range c.nats.size).toArray.filter fun j => c.nats[j]!.size > 1
       let ipIdx := (List.range c.ips.size).toArray.filter fun j => c.ips[j]!.size > 1
       trace[smt.classes] "class {i}: label {c.label}, {if c.main then "main-RIB, " else ""}\
-        {c.count} links, {natIdx.size} numbers and {ipIdx.size} addresses vary"
+        {c.count} links (the first from router {c.first.1} to router {c.first.2}), \
+        {natIdx.size} numbers and {ipIdx.size} addresses vary"
       let natDecls := natIdx.map fun j =>
         (Name.mkSimple s!"a{j}", fun (_ : Array Expr) => (pure (Lean.mkConst ``Nat) : TermElabM Expr))
       let ipDecls := ipIdx.map fun j =>
@@ -459,7 +463,7 @@ def elabLinkClasses : CommandElab := fun stx => do
           | _ => throwError "{job.1}: the proof uses {n}, which cannot be carried over"
         pure (some (ty, pf, aux.reverse))
       catch e =>
-        logException e
+        logError m!"{job.1} (see `trace.smt.classes` for its links): {e.toMessageData}"
         pure none
     return (r, ← Core.getMessageLog)
   -- Each job gets name generators of its own, so that auxiliary declarations do not clash.
