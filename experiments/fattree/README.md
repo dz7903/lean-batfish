@@ -113,18 +113,18 @@ list the legacy AS numbers and the repetitions of the drained routers.
 
 | Policy | Pods | Link conditions | Classes | The proof builds in |
 | --- | ---: | ---: | ---: | ---: |
-| `plain` | 4 | 98 | 16 | 4 s |
-| | 12 | 2,598 | 16 | 5 s |
-| | 20 | 12,010 | 16 | 9 s |
+| `plain` | 4 | 98 | 16 | 5 s |
+| | 12 | 2,598 | 16 | 7 s |
+| | 20 | 12,010 | 16 | 11 s |
 | `guarded` | 4 | 98 | 25 | 8 s |
 | | 12 | 2,598 | 41 | 14 s |
-| | 20 | 12,010 | 57 | 19 s |
-| `open` | 4 | 98 | 25 | 10 s |
+| | 20 | 12,010 | 57 | 24 s |
+| `open` | 4 | 98 | 25 | 12 s |
 | | 12 | 2,598 | 41 | 18 s |
-| | 20 | 12,010 | 57 | 22 s |
-| `irregular` | 4 | 95 | 46 | 10 s |
-| | 12 | 2,547 | 148 | 54 s |
-| | 20 | 11,767 | 228 | 149 s |
+| | 20 | 12,010 | 57 | 28 s |
+| `irregular` | 4 | 95 | 46 | 11 s |
+| | 12 | 2,547 | 148 | 41 s |
+| | 20 | 11,767 | 228 | 73 s |
 
 (Clean builds of the two generated modules of a network, R and RF together, on a 10-core Apple
 M-series machine that other jobs were loading.)
