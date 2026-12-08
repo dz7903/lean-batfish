@@ -1,5 +1,5 @@
 import experiments.fattree.reference.Reach.Proof
-import experiments.fattree.spec.k20.Model
+import experiments.fattree.spec.guarded.k20.Model
 
 /-!
 # Reference proofs of R and RF (20 pods)
@@ -8,7 +8,7 @@ Not given to agents. The checks and the certificates of the CB-graph of `Reach/D
 decided by one `native_decide`, give R and RF (any 9 failed links) through `Reach/Proof.lean`.
 -/
 
-namespace FatTree.K20.Reference
+namespace FatTree.Guarded.K20.Reference
 
 open LeanBatfish LeanBatfish.Model FatTree.Reference
 
@@ -31,4 +31,4 @@ theorem reach_despite_failures (F : List (Fin network.size × Fin network.size))
       (ReachDespiteFailures.Requirement network) :=
   reach_despite_failures_of_checks checks 9 (of_allChecks all_checks).2.2 F hF hk
 
-end FatTree.K20.Reference
+end FatTree.Guarded.K20.Reference

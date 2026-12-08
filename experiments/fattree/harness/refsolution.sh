@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Write the computed reference proofs of R and RF for the fat tree with k pods (reference/) as a
-# solution folder, harness/build/ref-K<k>/, with the module names of a trial's folder. Used by
+# Write the computed reference proofs of R and RF for the fat tree with k pods under the policy
+# `guarded` (reference/) as a solution folder, harness/build/ref-K<k>/, with the module names of
+# a trial's folder. Used by
 # selfcheck.sh to confirm that grading accepts a correct solution; never given to agents.
 # Usage: harness/refsolution.sh 4|12|20|40
 set -euo pipefail
@@ -19,7 +20,8 @@ done
 cp "$here/../../../LeanBatfishLib/Methods/BlockSets.lean" "$out/BlockSets.lean"
 perl -0 -i -pe 's/^import LeanBatfishLib\n/import LeanBatfishLib\nimport experiments.fattree.runs.trial.BlockSets\n/m' "$out/Defs.lean"
 grep -q '^import experiments.fattree.runs.trial.BlockSets$' "$out/Defs.lean"
-# The challenges' theorems are in `FatTree.K<k>`, the reference's in `FatTree.K<k>.Reference`.
-perl -pe "$rename; s/^namespace FatTree\.K$k\.Reference\$/namespace FatTree.K$k/; s/^end FatTree\.K$k\.Reference\$/end FatTree.K$k/" \
+# The challenges' theorems are in `FatTree.Guarded.K<k>`, the reference's in
+# `FatTree.Guarded.K<k>.Reference`.
+perl -pe "$rename; s/^namespace FatTree\.Guarded\.K$k\.Reference\$/namespace FatTree.Guarded.K$k/; s/^end FatTree\.Guarded\.K$k\.Reference\$/end FatTree.Guarded.K$k/" \
   "$ref/K$k/Reach.lean" > "$out/Solution.lean"
 echo "$out"

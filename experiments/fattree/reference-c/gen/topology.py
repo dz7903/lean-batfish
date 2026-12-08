@@ -2,7 +2,7 @@
 
     topology(k) -> dict(hosts=[...], senders=[[...], ...])
 
-Router `i` of `FatTree.K<k>.network` has hostname `hosts[i]` and BGP sessions, in the order of
+Router `i` of `FatTree.Guarded.K<k>.network` (the routers and their order are the same under every policy) has hostname `hosts[i]` and BGP sessions, in the order of
 `bgpLinks`, with the routers `senders[i]`. Read by evaluating the model in Lean
 (`lake env lean`), and cached in `cache/k<k>.json` next to this script.
 """
@@ -15,10 +15,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]  # the repository
 
-DUMP = """import experiments.fattree.spec.k{k}.Model
+DUMP = """import experiments.fattree.spec.guarded.k{k}.Model
 open LeanBatfish.Model in
 #eval do
-  let n := FatTree.K{k}.network
+  let n := FatTree.Guarded.K{k}.network
   let hosts := n.routers.toList.map fun (r : Router) => "\\"" ++ r.config.hostname ++ "\\""
   let senders := n.routers.toList.map fun (r : Router) =>
     "[" ++ ",".intercalate (r.bgpLinks.toList.map fun (l : BgpLink) => toString l.sender) ++ "]"

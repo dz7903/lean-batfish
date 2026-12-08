@@ -6,7 +6,8 @@ import experiments.fattree.spec.Spec
 **Purpose.** In a data center every router must be able to reach every server subnet. This
 property asks it of one subnet, the destination: `edge0_0`'s server subnet 10.0.0.0/24.
 
-**Setting.** The fat tree as configured, with no input from outside (`Quiet`).
+**Setting.** The fat tree as configured. What the routers receive from outside is the
+challenge's: nothing (`Quiet`), or under the policy `open` anything (`Open`).
 
 **Requirement (eventually, forever).** Every router selects a BGP route for the destination.
 -/

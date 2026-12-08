@@ -16,7 +16,7 @@ A solution:
   `register_replay_rule` and the like; `crush_unfold` is allowed), or set
   `crush.additionalArgs`.
 
-`./check.sh <trial> <k> <Name>` searches the folder's Lean files for these constructs, builds the
+`./check.sh <trial> <policy> <k> <Name>` searches the folder's Lean files for these constructs, builds the
 solution, and runs `comparator`, which checks that the solution states the same theorem as the
 challenge, proves it, and uses only the axioms `propext`, `Quot.sound` and `Classical.choice`,
 plus the auxiliary axioms that `native_decide` creates (`<decl>._native.native_decide.ax_<i>_<j> :

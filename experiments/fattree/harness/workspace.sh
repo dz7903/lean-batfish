@@ -50,7 +50,7 @@ fi
 git -C "$root" rev-parse HEAD > "$out/.commit"
 # The 40-pod model's inputs are tracked compressed (430 MB otherwise); unpack them, checked
 # against the tracked checksums.
-k40=$out/experiments/fattree/spec/k40/export
+k40=$out/experiments/fattree/spec/guarded/k40/export
 tar -xJf "$k40/inputs.tar.xz" -C "$k40"
 rm "$k40/inputs.tar.xz"
 sum=$(command -v sha256sum || echo "shasum -a 256")
@@ -99,19 +99,26 @@ roots = []
 globs = ["experiments.fattree.spec.Spec", "experiments.fattree.spec.Properties.+"]
 precompileModules = true
 
-# The models, the challenges and the solutions.
+# The models and the challenges of every policy, and the solutions.
 [[lean_lib]]
 name = "experiments"
 roots = []
-globs = ["experiments.fattree.spec.k4.+", "experiments.fattree.spec.k12.+",
-  "experiments.fattree.spec.k20.+", "experiments.fattree.spec.Challenges.+",
+globs = ["experiments.fattree.spec.plain.k4.+", "experiments.fattree.spec.plain.k12.+",
+  "experiments.fattree.spec.plain.k20.+", "experiments.fattree.spec.plain.Challenges.+",
+  "experiments.fattree.spec.guarded.k4.+", "experiments.fattree.spec.guarded.k12.+",
+  "experiments.fattree.spec.guarded.k20.+", "experiments.fattree.spec.guarded.Challenges.+",
+  "experiments.fattree.spec.open.k4.+", "experiments.fattree.spec.open.k12.+",
+  "experiments.fattree.spec.open.k20.+", "experiments.fattree.spec.open.Challenges.+",
+  "experiments.fattree.spec.irregular.k4.+", "experiments.fattree.spec.irregular.k12.+",
+  "experiments.fattree.spec.irregular.k20.+", "experiments.fattree.spec.irregular.Challenges.+",
   "experiments.fattree.runs.+"]
 
-# The 40-pod model, with 4 GB thread stacks (Lean v4.36.0 overflows the default ones).
+# The 40-pod model (policy `guarded`), with 4 GB thread stacks (Lean v4.36.0 overflows the
+# default ones).
 [[lean_lib]]
 name = "FatTree40"
 roots = []
-globs = ["experiments.fattree.spec.k40.+"]
+globs = ["experiments.fattree.spec.guarded.k40.+"]
 moreLeanArgs = ["--tstack=4194304"]
 EOT
 cp "$here/files/check.sh" "$here/files/audit.sh" "$out/"
@@ -126,7 +133,7 @@ path = "external/lean-crush"
 EOT
   # comparator checks the solution's axioms against the challenge's environment, which must
   # therefore declare the trusted solver's axiom: the challenges also import it.
-  for f in "$out"/experiments/fattree/spec/Challenges/K*/*.lean; do
+  for f in "$out"/experiments/fattree/spec/*/Challenges/K*/*.lean; do
     perl -0 -i -pe 's/\A/import Crush.Frontend.Tactic\n/' "$f"
     head -1 "$f" | grep -qx 'import Crush.Frontend.Tactic'
   done

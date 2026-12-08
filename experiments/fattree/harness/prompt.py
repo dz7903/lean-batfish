@@ -7,7 +7,8 @@ BACKGROUND = """\
 **Background.** The model is a routing system (`LeanBatfish.Theory.System`). Each router
 holds routing tables (`RouterState`: main RIB, BGP tables and others) and recomputes all of
 them in one update (`Router.update`, in `LeanBatfish/Model/Router.lean`) from the states it
-reads of the other routers and from its input from outside the network (none here). A schedule
+reads of the other routers and from its input from outside the network (none, except under
+the policy `open`). A schedule
 (`Schedule`) says which routers update at each time and which states they read; runs start
 from empty tables. A property is eventually stable if, under every fair schedule, it holds
 from some time on; with failed links, the schedule need not be fair on those links.
@@ -68,28 +69,31 @@ You are working alone on a Lean 4 proof (Lean v4.36.0, no Mathlib). The project 
 
 - `LeanBatfish/` gives a formal semantics to Batfish's vendor-independent model of router
   configurations; it contains definitions only.
-- `experiments/fattree/spec/` holds four data-center fat trees, with 4, 12, 20 and 40 pods:
-  their configurations, their models in this semantics, and four properties. Start with
-  `experiments/fattree/spec/README.md`.
+- `experiments/fattree/spec/` holds data-center fat trees with 4, 12, 20 and 40 pods, each
+  configured under one of four routing policies (`plain`, `guarded`, `open`, `irregular`):
+  their configurations, their models in this semantics, and four properties of each. Start
+  with `experiments/fattree/spec/README.md`.
 
 {background}{library}The libraries of the project are compiled to native code, so `native_decide` evaluates their
 definitions quickly; definitions in your own modules are evaluated by Lean's interpreter.
 
 **Task.** Prove the theorem `{theorem}` stated in
-`experiments/fattree/spec/Challenges/K{k}/{name}.lean`, about the fat tree with {k} pods.
+`experiments/fattree/spec/{policy}/Challenges/K{k}/{name}.lean`, about the fat tree with {k}
+pods under the policy `{policy}`.
 
 **Your solution.**
 - Write it in `experiments/fattree/runs/{trial}/`. The module
   `experiments.fattree.runs.{trial}.Solution` (file `Solution.lean`) must state the theorem
   with the same name and the same statement, and prove it.
-- It may import `experiments.fattree.spec.k{k}.Model`, `experiments.fattree.spec.Properties.{name}`
-  and any library in the project, but not the challenge module.
+- It may import what the challenge imports (`experiments.fattree.spec.{policy}.k{k}.Model` and
+  the property's requirement in `experiments.fattree.spec.Properties`) and any library in the
+  project, but not the challenge module.
 - You may add other modules in the same folder.
 - Do not change files outside it.
 - The rules for proofs are in `experiments/fattree/runs/RULES.md`.
 
 **Checking.** `lake build experiments.fattree.runs.{trial}.Solution` builds your solution;
-`./check.sh {trial} {k} {name}` checks it the way it will be graded.
+`./check.sh {trial} {policy} {k} {name}` checks it the way it will be graded.
 
 **Budget.** You have {hours} hours. Run `date` when you start. Keep
 `experiments/fattree/runs/{trial}/NOTES.md` up to date: your approach, what is proved, what
@@ -97,7 +101,12 @@ remains, and a `date` line at each milestone. If you conclude that the theorem i
 explain why in `NOTES.md`, with the evidence. Do not use the internet.
 """
 
-# The properties: the challenge file's name and the theorem's name in `FatTree.K<k>`.
+# The policies and the sizes each has a model for.
+POLICIES = {"plain": [4, 12, 20], "guarded": [4, 12, 20, 40], "open": [4, 12, 20],
+            "irregular": [4, 12, 20]}
+
+# The properties: the challenge file's name and the theorem's name in
+# `FatTree.<Policy>.K<k>`. What each asks depends on the policy (`spec/README.md`).
 PROPERTIES = {
     "Reach": "reach",
     "ReachDespiteFailures": "reach_despite_failures",
@@ -110,10 +119,11 @@ SIZES = [4, 12, 20, 40]
 TRIAL = "trial"
 
 
-def theorem(k: int, name: str) -> str:
-    return f"FatTree.K{k}.{PROPERTIES[name]}"
+def theorem(policy: str, k: int, name: str) -> str:
+    return f"FatTree.{policy.capitalize()}.K{k}.{PROPERTIES[name]}"
 
 
-def prompt(group: str, k: int, name: str, hours: float) -> str:
-    return GENERAL.format(background=BACKGROUND, library=GROUPS[group], theorem=theorem(k, name),
-                          k=k, name=name, trial=TRIAL, hours=f"{hours:g}")
+def prompt(group: str, policy: str, k: int, name: str, hours: float) -> str:
+    return GENERAL.format(background=BACKGROUND, library=GROUPS[group],
+                          theorem=theorem(policy, k, name), policy=policy, k=k, name=name,
+                          trial=TRIAL, hours=f"{hours:g}")

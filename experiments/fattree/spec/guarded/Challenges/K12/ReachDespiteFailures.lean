@@ -1,14 +1,14 @@
-import experiments.fattree.spec.k12.Model
+import experiments.fattree.spec.guarded.k12.Model
 import experiments.fattree.spec.Properties.ReachDespiteFailures
 
 /-!
-# RF. Every edge router reaches the destination when links fail (12 pods)
+# RF. Every edge router reaches the destination when links fail (12 pods, policy `guarded`)
 
-The property to prove, for the fat tree with 12 pods. With 12 pods, any 5 links may fail. Its requirement is in
-`experiments.fattree.spec.Properties.ReachDespiteFailures`.
+The property to prove, for the fat tree with 12 pods under the policy `guarded`. With 12 pods, any 5 links may fail.
+Its requirement is in `experiments.fattree.spec.Properties.ReachDespiteFailures`.
 -/
 
-namespace FatTree.K12
+namespace FatTree.Guarded.K12
 
 open LeanBatfish LeanBatfish.Model
 
@@ -18,4 +18,4 @@ theorem reach_despite_failures (F : List (Fin network.size × Fin network.size))
       (ReachDespiteFailures.Requirement network) := by
   sorry
 
-end FatTree.K12
+end FatTree.Guarded.K12

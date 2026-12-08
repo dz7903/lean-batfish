@@ -1,0 +1,1810 @@
+{
+ "answerElements": [
+  {
+   "class": "org.batfish.datamodel.table.TableAnswerElement",
+   "metadata": {
+    "columnMetadata": [
+     {
+      "description": "The node where this session is configured",
+      "isKey": true,
+      "isValue": false,
+      "name": "Node",
+      "schema": "Node"
+     },
+     {
+      "description": "The VRF in which this session is configured",
+      "isKey": true,
+      "isValue": false,
+      "name": "VRF",
+      "schema": "String"
+     },
+     {
+      "description": "The VRF in which this session's TCP connection takes place, if different from VRF",
+      "isKey": false,
+      "isValue": false,
+      "name": "Session_VRF",
+      "schema": "String"
+     },
+     {
+      "description": "The local AS of the session",
+      "isKey": false,
+      "isValue": false,
+      "name": "Local_AS",
+      "schema": "Long"
+     },
+     {
+      "description": "Local interface of the session",
+      "isKey": false,
+      "isValue": true,
+      "name": "Local_Interface",
+      "schema": "Interface"
+     },
+     {
+      "description": "The local IP of the session",
+      "isKey": false,
+      "isValue": false,
+      "name": "Local_IP",
+      "schema": "Ip"
+     },
+     {
+      "description": "The remote AS or list of ASes of the session",
+      "isKey": false,
+      "isValue": false,
+      "name": "Remote_AS",
+      "schema": "String"
+     },
+     {
+      "description": "Remote node for this session",
+      "isKey": false,
+      "isValue": false,
+      "name": "Remote_Node",
+      "schema": "Node"
+     },
+     {
+      "description": "Remote interface for this session",
+      "isKey": false,
+      "isValue": false,
+      "name": "Remote_Interface",
+      "schema": "Interface"
+     },
+     {
+      "description": "Remote IP or prefix for this session",
+      "isKey": true,
+      "isValue": false,
+      "name": "Remote_IP",
+      "schema": "SelfDescribing"
+     },
+     {
+      "description": "Address Families participating in this session",
+      "isKey": false,
+      "isValue": true,
+      "name": "Address_Families",
+      "schema": "Set<String>"
+     },
+     {
+      "description": "The type of this session",
+      "isKey": false,
+      "isValue": false,
+      "name": "Session_Type",
+      "schema": "String"
+     },
+     {
+      "description": "Established status",
+      "isKey": false,
+      "isValue": true,
+      "name": "Established_Status",
+      "schema": "String"
+     }
+    ],
+    "textDesc": "On ${Node} session ${VRF}:${Remote_IP} has status ${Established_Status}."
+   },
+   "excludedRows": [],
+   "rows": [
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200000100,
+     "Local_IP": "100.64.0.1",
+     "Node": {
+      "id": "node-aggr0_0",
+      "name": "aggr0_0"
+     },
+     "Remote_AS": "4200100000",
+     "Remote_Node": {
+      "id": "node-core0",
+      "name": "core0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.0"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200000100,
+     "Local_IP": "100.64.0.32",
+     "Node": {
+      "id": "node-aggr0_0",
+      "name": "aggr0_0"
+     },
+     "Remote_AS": "4200000200",
+     "Remote_Node": {
+      "id": "node-edge0_0",
+      "name": "edge0_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.33"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200000100,
+     "Local_IP": "100.64.0.3",
+     "Node": {
+      "id": "node-aggr0_0",
+      "name": "aggr0_0"
+     },
+     "Remote_AS": "4200100001",
+     "Remote_Node": {
+      "id": "node-core1",
+      "name": "core1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.2"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200000100,
+     "Local_IP": "100.64.0.34",
+     "Node": {
+      "id": "node-aggr0_0",
+      "name": "aggr0_0"
+     },
+     "Remote_AS": "4200000201",
+     "Remote_Node": {
+      "id": "node-edge0_1",
+      "name": "edge0_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.35"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200000101,
+     "Local_IP": "100.64.0.5",
+     "Node": {
+      "id": "node-aggr0_1",
+      "name": "aggr0_1"
+     },
+     "Remote_AS": "4200100002",
+     "Remote_Node": {
+      "id": "node-core2",
+      "name": "core2"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.4"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200000101,
+     "Local_IP": "100.64.0.36",
+     "Node": {
+      "id": "node-aggr0_1",
+      "name": "aggr0_1"
+     },
+     "Remote_AS": "4200000200",
+     "Remote_Node": {
+      "id": "node-edge0_0",
+      "name": "edge0_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.37"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200000101,
+     "Local_IP": "100.64.0.7",
+     "Node": {
+      "id": "node-aggr0_1",
+      "name": "aggr0_1"
+     },
+     "Remote_AS": "4200100003",
+     "Remote_Node": {
+      "id": "node-core3",
+      "name": "core3"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.6"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200000101,
+     "Local_IP": "100.64.0.38",
+     "Node": {
+      "id": "node-aggr0_1",
+      "name": "aggr0_1"
+     },
+     "Remote_AS": "4200000201",
+     "Remote_Node": {
+      "id": "node-edge0_1",
+      "name": "edge0_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.39"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 64600,
+     "Local_IP": "100.64.0.9",
+     "Node": {
+      "id": "node-aggr1_0",
+      "name": "aggr1_0"
+     },
+     "Remote_AS": "4200100000",
+     "Remote_Node": {
+      "id": "node-core0",
+      "name": "core0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.8"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 64600,
+     "Local_IP": "100.64.0.40",
+     "Node": {
+      "id": "node-aggr1_0",
+      "name": "aggr1_0"
+     },
+     "Remote_AS": "64650",
+     "Remote_Node": {
+      "id": "node-edge1_0",
+      "name": "edge1_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.41"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 64600,
+     "Local_IP": "100.64.0.42",
+     "Node": {
+      "id": "node-aggr1_0",
+      "name": "aggr1_0"
+     },
+     "Remote_AS": "64651",
+     "Remote_Node": {
+      "id": "node-edge1_1",
+      "name": "edge1_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.43"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 64601,
+     "Local_IP": "100.64.0.13",
+     "Node": {
+      "id": "node-aggr1_1",
+      "name": "aggr1_1"
+     },
+     "Remote_AS": "4200100002",
+     "Remote_Node": {
+      "id": "node-core2",
+      "name": "core2"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.12"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 64601,
+     "Local_IP": "100.64.0.44",
+     "Node": {
+      "id": "node-aggr1_1",
+      "name": "aggr1_1"
+     },
+     "Remote_AS": "64650",
+     "Remote_Node": {
+      "id": "node-edge1_0",
+      "name": "edge1_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.45"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 64601,
+     "Local_IP": "100.64.0.15",
+     "Node": {
+      "id": "node-aggr1_1",
+      "name": "aggr1_1"
+     },
+     "Remote_AS": "4200100003",
+     "Remote_Node": {
+      "id": "node-core3",
+      "name": "core3"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.14"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 64601,
+     "Local_IP": "100.64.0.46",
+     "Node": {
+      "id": "node-aggr1_1",
+      "name": "aggr1_1"
+     },
+     "Remote_AS": "64651",
+     "Remote_Node": {
+      "id": "node-edge1_1",
+      "name": "edge1_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.47"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200002100,
+     "Local_IP": "100.64.0.17",
+     "Node": {
+      "id": "node-aggr2_0",
+      "name": "aggr2_0"
+     },
+     "Remote_AS": "4200100000",
+     "Remote_Node": {
+      "id": "node-core0",
+      "name": "core0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.16"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200002100,
+     "Local_IP": "100.64.0.48",
+     "Node": {
+      "id": "node-aggr2_0",
+      "name": "aggr2_0"
+     },
+     "Remote_AS": "4200002200",
+     "Remote_Node": {
+      "id": "node-edge2_0",
+      "name": "edge2_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.49"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200002100,
+     "Local_IP": "100.64.0.19",
+     "Node": {
+      "id": "node-aggr2_0",
+      "name": "aggr2_0"
+     },
+     "Remote_AS": "4200100001",
+     "Remote_Node": {
+      "id": "node-core1",
+      "name": "core1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.18"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200002100,
+     "Local_IP": "100.64.0.50",
+     "Node": {
+      "id": "node-aggr2_0",
+      "name": "aggr2_0"
+     },
+     "Remote_AS": "4200002201",
+     "Remote_Node": {
+      "id": "node-edge2_1",
+      "name": "edge2_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.51"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200002101,
+     "Local_IP": "100.64.0.21",
+     "Node": {
+      "id": "node-aggr2_1",
+      "name": "aggr2_1"
+     },
+     "Remote_AS": "4200100002",
+     "Remote_Node": {
+      "id": "node-core2",
+      "name": "core2"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.20"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200002101,
+     "Local_IP": "100.64.0.52",
+     "Node": {
+      "id": "node-aggr2_1",
+      "name": "aggr2_1"
+     },
+     "Remote_AS": "4200002200",
+     "Remote_Node": {
+      "id": "node-edge2_0",
+      "name": "edge2_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.53"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200002101,
+     "Local_IP": "100.64.0.23",
+     "Node": {
+      "id": "node-aggr2_1",
+      "name": "aggr2_1"
+     },
+     "Remote_AS": "4200100003",
+     "Remote_Node": {
+      "id": "node-core3",
+      "name": "core3"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.22"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200002101,
+     "Local_IP": "100.64.0.54",
+     "Node": {
+      "id": "node-aggr2_1",
+      "name": "aggr2_1"
+     },
+     "Remote_AS": "4200002201",
+     "Remote_Node": {
+      "id": "node-edge2_1",
+      "name": "edge2_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.55"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200003100,
+     "Local_IP": "100.64.0.25",
+     "Node": {
+      "id": "node-aggr3_0",
+      "name": "aggr3_0"
+     },
+     "Remote_AS": "4200100000",
+     "Remote_Node": {
+      "id": "node-core0",
+      "name": "core0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.24"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200003100,
+     "Local_IP": "100.64.0.56",
+     "Node": {
+      "id": "node-aggr3_0",
+      "name": "aggr3_0"
+     },
+     "Remote_AS": "4200003200",
+     "Remote_Node": {
+      "id": "node-edge3_0",
+      "name": "edge3_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.57"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200003100,
+     "Local_IP": "100.64.0.27",
+     "Node": {
+      "id": "node-aggr3_0",
+      "name": "aggr3_0"
+     },
+     "Remote_AS": "4200100001",
+     "Remote_Node": {
+      "id": "node-core1",
+      "name": "core1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.26"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200003100,
+     "Local_IP": "100.64.0.58",
+     "Node": {
+      "id": "node-aggr3_0",
+      "name": "aggr3_0"
+     },
+     "Remote_AS": "4200003201",
+     "Remote_Node": {
+      "id": "node-edge3_1",
+      "name": "edge3_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.59"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200003101,
+     "Local_IP": "100.64.0.29",
+     "Node": {
+      "id": "node-aggr3_1",
+      "name": "aggr3_1"
+     },
+     "Remote_AS": "4200100002",
+     "Remote_Node": {
+      "id": "node-core2",
+      "name": "core2"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.28"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200003101,
+     "Local_IP": "100.64.0.60",
+     "Node": {
+      "id": "node-aggr3_1",
+      "name": "aggr3_1"
+     },
+     "Remote_AS": "4200003200",
+     "Remote_Node": {
+      "id": "node-edge3_0",
+      "name": "edge3_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.61"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200003101,
+     "Local_IP": "100.64.0.31",
+     "Node": {
+      "id": "node-aggr3_1",
+      "name": "aggr3_1"
+     },
+     "Remote_AS": "4200100003",
+     "Remote_Node": {
+      "id": "node-core3",
+      "name": "core3"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.30"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200003101,
+     "Local_IP": "100.64.0.62",
+     "Node": {
+      "id": "node-aggr3_1",
+      "name": "aggr3_1"
+     },
+     "Remote_AS": "4200003201",
+     "Remote_Node": {
+      "id": "node-edge3_1",
+      "name": "edge3_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.63"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100000,
+     "Local_IP": "100.64.0.0",
+     "Node": {
+      "id": "node-core0",
+      "name": "core0"
+     },
+     "Remote_AS": "4200000100",
+     "Remote_Node": {
+      "id": "node-aggr0_0",
+      "name": "aggr0_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.1"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100000,
+     "Local_IP": "100.64.0.16",
+     "Node": {
+      "id": "node-core0",
+      "name": "core0"
+     },
+     "Remote_AS": "4200002100",
+     "Remote_Node": {
+      "id": "node-aggr2_0",
+      "name": "aggr2_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.17"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100000,
+     "Local_IP": "100.64.0.8",
+     "Node": {
+      "id": "node-core0",
+      "name": "core0"
+     },
+     "Remote_AS": "64600",
+     "Remote_Node": {
+      "id": "node-aggr1_0",
+      "name": "aggr1_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.9"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100000,
+     "Local_IP": "100.64.0.24",
+     "Node": {
+      "id": "node-core0",
+      "name": "core0"
+     },
+     "Remote_AS": "4200003100",
+     "Remote_Node": {
+      "id": "node-aggr3_0",
+      "name": "aggr3_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.25"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100001,
+     "Local_IP": "100.64.0.2",
+     "Node": {
+      "id": "node-core1",
+      "name": "core1"
+     },
+     "Remote_AS": "4200000100",
+     "Remote_Node": {
+      "id": "node-aggr0_0",
+      "name": "aggr0_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.3"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100001,
+     "Local_IP": "100.64.0.18",
+     "Node": {
+      "id": "node-core1",
+      "name": "core1"
+     },
+     "Remote_AS": "4200002100",
+     "Remote_Node": {
+      "id": "node-aggr2_0",
+      "name": "aggr2_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.19"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100001,
+     "Local_IP": "100.64.0.26",
+     "Node": {
+      "id": "node-core1",
+      "name": "core1"
+     },
+     "Remote_AS": "4200003100",
+     "Remote_Node": {
+      "id": "node-aggr3_0",
+      "name": "aggr3_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.27"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100002,
+     "Local_IP": "100.64.0.4",
+     "Node": {
+      "id": "node-core2",
+      "name": "core2"
+     },
+     "Remote_AS": "4200000101",
+     "Remote_Node": {
+      "id": "node-aggr0_1",
+      "name": "aggr0_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.5"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100002,
+     "Local_IP": "100.64.0.20",
+     "Node": {
+      "id": "node-core2",
+      "name": "core2"
+     },
+     "Remote_AS": "4200002101",
+     "Remote_Node": {
+      "id": "node-aggr2_1",
+      "name": "aggr2_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.21"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100002,
+     "Local_IP": "100.64.0.12",
+     "Node": {
+      "id": "node-core2",
+      "name": "core2"
+     },
+     "Remote_AS": "64601",
+     "Remote_Node": {
+      "id": "node-aggr1_1",
+      "name": "aggr1_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.13"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100002,
+     "Local_IP": "100.64.0.28",
+     "Node": {
+      "id": "node-core2",
+      "name": "core2"
+     },
+     "Remote_AS": "4200003101",
+     "Remote_Node": {
+      "id": "node-aggr3_1",
+      "name": "aggr3_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.29"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100003,
+     "Local_IP": "100.64.0.6",
+     "Node": {
+      "id": "node-core3",
+      "name": "core3"
+     },
+     "Remote_AS": "4200000101",
+     "Remote_Node": {
+      "id": "node-aggr0_1",
+      "name": "aggr0_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.7"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100003,
+     "Local_IP": "100.64.0.22",
+     "Node": {
+      "id": "node-core3",
+      "name": "core3"
+     },
+     "Remote_AS": "4200002101",
+     "Remote_Node": {
+      "id": "node-aggr2_1",
+      "name": "aggr2_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.23"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100003,
+     "Local_IP": "100.64.0.14",
+     "Node": {
+      "id": "node-core3",
+      "name": "core3"
+     },
+     "Remote_AS": "64601",
+     "Remote_Node": {
+      "id": "node-aggr1_1",
+      "name": "aggr1_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.15"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200100003,
+     "Local_IP": "100.64.0.30",
+     "Node": {
+      "id": "node-core3",
+      "name": "core3"
+     },
+     "Remote_AS": "4200003101",
+     "Remote_Node": {
+      "id": "node-aggr3_1",
+      "name": "aggr3_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.31"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200000200,
+     "Local_IP": "100.64.0.33",
+     "Node": {
+      "id": "node-edge0_0",
+      "name": "edge0_0"
+     },
+     "Remote_AS": "4200000100",
+     "Remote_Node": {
+      "id": "node-aggr0_0",
+      "name": "aggr0_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.32"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200000200,
+     "Local_IP": "100.64.0.37",
+     "Node": {
+      "id": "node-edge0_0",
+      "name": "edge0_0"
+     },
+     "Remote_AS": "4200000101",
+     "Remote_Node": {
+      "id": "node-aggr0_1",
+      "name": "aggr0_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.36"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200000201,
+     "Local_IP": "100.64.0.35",
+     "Node": {
+      "id": "node-edge0_1",
+      "name": "edge0_1"
+     },
+     "Remote_AS": "4200000100",
+     "Remote_Node": {
+      "id": "node-aggr0_0",
+      "name": "aggr0_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.34"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200000201,
+     "Local_IP": "100.64.0.39",
+     "Node": {
+      "id": "node-edge0_1",
+      "name": "edge0_1"
+     },
+     "Remote_AS": "4200000101",
+     "Remote_Node": {
+      "id": "node-aggr0_1",
+      "name": "aggr0_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.38"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 64650,
+     "Local_IP": "100.64.0.41",
+     "Node": {
+      "id": "node-edge1_0",
+      "name": "edge1_0"
+     },
+     "Remote_AS": "64600",
+     "Remote_Node": {
+      "id": "node-aggr1_0",
+      "name": "aggr1_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.40"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 64650,
+     "Local_IP": "100.64.0.45",
+     "Node": {
+      "id": "node-edge1_0",
+      "name": "edge1_0"
+     },
+     "Remote_AS": "64601",
+     "Remote_Node": {
+      "id": "node-aggr1_1",
+      "name": "aggr1_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.44"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 64651,
+     "Local_IP": "100.64.0.43",
+     "Node": {
+      "id": "node-edge1_1",
+      "name": "edge1_1"
+     },
+     "Remote_AS": "64600",
+     "Remote_Node": {
+      "id": "node-aggr1_0",
+      "name": "aggr1_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.42"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 64651,
+     "Local_IP": "100.64.0.47",
+     "Node": {
+      "id": "node-edge1_1",
+      "name": "edge1_1"
+     },
+     "Remote_AS": "64601",
+     "Remote_Node": {
+      "id": "node-aggr1_1",
+      "name": "aggr1_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.46"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200002200,
+     "Local_IP": "100.64.0.49",
+     "Node": {
+      "id": "node-edge2_0",
+      "name": "edge2_0"
+     },
+     "Remote_AS": "4200002100",
+     "Remote_Node": {
+      "id": "node-aggr2_0",
+      "name": "aggr2_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.48"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200002200,
+     "Local_IP": "100.64.0.53",
+     "Node": {
+      "id": "node-edge2_0",
+      "name": "edge2_0"
+     },
+     "Remote_AS": "4200002101",
+     "Remote_Node": {
+      "id": "node-aggr2_1",
+      "name": "aggr2_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.52"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200002201,
+     "Local_IP": "100.64.0.51",
+     "Node": {
+      "id": "node-edge2_1",
+      "name": "edge2_1"
+     },
+     "Remote_AS": "4200002100",
+     "Remote_Node": {
+      "id": "node-aggr2_0",
+      "name": "aggr2_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.50"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200002201,
+     "Local_IP": "100.64.0.55",
+     "Node": {
+      "id": "node-edge2_1",
+      "name": "edge2_1"
+     },
+     "Remote_AS": "4200002101",
+     "Remote_Node": {
+      "id": "node-aggr2_1",
+      "name": "aggr2_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.54"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200003200,
+     "Local_IP": "100.64.0.57",
+     "Node": {
+      "id": "node-edge3_0",
+      "name": "edge3_0"
+     },
+     "Remote_AS": "4200003100",
+     "Remote_Node": {
+      "id": "node-aggr3_0",
+      "name": "aggr3_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.56"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200003200,
+     "Local_IP": "100.64.0.61",
+     "Node": {
+      "id": "node-edge3_0",
+      "name": "edge3_0"
+     },
+     "Remote_AS": "4200003101",
+     "Remote_Node": {
+      "id": "node-aggr3_1",
+      "name": "aggr3_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.60"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200003201,
+     "Local_IP": "100.64.0.59",
+     "Node": {
+      "id": "node-edge3_1",
+      "name": "edge3_1"
+     },
+     "Remote_AS": "4200003100",
+     "Remote_Node": {
+      "id": "node-aggr3_0",
+      "name": "aggr3_0"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.58"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    },
+    {
+     "Established_Status": "ESTABLISHED",
+     "Address_Families": [
+      "IPV4_UNICAST"
+     ],
+     "Local_Interface": null,
+     "Local_AS": 4200003201,
+     "Local_IP": "100.64.0.63",
+     "Node": {
+      "id": "node-edge3_1",
+      "name": "edge3_1"
+     },
+     "Remote_AS": "4200003101",
+     "Remote_Node": {
+      "id": "node-aggr3_1",
+      "name": "aggr3_1"
+     },
+     "Remote_Interface": null,
+     "Remote_IP": {
+      "schema": "Ip",
+      "value": "100.64.0.62"
+     },
+     "Session_VRF": null,
+     "Session_Type": "EBGP_SINGLEHOP",
+     "VRF": "default"
+    }
+   ],
+   "summary": {
+    "notes": "Found 62 results",
+    "numFailed": 0,
+    "numPassed": 0,
+    "numResults": 62
+   },
+   "warnings": []
+  }
+ ],
+ "question": {
+  "class": "org.batfish.question.bgpsessionstatus.BgpSessionStatusQuestion",
+  "nodes": null,
+  "remoteNodes": null,
+  "status": null,
+  "type": null,
+  "assertion": null,
+  "differential": false,
+  "displayHints": null,
+  "exclusions": null,
+  "includeOneTableKeys": true,
+  "instance": {
+   "description": "Returns the dynamic status of configured BGP sessions.",
+   "instanceName": "__bgpSessionStatus",
+   "longDescription": "Checks whether configured BGP peerings can be established. Each row represents one configured BGP peering and contains information about the session it is configured to establish. For dynamic peerings, one row is shown per compatible remote peer. Possible statuses for each session are NOT_COMPATIBLE, ESTABLISHED, and NOT_ESTABLISHED. NOT_COMPATIBLE sessions are those where one or both peers are misconfigured; the BgpSessionCompatibility question provides further insight into the nature of the configuration error. NOT_ESTABLISHED sessions are those that are configured compatibly but will not come up because peers cannot reach each other (e.g., due to being blocked by an ACL). ESTABLISHED sessions are those that are compatible and are expected to come up.",
+   "orderedVariableNames": [
+    "nodes",
+    "remoteNodes",
+    "status",
+    "type"
+   ],
+   "tags": [
+    "bgp",
+    "dataplane",
+    "status"
+   ],
+   "variables": {
+    "nodes": {
+     "allowedValues": [],
+     "description": "Include sessions whose first node matches this specifier.",
+     "displayName": "Nodes",
+     "fields": null,
+     "longDescription": null,
+     "minElements": null,
+     "minLength": null,
+     "optional": true,
+     "type": "nodeSpec",
+     "values": []
+    },
+    "remoteNodes": {
+     "allowedValues": [],
+     "description": "Include sessions whose second node matches this specifier.",
+     "displayName": "Remote Nodes",
+     "fields": null,
+     "longDescription": null,
+     "minElements": null,
+     "minLength": null,
+     "optional": true,
+     "type": "nodeSpec",
+     "values": []
+    },
+    "status": {
+     "allowedValues": [],
+     "description": "Only include sessions for which status matches this specifier.",
+     "displayName": "Status",
+     "fields": null,
+     "longDescription": null,
+     "minElements": null,
+     "minLength": null,
+     "optional": true,
+     "type": "bgpSessionStatusSpec",
+     "values": []
+    },
+    "type": {
+     "allowedValues": [],
+     "description": "Only include sessions that match this specifier.",
+     "displayName": "Type",
+     "fields": null,
+     "longDescription": null,
+     "minElements": null,
+     "minLength": null,
+     "optional": true,
+     "type": "bgpSessionTypeSpec",
+     "values": []
+    }
+   }
+  }
+ },
+ "status": "SUCCESS",
+ "summary": {
+  "notes": "Found 62 results",
+  "numFailed": 0,
+  "numPassed": 0,
+  "numResults": 62
+ }
+}

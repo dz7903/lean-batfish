@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run one trial of the fat-tree agent experiment, then grade it.
 
-    run_trial.py <model> <group> <k> <Name> [--hours T] [--tokens K] [--prefix P]
+    run_trial.py <model> <group> <policy> <k> <Name> [--hours T] [--tokens K] [--prefix P]
 
 The agent (Claude Code, headless) runs in a fresh container of its group's image, on a Docker
 network without a route out; the allowlist proxy is its only way to the internet. The trial
@@ -29,7 +29,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
-from prompt import PROPERTIES, SIZES, TRIAL, prompt, theorem  # noqa: E402
+from prompt import POLICIES, PROPERTIES, SIZES, TRIAL, prompt, theorem  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
@@ -95,9 +95,9 @@ def agent_command(container: str, model: str, group: str) -> list[str]:
     return cmd
 
 
-def grade_command(group: str, run_dir: Path, k: int, name: str) -> list[str]:
+def grade_command(group: str, run_dir: Path, policy: str, k: int, name: str) -> list[str]:
     script = (f"cp -R /in experiments/fattree/runs/{TRIAL} && "
-              f"./check.sh {TRIAL} {k} {name}")
+              f"./check.sh {TRIAL} {policy} {k} {name}")
     return ["docker", "run", "--rm", "--network", "none", "--memory", MEMORY, "--cpus", CPUS,
             "-v", f"{run_dir}:/in:ro", IMAGES[group], "bash", "-c", script]
 
@@ -139,28 +139,31 @@ class Usage:
         return t["input_tokens"] + t["output_tokens"] + t["cache_creation_input_tokens"]
 
 
-def trial_id(model: str, group: str, k: int, name: str, prefix: str = "") -> str:
-    return f"{prefix}{model}-{group}-K{k}-{name}"
+def trial_id(model: str, group: str, policy: str, k: int, name: str, prefix: str = "") -> str:
+    return f"{prefix}{model}-{group}-{policy}-K{k}-{name}"
 
 
-def run(model: str, group: str, k: int, name: str, hours: float, tokens: int,
+def run(model: str, group: str, policy: str, k: int, name: str, hours: float, tokens: int,
         prefix: str = "") -> dict:
-    tid = trial_id(model, group, k, name, prefix)
+    if k not in POLICIES[policy]:
+        raise SystemExit(f"no fat tree with {k} pods under the policy {policy}")
+    tid = trial_id(model, group, policy, k, name, prefix)
     out = EXP / "results" / tid
     run_dir = EXP / "runs" / tid
     if (out / "meta.json").exists():
         raise SystemExit(f"{tid} already ran ({out / 'meta.json'})")
     out.mkdir(parents=True, exist_ok=True)
     container = f"ft-{tid.lower()}"
-    text = prompt(group, k, name, hours)
+    text = prompt(group, policy, k, name, hours)
     cmd = agent_command(container, model, group)
     (out / "prompt.txt").write_text(text)
     (out / "command.txt").write_text(shlex.join(cmd) + " < prompt.txt\n")
     ensure_network()
     sh("docker", "rm", "-f", container, check=False)
 
-    meta = {"id": tid, "model": MODELS[model], "group": group, "k": k, "property": name,
-            "theorem": theorem(k, name), "limit_hours": hours, "limit_tokens": tokens,
+    meta = {"id": tid, "model": MODELS[model], "group": group, "policy": policy, "k": k,
+            "property": name, "theorem": theorem(policy, k, name), "limit_hours": hours,
+            "limit_tokens": tokens,
             "image": IMAGES[group], "cpus": CPUS, "memory": MEMORY,
             "image_id": sh("docker", "image", "inspect", "-f", "{{.Id}}", IMAGES[group]).stdout.strip()}
     usage = Usage()
@@ -254,7 +257,7 @@ def run(model: str, group: str, k: int, name: str, hours: float, tokens: int,
 
     # Grade in a pristine container.
     if meta["collected"] and (run_dir / "Solution.lean").exists():
-        g = grade_command(group, run_dir, k, name)
+        g = grade_command(group, run_dir, policy, k, name)
         (out / "command.txt").open("a").write(shlex.join(g) + "\n")
         t0 = time.monotonic()
         try:
@@ -283,6 +286,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("model", choices=MODELS)
     ap.add_argument("group", choices=IMAGES)
+    ap.add_argument("policy", choices=POLICIES)
     ap.add_argument("k", type=int, choices=SIZES)
     ap.add_argument("name", choices=PROPERTIES)
     ap.add_argument("--hours", type=float, default=3)
@@ -290,7 +294,7 @@ def main() -> None:
     ap.add_argument("--prefix", default="", help="prefix of the trial id, e.g. pilot-")
     a = ap.parse_args()
     require_credentials()
-    run(a.model, a.group, a.k, a.name, a.hours, a.tokens, a.prefix)
+    run(a.model, a.group, a.policy, a.k, a.name, a.hours, a.tokens, a.prefix)
 
 
 if __name__ == "__main__":

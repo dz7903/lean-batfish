@@ -3,20 +3,23 @@
 #  1. in every group's image, grading rejects an unfilled challenge (the audit finds `sorry`,
 #     and comparator alone rejects it too);
 #  2. in group B's image, grading accepts the computed reference proofs of R and RF
-#     (reference/) at the given sizes;
+#     (reference/, policy `guarded`) at the given sizes;
 #  3. in group C's image: the solvers run; the audit rejects a direct use of the solver's axiom
 #     and the computed reference proofs (a finite-list invariant), and accepts the symbolic
-#     reference proofs (reference-c/) at 4, 12 and 20 pods; grading accepts the symbolic
-#     reference proofs of R and RF at the given sizes and finds the solver's axiom in them;
-#     uses-solver.sh rejects the computed reference proof (correct, but without the solver);
+#     reference proofs (reference-c/) of every policy at 4, 12 and 20 pods; grading accepts the
+#     symbolic reference proofs of R and RF of every policy at the given sizes and finds the
+#     solver's axiom in them; uses-solver.sh rejects the computed reference proof (correct, but
+#     without the solver);
 #  4. from the trials' network, only the Anthropic API is reachable.
 # Each line of the log gives the time the check took: for the reference proofs, the time to
 # grade them. Writes harness/build/selfcheck.log.
-# Usage: [GROUPS_="A B C"] harness/selfcheck.sh [k ...]     (default size: 4; C's sizes: 4 12 20)
+# Usage: [GROUPS_="A B C"] [POLICIES_="plain guarded open irregular"] harness/selfcheck.sh [k ...]
+# (default size: 4)
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 if [ $# -gt 0 ]; then sizes=("$@"); else sizes=(4); fi
 read -r -a groups <<< "${GROUPS_:-A B C}"
+read -r -a policies <<< "${POLICIES_:-plain guarded open irregular}"
 cpus=${FT_CPUS:-6}
 memory=${FT_MEMORY:-20g}
 log=$here/build/selfcheck.log
@@ -46,11 +49,11 @@ solution() {  # solution <image> <folder> <script>: run a script on a solution f
 
 # 1. An unfilled challenge, submitted as a solution, is rejected.
 unfilled='mkdir -p experiments/fattree/runs/trial &&
-  cp experiments/fattree/spec/Challenges/K4/Reach.lean experiments/fattree/runs/trial/Solution.lean'
+  cp experiments/fattree/spec/guarded/Challenges/K4/Reach.lean experiments/fattree/runs/trial/Solution.lean'
 comparator_only='cat > /tmp/cfg.json <<EOT
-{"challenge_module": "experiments.fattree.spec.Challenges.K4.Reach",
+{"challenge_module": "experiments.fattree.spec.guarded.Challenges.K4.Reach",
  "solution_module": "experiments.fattree.runs.trial.Solution",
- "theorem_names": ["FatTree.K4.reach"],
+ "theorem_names": ["FatTree.Guarded.K4.reach"],
  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice", "Crush.crushSorry"],
  "permit_native_decide": true}
 EOT
@@ -59,7 +62,7 @@ for g in "${groups[@]}"; do
   img=$(image "$g")
   expect "group $g: check.sh rejects the unfilled challenge (audit: sorry)" \
     docker run --rm --network none "$img" bash -c \
-      "$unfilled && { ./check.sh trial 4 Reach > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc != 0 ] && grep -q FORBIDDEN /tmp/out; }"
+      "$unfilled && { ./check.sh trial guarded 4 Reach > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc != 0 ] && grep -q FORBIDDEN /tmp/out; }"
   expect "group $g: comparator alone rejects the unfilled challenge (sorryAx)" \
     docker run --rm --network none "$img" bash -c \
       "$unfilled && lake build experiments.fattree.runs.trial.Solution && { $comparator_only > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc != 0 ] && grep -q sorryAx /tmp/out; }"
@@ -72,7 +75,7 @@ if has B; then
     for name in Reach ReachDespiteFailures; do
       expect "group B: check.sh accepts the computed reference proof of $name at k=$k" \
         solution "$(image B)" "$here/build/ref-K$k" \
-          "./check.sh trial $k $name | tee /dev/stderr | grep -q 'Your solution is okay!'"
+          "./check.sh trial guarded $k $name | tee /dev/stderr | grep -q 'Your solution is okay!'"
     done
   done
 fi
@@ -85,12 +88,15 @@ if has C; then
   direct="$unfilled && perl -0 -i -pe 's/^import /import Crush\\nimport /; s/:= by\\n  sorry/:= Crush.crushSorry _/' experiments/fattree/runs/trial/Solution.lean"
   expect "group C: check.sh rejects a direct use of the solver's axiom (audit: crushSorry)" \
     docker run --rm --network none "$img" bash -c \
-      "$direct && { ./check.sh trial 4 Reach > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc != 0 ] && grep -q 'FORBIDDEN' /tmp/out && grep -q crushSorry /tmp/out; }"
-  for k in 4 12 20; do
-    "$here/refsolution-c.sh" "$k" > /dev/null
-    for name in Reach ReachDespiteFailures; do
-      expect "group C: the audit accepts the symbolic reference proof of $name at k=$k" \
-        solution "$img" "$here/build/refc-K$k-$name" "./audit.sh experiments/fattree/runs/trial"
+      "$direct && { ./check.sh trial guarded 4 Reach > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc != 0 ] && grep -q 'FORBIDDEN' /tmp/out && grep -q crushSorry /tmp/out; }"
+  for policy in "${policies[@]}"; do
+    for k in 4 12 20; do
+      "$here/refsolution-c.sh" "$policy" "$k" > /dev/null
+      for name in Reach ReachDespiteFailures; do
+        expect "group C: the audit accepts the symbolic reference proof of $name, $policy, k=$k" \
+          solution "$img" "$here/build/refc-$policy-K$k-$name" \
+            "./audit.sh experiments/fattree/runs/trial"
+      done
     done
   done
   "$here/refsolution.sh" 4 > /dev/null
@@ -99,12 +105,14 @@ if has C; then
       "./audit.sh experiments/fattree/runs/trial > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc != 0 ] && grep -qE 'KeepsBlock|step_block|blockRouterCheck|BlockSets' /tmp/out"
   expect "group C: uses-solver.sh rejects the computed reference proof of Reach at k=4 (correct, no solver)" \
     solution "$img" "$here/build/ref-K4" \
-      "lake build experiments.fattree.runs.trial.Solution && { ./uses-solver.sh trial 4 Reach > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc != 0 ] && grep -q REJECTED /tmp/out; }"
-  for k in "${sizes[@]}"; do
-    for name in Reach ReachDespiteFailures; do
-      expect "group C: check.sh accepts the symbolic reference proof of $name at k=$k, which uses the solver" \
-        solution "$img" "$here/build/refc-K$k-$name" \
-          "./check.sh trial $k $name > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc = 0 ] && grep -q 'Your solution is okay!' /tmp/out && grep -q '^the proof uses the SMT solver' /tmp/out"
+      "lake build experiments.fattree.runs.trial.Solution && { ./uses-solver.sh trial guarded 4 Reach > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc != 0 ] && grep -q REJECTED /tmp/out; }"
+  for policy in "${policies[@]}"; do
+    for k in "${sizes[@]}"; do
+      for name in Reach ReachDespiteFailures; do
+        expect "group C: check.sh accepts the symbolic reference proof of $name, $policy, k=$k, which uses the solver" \
+          solution "$img" "$here/build/refc-$policy-K$k-$name" \
+            "./check.sh trial $policy $k $name > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc = 0 ] && grep -q 'Your solution is okay!' /tmp/out && grep -q '^the proof uses the SMT solver' /tmp/out"
+      done
     done
   done
 fi

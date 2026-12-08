@@ -52,14 +52,15 @@ def main() -> None:
     metas = [json.loads(p.read_text()) for p in (EXP / "results").glob("*/meta.json")]
     metas = [m for m in metas if m["id"].startswith("pilot-") == pilot]
     metas.sort(key=lambda m: m["start"])
-    print("| # | Trial | Model | Group | k | Property | Start | Wall time | Model time | Tool time | Stop"
+    print("| # | Trial | Model | Group | Policy | k | Property | Start | Wall time | Model time | Tool time | Stop"
           " | Outcome | Check time | Turns | Tool calls | `lake build` | Output tokens"
           " | Input + cache write | Cache read | Cost |")
-    print("|" + "---|" * 20)
+    print("|" + "---|" * 21)
     for i, m in enumerate(metas, 1):
         r = m.get("result") or {}
         t = r.get("usage") or m.get("tokens", {})  # the final usage report is exact
-        print(f"| {i} | `{m['id']}` | {m['model']} | {m['group']} | {m['k']} | {m['property']} | {m['start']} "
+        print(f"| {i} | `{m['id']}` | {m['model']} | {m['group']} | {m.get('policy', 'guarded')} "
+              f"| {m['k']} | {m['property']} | {m['start']} "
               f"| {hms(m.get('wall_seconds'))} "
               f"| {hms(round(r['duration_api_ms'] / 1000) if r.get('duration_api_ms') else None)} "
               f"| {hms(tool_seconds(m['id']))} | {m.get('stop_reason')} "

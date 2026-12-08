@@ -1,14 +1,14 @@
-import experiments.fattree.spec.k12.Model
+import experiments.fattree.spec.guarded.k12.Model
 import experiments.fattree.spec.Properties.ValleyFreeDespiteFailures
 
 /-!
-# VF. Edge routers reach the destination along valley-free paths when links fail (12 pods)
+# VF. Edge routers reach the destination along valley-free paths when links fail (12 pods, policy `guarded`)
 
-The property to prove, for the fat tree with 12 pods. With 12 pods, any 5 links may fail. Its requirement is in
-`experiments.fattree.spec.Properties.ValleyFreeDespiteFailures`.
+The property to prove, for the fat tree with 12 pods under the policy `guarded`. With 12 pods, any 5 links may fail.
+Its requirement is in `experiments.fattree.spec.Properties.ValleyFreeDespiteFailures`.
 -/
 
-namespace FatTree.K12
+namespace FatTree.Guarded.K12
 
 open LeanBatfish LeanBatfish.Model
 
@@ -18,4 +18,4 @@ theorem valley_free_despite_failures (F : List (Fin network.size × Fin network.
       (ValleyFreeDespiteFailures.Requirement network) := by
   sorry
 
-end FatTree.K12
+end FatTree.Guarded.K12

@@ -1,0 +1,21 @@
+{
+ "snapshot": "experiments/fattree/spec/open/k20",
+ "source": "experiments/fattree/spec/open/k20",
+ "batfish": {
+  "Batfish": "0.36.0",
+  "api_version": "0.0.0",
+  "source_commit": "d4ff7c1e27b42deeb7c308f610febfdbf2ebd256"
+ },
+ "answers": {
+  "initIssues": "SUCCESS",
+  "viModel": "SUCCESS",
+  "layer3Edges": "SUCCESS",
+  "ospfEdges": "SUCCESS",
+  "bgpEdges": "SUCCESS",
+  "bgpSessionStatus": "SUCCESS",
+  "routes": "SUCCESS",
+  "bgpRib": "SUCCESS",
+  "fibs": "SUCCESS"
+ },
+ "errors": {}
+}

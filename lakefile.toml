@@ -64,19 +64,29 @@ precompileModules = true
 [[lean_lib]]
 name = "experiments"
 roots = []
-globs = ["experiments.fattree.spec.Challenges.+",
-  "experiments.fattree.spec.k4.+", "experiments.fattree.spec.k12.+",
-  "experiments.fattree.spec.k20.+", "experiments.fattree.validation.+",
+globs = ["experiments.fattree.spec.plain.Challenges.+", "experiments.fattree.spec.plain.k4.+",
+  "experiments.fattree.spec.plain.k12.+", "experiments.fattree.spec.plain.k20.+",
+  "experiments.fattree.spec.guarded.Challenges.K4.+",
+  "experiments.fattree.spec.guarded.Challenges.K12.+",
+  "experiments.fattree.spec.guarded.Challenges.K20.+",
+  "experiments.fattree.spec.guarded.k4.+", "experiments.fattree.spec.guarded.k12.+",
+  "experiments.fattree.spec.guarded.k20.+",
+  "experiments.fattree.spec.open.Challenges.+", "experiments.fattree.spec.open.k4.+",
+  "experiments.fattree.spec.open.k12.+", "experiments.fattree.spec.open.k20.+",
+  "experiments.fattree.spec.irregular.Challenges.+", "experiments.fattree.spec.irregular.k4.+",
+  "experiments.fattree.spec.irregular.k12.+", "experiments.fattree.spec.irregular.k20.+",
+  "experiments.fattree.validation.+",
   "experiments.fattree.reference.K4.+", "experiments.fattree.reference.K12.+",
   "experiments.fattree.reference.K20.+"]
 
-# The 40-pod model and its reference proof, with 4 GB thread stacks (Lean v4.36.0 overflows
-# the default ones; build with `ulimit -s 4194304`). Unpack the model's inputs first:
-# `tar -xJf experiments/fattree/spec/k40/export/inputs.tar.xz -C experiments/fattree/spec/k40/export`.
+# The 40-pod model (policy `guarded`), its challenges and its reference proof, with 4 GB thread
+# stacks (Lean v4.36.0 overflows the default ones; build with `ulimit -s 4194304`). Unpack the
+# model's inputs first:
+# `tar -xJf experiments/fattree/spec/guarded/k40/export/inputs.tar.xz -C experiments/fattree/spec/guarded/k40/export`.
 [[lean_lib]]
 name = "FatTree40"
 roots = []
-globs = ["experiments.fattree.spec.k40.+", "experiments.fattree.reference.K40.+"]
+globs = ["experiments.fattree.spec.guarded.k40.+", "experiments.fattree.reference.K40.+"]
 moreLeanArgs = ["--tstack=4194304"]
 
 # Samples the settings of the properties with the dynamics
@@ -96,5 +106,15 @@ precompileModules = true
 
 [[lean_lib]]
 name = "FatTreeReferenceCProofs"
-roots = ["experiments.fattree.«reference-c».K4", "experiments.fattree.«reference-c».K12",
-  "experiments.fattree.«reference-c».K20"]
+roots = ["experiments.fattree.«reference-c».plain.K4",
+  "experiments.fattree.«reference-c».plain.K12",
+  "experiments.fattree.«reference-c».plain.K20",
+  "experiments.fattree.«reference-c».guarded.K4",
+  "experiments.fattree.«reference-c».guarded.K12",
+  "experiments.fattree.«reference-c».guarded.K20",
+  "experiments.fattree.«reference-c».open.K4",
+  "experiments.fattree.«reference-c».open.K12",
+  "experiments.fattree.«reference-c».open.K20",
+  "experiments.fattree.«reference-c».irregular.K4",
+  "experiments.fattree.«reference-c».irregular.K12",
+  "experiments.fattree.«reference-c».irregular.K20"]

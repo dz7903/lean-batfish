@@ -8,7 +8,8 @@ toward the cores, then down to the router, never down and up again. A valley pat
 lower-tier router carry transit traffic between higher-tier ones, which the fabric is not
 built for.
 
-**Setting.** The fat tree as configured, with no input from outside (`Quiet`).
+**Setting.** The fat tree as configured. What the routers receive from outside is the
+challenge's: nothing (`Quiet`), or under the policy `open` anything (`Open`).
 
 **Requirement (eventually, forever).** Every router selects a BGP route for the destination
 (`edge0_0`'s server subnet 10.0.0.0/24), and every route it selects for the destination is

@@ -1,32 +1,54 @@
 import experiments.fattree.spec.Spec
 import experiments.fattree.spec.Properties.Reach
 import experiments.fattree.spec.Properties.ReachDespiteFailures
+import experiments.fattree.spec.Properties.ReachOrigin
+import experiments.fattree.spec.Properties.ReachOriginDespiteFailures
 import LeanBatfishLib.Smt.Keeps
 import LeanBatfishLib.Smt.Links
+import LeanBatfishLib.Smt.Selection
 import experiments.fattree.«reference-c».Lemmas
 
 /-!
 # R and RF from symbolic interfaces, for any fat tree that meets the conditions
 
-The CB-graph of the computed reference proofs (`experiments/fattree/reference/Reach/`),
-with route sets replaced by symbolic interfaces. The invariant is that every router `i` keeps the
-destination in its interface `P i : Route → Prop` (`KeepsBlockP`) and every route is usable for
-forwarding. The predicates and the CB-graph are those of the reference:
+One proof for every policy and size. A network gives two predicates on routes for each router
+`i`, and a list `E` of links:
+
+* the **interface** `P i`: every route the router ever holds for the destination. The
+  invariant is that every router keeps the destination in its interface (`KeepsBlockP`) and
+  that every route is usable for forwarding;
+* the **good routes** `G i`: the routes the router ends up selecting. Under a policy that
+  drops what must not be used, every route of the interface is good. Without such a policy the
+  interface also has routes the router holds for a while, or when links fail, and the good
+  ones are those it prefers: the shortest;
+* the **CB-edges** `E`: the links along which good routes spread from the origin.
+
+The predicates and the CB-graph:
 
 * `conn`, the router resolves the addresses of its BGP neighbors; `orig`, the origin's main RIB
   has its connected route to the destination; `reach`, the router selects a route to the
-  destination that it advertises.
+  destination that it advertises, and the routes it selects for the destination are good.
 * CB-roots: `conn` at every router; `orig` at the origin; `reach` at the origin, given its
   `orig`.
-* CB-edges: `reach` over each link `u → v` of a given list `E`, given `v`'s `conn`.
+* CB-edges: `reach` over each link `u → v` of `E`, given `v`'s `conn`.
 
 What the proof needs (`Checks`) splits in two. The facts that do not mention routes are
-Boolean checks on the network (`netOk`, `originOk`, `destOk`), as in the reference. The facts
-about every route of an interface are `Prop`s: the conditions of `step_blockP` for each router
-(`BlockRouterP`), what the interfaces say of the origin's routes and of the other routers'
-routes, and, for each CB-edge, that every route of the sender's interface gets through the
-link with the sender's address as next hop (`LinkReach`). A network proves them by symbolic
-verification conditions of its links, one per link.
+Boolean checks on the network (`netOk`, `originOk`, `destOk`). The facts about every route of
+an interface are `Prop`s: the conditions of `step_blockP` for each router (`BlockRouterP`),
+that nothing a peer outside the network announces for the destination is accepted, and for
+each CB-edge `u → v`, that every good route of `u` gets through the link to a good route of
+`v` with `u`'s address as next hop (`LinkReach`), and that at `v` a good route beats every
+other route of the interface (`Dominates`). A network proves them by symbolic verification
+conditions, one per class of links.
+
+The CB-edge is where selection enters. `v` reads a state of `u` whose best paths are good, so
+what `u` sends is good, and so is its import. Every candidate of `v`'s BGP RIB is in `v`'s
+interface, and the one from `u`'s address is good (`bgpCandidates_fits`, with the interface
+refined by where a route was received from). So `v`'s best paths are good
+(`selectBgp_dominant_of`).
+
+The routers may receive anything from peers outside the network (`Adm`, with `Usable`): the
+proof is the same for a network without such peers (`Quiet`) and for an open one (`Open`).
 -/
 
 namespace FatTree.ReferenceC
@@ -36,8 +58,17 @@ open LeanBatfish LeanBatfish.Model LeanBatfish.Theory IndexedCBGraph
 /-- The block of the invariant: the destination. -/
 def block (p : Prefix) : Bool := decide (p = dst)
 
-/-- No peers outside the network. -/
-def menu : Nat → Ip → Route → Prop := fun _ _ _ => False
+/-- Peers outside the network may announce anything. -/
+def menu : Nat → Ip → Route → Prop := fun _ _ _ => True
+
+/-- Route `z` was received from the neighbor at `ip`. -/
+def From (ip : Ip) (z : Route) : Prop := z.bgp.map (·.receivedFrom) = some (.ip ip)
+
+theorem net_of_inBlock {x : Route} (h : InBlock block x) : x.network = dst := by
+  simpa [InBlock, block] using h
+
+theorem inBlock_of_net {x : Route} (h : x.network = dst) : InBlock block x := by
+  simp [InBlock, block, h]
 
 /-- The predicates of a router. -/
 inductive Fact where
@@ -94,11 +125,16 @@ def destOk (r : Router) : Bool :=
   | some p => !(Bgp.ribSettings p).multipath
   | none => false
 
+/-- Two sessions of a router with the same neighbor address are with the same router. -/
+def peersOk (r : Router) : Bool :=
+  r.bgpLinks.all fun l => r.bgpLinks.all fun l' =>
+    l.session.remoteIp != l'.session.remoteIp || l.sender == l'.sender
+
 /-- The checks on the network as a whole. -/
 def netOk : Bool :=
   N.stepCheck &&
   (List.range N.size).all fun i => match N.routers[i]? with
-    | some r => r.index == i && fwdRouterB r && connOk r && adminOk r &&
+    | some r => r.index == i && fwdRouterB r && connOk r && adminOk r && peersOk r &&
         r.bgpLinks.all fun l => l.sender != i
     | none => true
 
@@ -129,31 +165,75 @@ def edges (E : List (Nat × Nat)) : List (Edge N.size Fact) :=
 /-! ## The conditions on routes -/
 
 /-- Over session `l` of router `v` from router `u`, every route of `Pu` for the destination
-that is no connected route gets through, with `u`'s address as next hop. -/
-def LinkReach (u v : Router) (l : BgpLink) (Pu : Route → Prop) : Prop :=
+that is no connected route gets through to a route of `Gv`, with `u`'s address as next hop. -/
+def LinkReach (u v : Router) (l : BgpLink) (Pu Gv : Route → Prop) : Prop :=
   ∀ b, Pu b → b.network = dst → (b.nonRouting = true ∨ b.admin ≠ 0) →
     ∃ e, Bgp.exportRoute u.config l.session.reverse b = .ok (some e) ∧
       ∃ z, Bgp.importRoute v.config l.session e = .ok (some z) ∧
-        z.nextHop = .ip l.session.remoteIp ∧ z.protocol ≠ .aggregate ∧ z.network = dst
+        z.nextHop = .ip l.session.remoteIp ∧ z.protocol ≠ .aggregate ∧ z.network = dst ∧ Gv z
 
-/-- The conditions of a CB-edge over the link `u → v`. -/
-def EdgeOk (P : Nat → Route → Prop) (u v : Fin N.size) : Prop :=
+/-- The conditions of a CB-edge over the link `u → v`: the routes of `v`'s interface are
+learned BGP routes, a good one beats any other, every good route of `u` gets through to a good
+route of `v`, and whatever `v` receives of a good route of `u`, over any session with the same
+neighbor address, is good. -/
+def EdgeOk (P G : Nat → Route → Prop) (u v : Fin N.size) : Prop :=
   u ≠ v ∧ destOk N.routers[v] = true ∧
-  (∀ b, P v b → b.network = dst → b.nonRouting = false) ∧
+  (∀ b, P v b → b.network = dst → b.nonRouting = false ∧ b.isBgpRoute = true ∧
+    (b.bgp.getD {}).isTrackableLocal = false) ∧
+  Smt.Dominates (fun c => P v c ∧ c.network = dst) (G v) ∧
   ∃ l ∈ N.routers[v].bgpLinks, l.sender = u.val ∧ (∃ pu, N.routers[u].bgp = some pu) ∧
-    l.session.reverse.additionalPaths = false ∧ LinkReach N.routers[u] N.routers[v] l (P u)
+    l.session.reverse.additionalPaths = false ∧
+    LinkReach N.routers[u] N.routers[v] l (fun b => P u b ∧ G u b) (G v) ∧
+    ∀ l' ∈ N.routers[v].bgpLinks, l'.session.remoteIp = l.session.remoteIp →
+      ∀ k, N.routers[l'.sender]? = some k → ∀ x, P l'.sender x → G l'.sender x →
+        InBlock block x →
+        SendFitsP block (G v) k l'.session.reverse N.routers[v].config l'.session x
 
-/-- What the proof relies on: the checks on the network and on the origin, the conditions of
-`step_blockP` at every router, and those of the CB-edges `E`. -/
-structure Checks (P : Nat → Route → Prop) (E : List (Nat × Nat)) : Prop where
+/-- What the proof relies on: the checks on the network and on the origin, whose routes are
+all good; the conditions of `step_blockP` at every router; nothing a peer outside the network
+announces for the destination is accepted; whatever a router receives fits its interface and
+was received from the neighbor's address; and the conditions of the CB-edges `E`. -/
+structure Checks (P G : Nat → Route → Prop) (E : List (Nat × Nat)) : Prop where
   net : netOk N = true
   origin : ∀ o, origin? N = some o → originOk N.routers[o] = true ∧
     ∀ b, P o b → b.network = dst →
-      b.bgp.map (·.receivedFrom) = some .self ∨ (b.nonRouting = false ∧ b.admin = 0)
-  block : ∀ i : Fin N.size, BlockRouterP N block P menu N.routers[i]
-  edgeOk : ∀ uv ∈ E, ∀ (hu : uv.1 < N.size) (hv : uv.2 < N.size), EdgeOk N P ⟨uv.1, hu⟩ ⟨uv.2, hv⟩
+      (b.bgp.map (·.receivedFrom) = some .self ∨ (b.nonRouting = false ∧ b.admin = 0)) ∧ G o b
+  keeps : ∀ i : Fin N.size, BlockRouterP N block P menu N.routers[i]
+  ext : ∀ i : Fin N.size, ∀ ip s, (ip, s) ∈ N.routers[i].externalPeers →
+    ∀ x, InBlock block x → ∀ y, Bgp.importRoute N.routers[i].config s x ≠ .ok (some y)
+  sendFrom : ∀ i : Fin N.size, ∀ l ∈ N.routers[i].bgpLinks, ∀ k, N.routers[l.sender]? = some k →
+    ∀ x, P l.sender x → InBlock block x →
+      SendFitsP block (fun z => P i z ∧ From l.session.remoteIp z) k l.session.reverse
+        N.routers[i].config l.session x
+  edgeOk : ∀ uv ∈ E, ∀ (hu : uv.1 < N.size) (hv : uv.2 < N.size),
+    EdgeOk N P G ⟨uv.1, hu⟩ ⟨uv.2, hv⟩
 
-variable {N} {P : Nat → Route → Prop} {E : List (Nat × Nat)}
+/-- What the proof needs of the routes peers outside the network announce: a next-hop address,
+and that they may be used for forwarding. -/
+structure Usable (Adm : Fin N.size → Input → Prop) : Prop where
+  nextHop : ∀ i x, Adm i x → ∀ a ∈ x, a.2.nextHopIp?.isSome = true
+  fwd : ∀ i x, Adm i x → ∀ a ∈ x, Fwd a.2
+
+/-- A network that receives nothing. -/
+theorem usable_quiet : Usable N (Quiet N) where
+  nextHop i x hx a ha := by
+    have hx : x = #[] := hx
+    subst hx; simp at ha
+  fwd i x hx a ha := by
+    have hx : x = #[] := hx
+    subst hx; simp at ha
+
+/-- A network that receives any announcements. -/
+theorem usable_open : Usable N (Open N) where
+  nextHop i x hx a ha := by
+    obtain ⟨n, p, c, m, o, h⟩ := hx a ha
+    rw [h]; rfl
+  fwd i x hx a ha := by
+    obtain ⟨n, p, c, m, o, h⟩ := hx a ha
+    rw [h]; rfl
+
+variable {N} {P G : Nat → Route → Prop} {E : List (Nat × Nat)}
+  {Adm : Fin N.size → Input → Prop}
 
 /-! ## The conditions of `step_blockP` from Boolean checks and conditions on routes -/
 
@@ -175,9 +255,11 @@ def blockOk (r : Router) : Bool :=
     l.session.reverse.localEnd.peer.generatedRoutes.all (outsideB block ·.network)
 
 /-- The conditions of `step_blockP` at router `r` (with index `i`): the Boolean ones, and those
-on the routes of the interfaces, its base routes, redistribution, and what each neighbor
-sends. No peer outside the network sends anything (`menu`). -/
+on the routes of the interfaces, its base routes, redistribution, what each neighbor sends, and
+that nothing a peer outside the network announces for the destination is accepted. -/
 theorem blockRouterP_of {r : Router} {i : Nat} (hidx : r.index = i) (hb : blockOk r = true)
+    (hext : ∀ ip s, (ip, s) ∈ r.externalPeers → ∀ x, InBlock block x →
+      ∀ y, Bgp.importRoute r.config s x ≠ .ok (some y))
     (hbase : ∀ y ∈ r.base, FitsP block (P i) y)
     (horig : ∀ p, r.bgp = some p → ∀ name mech, (name, mech) ∈ bgpOrigination r.config p →
       ∀ pol, name.bind r.config.routingPolicies.find? = some pol →
@@ -204,8 +286,8 @@ theorem blockRouterP_of {r : Router} {i : Nat} (hidx : r.index = i) (hb : blockO
   · intro p hp
     rw [hp] at hagg
     exact hagg
-  · intro _ _ _ _ hx
-    exact hx.elim
+  · intro ip s hmem x _ hin y hy
+    exact absurd hy (hext ip s hmem x hin y)
   · exact fun l hl' _ _ => (hl l hl').1
   · exact fun l hl' _ _ => (hl l hl').2
 
@@ -223,21 +305,6 @@ theorem base_outside {r : Router} {Q : Route → Prop}
     (h : r.base.all (outsideB block ·.network) = true) : ∀ y ∈ r.base, FitsP block Q y :=
   fun y hy => fitsP_of_outside (outside_of_outsideB (Array.all_eq_true'.mp h y hy))
 
-open Std.WP in
-/-- A triple about each route of `Pu` on a link gives `LinkReach`. -/
-theorem linkReach_of {u v : Router} {cu cv : Configuration} {l : BgpLink} {Pu Pv : Route → Prop}
-    (hu : u.config = cu) (hv : v.config = cv)
-    (ht : ∀ b, Pu b → (b.nonRouting = true ∨ b.admin ≠ 0) →
-      Triple (LeanBatfish.Smt.transfer cu cv l.session b) True
-        (fun o => ∃ z, o = some z ∧ Pv z ∧ z.nextHop = .ip l.session.remoteIp ∧
-          z.protocol ≠ .aggregate) (fun _ => False))
-    (hPv : ∀ z, Pv z → z.network = dst) :
-    LinkReach u v l Pu := by
-  intro b hb _ hrt
-  obtain ⟨e, he, z, hz, hPz, hnh, hpr⟩ := LeanBatfish.Smt.through_of_triple (ht b hb hrt)
-  rw [hu, hv]
-  exact ⟨e, he, z, hz, hnh, hpr, hPv z hPz⟩
-
 /-- What `netOk` says of each router. -/
 theorem router_of_netOk (h : netOk N = true) (i : Fin N.size) :
     N.routers[i].index = i.val ∧ fwdRouterB N.routers[i] = true ∧ connOk N.routers[i] = true ∧
@@ -247,8 +314,23 @@ theorem router_of_netOk (h : netOk N = true) (i : Fin N.size) :
   have h1 := List.all_eq_true.mp hall i (List.mem_range.mpr i.isLt)
   rw [Array.getElem?_eq_getElem i.isLt] at h1
   simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true', bne_iff_ne, ne_eq] at h1
-  obtain ⟨⟨⟨⟨hidx, hfwd⟩, hconn⟩, hadm⟩, hself⟩ := h1
+  obtain ⟨⟨⟨⟨⟨hidx, hfwd⟩, hconn⟩, hadm⟩, _⟩, hself⟩ := h1
   exact ⟨hidx, hfwd, hconn, hadm, hself⟩
+
+/-- What `netOk` says of the sessions of a router: the same neighbor address, the same
+router. -/
+theorem peers_of_netOk (h : netOk N = true) (i : Fin N.size) :
+    ∀ l ∈ N.routers[i].bgpLinks, ∀ l' ∈ N.routers[i].bgpLinks,
+      l.session.remoteIp = l'.session.remoteIp → l.sender = l'.sender := by
+  simp only [netOk, Bool.and_eq_true] at h
+  obtain ⟨_, hall⟩ := h
+  have h1 := List.all_eq_true.mp hall i (List.mem_range.mpr i.isLt)
+  rw [Array.getElem?_eq_getElem i.isLt] at h1
+  simp only [Bool.and_eq_true] at h1
+  obtain ⟨⟨_, hpeers⟩, _⟩ := h1
+  intro l hl l' hl' hip
+  have := Array.all_eq_true'.mp (Array.all_eq_true'.mp hpeers l hl) l' hl'
+  simpa [hip] using this
 
 /-- The invariant: the router's routes for the destination are in its interface, and every
 route is usable for forwarding. -/
@@ -261,23 +343,24 @@ def Sendable (r : Router) (x : RouterState) (b : Route) : Prop :=
   (Rib.ofRoutes x.main).isActive b = true ∨
     (b.bgp.map (·.receivedFrom) = some .self ∧ r.config.exportBgpFromBgpRib = true)
 
-variable (N) in
+variable (N G) in
 /-- The predicates. -/
 def Q (i : Fin N.size) : Fact → RouterState → Prop
   | .conn, x => ∀ l ∈ N.routers[i].bgpLinks,
       Bgp.resolvable (Rib.ofRoutes x.main) l.session.remoteIp = true
   | .orig, x => ∃ y ∈ N.routers[i].base, y.network = dst ∧ y ∈ x.main
-  | .reach, x => ∃ b ∈ x.bgpBest, b.network = dst ∧ Sendable N.routers[i] x b ∧
-      (b.nonRouting = true ∨ 1 ≤ b.admin)
+  | .reach, x => (∃ b ∈ x.bgpBest, b.network = dst ∧ Sendable N.routers[i] x b ∧
+      (b.nonRouting = true ∨ 1 ≤ b.admin)) ∧
+      (∀ y ∈ x.bgpBest, y.network = dst → G i y) ∧ (∀ y ∈ x.main, y.network = dst → G i y)
 
 section Steps
 
-theorem Checks.router (hc : Checks N P E) (i : Fin N.size) :
+theorem Checks.router (hc : Checks N P G E) (i : Fin N.size) :
     N.routers[i].index = i.val ∧ fwdRouterB N.routers[i] = true ∧ connOk N.routers[i] = true ∧
       adminOk N.routers[i] = true ∧ (∀ l ∈ N.routers[i].bgpLinks, l.sender ≠ i.val) :=
   router_of_netOk hc.net i
 
-theorem Checks.stepCheck (hc : Checks N P E) : N.stepCheck = true := by
+theorem Checks.stepCheck (hc : Checks N P G E) : N.stepCheck = true := by
   have h := hc.net
   simp only [netOk, Bool.and_eq_true] at h
   exact h.1
@@ -297,16 +380,16 @@ theorem states_inv {Y : N.system.States} (hY : ∀ k, Inv P k (Y k)) (k : Nat) :
     exact inv_empty k
 
 /-- An update: the result of the router's step, within the invariant. -/
-theorem Checks.step (hc : Checks N P E) (i : Fin N.size) (Y : N.system.States)
-    (hY : ∀ k, Inv P k (Y k)) :
-    ∃ st, N.routers[i].step N.routers (N.states Y) #[] = .ok st ∧
-      N.system.update i Y #[] = st ∧ Inv P i st := by
-  obtain ⟨st, hst, heq⟩ := update_ok N hc.stepCheck i Y #[] (by simp)
+theorem Checks.step (hc : Checks N P G E) (hA : Usable N Adm) (i : Fin N.size)
+    (Y : N.system.States) (input : Input) (hin : Adm i input) (hY : ∀ k, Inv P k (Y k)) :
+    ∃ st, N.routers[i].step N.routers (N.states Y) input = .ok st ∧
+      N.system.update i Y input = st ∧ Inv P i st := by
+  obtain ⟨st, hst, heq⟩ := update_ok N hc.stepCheck i Y input (hA.nextHop i input hin)
   refine ⟨st, hst, heq, ?_⟩
   obtain ⟨hidx, hfwd, _, _, _⟩ := hc.router i
   have hS := states_inv hY
-  refine ⟨?_, step_fwd hst hfwd (fun k => (hS k).2) (by simp)⟩
-  have := step_blockP hst (hc.block i) (hS _).1 (by simp) (fun l _ => (hS _).1)
+  refine ⟨?_, step_fwd hst hfwd (fun k => (hS k).2) (hA.fwd i input hin)⟩
+  have := step_blockP hst (hc.keeps i) (hS _).1 (fun _ _ _ => trivial) (fun l _ => (hS _).1)
     (fun l _ => (hS _).1) (fun l _ => (hS _).1)
   rwa [hidx] at this
 
@@ -315,14 +398,20 @@ theorem mem_P_of_best {i : Fin N.size} {x : RouterState} (hx : Inv P i x) {b : R
     (hb : b ∈ x.bgpBest) (hbn : b.network = dst) : P i.val b :=
   hx.1.1 b (by simp [hb]) (by simp [InBlock, block, hbn])
 
+/-- A route of a router's main RIB for the destination is in its interface. -/
+theorem mem_P_of_main {i : Fin N.size} {x : RouterState} (hx : Inv P i x) {b : Route}
+    (hb : b ∈ x.main) (hbn : b.network = dst) : P i.val b :=
+  hx.1.1 b (by simp [hb]) (by simp [InBlock, block, hbn])
+
 end Steps
 
 section VCs
 
 /-- The CB-root `conn`. -/
-theorem conn_update (hc : Checks N P E) (i : Fin N.size) (Y : N.system.States)
-    (hY : ∀ k, Inv P k (Y k)) : Q N i .conn (N.system.update i Y #[]) := by
-  obtain ⟨st, hst, heq, hinv⟩ := hc.step i Y hY
+theorem conn_update (hc : Checks N P G E) (hA : Usable N Adm) (i : Fin N.size)
+    (Y : N.system.States) (input : Input) (hin : Adm i input) (hY : ∀ k, Inv P k (Y k)) :
+    Q N G i .conn (N.system.update i Y input) := by
+  obtain ⟨st, hst, heq, hinv⟩ := hc.step hA i Y input hin hY
   rw [heq]
   intro l hl
   obtain ⟨_, _, hconn, _⟩ := hc.router i
@@ -336,7 +425,7 @@ theorem conn_update (hc : Checks N P E) (i : Fin N.size) (Y : N.system.States)
   exact resolves_of_offered (by simp only [Fin.getElem_fin] at hy0; simp [hy0]) hnr hlen hnet hf
 
 /-- What the check says of the origin. -/
-theorem Checks.originFacts (hc : Checks N P E) {o : Fin N.size} (ho : origin? N = some o) :
+theorem Checks.originFacts (hc : Checks N P G E) {o : Fin N.size} (ho : origin? N = some o) :
     (∃ y ∈ N.routers[o].base, y.network = dst) ∧
     (∀ y ∈ N.routers[o].base, y.network = dst →
       y.admin = 0 ∧ y.metric = 0 ∧ y.nonRouting = false ∧
@@ -345,7 +434,8 @@ theorem Checks.originFacts (hc : Checks N P E) {o : Fin N.size} (ho : origin? N 
           ∃ z, Bgp.redistribute N.routers[o].config p pol mech y = .ok (some z) ∧ z.network = dst) ∧
     N.routers[o].config.exportBgpFromBgpRib = true ∧
     (∀ b, P o b → b.network = dst →
-      b.bgp.map (·.receivedFrom) = some .self ∨ (b.nonRouting = false ∧ b.admin = 0)) := by
+      (b.bgp.map (·.receivedFrom) = some .self ∨ (b.nonRouting = false ∧ b.admin = 0)) ∧
+        G o b) := by
   obtain ⟨h, hP⟩ := hc.origin o ho
   simp only [originOk, Bool.and_eq_true] at h
   obtain ⟨⟨hex, hall⟩, hexp⟩ := h
@@ -372,10 +462,10 @@ theorem Checks.originFacts (hc : Checks N P E) {o : Fin N.size} (ho : origin? N 
     · cases hp
 
 /-- The CB-root `orig`. -/
-theorem orig_update (hc : Checks N P E) {o : Fin N.size} (ho : origin? N = some o)
-    (Y : N.system.States) (hY : ∀ k, Inv P k (Y k)) :
-    Q N o .orig (N.system.update o Y #[]) := by
-  obtain ⟨st, hst, heq, _⟩ := hc.step o Y hY
+theorem orig_update (hc : Checks N P G E) (hA : Usable N Adm) {o : Fin N.size}
+    (ho : origin? N = some o) (Y : N.system.States) (input : Input) (hin : Adm o input)
+    (hY : ∀ k, Inv P k (Y k)) : Q N G o .orig (N.system.update o Y input) := by
+  obtain ⟨st, hst, heq, _⟩ := hc.step hA o Y input hin hY
   rw [heq]
   obtain ⟨⟨y, hy, hyn⟩, hall, _⟩ := hc.originFacts ho
   obtain ⟨ha, hm, hnr, _⟩ := hall y hy hyn
@@ -397,10 +487,11 @@ theorem candidates_admin {r : Router} {p : BgpProcess} (hp : r.bgp = some p)
   exact bgpCandidates_admin h hk hann hagg hext hlinks
 
 /-- The CB-root `reach` at the origin. -/
-theorem reach_root (hc : Checks N P E) {o : Fin N.size} (ho : origin? N = some o)
-    (Y : N.system.States) (hY : ∀ k, Inv P k (Y k)) (horig : Q N o .orig (Y o)) :
-    Q N o .reach (N.system.update o Y #[]) := by
-  obtain ⟨st, hst, heq, hinv⟩ := hc.step o Y hY
+theorem reach_root (hc : Checks N P G E) (hA : Usable N Adm) {o : Fin N.size}
+    (ho : origin? N = some o) (Y : N.system.States) (input : Input) (hin : Adm o input)
+    (hY : ∀ k, Inv P k (Y k)) (horig : Q N G o .orig (Y o)) :
+    Q N G o .reach (N.system.update o Y input) := by
+  obtain ⟨st, hst, heq, hinv⟩ := hc.step hA o Y input hin hY
   rw [heq]
   obtain ⟨hidx, _, _, hadm, _⟩ := hc.router o
   obtain ⟨_, hall, hexp, hU⟩ := hc.originFacts ho
@@ -415,8 +506,9 @@ theorem reach_root (hc : Checks N P E) {o : Fin N.size} (ho : origin? N = some o
     exact selectBgp_nonempty hc'
   have hbc : b ∈ cands := mem_selectBgp (Or.inr (by rw [← congrArg Prod.snd hsel]; exact hb))
   have hadm' := candidates_admin hp hadm hcands b hbc
-  refine ⟨b, hb, hbn, ?_, ?_⟩
-  · rcases hU b (mem_P_of_best hinv hb hbn) hbn with h | ⟨hnr, ha⟩
+  refine ⟨⟨b, hb, hbn, ?_, ?_⟩, fun y hy hyn => (hU y (mem_P_of_best hinv hy hyn) hyn).2,
+    fun y hy hyn => (hU y (mem_P_of_main hinv hy hyn) hyn).2⟩
+  · rcases (hU b (mem_P_of_best hinv hb hbn) hbn).1 with h | ⟨hnr, ha⟩
     · exact Or.inr ⟨h, hexp⟩
     · have := hadm' hnr; omega
   · cases hnr : b.nonRouting
@@ -436,17 +528,19 @@ theorem destFacts {r : Router} (h : destOk r = true) :
   · cases hbgp
 
 /-- The CB-edge `reach` over a link `u → v`. -/
-theorem reach_edge (hc : Checks N P E) {u v : Fin N.size} (huv : EdgeOk N P u v)
-    (Y : N.system.States) (hY : ∀ k, Inv P k (Y k)) (hsrc : Q N u .reach (Y u))
-    (hconn : Q N v .conn (Y v)) : Q N v .reach (N.system.update v Y #[]) := by
-  obtain ⟨st, hst, heq, hinv⟩ := hc.step v Y hY
+theorem reach_edge (hc : Checks N P G E) (hA : Usable N Adm) {u v : Fin N.size}
+    (huv : EdgeOk N P G u v) (Y : N.system.States) (input : Input) (hin : Adm v input)
+    (hY : ∀ k, Inv P k (Y k)) (hsrc : Q N G u .reach (Y u)) (hconn : Q N G v .conn (Y v)) :
+    Q N G v .reach (N.system.update v Y input) := by
+  obtain ⟨st, hst, heq, hinv⟩ := hc.step hA v Y input hin hY
   rw [heq]
   obtain ⟨hidx, _, _, hadm, _⟩ := hc.router v
-  have hbc := hc.block v
-  obtain ⟨_, hdest, hroute, l, hl, hls, ⟨pu, hpu⟩, hap, hpass⟩ := huv
+  have hbc := hc.keeps v
+  obtain ⟨_, hdest, hroute, hdom, l, hl, hls, ⟨pu, hpu⟩, hap, hpass, hgood⟩ := huv
   obtain ⟨hbase, ⟨pv, hpv, hmp⟩⟩ := destFacts hdest
-  obtain ⟨r, hr, hrn, hsend, hrt⟩ := hsrc
-  obtain ⟨e, he, z, hz, hznh, _, hzn⟩ := hpass r (mem_P_of_best (hY u) hr hrn)
+  obtain ⟨⟨r, hr, hrn, hsend, hrt⟩, hGbest, hGmain⟩ := hsrc
+  have hPr : P u.val r := mem_P_of_best (hY u) hr hrn
+  obtain ⟨e, he, z, hz, hznh, _, hzn, _⟩ := hpass r ⟨hPr, hGbest r hr hrn⟩
     hrn (by rcases hrt with h | h; exact Or.inl h; exact Or.inr (by omega))
   obtain ⟨_, _, _, _, _, _, hbgp, _, _, _, _, _⟩ := step_parts hst
   obtain ⟨cands, hcands, hsel⟩ := Router.bgpStep_cands hpv hbgp
@@ -462,29 +556,82 @@ theorem reach_edge (hc : Checks N P E) {u v : Fin N.size} (huv : EdgeOk N P u v)
     simp [hconn l hl]
   obtain ⟨y, hy, hyz⟩ := (bgpCandidates_mem hcands).2 l hl _ hk xs hxs e hex z hz hres
   have hyn : y.network = dst := (congrArg Prod.fst hyz).trans hzn
+  -- The candidate was received from `u`'s address, as the import of what `u` sent.
+  have hzfrom : From l.session.remoteIp z :=
+    ((hc.sendFrom v l hl _ hk r (by rw [hls]; exact hPr) (inBlock_of_net hrn)).1 e he z hz
+      (inBlock_of_net hzn)).2
+  have hyfrom : From l.session.remoteIp y :=
+    (show y.bgp.map (·.receivedFrom) = z.bgp.map (·.receivedFrom) from
+      congrArg (fun k => k.2.1) hyz).trans hzfrom
+  -- Every candidate is in the interface, and one received from `u`'s address is good: `u`'s
+  -- main RIB and best paths are good, so what it sends is.
+  have hS := states_inv hY
+  have hT : Every (FitsP block fun c => P v.val c ∧ (From l.session.remoteIp c → G v.val c))
+      cands := by
+    refine bgpCandidates_fits (Pold := P v.val)
+      (Pk := fun s x => P s x ∧ (s = l.sender → G s x)) (M := fun _ _ => True) hcands
+      hbc.bgp.announcements (hbc.bgp.aggregates pv hpv) ?_ ?_ hbc.bgp.addPaths hbc.bgp.generated
+      ?_ ?_ (fun _ _ _ => trivial) ?_ ?_
+    · intro name mech _ pol _ x hx hxin y' hy'
+      rw [LeanBatfish.Smt.redistribute_bgp (hroute x hx (net_of_inBlock hxin)).2.1] at hy'
+      cases hy'
+    · intro ip s hmem x _ hxin y' hy' _
+      exact absurd hy' (hc.ext v ip s hmem x hxin y')
+    · intro l' hl' k hk' x hx hxin
+      have hfrom := hc.sendFrom v l' hl' k hk' x hx.1 hxin
+      by_cases hip : l'.session.remoteIp = l.session.remoteIp
+      · have hsnd : l'.sender = l.sender := peers_of_netOk hc.net v l' hl' l hl hip
+        have hg := hgood l' hl' hip k hk' x hx.1 (hsnd ▸ hx.2 hsnd) hxin
+        exact ⟨fun y' hy' z' hz' hzin => ⟨(hfrom.1 y' hy' z' hz' hzin).1,
+            fun _ => hg.1 y' hy' z' hz' hzin⟩,
+          fun hb y' hy' z' hz' hzin => ⟨(hfrom.2 hb y' hy' z' hz' hzin).1,
+            fun _ => hg.2 hb y' hy' z' hz' hzin⟩⟩
+      · refine hfrom.mono fun z' hz' => ⟨hz'.1, fun hf => ?_⟩
+        exact absurd (by have h := hz'.2.symm.trans hf; simpa using h) hip
+    · rw [hidx]
+      exact (Every.ofKeepsP (hS v.val).1).1
+    · intro l' hl' x hx hxin
+      refine ⟨(Every.ofKeepsP (hS l'.sender).1).1 x hx hxin, fun hs => ?_⟩
+      rw [hs, hsu] at hx
+      rw [hs, hls]
+      exact hGmain x hx (net_of_inBlock hxin)
+    · intro l' hl' x hx hxin
+      refine ⟨(Every.ofKeepsP (hS l'.sender).1).2.2.1 x hx hxin, fun hs => ?_⟩
+      rw [hs, hsu] at hx
+      rw [hs, hls]
+      exact hGbest x hx (net_of_inBlock hxin)
+  have hGy : G v.val y := (hT y hy (inBlock_of_net hyn)).2 hyfrom
+  -- So the best paths are good.
+  have hbestG : ∀ x ∈ st.bgpBest, x.network = dst → G v.val x := by
+    rw [show st.bgpBest = _ from congrArg Prod.snd hsel]
+    exact LeanBatfish.Smt.selectBgp_dominant_of (C := fun c => P v.val c ∧ c.network = dst)
+      (fun c hc' hcn => ⟨(hT c hc' (inBlock_of_net hcn)).1, hcn⟩)
+      (fun c hc' => (hroute c hc'.1 hc'.2).2.2) ⟨y, hy, hyn, hGy⟩ hdom
   obtain ⟨b, hb, hbn⟩ : ∃ b ∈ st.bgpBest, b.network = dst := by
     rw [show st.bgpBest = _ from congrArg Prod.snd hsel, ← hyn]
     exact selectBgp_nonempty hy
-  -- The best path is active: BGP offers the main RIB its only route to the destination.
-  have hS := states_inv hY
+  -- The best path is active: BGP offers the main RIB its only routes to the destination.
   obtain ⟨others, hoth, hmain⟩ := step_main_blockP hst hbc hbase (hS _).1 (fun l _ => (hS _).1)
     (fun l _ => (hS _).1)
   simp only [hpv, exposed, hmp, Bool.not_false, ↓reduceIte] at hmain
-  have hbnr : b.nonRouting = false := hroute b (mem_P_of_best hinv hb hbn) hbn
+  have hbnr : b.nonRouting = false := (hroute b (mem_P_of_best hinv hb hbn) hbn).1
+  have hmainBest : ∀ w ∈ st.main, w.network = dst → w ∈ st.bgpBest := by
+    intro w hw hwn
+    rw [hmain] at hw
+    rcases Array.mem_append.mp (mem_mainRib hw) with h | h
+    · exact absurd (inBlock_of_net hwn) (hoth w h)
+    · exact (Array.mem_filter.mp h).1
   obtain ⟨y', hy', hy'n⟩ : ∃ y' ∈ st.main, y'.network = dst := by
     rw [hmain]
     exact mainRib_nonempty
       ⟨b, Array.mem_append_right _ (Array.mem_filter.mpr ⟨hb, by simp [hbnr]⟩), hbn, hbnr⟩
-  have hy'b : y' ∈ st.bgpBest := by
-    rw [hmain] at hy'
-    rcases Array.mem_append.mp (mem_mainRib hy') with h | h
-    · exact absurd (by simp [InBlock, block, hy'n]) (hoth y' h)
-    · exact (Array.mem_filter.mp h).1
+  have hy'b : y' ∈ st.bgpBest := hmainBest y' hy' hy'n
   have hact : (Rib.ofRoutes st.main).isActive y' = true := by
     rw [hmain] at hy' ⊢
     exact isActive_mainRib hy'
   have hy'c : y' ∈ cands := mem_selectBgp (Or.inr (by rw [← congrArg Prod.snd hsel]; exact hy'b))
-  refine ⟨y', hy'b, hy'n, Or.inl hact, ?_⟩
+  refine ⟨⟨y', hy'b, hy'n, Or.inl hact, ?_⟩, hbestG,
+    fun w hw hwn => hbestG w (hmainBest w hw hwn) hwn⟩
   cases hnr : y'.nonRouting
   · exact Or.inr (candidates_admin hpv hadm hcands y' hy'c hnr)
   · exact Or.inl rfl
@@ -508,46 +655,43 @@ theorem mem_edges {e : Edge N.size Fact} (he : e ∈ edges N E) :
     · cases he
   · cases he
 
-theorem Checks.edge (hc : Checks N P E) {e : Edge N.size Fact} (he : e ∈ edges N E) :
-    EdgeOk N P e.src e.dst ∧ e.prem = .reach ∧ e.own = [.conn] ∧ e.concl = .reach := by
+theorem Checks.edge (hc : Checks N P G E) {e : Edge N.size Fact} (he : e ∈ edges N E) :
+    EdgeOk N P G e.src e.dst ∧ e.prem = .reach ∧ e.own = [.conn] ∧ e.concl = .reach := by
   obtain ⟨uv, huv, hu, hv, hs, hd, hp, ho, hcl⟩ := mem_edges he
   rw [hs, hd]
   exact ⟨hc.edgeOk uv huv hu hv, hp, ho, hcl⟩
 
 /-- The CB-graph of the route to the destination. -/
-def graph (hc : Checks N P E) : SystemCBGraph N.system (Quiet N) Fact {} where
+def graph (hc : Checks N P G E) (hA : Usable N Adm) : SystemCBGraph N.system Adm Fact {} where
   Inv := Inv P
-  Q := Q N
+  Q := Q N G
   roots := roots N
   edges := edges N E
   edge_ne e he := (hc.edge he).1.1
   inv_empty v := inv_empty v.val
   inv_update v Y x hx hY := by
-    subst hx
-    obtain ⟨st, _, heq, hinv⟩ := hc.step v Y hY
+    obtain ⟨st, _, heq, hinv⟩ := hc.step hA v Y x hx hY
     rw [heq]; exact hinv
   root_update r hr Y x hx hY hown := by
-    subst hx
     simp only [roots, List.mem_append, List.mem_map, List.mem_finRange, true_and] at hr
     rcases hr with ⟨v, rfl⟩ | hr
-    · exact conn_update hc v Y hY
+    · exact conn_update hc hA v Y x hx hY
     · split at hr
       · rename_i o ho
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
         rcases hr with rfl | rfl
-        · exact orig_update hc ho Y hY
-        · exact reach_root hc ho Y hY (hown .orig (by simp))
+        · exact orig_update hc hA ho Y x hx hY
+        · exact reach_root hc hA ho Y x hx hY (hown .orig (by simp))
       · cases hr
   edge_update e he Y x hx hY hsrc hown := by
-    subst hx
     obtain ⟨hok, hprem, hownl, hconcl⟩ := hc.edge he
     rw [hconcl]
     rw [hprem] at hsrc
-    exact reach_edge hc hok Y hY hsrc (hown .conn (by simp [hownl]))
+    exact reach_edge hc hA hok Y x hx hY hsrc (hown .conn (by simp [hownl]))
 
 theorem init_inv : ∀ v, Inv P v (N.init v) := fun v => inv_empty v.val
 
-/-! ## The property -/
+/-! ## The properties -/
 
 variable (N) in
 /-- Every router, with `reach`. -/
@@ -567,37 +711,44 @@ def certsOk (E : List (Nat × Nat)) (targets : List (Fin N.size × Fact)) (k : N
   let S := Search.make R Es
   targets.all fun f => chainsOk R Es k f.1 f.2 (S.findChains (k + 1) f.1 f.2)
 
-theorem selects_of_Q {i : Fin N.size} {x : RouterState} (h : Q N i .reach x) :
+theorem selects_of_Q {i : Fin N.size} {x : RouterState} (h : Q N G i .reach x) :
     ∃ r, Selects x r := by
-  obtain ⟨b, hb, hbn, _⟩ := h
+  obtain ⟨⟨b, hb, hbn, _⟩, _⟩ := h
   exact ⟨b, hb, hbn⟩
 
-/-- **R from the checks**: every router reaches the destination, if the checks pass and every
-router ends a chain of the CB-graph. -/
-theorem reach_of_checks (hc : Checks N P E) (hcert : certsOk N E (allTargets N) 0 = true) :
-    N.system.EventuallyStable (Quiet N) N.init (Reach.Requirement N) := by
-  refine (graph hc).eventuallyStable init_inv (allTargets N) (fun f hf => ?_) _ ?_
+theorem mem_edgeTargets {i : Fin N.size} (hi : IsEdge N i) : (i, Fact.reach) ∈ edgeTargets N := by
+  simp only [edgeTargets, List.mem_map, List.mem_filter, List.mem_finRange, true_and]
+  exact ⟨i, by simpa [IsEdge] using hi, rfl⟩
+
+/-- **Without failures**: a property that follows from the invariants and from `reach` at
+every router is eventually stable, if the checks pass and every router ends a chain of the
+CB-graph. -/
+theorem stable_of_checks (hc : Checks N P G E) (hA : Usable N Adm)
+    (hcert : certsOk N E (allTargets N) 0 = true) (φ : N.system.States → Prop)
+    (hφ : ∀ Y : N.system.States, (∀ v, Inv P v (Y v)) → (∀ i, Q N G i .reach (Y i)) → φ Y) :
+    N.system.EventuallyStable Adm N.init φ := by
+  refine (graph hc hA).eventuallyStable init_inv (allTargets N) (fun f hf => ?_) _ ?_
   · have := connected_of_chainsOk (F := []) (List.all_eq_true.mp hcert f hf) [] (by simp)
       (by simp)
     rw [avoiding_nil, avoiding_nil] at this
     exact this
-  · intro Y _ hQ i
-    exact selects_of_Q (hQ (i, .reach) (by simp [allTargets]))
+  · intro Y hY hQ
+    exact hφ Y hY fun i => hQ (i, .reach) (by simp [allTargets])
 
-/-- **RF from the checks**: every edge router reaches the destination when any `k` links
-fail, if the checks pass and every edge router ends `k + 1` link-disjoint chains. -/
-theorem reach_despite_failures_of_checks (hc : Checks N P E) (k : Nat)
-    (hcert : certsOk N E (edgeTargets N) k = true)
+/-- **With failures**: a property that follows from the invariants and from `reach` at every
+edge router is eventually stable when any `k` links fail, if the checks pass and every edge
+router ends `k + 1` link-disjoint chains. -/
+theorem stable_despite_failures_of_checks (hc : Checks N P G E) (hA : Usable N Adm) (k : Nat)
+    (hcert : certsOk N E (edgeTargets N) k = true) (φ : N.system.States → Prop)
+    (hφ : ∀ Y : N.system.States, (∀ v, Inv P v (Y v)) →
+      (∀ i, IsEdge N i → Q N G i .reach (Y i)) → φ Y)
     (F : List (Fin N.size × Fin N.size)) (hF : ∀ l ∈ F, Link N l.1 l.2) (hk : F.length ≤ k) :
-    N.system.EventuallyStableExcept (bothWays N F) (Quiet N) N.init
-      (ReachDespiteFailures.Requirement N) := by
-  refine (graph hc).eventuallyStable_chains init_inv (edgeTargets N) k
+    N.system.EventuallyStableExcept (bothWays N F) Adm N.init φ := by
+  refine (graph hc hA).eventuallyStable_chains init_inv (edgeTargets N) k
     (fun f => (Search.make (roots N) (edges N E)).findChains (k + 1) f.1 f.2)
     (fun f hf => List.all_eq_true.mp hcert f hf) _ ?_ (bothWays N F) F hk ?_
-  · intro Y _ hQ i hi
-    exact selects_of_Q (hQ (i, .reach) (by
-      simp only [edgeTargets, List.mem_map, List.mem_filter, List.mem_finRange, true_and]
-      exact ⟨i, by simpa [IsEdge] using hi, rfl⟩))
+  · intro Y hY hQ
+    exact hφ Y hY fun i hi => hQ (i, .reach) (mem_edgeTargets hi)
   · intro x hx
     simp only [bothWays, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false] at hx
     obtain ⟨⟨i, j⟩, hij, hx⟩ := hx
@@ -606,5 +757,48 @@ theorem reach_despite_failures_of_checks (hc : Checks N P E) (k : Nat)
     rcases hx with rfl | rfl
     · exact ⟨hne, (i, j), hij, by simp [sameLink]⟩
     · exact ⟨Ne.symm hne, (i, j), hij, by simp [sameLink]⟩
+
+/-- **R from the checks**: every router reaches the destination. -/
+theorem reach_of_checks (hc : Checks N P G E) (hA : Usable N Adm)
+    (hcert : certsOk N E (allTargets N) 0 = true) :
+    N.system.EventuallyStable Adm N.init (Reach.Requirement N) :=
+  stable_of_checks hc hA hcert (Reach.Requirement N) fun _ _ hQ i => selects_of_Q (hQ i)
+
+/-- **RF from the checks**: every edge router reaches the destination when any `k` links
+fail. -/
+theorem reach_despite_failures_of_checks (hc : Checks N P G E) (hA : Usable N Adm) (k : Nat)
+    (hcert : certsOk N E (edgeTargets N) k = true)
+    (F : List (Fin N.size × Fin N.size)) (hF : ∀ l ∈ F, Link N l.1 l.2) (hk : F.length ≤ k) :
+    N.system.EventuallyStableExcept (bothWays N F) Adm N.init
+      (ReachDespiteFailures.Requirement N) :=
+  stable_despite_failures_of_checks hc hA k hcert (ReachDespiteFailures.Requirement N)
+    (fun _ _ hQ i hi => selects_of_Q (hQ i hi))
+    F hF hk
+
+/-- A route a router selects for the destination is the origin's, when every route of the
+interfaces is. -/
+theorem fromOrigin_of_inv (hown : ∀ i r, P i r → FromOrigin r) {Y : N.system.States}
+    (hY : ∀ v, Inv P v (Y v)) (i : Fin N.size) (r : Route) (h : Selects (Y i) r) :
+    FromOrigin r :=
+  hown i.val r (mem_P_of_best (hY i) h.1 h.2)
+
+/-- **R in an open network, from the checks**: every router reaches the destination by a route
+of the origin, when every route of the interfaces is the origin's. -/
+theorem reach_origin_of_checks (hc : Checks N P G E) (hA : Usable N Adm)
+    (hcert : certsOk N E (allTargets N) 0 = true) (hown : ∀ i r, P i r → FromOrigin r) :
+    N.system.EventuallyStable Adm N.init (ReachOrigin.Requirement N) :=
+  stable_of_checks hc hA hcert (ReachOrigin.Requirement N) fun _ hY hQ i =>
+    ⟨selects_of_Q (hQ i), fun r hr => fromOrigin_of_inv hown hY i r hr⟩
+
+/-- **RF in an open network, from the checks.** -/
+theorem reach_origin_despite_failures_of_checks (hc : Checks N P G E) (hA : Usable N Adm)
+    (k : Nat) (hcert : certsOk N E (edgeTargets N) k = true)
+    (hown : ∀ i r, P i r → FromOrigin r)
+    (F : List (Fin N.size × Fin N.size)) (hF : ∀ l ∈ F, Link N l.1 l.2) (hk : F.length ≤ k) :
+    N.system.EventuallyStableExcept (bothWays N F) Adm N.init
+      (ReachOriginDespiteFailures.Requirement N) :=
+  stable_despite_failures_of_checks hc hA k hcert (ReachOriginDespiteFailures.Requirement N)
+    (fun _ hY hQ => ⟨fun i hi => selects_of_Q (hQ i hi),
+      fun i r hr => fromOrigin_of_inv hown hY i r hr⟩) F hF hk
 
 end FatTree.ReferenceC

@@ -21,3 +21,7 @@ What changed since, besides the names:
   `selfcheck-cp.sh`, ...) are replaced by `harness/build-images.sh`, `harness/launch.sh` and
   `harness/selfcheck.sh`. The trials' transcripts and solutions (`results/`, `runs/`) stayed
   on the machine that ran them.
+- The fat trees of these plans are those of the policy `guarded`, the only one then. Their
+  snapshots, models and challenges moved from `spec/k<K>/` and `spec/Challenges/` to
+  `spec/guarded/`, their names from `FatTree.K<k>` to `FatTree.Guarded.K<k>`, and the harness
+  takes the policy as an argument (`check.sh <trial> <policy> <k> <Name>`).
