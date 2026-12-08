@@ -292,8 +292,15 @@ def collect : TacticM Ctx := withMainContext do
       let ky : Known ← match atoms.idxOf? y with
         | some j => pure known[j]!
         | none =>
-          let pf ← mkAppM ``lang_all #[← mkAppM ``String.toList #[y]]
-          pure ({ cre := Cre.all, term := mkConst ``Cre.all, proof := pf } : Known)
+          if let .lit (.strVal lit) := y then
+            -- the AS is a literal: its string is known exactly
+            let term := mkApp (mkConst ``Cre.word)
+              (← mkAppM ``List.map #[mkConst ``Char.toNat, ← mkAppM ``String.toList #[y]])
+            let pf ← mkAppOptM ``lang_of_eq_lit #[y, y, ← mkEqRefl y]
+            pure ({ cre := .word (lit.toList.map Char.toNat), term, proof := pf } : Known)
+          else
+            let pf ← mkAppM ``lang_all #[← mkAppM ``String.toList #[y]]
+            pure ({ cre := Cre.all, term := mkConst ``Cre.all, proof := pf } : Known)
       let kx : Known := {
         cre := containsCre ky.cre, term := mkApp (mkConst ``containsCre) ky.term
         proof := ← mkAppOptM (if assocRight then ``lang_of_contains' else ``lang_of_contains)
@@ -421,7 +428,12 @@ partial def regularLoop : TacticM Unit := do
     let mut rest : List MVarId := []
     for g in gs do
       setGoals [g]
-      evalTactic (← `(tactic| try simp only [hempty, ↓reduceIte] at *))
+      -- Only the conditionals: rewriting with `hempty` everywhere would rewrite `hempty` itself
+      -- to `True` and lose the fact.
+      evalTactic (← `(tactic| first
+        | simp only [ite_eq_left hempty] at *
+        | simp only [ite_eq_right hempty] at *
+        | skip))
       for g' in ← getUnsolvedGoals do
         setGoals [g']
         regularLoop
