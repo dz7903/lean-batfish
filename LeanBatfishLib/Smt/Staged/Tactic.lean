@@ -17,22 +17,37 @@ namespace LeanBatfish.Staged
 
 open Lean Elab Meta Tactic LeanBatfish
 
-/-- The values of the constants a file's links mention (configurations, sessions), evaluated
-once: a constant's value by its name and the hash of its definition. -/
-initialize constCache : IO.Ref (Std.HashMap (Name × UInt64) NonScalar) ← IO.mkRef {}
+/-- The values of the closed terms a file's links mention (configurations, sessions),
+evaluated once: by the term's hash, with the term to tell collisions. -/
+initialize termCache : IO.Ref (Std.HashMap UInt64 (Expr × NonScalar)) ← IO.mkRef {}
 
-/-- The value of a closed term of type `α`: of a constant, evaluated once per file; of another
-term, evaluated by `evalExpr`. -/
+/-- A constant of the current file whose definition is exactly the closed term `e`, if `e` is
+not a constant already. Proofs that unfold a configuration or a session into the goal then
+evaluate the constant, not the literal. -/
+def refold (e : Expr) : MetaM Expr := do
+  if e.isConst || e.hasFVar || e.hasMVar then return e
+  let h := e.hash
+  let found := (← getEnv).constants.map₂.foldl (init := none) fun acc n info =>
+    match acc, info with
+    | some n, _ => some n
+    | none, .defnInfo d =>
+      if d.levelParams.isEmpty && d.value.hash == h && d.value == e then some n else none
+    | none, _ => none
+  return match found with
+    | some n => mkConst n
+    | none => e
+
+/-- The value of a closed term of type `α`, evaluated once per file: a constant by its
+compiled definition, another term by `evalExpr`. -/
 unsafe def evalCached (α : Type) (ty : Expr) (e : Expr) : MetaM α := do
-  match e with
-  | .const n [] =>
-    let some info := (← getEnv).find? n | throwError "unknown constant {n}"
-    let key := (n, info.value?.map (·.hash) |>.getD 0)
-    if let some v := (← constCache.get).get? key then return unsafeCast v
-    let v ← evalConst α n
-    constCache.modify (·.insert key (unsafeCast v))
-    return v
-  | _ => evalExpr α ty e
+  let key := e.hash
+  if let some (e', v) := (← termCache.get).get? key then
+    if e' == e then return unsafeCast v
+  let v ← match e with
+    | .const n [] => evalConst α n
+    | _ => evalExpr α ty e
+  termCache.modify (·.insert key (e, unsafeCast v))
+  return v
 
 /-- The residual of the link of `cu`, `cv` and `s`, for a route of network `net` if given,
 computed by the compiled resolver on the values of the terms. -/
@@ -74,19 +89,28 @@ def knownNetwork (r : Expr) : MetaM (Option (Expr × Expr)) := do
 condition of the link's residual, with the postcondition as a variable equal to it by `h`.
 Fails if the resolver does not handle the policies. -/
 elab "link_residual " h:ident : tactic => withMainContext do
+  unless smt.staged.get (← getOptions) do
+    throwError "link_residual: disabled by the option `smt.staged`"
   let goal ← getMainGoal
   let tgt ← instantiateMVars (← goal.getType)
-  let some t := findTransfer tgt | throwError "link_residual: no `transfer` in the goal"
+  let some t := findTransfer tgt
+    | trace[smt.staged] "no `transfer` in the goal"
+      throwError "link_residual: no `transfer` in the goal"
   let args := t.getAppArgs
   let r := args[3]!
   let net ← knownNetwork r
-  let L ← evalLinkRes' (net.map (·.1)) args[0]! args[1]! args[2]!
+  let cu ← refold args[0]!
+  let cv ← refold args[1]!
+  let s ← refold args[2]!
+  let L ← evalLinkRes' (net.map (·.1)) cu cv s
   unless L.supported do
+    trace[smt.staged] "unsupported: {repr L}"
     throwError "link_residual: the resolver does not handle a construct of the policies"
+  trace[smt.staged] "residual of {t.getAppFn}"
   let netE ← match net with
     | some (p, _) => mkAppM ``Option.some #[p]
     | none => mkAppOptM ``Option.none #[mkConst ``Prefix]
-  let res := mkApp4 (mkConst ``resolveLink) netE args[0]! args[1]! args[2]!
+  let res := mkApp4 (mkConst ``resolveLink) netE cu cv s
   let lit := toExpr L
   let hMVar ← mkFreshExprMVar (← mkEq res lit)
   let [] ← Tactic.run hMVar.mvarId! (evalTactic (← `(tactic| native_decide)))
@@ -184,6 +208,7 @@ policies. -/
 syntax "staged_route_vc" " [" Lean.Parser.Tactic.simpLemma,* "]" : tactic
 
 macro_rules
+  | `(tactic| staged_route_vc []) => `(tactic| staged_route_vc [LeanBatfish.Smt.transfer])
   | `(tactic| staged_route_vc [$ls,*]) => `(tactic| (
     link_residual hQ
     simp only [$ls,*, staged_vc, transfer_simp, ↓reduceIte, LeanBatfish.Smt.reduceClosed,
