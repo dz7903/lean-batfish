@@ -92,8 +92,10 @@ def main():
     K = f"K{k}"
     out = HERE.parent / K
     out.mkdir(exist_ok=True)
-    for f in out.glob("*.lean"):
-        f.unlink()
+    # The generated modules, and those of earlier versions of this script.
+    for pat in ("Defs.lean", "Reach.lean", "Vcs*.lean", "Cfgs*.lean", "Sess*.lean"):
+        for f in out.glob(pat):
+            f.unlink()
 
     # Contiguous ranges of roles, for `roleOf` (the origin apart).
     ranges = []
