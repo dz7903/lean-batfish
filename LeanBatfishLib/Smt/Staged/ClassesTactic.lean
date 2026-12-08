@@ -255,8 +255,8 @@ macro_rules
     `(tactic| (
     intro ρ hside r hnet hpre
     dsimp only [$cls:ident] at hside hpre ⊢
-    $[generalize ρ.nats[$aj]! = $as:ident at hside ⊢]*
-    $[generalize ρ.ips[$ij]! = $is:ident at hside ⊢]*
+    $[generalize ρ.nats.getD $aj 0 = $as:ident at hside ⊢]*
+    $[generalize ρ.ips.getD $ij LeanBatfish.Ip.zero = $is:ident at hside ⊢]*
     clear ρ
     rw [show ($T $as* $is*).imp.remoteIp = $ip from rfl]
     try simp only [$side:ident, Bool.and_eq_true] at hside
@@ -427,8 +427,10 @@ def elabLinkClasses : CommandElab := fun stx => do
     let is := ipIdx.map fun j => mkIdent (Name.mkSimple s!"i{j}")
     let aj := natIdx.map fun j => Syntax.mkNumLit (toString j)
     let ij := ipIdx.map fun j => Syntax.mkNumLit (toString j)
-    let natArgs ← natIdx.mapM fun j => `(($rho).nats[$(quote j)]!)
-    let ipArgs ← ipIdx.mapM fun j => `(($rho).ips[$(quote j)]!)
+    -- `getD`, not `[j]!`: a class is also compared with links that have fewer identifiers
+    -- (`LinkTable.covers`), and must not panic on them.
+    let natArgs ← natIdx.mapM fun j => `(($rho).nats.getD $(quote j) 0)
+    let ipArgs ← ipIdx.mapM fun j => `(($rho).ips.getD $(quote j) LeanBatfish.Ip.zero)
     let mainStx : Term := if c.main then mkIdent ``Bool.true else mkIdent ``Bool.false
     elabCommand (← `(def $(mkIdent (`_root_ ++ sub "class" i)) :=
       LeanBatfish.Staged.LinkClass.mk $labelId $mainStx
