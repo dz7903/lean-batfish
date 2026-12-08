@@ -34,6 +34,7 @@ import LeanBatfishLib.Smt.Transfer
 import LeanBatfishLib.Smt.Replay
 import LeanBatfishLib.Smt.ReplayStrings
 import LeanBatfishLib.Smt.FindBridge
+import LeanBatfishLib.Smt.Regular
 import LeanBatfishLib.Smt.Keeps
 import LeanBatfishLib.Smt.Bridge
 import LeanBatfishLib.Smt.Links
@@ -41,3 +42,4 @@ import LeanBatfishLib.Smt.Selection
 import LeanBatfishLib.Smt.Staged.Tactic
 import LeanBatfishLib.Smt.Staged.Classes
 import LeanBatfishLib.Smt.Staged.ClassesTactic
+import LeanBatfishLib.Smt.RegularTactic

@@ -204,9 +204,12 @@ private def reifyArray (e : Expr) : Option (Array Expr) :=
   | some ``Array.mk, #[_, l] => (reifyList l).map (·.toArray)
   | _, _ => none
 
+/-- A natural number written as a literal, raw or through `OfNat`. -/
+private def reifyNat (e : Expr) : Option Nat := e.rawNatLit? <|> e.nat?
+
 private def reifyChar (e : Expr) : Option Char :=
   match e.getAppFn.constName?, e.getAppArgs with
-  | some ``Char.ofNat, #[n] => n.nat?.map Char.ofNat
+  | some ``Char.ofNat, #[n] => (reifyNat n).map Char.ofNat
   | _, _ => none
 
 private def reifyBool (e : Expr) : Option Bool :=
@@ -232,9 +235,9 @@ partial def reifyRegex (unfold : Name → Option Expr) (e : Expr) : Option Regex
   | some ``Regex.rep, #[a, min, max] => do
     let max ← match max.getAppFn.constName?, max.getAppArgs with
       | some ``Option.none, #[_] => some none
-      | some ``Option.some, #[_, n] => n.nat?.map some
+      | some ``Option.some, #[_, n] => (reifyNat n).map some
       | _, _ => none
-    return .rep (← reifyRegex unfold a) (← min.nat?) max
+    return .rep (← reifyRegex unfold a) (← reifyNat min) max
   | some n, #[] => (unfold n).bind (reifyRegex unfold)
   | _, _ => none
 
