@@ -84,9 +84,10 @@ partial def splitAnds (g : MVarId) : MetaM MVarId := g.withContext do
 elab "split_ands_at_hyps" : tactic => do
   replaceMainGoal [← splitAnds (← getMainGoal)]
 
-/-- The subterms of `e` that are applications of `f` to `n` arguments. -/
+/-- The subterms of `e` that are applications of `f` to `n` arguments and mention no bound
+variable (a postcondition may be a function whose body has such applications). -/
 partial def appsOf (f : Name) (n : Nat) (e : Expr) (acc : Array Expr := #[]) : Array Expr :=
-  let acc := if e.isAppOfArity f n && !acc.contains e then acc.push e else acc
+  let acc := if e.isAppOfArity f n && !e.hasLooseBVars && !acc.contains e then acc.push e else acc
   match e with
   | .app g a => appsOf f n a (appsOf f n g acc)
   | .lam _ t b _ | .forallE _ t b _ => appsOf f n b (appsOf f n t acc)

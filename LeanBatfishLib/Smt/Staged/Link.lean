@@ -569,6 +569,65 @@ theorem link_triple {net : Option Prefix} {cu cv : Configuration} {s : Bgp.Sessi
     (h : L.vc r Q E) : Triple (LeanBatfish.Smt.transfer cu cv s r) True Q E :=
   triple_of_match (link_sound net cu cv s r Q E hn (hL ▸ h))
 
+/-! ## Imports that accept nothing -/
+
+/-- A residual program that never accepts: every run ends in a rejection or a failure. -/
+def Tree.rejects : Tree Bool → Bool
+  | .ret a => !a
+  | .fail _ => true
+  | .ite _ t f => t.rejects && f.rejects
+  | .act _ k => k.rejects
+  | .unsupported _ => false
+
+theorem Tree.vcAcc_of_rejects {t : Tree Bool} (h : t.rejects = true) (orig out : Route)
+    (Qacc : Route → Prop) {Qrej : Prop} (hrej : Qrej) {E : String → Prop} (hE : ∀ m, E m) :
+    t.vcAcc orig out Qacc Qrej E := by
+  unfold Tree.vcAcc
+  induction t generalizing out with
+  | ret a =>
+    simp only [Tree.rejects, Bool.not_eq_true'] at h
+    subst h
+    simpa [Tree.vc] using hrej
+  | fail m => exact hE m
+  | ite c t f iht ihf =>
+    simp only [Tree.rejects, Bool.and_eq_true] at h
+    exact ⟨fun _ => iht h.1 out, fun _ => ihf h.2 out⟩
+  | act a k ih => exact ih h _
+  | unsupported w => cases h
+
+/-- Whether the import policy of session `s`, at a router with configuration `c`, rejects every
+route for network `p`: the policy's residual for `p` never accepts. A session without an import
+policy accepts everything. A check on the configuration alone: the resolver evaluates what
+depends on the network only, and no route is involved. -/
+def rejectsNet (p : Prefix) (c : Configuration) (s : Bgp.Session) : Bool :=
+  match (resolveLink (some p) c c s).impPolicy with
+  | some t => t.rejects
+  | none => false
+
+/-- **An import that rejects a network**: when `rejectsNet` holds, no route for the network is
+imported, whatever its attributes. -/
+theorem import_none_of_rejects {p : Prefix} {c : Configuration} {s : Bgp.Session}
+    (h : rejectsNet p c s = true) {x y : Route} (hx : x.network = p) :
+    Bgp.importRoute c s x ≠ .ok (some y) := by
+  intro hy
+  have hs : Holds (Bgp.importRoute c s x) (fun o => o = none) (fun _ => True) := by
+    refine import_sound (some p) c c s x _ _ (fun q hq => by cases hq; exact hx) ?_
+    unfold rejectsNet at h
+    unfold LinkRes.vcImport
+    split
+    · rfl
+    · split
+      · rfl
+      · split
+        · trivial
+        · split at h
+          · rename_i t ht
+            rw [ht]
+            exact Tree.vcAcc_of_rejects h _ _ _ rfl (fun _ => trivial)
+          · cases h
+  rw [hy] at hs
+  cases hs
+
 /-- The export policy on a route `b`, and post-export: what `exportRoute` and
 `exportMainRibRoute` do once they have the route the policy starts from. -/
 theorem exportTail_eq (c : Configuration) (s : Bgp.Session) (r b : Route) (nh : Option Ip) :

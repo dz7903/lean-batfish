@@ -106,6 +106,13 @@ theorem through_of_triple {cu cv : Configuration} {s : Bgp.Session} {x : Route}
   obtain ⟨e, he, hi⟩ := ok_of_transfer ho
   exact ⟨e, he, z, hi, hz⟩
 
+/-- A triple with a weaker postcondition. -/
+theorem triple_mono {α : Type} {x : EvalM α} {Q R : α → Prop} {E : String → Prop}
+    (ht : Triple x True Q E) (hQR : ∀ a, Q a → R a) : Triple x True R E := by
+  cases x with
+  | ok a => exact Triple.iff.mpr fun _ => hQR a (Triple.iff.mp ht trivial)
+  | error m => exact Triple.iff.mpr fun _ => Triple.iff.mp ht trivial
+
 /-- A triple that promises a route satisfying `Q` gives the triple that every route satisfies
 what `Q` implies. -/
 theorem triple_weaken {x : EvalM (Option Route)} {Q R : Route → Prop}

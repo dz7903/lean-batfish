@@ -121,6 +121,24 @@ theorem render_prepend (a : Nat) (p : AsPath) :
     simp only [this, ↓reduceIte]
     simp [render, AsSet.toString_single, String.intercalate_cons_cons]
 
+/-- A path with an AS in front does not render as the empty string. -/
+theorem render_prepend_ne (a : Nat) (p : AsPath) : render (#[AsSet.single a] ++ p) ≠ "" := by
+  rw [ne_eq, render_eq_empty_iff]
+  intro h
+  have := congrArg Array.size h
+  simp at this
+
+/-- Two ASes in front: the rendering of the first, a space, and the rendering of the rest, which
+is not empty. Without this, each further AS in front would nest another case on whether the
+rest renders as the empty string. -/
+theorem render_prepend_prepend (a b : Nat) (p : AsPath) :
+    render (#[AsSet.single a] ++ (#[AsSet.single b] ++ p)) =
+      toString a ++ " " ++ render (#[AsSet.single b] ++ p) := by
+  rw [render_prepend, if_neg (render_prepend_ne b p)]
+
+/-- The empty path has no AS. -/
+theorem length_nil : AsPath.length #[] = 0 := rfl
+
 /-- Prepending an AS makes the path one longer. -/
 theorem length_prepend (a : Nat) (p : AsPath) :
     AsPath.length (#[AsSet.single a] ++ p) = AsPath.length p + 1 := by
