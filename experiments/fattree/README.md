@@ -21,6 +21,9 @@ one fat tree and a budget, and grades what it writes with `comparator`.
   show that the challenges can be proved and they test the grading.
 - `harness/` runs and grades the trials (`harness/README.md`).
 - `history/` holds the plans and results of the runs made so far.
+- `plan.md` is the plan of the full run now under way: groups B and C required to use
+  CB-graphs, 40 pods also under `plain`, every trial run again on a new machine. Where it
+  differs from this README, it is the plan.
 
 ## Policies
 
