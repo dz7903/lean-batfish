@@ -37,3 +37,4 @@ import LeanBatfishLib.Smt.FindBridge
 import LeanBatfishLib.Smt.Keeps
 import LeanBatfishLib.Smt.Bridge
 import LeanBatfishLib.Smt.Links
+import LeanBatfishLib.Smt.Staged.Tactic

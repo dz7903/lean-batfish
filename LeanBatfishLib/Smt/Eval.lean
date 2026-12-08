@@ -63,10 +63,11 @@ simproc_decl reduceClosed (_) := fun e => do
   let some h := e.getAppFn.constName? | return .continue
   if e.hasFVar || e.hasMVar || e.hasLooseBVars then return .continue
   unless closedHeads.contains h do
+    -- The head first: it is the cheap test, and most closed terms (the parts of literals) fail it.
+    unless smallHeads.contains h || (← isProjectionFn h) do return .continue
     let ty ← whnfR (← inferType e)
     let some tn := ty.getAppFn.constName? | return .continue
     unless smallTypes.contains tn do return .continue
-    unless smallHeads.contains h || (← isProjectionFn h) do return .continue
     if ← isValue e then return .continue
   let some v ← evalToLiteral' e | return .continue
   return .done { expr := v }
