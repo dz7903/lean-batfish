@@ -192,16 +192,18 @@ structure BgpBlockP (N : Network) (block : Prefix → Bool) (P : Nat → Route �
     SendFitsP block (P r.index) k l.session.reverse r.config l.session x
 
 /-- The routes router `k` sends over `s`, imported over `s'` by a router with configuration
-`c`, fit `P`, when `k` keeps the block in `Pk` and what it sends of `Pk` fits. -/
-theorem received_fitsP {block : Prefix → Bool} {P Pk : Route → Prop} {k : Router}
+`c`, fit `P`, when the routes of `k`'s main RIB and its best paths fit `Pk` and what it sends
+of `Pk` fits. Without add-path a router sends nothing else of its tables, so `Pk` may say more
+than what `k` keeps: for instance, which route `k` has selected. -/
+theorem received_fitsP' {block : Prefix → Bool} {P Pk : Route → Prop} {k : Router}
     {ks : RouterState} {s : Bgp.Session} {c : Configuration} {s' : Bgp.Session} {ys : Array Route}
-    (h : k.exports ks s = .ok ys) (hk : KeepsBlockP block Pk ks)
+    (h : k.exports ks s = .ok ys) (hkmain : Every (FitsP block Pk) ks.main)
+    (hbest : Every (FitsP block Pk) ks.bgpBest)
     (hadd : s.additionalPaths = false)
     (hgen : ∀ g ∈ s.localEnd.peer.generatedRoutes, outsideB block g.network = true)
     (hU : ∀ x, Pk x → InBlock block x → SendFitsP block P k s c s' x)
     {y z : Route} (hy : y ∈ ys) (hz : Bgp.importRoute c s' y = .ok (some z)) :
     FitsP block P z := by
-  have hk' := Every.ofKeepsP hk
   have hzy : z.network = y.network := (importRoute_network hz).1
   -- A route that gets imported fits if the route it was exported from fits.
   have hfrom : ∀ x, FitsP block Pk x → ∀ e : EvalM (Option Route),
@@ -269,8 +271,8 @@ theorem received_fitsP {block : Prefix → Bool} {P Pk : Route → Prop} {k : Ro
               have hxfit : FitsP block Pk x := by
                 have hx := Array.mem_toList_iff.mp hx
                 split at hx
-                · exact Every.exposed hk'.2.1 hk'.2.2.1 x hx
-                · exact hk'.2.2.1 x hx
+                · rename_i hadd'; rw [hadd] at hadd'; cases hadd'
+                · exact hbest x hx
               exact hfrom x hxfit _ (Or.inl rfl) ho' (exportRoute_network ho').1
           · simp [pure, Except.pure] at hws; subst hws; simp at hq
         · rcases hmain with rfl | hmain
@@ -288,7 +290,7 @@ theorem received_fitsP {block : Prefix → Bool} {P Pk : Route → Prop} {k : Ro
                 have hq' : r = x ∧ r' = r'' := by simpa using hq
                 have ho' := ho
                 rw [← hq'.2, ← hyr] at ho'
-                exact hfrom x (hk'.1 x (Array.mem_toList_iff.mp hx)) _
+                exact hfrom x (hkmain x (Array.mem_toList_iff.mp hx)) _
                   (Or.inr ⟨by simpa using hb, rfl⟩) ho' (exportMainRibRoute_network ho').1
     · obtain ⟨g, hg, zs, hzs, hy⟩ := mem_collect hgens hy
       obtain ⟨ogr, hgr, hzs⟩ := bind_ok hzs
@@ -309,18 +311,55 @@ theorem received_fitsP {block : Prefix → Bool} {P Pk : Route → Prop} {k : Ro
           rw [hzy, (exportRoute_network ho).1, fromGenerated_network hb, activate_network hgr]
           exact outside_of_outsideB (hgen g (Array.mem_toList_iff.mp hg))
 
-theorem bgpCandidates_blockP {block : Prefix → Bool} {P : Nat → Route → Prop}
-    {M : Nat → Ip → Route → Prop}
+/-- The routes router `k` sends over `s`, imported over `s'` by a router with configuration
+`c`, fit `P`, when `k` keeps the block in `Pk` and what it sends of `Pk` fits. -/
+theorem received_fitsP {block : Prefix → Bool} {P Pk : Route → Prop} {k : Router}
+    {ks : RouterState} {s : Bgp.Session} {c : Configuration} {s' : Bgp.Session} {ys : Array Route}
+    (h : k.exports ks s = .ok ys) (hk : KeepsBlockP block Pk ks)
+    (hadd : s.additionalPaths = false)
+    (hgen : ∀ g ∈ s.localEnd.peer.generatedRoutes, outsideB block g.network = true)
+    (hU : ∀ x, Pk x → InBlock block x → SendFitsP block P k s c s' x)
+    {y z : Route} (hy : y ∈ ys) (hz : Bgp.importRoute c s' y = .ok (some z)) :
+    FitsP block P z :=
+  received_fitsP' h (Every.ofKeepsP hk).1 (Every.ofKeepsP hk).2.2.1 hadd hgen hU hy hz
+
+/-- What a router sends fits a weaker predicate. -/
+theorem SendFitsP.mono {block : Prefix → Bool} {P P' : Route → Prop} {k : Router}
+    {s : Bgp.Session} {c : Configuration} {s' : Bgp.Session} {x : Route}
+    (h : SendFitsP block P k s c s' x) (hP : ∀ z, P z → P' z) : SendFitsP block P' k s c s' x :=
+  ⟨fun y hy z hz hin => hP z (h.1 y hy z hz hin),
+    fun hb y hy z hz hin => hP z (h.2 hb y hy z hz hin)⟩
+
+/-- **The candidates of a BGP RIB fit `Q`**, stated with a predicate of its own for each
+source: the router's old main RIB fits `Pold` and redistribution maps `Pold` into `Q`; what
+peers outside the network announce is on the menu `M`, and its import fits `Q`; each
+neighbor's main RIB and best paths fit `Pk` of the neighbor, and what it sends of them fits
+`Q`. `bgpCandidates_blockP` is the case of one predicate per router. With other choices `Q` can
+say where a candidate came from, or `Pk` which route a neighbor has selected. -/
+theorem bgpCandidates_fits {block : Prefix → Bool} {Q Pold : Route → Prop}
+    {Pk : Nat → Route → Prop} {M : Ip → Route → Prop}
     {N : Network} {r : Router} {X : Nat → RouterState} {old : RouterState} {oldMain : Rib}
-    {input : Input} {p : BgpProcess} (hp : r.bgp = some p) {cands : Array Route}
+    {input : Input} {p : BgpProcess} {cands : Array Route}
     (h : r.bgpCandidates N.routers p X old oldMain input = .ok cands)
-    (hc : BgpBlockP N block P M r) (hold : KeepsBlockP block (P r.index) old)
-    (hinput : ∀ a ∈ input, InBlock block a.2 → M r.index a.1 a.2)
-    (hlinks : ∀ l ∈ r.bgpLinks, KeepsBlockP block (P l.sender) (X l.sender)) :
-    Every (FitsP block (P r.index)) cands := by
-  have hold' := Every.ofKeepsP hold
-  have hann := hc.announcements
-  have hagg := hc.aggregates p hp
+    (hann : r.announcements.all (outsideB block ·.network) = true)
+    (hagg : p.aggregates.all (outsideB block ·.network) = true)
+    (horigin : ∀ name mech, (name, mech) ∈ bgpOrigination r.config p →
+      ∀ pol, name.bind r.config.routingPolicies.find? = some pol →
+      ∀ x, Pold x → InBlock block x → FitsOptP block Q (Bgp.redistribute r.config p pol mech x))
+    (hext : ∀ ip s, (ip, s) ∈ r.externalPeers → ∀ x, M ip x → InBlock block x →
+      FitsOptP block Q (Bgp.importRoute r.config s x))
+    (haddp : ∀ l ∈ r.bgpLinks, ∀ k, N.routers[l.sender]? = some k →
+      l.session.reverse.additionalPaths = false)
+    (hgens : ∀ l ∈ r.bgpLinks, ∀ k, N.routers[l.sender]? = some k →
+      l.session.reverse.localEnd.peer.generatedRoutes.all (outsideB block ·.network) = true)
+    (hsend : ∀ l ∈ r.bgpLinks, ∀ k, N.routers[l.sender]? = some k →
+      ∀ x, Pk l.sender x → InBlock block x →
+      SendFitsP block Q k l.session.reverse r.config l.session x)
+    (hold : Every (FitsP block Pold) old.main)
+    (hinput : ∀ a ∈ input, InBlock block a.2 → M a.1 a.2)
+    (hmain : ∀ l ∈ r.bgpLinks, Every (FitsP block (Pk l.sender)) (X l.sender).main)
+    (hbest : ∀ l ∈ r.bgpLinks, Every (FitsP block (Pk l.sender)) (X l.sender).bgpBest) :
+    Every (FitsP block Q) cands := by
   simp only [Array.all_eq_true'] at hann hagg
   unfold Router.bgpCandidates at h
   obtain ⟨originated, horig, h⟩ := bind_ok h
@@ -330,38 +369,38 @@ theorem bgpCandidates_blockP {block : Prefix → Bool} {P : Nat → Route → Pr
   obtain ⟨aggs, haggs, h⟩ := bind_ok h
   simp only [pure, Except.pure, Except.ok.injEq] at h
   subst h
-  have horig' : Every (FitsP block (P r.index)) originated := by
+  have horig' : Every (FitsP block Q) originated := by
     intro y hy
     obtain ⟨⟨name, mech⟩, hnm, zs, hzs, hy⟩ := mem_collect horig hy
-    have hc := hc.origination p hp name mech (by simpa [bgpOrigination] using hnm)
+    have hc := horigin name mech (by simpa [bgpOrigination] using hnm)
     simp only [] at hzs
     split at hzs
     · simp [pure, Except.pure] at hzs; subst hzs; simp at hy
     · rename_i pol hpol
       obtain ⟨x, hx, ws, hws, hy⟩ := mem_collect hzs hy
       exact fitsP_transform (fun _ _ h => redistribute_network h) (hc pol hpol)
-        (hold'.1 x (Array.mem_toList_iff.mp hx)) (mem_ret_toArray hws hy)
-  have hannd' : Every (FitsP block (P r.index)) announced := by
+        (hold x (Array.mem_toList_iff.mp hx)) (mem_ret_toArray hws hy)
+  have hannd' : Every (FitsP block Q) announced := by
     intro y hy
     obtain ⟨a, ha, zs, hzs, hy⟩ := mem_collect hannd hy
     refine fitsP_of_outside ?_
     show ¬ block y.network = true
     rw [announcementRoute_network (mem_ret_toArray hzs hy)]
     exact outside_of_outsideB (hann a (Array.mem_toList_iff.mp ha))
-  have hrecv' : Every (FitsP block (P r.index)) received := by
+  have hrecv' : Every (FitsP block Q) received := by
     intro y hy
     obtain ⟨l, hl, zs, hzs, hy⟩ := mem_collect hrecv hy
     have hl := Array.mem_toList_iff.mp hl
     split at hzs
     · rename_i k hk
-      have hgen := hc.generated l hl k hk
+      have hgen := hgens l hl k hk
       simp only [Array.all_eq_true'] at hgen
       obtain ⟨xs, hxs, hzs⟩ := bind_ok hzs
       obtain ⟨x, hx, ws, hws, hy⟩ := mem_collect hzs hy
-      exact received_fitsP hxs (hlinks l hl) (hc.addPaths l hl k hk) hgen (hc.send l hl k hk)
-        (Array.mem_toList_iff.mp hx) (mem_ret_toArray hws hy)
+      exact received_fitsP' hxs (hmain l hl) (hbest l hl) (haddp l hl k hk) hgen
+        (hsend l hl k hk) (Array.mem_toList_iff.mp hx) (mem_ret_toArray hws hy)
     · simp [throw, throwThe, MonadExceptOf.throw] at hzs
-  have hextl' : Every (FitsP block (P r.index)) external := by
+  have hextl' : Every (FitsP block Q) external := by
     intro y hy
     obtain ⟨⟨ip, x⟩, he, zs, hzs, hy⟩ := mem_collect hextl hy
     simp only [] at hzs
@@ -375,8 +414,8 @@ theorem bgpCandidates_blockP {block : Prefix → Bool} {P : Nat → Route → Pr
       have hxin : InBlock block x := by
         show block x.network = true; rw [← (importRoute_network himp).1]; exact hyin
       have hxm := hinput (ip, x) (Array.mem_toList_iff.mp he) hxin
-      exact hc.external ip' s hmem x (by rw [hip]; exact hxm) hxin y himp hyin
-  have haggs' : Every (FitsP block (P r.index)) aggs := by
+      exact hext ip' s hmem x (by rw [hip]; exact hxm) hxin y himp hyin
+  have haggs' : Every (FitsP block Q) aggs := by
     intro y hy
     obtain ⟨a, ha, hnet⟩ := aggregateRoutes_network haggs y hy
     refine fitsP_of_outside ?_
@@ -394,6 +433,21 @@ theorem bgpCandidates_blockP {block : Prefix → Bool} {P : Nat → Route → Pr
     · exact hrecv' y hy
     · exact hextl' y hy
   · exact haggs' y hy
+
+
+theorem bgpCandidates_blockP {block : Prefix → Bool} {P : Nat → Route → Prop}
+    {M : Nat → Ip → Route → Prop}
+    {N : Network} {r : Router} {X : Nat → RouterState} {old : RouterState} {oldMain : Rib}
+    {input : Input} {p : BgpProcess} (hp : r.bgp = some p) {cands : Array Route}
+    (h : r.bgpCandidates N.routers p X old oldMain input = .ok cands)
+    (hc : BgpBlockP N block P M r) (hold : KeepsBlockP block (P r.index) old)
+    (hinput : ∀ a ∈ input, InBlock block a.2 → M r.index a.1 a.2)
+    (hlinks : ∀ l ∈ r.bgpLinks, KeepsBlockP block (P l.sender) (X l.sender)) :
+    Every (FitsP block (P r.index)) cands :=
+  bgpCandidates_fits (Pold := P r.index) (Pk := P) (M := M r.index) h hc.announcements
+    (hc.aggregates p hp) (hc.origination p hp) hc.external hc.addPaths hc.generated hc.send
+    (Every.ofKeepsP hold).1 hinput (fun l hl => (Every.ofKeepsP (hlinks l hl)).1)
+    (fun l hl => (Every.ofKeepsP (hlinks l hl)).2.2.1)
 
 theorem bgpStep_blockP {block : Prefix → Bool} {P : Nat → Route → Prop}
     {M : Nat → Ip → Route → Prop}

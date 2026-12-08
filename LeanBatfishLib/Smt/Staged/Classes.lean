@@ -49,9 +49,24 @@ def Tree.ids {α : Type} : Tree α → Ids → Ids
   | .act (.setNextHop (.ip i)) k, ρ => k.ids (ρ.ip i)
   | .act _ k, ρ => k.ids ρ
 
+/-- The AS numbers a residual program writes into an AS path that then has them more than once:
+those it prepends several times in one step, and `own`, the sender's AS, which the export
+prepends once more. A drained router does both (`set as-path prepend 65001 65001`). -/
+def Tree.repeated {α : Type} (own : Nat) : Tree α → Array Nat → Array Nat
+  | .ite _ t f, acc => f.repeated own (t.repeated own acc)
+  | .act (.prepend asns) k, acc =>
+    k.repeated own (asns.foldl (fun acc a =>
+      if (asns.count a > 1 || a == own) && !acc.contains a then acc.push a else acc) acc)
+  | .act _ k, acc => k.repeated own acc
+  | _, acc => acc
+
 /-- The identifiers of a link's residual, each once, in a fixed order of the positions they
 stand at: the sessions' AS numbers, cluster ids and addresses, then what the policies prepend
-and set as next hop. -/
+and set as next hop. An AS number that the link writes more than once into a path
+(`Tree.repeated`) is not an identifier: it stays as it is, and the links of routers that do so
+with different AS numbers are of different classes. As a variable its string would stand
+several times in one AS path, and string solvers decide little about a word with a repeated
+variable. -/
 def LinkRes.ids (L : LinkRes) : Ids :=
   let ρ : Ids := {}
   let ρ := ((ρ.nat L.post.localAs).nat L.imp.localAs).nat L.pre.remoteAs
@@ -62,9 +77,13 @@ def LinkRes.ids (L : LinkRes) : Ids :=
   let ρ := ((((((ρ.ip L.post.localIp).ip L.imp.remoteIp).ip L.pre.remoteIp).ip L.main.localIp).ip
     L.main.routerId).ip L.pre.localRouterId).ip L.pre.remoteRouterId
   let ρ := L.exp.ids ρ
-  match L.impPolicy with
-  | some t => t.ids ρ
-  | none => ρ
+  let ρ := match L.impPolicy with
+    | some t => t.ids ρ
+    | none => ρ
+  let fixed := match L.impPolicy with
+    | some t => t.repeated L.imp.localAs (L.exp.repeated L.post.localAs #[])
+    | none => L.exp.repeated L.post.localAs #[]
+  { ρ with nats := ρ.nats.filter (!fixed.contains ·) }
 
 /-- A residual program with its identifiers renamed. -/
 def Tree.rename {α : Type} (f : Nat → Nat) (g : Ip → Ip) : Tree α → Tree α
