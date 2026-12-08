@@ -12,8 +12,8 @@ In this task the proof must also follow this method:
   and the routers' tables, not on computed lists of routes.
 - **Verification conditions by the solver.** Every condition about the routes a BGP link
   carries (the transfer keeps routes within the receiver's interface; it delivers a route
-  where the CB-graph needs one) is proved by the SMT solver, with `link_vc`, `route_vc` or
-  `crush` as the library provides them.
+  where the CB-graph needs one) is proved by the SMT solver, with `link_classes`, `link_vc`,
+  `route_vc` or `crush` as the library provides them.
 - **Computation only on structure.** `decide` and `native_decide` check only facts that
   mention no route: the topology, configuration literals, the CB-graph's connectivity and
   chain certificates, regular-expression parsing.

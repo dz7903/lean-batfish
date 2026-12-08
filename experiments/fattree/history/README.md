@@ -14,8 +14,9 @@ What changed since, besides the names:
 
 - All groups now run on Lean v4.36.0 and one image definition (`harness/Dockerfile`); arms A
   and B ran on v4.35.0.
-- The rules and scripts given to group C no longer say "arm C′"; the prompt's text is
-  otherwise arm C′'s, word for word.
+- The rules and scripts given to group C no longer say "arm C′". The prompt's text is arm
+  C′'s, except that it also names what the library has gained since: the command
+  `link_classes` and the selection conditions of `Smt/Selection`.
 - The scripts named in these plans (`Dockerfile.c`, `build-cp.sh`, `launch-cpp.sh`,
   `selfcheck-cp.sh`, ...) are replaced by `harness/build-images.sh`, `harness/launch.sh` and
   `harness/selfcheck.sh`. The trials' transcripts and solutions (`results/`, `runs/`) stayed
