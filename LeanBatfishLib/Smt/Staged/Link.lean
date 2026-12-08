@@ -366,6 +366,12 @@ def LinkRes.vcMain (L : LinkRes) (r : Route) (Q : Option Route → Prop) (E : St
   L.exp.vcAcc r (mainBase L.main r)
     (fun o => L.vcImport (postExportI L.post none o) Q E) (Q none) E
 
+/-- The verification condition of the link on a route the sender holds in its BGP RIB
+(`false`: `vc`) or exports directly from its main RIB (`true`: `vcMain`). -/
+def LinkRes.vcOf : Bool → LinkRes → Route → (Option Route → Prop) → (String → Prop) → Prop
+  | false, L => L.vc
+  | true, L => L.vcMain
+
 /-! ## Soundness -/
 
 /-- A policy's verification condition gives the outcome of `Policy.process`. -/

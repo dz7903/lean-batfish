@@ -1,0 +1,205 @@
+import LeanBatfishLib.Smt.Staged.Link
+import LeanBatfishLib.Smt.Vc
+
+/-!
+# Verification conditions of all the links of a network, by classes
+
+A network has one verification condition per BGP link and per condition asked of it, and most
+of them say the same thing: the links between routers of the same two roles run the same
+policies and differ only in what identifies the routers: AS numbers, addresses, router ids. This
+file proves the conditions of all the links of a table from one condition per *class* of links:
+
+* a `LinkTable` lists the links, each with a label, and gives the precondition, the
+  postcondition and the condition on errors of a link as functions of its label (`Pre`, `Post`,
+  `Err`); `LinkTable.Vc` is the condition of one link, a triple about `transfer` (or
+  `transferMain`) on the routers' configurations;
+* a `LinkClass` is a residual of a link (`LinkRes`) as a function of the identifiers
+  (`Ids`), with a condition `side` on them; `LinkClass.Ok` is its verification condition for every
+  identifiers that satisfy `side`, a proposition about a route for the SMT solver;
+* `LinkTable.covers` checks by computation that a link's residual is a class's at the link's own
+  identifiers, which satisfy `side`; `LinkTable.vc_of_classes` concludes.
+
+So the solver runs once per class, and what is done per link (computing its residual, comparing
+it with the class) is compiled code under one `native_decide`. The command `link_classes`
+(`LeanBatfishLib.Smt.Staged.ClassesTactic`) finds the classes of a table, proves them and
+concludes.
+-/
+
+namespace LeanBatfish.Staged
+
+open LeanBatfish LeanBatfish.Policy Std.WP
+
+/-! ## Identifiers -/
+
+/-- The values that identify the routers of a link in its residual: numbers (AS numbers,
+cluster ids) and addresses. -/
+structure Ids where
+  nats : Array Nat := #[]
+  ips : Array Ip := #[]
+  deriving DecidableEq, Inhabited, Repr
+
+def Ids.nat (ρ : Ids) (n : Nat) : Ids := if ρ.nats.contains n then ρ else { ρ with nats := ρ.nats.push n }
+def Ids.ip (ρ : Ids) (i : Ip) : Ids := if ρ.ips.contains i then ρ else { ρ with ips := ρ.ips.push i }
+
+/-- The identifiers a residual program writes: prepended AS numbers and next-hop addresses. -/
+def Tree.ids {α : Type} : Tree α → Ids → Ids
+  | .ret _, ρ | .fail _, ρ | .unsupported _, ρ => ρ
+  | .ite _ t f, ρ => f.ids (t.ids ρ)
+  | .act (.prepend asns) k, ρ => k.ids (asns.foldl Ids.nat ρ)
+  | .act (.setNextHop (.ip i)) k, ρ => k.ids (ρ.ip i)
+  | .act _ k, ρ => k.ids ρ
+
+/-- The identifiers of a link's residual, each once, in a fixed order of the positions they
+stand at: the sessions' AS numbers, cluster ids and addresses, then what the policies prepend
+and set as next hop. -/
+def LinkRes.ids (L : LinkRes) : Ids :=
+  let ρ : Ids := {}
+  let ρ := ((ρ.nat L.post.localAs).nat L.imp.localAs).nat L.pre.remoteAs
+  let ρ := L.pre.receiverIds.foldl Ids.nat ρ
+  let ρ := match L.pre.clusterId with
+    | some c => ρ.nat c
+    | none => ρ
+  let ρ := ((((((ρ.ip L.post.localIp).ip L.imp.remoteIp).ip L.pre.remoteIp).ip L.main.localIp).ip
+    L.main.routerId).ip L.pre.localRouterId).ip L.pre.remoteRouterId
+  let ρ := L.exp.ids ρ
+  match L.impPolicy with
+  | some t => t.ids ρ
+  | none => ρ
+
+/-- A residual program with its identifiers renamed. -/
+def Tree.rename {α : Type} (f : Nat → Nat) (g : Ip → Ip) : Tree α → Tree α
+  | .ite c t e => .ite c (t.rename f g) (e.rename f g)
+  | .act (.prepend asns) k => .act (.prepend (asns.map f)) (k.rename f g)
+  | .act (.setNextHop (.ip i)) k => .act (.setNextHop (.ip (g i))) (k.rename f g)
+  | .act a k => .act a (k.rename f g)
+  | t => t
+
+/-- A link's residual with its identifiers renamed: the positions `LinkRes.ids` reads. -/
+def LinkRes.rename (f : Nat → Nat) (g : Ip → Ip) (L : LinkRes) : LinkRes :=
+  { pre := { L.pre with
+      remoteAs := f L.pre.remoteAs, remoteIp := g L.pre.remoteIp
+      remoteRouterId := g L.pre.remoteRouterId, localRouterId := g L.pre.localRouterId
+      receiverIds := L.pre.receiverIds.map f, clusterId := L.pre.clusterId.map f }
+    main := { L.main with routerId := g L.main.routerId, localIp := g L.main.localIp }
+    exp := L.exp.rename f g
+    post := { L.post with localAs := f L.post.localAs, localIp := g L.post.localIp }
+    imp := { L.imp with localAs := f L.imp.localAs, remoteIp := g L.imp.remoteIp }
+    impPolicy := L.impPolicy.map (·.rename f g) }
+
+/-- A link's residual with each identifier replaced by its index in `ρ`: equal for two links
+exactly when their residuals differ only in their identifiers, used consistently. -/
+def LinkRes.skeleton (L : LinkRes) (ρ : Ids) : LinkRes :=
+  L.rename (fun n => (ρ.nats.idxOf? n).getD n)
+    (fun i => match ρ.ips.idxOf? i with
+      | some j => ⟨j.toUInt32⟩
+      | none => i)
+
+/-! ## Tables of links -/
+
+/-- A link of a table: the session of router `receiver` with router `sender`, seen from the
+receiver; whether the condition is about a main-RIB route the sender exports directly
+(`transferMain`); and a label, which decides what is asked of the link. -/
+structure LinkSpec (κ : Type) where
+  sender : Nat
+  receiver : Nat
+  session : Bgp.Session
+  main : Bool := false
+  label : κ
+
+/-- The links of a network with what is asked of each: for a route `r` of the sender that
+satisfies `Pre` of the link's label (and has network `net`, if given), the transfer over the link
+satisfies `Post` of the label and the address the receiver hears the sender from, and fails only
+with `Err`. -/
+structure LinkTable (κ : Type) where
+  net : Option Prefix
+  cfg : Nat → Configuration
+  links : List (LinkSpec κ)
+  Pre : κ → Route → Prop
+  Post : κ → Ip → Option Route → Prop
+  Err : κ → String → Prop
+
+/-- The `u`-th configuration of a snapshot: the usual `cfg` of a table, for a network whose
+routers are the snapshot's configurations in order. (A function of its own, not inlined, so that
+compiled code that uses it refers to this library by a function.) -/
+@[noinline] def configAt (s : Snapshot) (u : Nat) : Configuration := s.configs[u]!
+
+theorem configAt_eq (s : Snapshot) (u : Nat) : configAt s u = s.configs[u]! := rfl
+
+/-- The transfer a link's condition is about. -/
+def xfer : Bool → Configuration → Configuration → Bgp.Session → Route → EvalM (Option Route)
+  | false => LeanBatfish.Smt.transfer
+  | true => LeanBatfish.Smt.transferMain
+
+/-- The verification condition of a link of the table. -/
+def LinkTable.Vc {κ : Type} (t : LinkTable κ) (l : LinkSpec κ) : Prop :=
+  ∀ r, (∀ p, t.net = some p → r.network = p) → t.Pre l.label r →
+    Triple (xfer l.main (t.cfg l.sender) (t.cfg l.receiver) l.session r) True
+      (t.Post l.label l.session.remoteIp) (t.Err l.label)
+
+/-! ## Classes -/
+
+/-- A class of links: the residual of its links as a function of their identifiers, and the
+condition on the identifiers under which the class's verification condition is proved. -/
+structure LinkClass (κ : Type) where
+  label : κ
+  main : Bool
+  T : Ids → LinkRes
+  side : Ids → Bool
+
+/-- The verification condition of a class: that of its residual, for all identifiers that
+satisfy `side`. -/
+def LinkClass.Ok {κ : Type} (t : LinkTable κ) (c : LinkClass κ) : Prop :=
+  ∀ ρ, c.side ρ = true → ∀ r, (∀ p, t.net = some p → r.network = p) → t.Pre c.label r →
+    LinkRes.vcOf c.main (c.T ρ) r (t.Post c.label (c.T ρ).imp.remoteIp) (t.Err c.label)
+
+/-- The verification conditions of a list of classes. -/
+def ClassesOk {κ : Type} (t : LinkTable κ) : List (LinkClass κ) → Prop
+  | [] => True
+  | c :: cs => c.Ok t ∧ ClassesOk t cs
+
+theorem ClassesOk.mem {κ : Type} {t : LinkTable κ} : ∀ {cs : List (LinkClass κ)},
+    ClassesOk t cs → ∀ c ∈ cs, c.Ok t
+  | [], _, _, h => by cases h
+  | _ :: _, ⟨h, hs⟩, c, hc => by
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact h
+    · exact ClassesOk.mem hs c hc
+
+/-- Whether a link is an instance of one of the classes: one with its label, whose residual at
+the link's identifiers is the link's, and whose condition the identifiers satisfy. -/
+def LinkTable.covers {κ : Type} [DecidableEq κ] (t : LinkTable κ) (cs : List (LinkClass κ))
+    (l : LinkSpec κ) : Bool :=
+  let L := resolveLink t.net (t.cfg l.sender) (t.cfg l.receiver) l.session
+  let ρ := L.ids
+  cs.any fun c => decide (c.label = l.label) && c.main == l.main && decide (c.T ρ = L) && c.side ρ
+
+/-- Whether every link of the table is an instance of one of the classes. -/
+def LinkTable.covered {κ : Type} [DecidableEq κ] (t : LinkTable κ) (cs : List (LinkClass κ)) :
+    Bool :=
+  t.links.all (t.covers cs)
+
+/-- **The links of a table from its classes**: when every class's verification condition holds
+and every link is an instance of a class (checked by computation), every link's verification
+condition holds. -/
+theorem LinkTable.vc_of_classes {κ : Type} [DecidableEq κ] (t : LinkTable κ)
+    (cs : List (LinkClass κ)) (hcs : ClassesOk t cs) (h : t.covered cs = true) :
+    ∀ l ∈ t.links, t.Vc l := by
+  intro l hl r hn hpre
+  have hcov := List.all_eq_true.mp h l hl
+  simp only [LinkTable.covers, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+    beq_iff_eq] at hcov
+  obtain ⟨c, hc, ⟨⟨hlabel, hmain⟩, hT⟩, hside⟩ := hcov
+  have hok := ClassesOk.mem hcs c hc _ hside r hn (hlabel ▸ hpre)
+  rw [hT, hlabel, hmain] at hok
+  have hip : (resolveLink t.net (t.cfg l.sender) (t.cfg l.receiver) l.session).imp.remoteIp =
+      l.session.remoteIp := rfl
+  rw [hip] at hok
+  cases hm : l.main with
+  | false =>
+    rw [hm] at hok
+    exact link_triple rfl hn hok
+  | true =>
+    rw [hm] at hok
+    exact main_triple rfl hn hok
+
+end LeanBatfish.Staged

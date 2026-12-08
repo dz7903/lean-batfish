@@ -38,3 +38,5 @@ import LeanBatfishLib.Smt.Keeps
 import LeanBatfishLib.Smt.Bridge
 import LeanBatfishLib.Smt.Links
 import LeanBatfishLib.Smt.Staged.Tactic
+import LeanBatfishLib.Smt.Staged.Classes
+import LeanBatfishLib.Smt.Staged.ClassesTactic
