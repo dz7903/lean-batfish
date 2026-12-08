@@ -47,13 +47,25 @@ partial def isValue (e : Expr) : MetaM Bool := do
     if (← inferType a).isSort || (← isProp (← inferType a)) then return true
     isValue a
 
+/-- The values of the closed terms evaluated so far in this file: the same lookups, flags and
+memberships come back in every verification condition of a link. -/
+initialize closedCache : IO.Ref (Std.HashMap Expr (Option Expr)) ← IO.mkRef {}
+
 unsafe def evalToLiteral (e : Expr) : MetaM (Option Expr) := do
-  let some _ ← (try some <$> synthInstance (← mkAppM ``ToExpr #[← inferType e]) catch _ => pure none)
-    | return none
-  let toExprFn ← mkAppM ``ToExpr.toExpr #[e]
-  try
-    some <$> evalExpr Expr (mkConst ``Expr) toExprFn
-  catch _ => return none
+  if let some v := (← closedCache.get).get? e then return v
+  let v ← (do
+    let some _ ← (try some <$> synthInstance (← mkAppM ``ToExpr #[← inferType e]) catch _ => pure none)
+      | return none
+    let toExprFn ← mkAppM ``ToExpr.toExpr #[e]
+    try
+      some <$> evalExpr Expr (mkConst ``Expr) toExprFn
+    catch _ => return none : MetaM (Option Expr))
+  -- Terms that mention this file's own constants are not kept: in an editor the file is
+  -- elaborated again after its definitions change.
+  let env ← getEnv
+  if e.getUsedConstants.all fun c => (env.getModuleIdxFor? c).isSome then
+    closedCache.modify (·.insert e v)
+  return v
 
 @[implemented_by evalToLiteral]
 opaque evalToLiteral' (e : Expr) : MetaM (Option Expr)
