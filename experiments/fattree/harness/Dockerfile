@@ -6,9 +6,11 @@
 # harness/workspace.sh). The 40-pod model overflows the stack on Lean v4.36.0 unless the stack
 # limit is large and finite (with `unlimited`, Lean's main thread keeps a small stack), so:
 #   docker build --ulimit stack=4294967296:4294967296 -f harness/Dockerfile \
-#     --build-arg GROUP=A -t lean-batfish/ft-group-a harness/build
+#     --build-arg GROUP=A --build-arg TOOLS=a -t lean-batfish/ft-group-a harness/build
+# (TOOLS is the group's letter in lower case, as stage names must be.)
 # harness/build-images.sh does all of it.
 ARG GROUP
+ARG TOOLS
 
 FROM node:22-trixie-slim AS base
 RUN apt-get update \
@@ -60,13 +62,13 @@ COPY --from=tools /home/agent/src/comparator/.lake/build/bin/comparator /opt/too
 COPY --from=landrun /landrun /opt/tools/
 
 # What a group's image has besides the workspace: the solvers, for group C only.
-FROM common AS tools-A
-FROM common AS tools-B
-FROM common AS tools-C
+FROM common AS tools-a
+FROM common AS tools-b
+FROM common AS tools-c
 COPY --from=solvers /out/z3 /out/cvc5 /opt/tools/
 RUN z3 --version && cvc5 --version | head -1
 
-FROM tools-${GROUP} AS prebuilt
+FROM tools-${TOOLS} AS prebuilt
 ARG GROUP
 COPY --chown=agent:agent ws-${GROUP}/ /work/
 WORKDIR /work

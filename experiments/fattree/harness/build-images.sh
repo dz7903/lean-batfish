@@ -11,9 +11,11 @@ mkdir -p "$here/build"
 docker build -t lean-batfish/ft-proxy "$here/proxy"
 for g in "${groups[@]}"; do
   "$here/workspace.sh" "$g"
-  tag=lean-batfish/ft-group-$(echo "$g" | tr ABC abc)
+  lower=$(echo "$g" | tr ABC abc)
+  tag=lean-batfish/ft-group-$lower
   docker build --ulimit stack=4294967296:4294967296 --progress=plain -f "$here/Dockerfile" \
-    --build-arg GROUP="$g" -t "$tag" "$here/build" > "$here/build/image-$g.log" 2>&1 \
+    --build-arg GROUP="$g" --build-arg TOOLS="$lower" -t "$tag" "$here/build" \
+    > "$here/build/image-$g.log" 2>&1 \
     || { tail -30 "$here/build/image-$g.log"; echo "building $tag failed"; exit 1; }
   echo "built $tag"
 done
