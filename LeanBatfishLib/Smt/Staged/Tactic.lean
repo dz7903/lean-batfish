@@ -156,25 +156,59 @@ partial def splitVc (g : MVarId) : MetaM (List MVarId) := g.withContext do
 elab "split_vc" : tactic => do
   replaceMainGoal (← splitVc (← getMainGoal))
 
-/-- Prove a triple about `transfer` on literal configurations and session: the link's residual
-(`link_residual`), its verification condition unfolded with the hypotheses on the route and the
-definitions `ls`, and the solver on what is left. Fails where the resolver does not handle the
-policies. -/
-syntax "staged_route_vc" " [" Lean.Parser.Tactic.simpLemma,* "]" : tactic
+/-- Substitute the variables that a hypothesis equates, as written, with a term (`x = e` or
+`e = x`). Unlike `subst_vars`, it does not reduce the other hypotheses to look for equations,
+which is slow on tests of literal regexes. -/
+partial def substWritten (g : MVarId) : MetaM MVarId := g.withContext do
+  for d in ← getLCtx do
+    if d.isImplementationDetail then continue
+    let ty ← instantiateMVars d.type
+    if let some (_, lhs, rhs) := ty.eq? then
+      let ok (x e : Expr) : Bool := x.isFVar && !e.containsFVar x.fvarId!
+      if ok lhs rhs || ok rhs lhs then
+        if let some g' ← observing? (do return (← subst g d.fvarId)) then
+          return ← substWritten g'
+  return g
+
+elab "subst_written" : tactic => do
+  replaceMainGoal [← substWritten (← getMainGoal)]
+
+/-- Generalize the postcondition of a goal `L.vc r Q E` (or `L.vcMain r Q E`,
+`LinkRes.vcOf m L r Q E`) to a variable equal to it by `h`, so that unfolding the condition does
+not copy the postcondition to every branch. -/
+elab "fold_post " h:ident : tactic => withMainContext do
+  let goal ← getMainGoal
+  let ty ← instantiateMVars (← goal.getType)
+  unless ty.isAppOf ``LinkRes.vc || ty.isAppOf ``LinkRes.vcMain || ty.isAppOf ``LinkRes.vcOf do
+    throwError "fold_post: the goal is not the verification condition of a link's residual"
+  let q := ty.appFn!.appArg!
+  let (_, g) ← goal.generalize #[{ expr := q, xName? := some `Q, hName? := some h.getId }]
+  replaceMainGoal [g]
+
+/-- Prove the verification condition of a link's residual, `L.vc r Q E` with `Q` a variable
+equal to the postcondition by `h`: unfold it with the hypotheses on the route and the
+definitions `ls` (`staged_vc`, `transfer_simp`), split it into one goal per branch, put the
+postcondition back, and call the solver on what is left. -/
+syntax "staged_prepare " ident " [" Lean.Parser.Tactic.simpLemma,* "]" : tactic
+syntax "staged_unfold " ident " [" Lean.Parser.Tactic.simpLemma,* "]" : tactic
 
 macro_rules
-  | `(tactic| staged_route_vc []) => `(tactic| staged_route_vc [LeanBatfish.Smt.transfer])
-  | `(tactic| staged_route_vc [$ls,*]) => `(tactic| (
-    link_residual hQ
+  | `(tactic| staged_unfold $hQ:ident [$ls,*]) => `(tactic| (
+    staged_prepare $hQ [$ls,*]
+    all_goals crush))
+
+/-- `staged_unfold` without the solver: the goals it would send to it. -/
+macro_rules
+  | `(tactic| staged_prepare $hQ:ident [$ls,*]) => `(tactic| (
     -- The residual's structure unfolds by definition; `simp` then works on the tests.
-    dsimp only [LinkRes.vc, LinkRes.vcMain, preVc, LinkRes.vcImport, Tree.vcAcc, Tree.vc,
-      Cond.holds, Act.apply, CSet.eval, CTest.holds, PTest.holds]
+    dsimp only [LinkRes.vcOf, LinkRes.vc, LinkRes.vcMain, preVc, LinkRes.vcImport, Tree.vcAcc,
+      Tree.vc, Cond.holds, Act.apply, CSet.eval, CTest.holds, PTest.holds]
     simp only [$ls,*, staged_vc, transfer_simp, ↓reduceIte, LeanBatfish.Smt.reduceClosed,
       LeanBatfish.Smt.reduceClosedExtra, LeanBatfish.Smt.AsPath.render_nil,
       LeanBatfish.Smt.map_literal, List.map_cons, List.map_nil, LeanBatfish.Smt.prepend_literal, *]
     -- One goal per branch of the residual, its tests as hypotheses.
     all_goals split_vc
-    all_goals subst hQ
+    all_goals subst $hQ
     -- Branches where nothing gets through, under a postcondition about what does.
     all_goals try (intro z hz; cases hz; done)
     all_goals try simp only [$ls,*, transfer_simp, ↓reduceIte, LeanBatfish.Smt.reduceClosed,
@@ -183,8 +217,18 @@ macro_rules
       false_and, not_true_eq_false, not_false_eq_true, LeanBatfish.Smt.AsPath.render_nil,
       LeanBatfish.Smt.map_literal, List.map_cons, List.map_nil, LeanBatfish.Smt.prepend_literal,
       Option.map_none, Option.getD_none, *]
-    all_goals add_path_facts
-    all_goals crush))
+    all_goals add_path_facts))
+
+/-- Prove a triple about `transfer` on literal configurations and session: the link's residual
+(`link_residual`), then its verification condition (`staged_unfold`). Fails where the resolver
+does not handle the policies. -/
+syntax "staged_route_vc" " [" Lean.Parser.Tactic.simpLemma,* "]" : tactic
+
+macro_rules
+  | `(tactic| staged_route_vc []) => `(tactic| staged_route_vc [LeanBatfish.Smt.transfer])
+  | `(tactic| staged_route_vc [$ls,*]) => `(tactic| (
+    link_residual hQ
+    staged_unfold hQ [$ls,*]))
 
 /-- `route_vc` and `link_vc` first try the link's residual; where the resolver does not handle
 the policies, or the goal is not about `transfer`, they run the interpreter by rewriting as
