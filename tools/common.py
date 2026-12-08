@@ -20,12 +20,15 @@ EXPORT = "export"
 
 def is_network(source: Path) -> bool:
     """Whether a snapshot directory is one of this repository's networks, or a network of
-    an experiment (`experiments/<name>/spec`, or `experiments/<name>/spec/<network>` for an
-    experiment with several); both keep their export next to them."""
+    an experiment (`experiments/<name>/spec`, or `experiments/<name>/spec/<network>` or
+    `experiments/<name>/spec/<group>/<network>` for an experiment with several); all keep
+    their export next to them."""
     source = source.resolve()
     experiments = EXPERIMENTS.resolve()
     return source.parent == NETWORKS.resolve() or source.parent.parent == experiments \
-        or (source.parent.name == "spec" and source.parent.parent.parent == experiments)
+        or (source.parent.name == "spec" and source.parent.parent.parent == experiments) \
+        or (source.parent.parent.name == "spec"
+            and source.parent.parent.parent.parent == experiments)
 
 
 def snapshot_id(source: Path) -> str:
@@ -55,6 +58,7 @@ def exports() -> list[Path]:
     local = sorted(p.parent for p in NETWORKS.glob(f"*/{EXPORT}/viModel.json"))
     local += sorted(p.parent for p in EXPERIMENTS.glob(f"*/spec/{EXPORT}/viModel.json"))
     local += sorted(p.parent for p in EXPERIMENTS.glob(f"*/spec/*/{EXPORT}/viModel.json"))
+    local += sorted(p.parent for p in EXPERIMENTS.glob(f"*/spec/*/*/{EXPORT}/viModel.json"))
     other = sorted(p.parent for p in DATA.rglob("viModel.json")) if DATA.exists() else []
     return local + other
 
