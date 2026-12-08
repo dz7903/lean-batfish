@@ -14,10 +14,11 @@ namespace LeanBatfishSim
 
 def usage : String :=
   "usage: lean-batfish-sim <command> ...\n\n" ++
-  "  answer [--dynamics] <snapshot-dir> <question>...\n" ++
+  "  answer [--dynamics] [--network <prefix>] <snapshot-dir> <question>...\n" ++
   "            simulate the network exported in <snapshot-dir> and print the answers to\n" ++
   "            the questions (routes, fibs, bgpRib) as one JSON object; with --dynamics,\n" ++
-  "            run the declarative dynamics (LeanBatfish.Model) to a fixed point instead\n" ++
+  "            run the declarative dynamics (LeanBatfish.Model) to a fixed point instead;\n" ++
+  "            with --network, only the rows for <prefix>\n" ++
   "  check-stable <snapshot-dir>\n" ++
   "            check that the simulator's converged state is a stable state of the\n" ++
   "            declarative dynamics (LeanBatfish.Model); print the routers it is not stable at\n" ++
@@ -58,9 +59,21 @@ def decode (paths : List String) : IO UInt32 := do
       IO.println s!"{path}\t{toString r}"
   pure (if failed then 1 else 0)
 
-/-- Simulate the snapshot exported in `dir` and print the answers to `qs`. Exits with 3 if
-the network is outside the modeled subset and 4 if the simulation fails. -/
-def answer (dir : System.FilePath) (qs : List String) (dynamics : Bool := false) : IO UInt32 := do
+/-- The part of a data plane for prefix `p`. -/
+def DataPlane.restrict (dp : DataPlane) (p : Prefix) : DataPlane :=
+  { dp with
+    vrfs := dp.vrfs.map fun v =>
+      { v with rib := { offered := match v.rib.offered[p]? with
+                          | some rs => ({} : Std.HashMap Prefix (Array Route)).insert p rs
+                          | none => {} }
+               fib := v.fib.filter (·.route.network == p) }
+    bgp := dp.bgp.map fun (node, vrf, routes) => (node, vrf, routes.filter (·.network == p)) }
+
+/-- Simulate the snapshot exported in `dir` and print the answers to `qs`, for prefix `only`
+if given. Exits with 3 if the network is outside the modeled subset and 4 if the simulation
+fails. -/
+def answer (dir : System.FilePath) (qs : List String) (dynamics : Bool := false)
+    (only : Option Prefix := none) : IO UInt32 := do
   for q in qs do
     unless questions.any (·.1 == q) do
       IO.eprintln s!"unknown question {q}; known: {", ".intercalate (questions.map (·.1))}"
@@ -77,6 +90,7 @@ def answer (dir : System.FilePath) (qs : List String) (dynamics : Bool := false)
     match dp with
     | .error e => IO.println (Json.mkObj [("failed", e)]).compress; pure 4
     | .ok dp =>
+      let dp := match only with | some p => dp.restrict p | none => dp
       let answers := qs.filterMap fun q => (questions.find? (·.1 == q)).map fun (_, f) => (q, f dp)
       IO.println (Json.mkObj answers).compress
       pure 0
@@ -155,7 +169,13 @@ end LeanBatfishSim
 
 def main (args : List String) : IO UInt32 := do
   match args with
+  | "answer" :: "--dynamics" :: "--network" :: p :: dir :: qs@(_ :: _) => match Prefix.parse? p with
+    | some p => LeanBatfishSim.answer dir qs true (some p)
+    | none => IO.eprintln s!"bad prefix {p}"; pure 2
   | "answer" :: "--dynamics" :: dir :: qs@(_ :: _) => LeanBatfishSim.answer dir qs true
+  | "answer" :: "--network" :: p :: dir :: qs@(_ :: _) => match Prefix.parse? p with
+    | some p => LeanBatfishSim.answer dir qs (only := some p)
+    | none => IO.eprintln s!"bad prefix {p}"; pure 2
   | "answer" :: dir :: qs@(_ :: _) => LeanBatfishSim.answer dir qs
   | ["check-stable", dir] => LeanBatfishSim.checkStable dir
   | ["exports", dir, p] => match Prefix.parse? p with

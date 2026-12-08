@@ -1,0 +1,423 @@
+"""Generate the reference proofs of R and RF of group C for the fat tree with K pods.
+
+    python3 generate.py K [--per-module N]
+
+writes `../K<K>/`: `Defs.lean` (literal configurations and sessions, the interfaces, the table
+of links), `Vcs<n>.lean` (the verification conditions of the links into a range of routers, about
+N per module, so that Lake checks them in parallel), and `Reach.lean` (the checks and the
+theorems). The topology (hostnames, and the senders of each router's sessions, in the model's
+order) is read from the Lean model (`topology.py`).
+
+The interfaces, by router (AS numbers as `experiments/fattree/generate.py` assigns them):
+
+* `edge0_0`, the origin: `Origin`.
+* aggregation routers of pod 0: `Aggr0`, the path of `edge0_0`, no `DOWN`.
+* other edge routers of pod 0: `Edge0`, through an aggregation router of pod 0, `DOWN`.
+* cores: `Core`, the same paths, no `DOWN`.
+* aggregation routers of the other pods: `AggrOther`, through a core, `DOWN`.
+* edge routers of the other pods: `EdgeOther`, through an aggregation router, `DOWN`.
+
+The aggregation router `aggr0_1` is drained (it prepends its AS three more times), so a path
+through pod 0 starts with the AS of an aggregation router of pod 0, or four times `4200000101`.
+The CB-edges go down from `edge0_0`: to the aggregation routers of pod 0, from them to the
+cores and the other edge routers of pod 0, from the cores to the aggregation routers of the
+other pods, and from those to their edge routers.
+"""
+
+import argparse
+import re
+from pathlib import Path
+
+from topology import topology
+
+HERE = Path(__file__).resolve().parent
+LIB = "experiments.fattree.«reference-c»"
+
+
+def role(host):
+    m = re.fullmatch(r"core(\d+)", host)
+    if m:
+        return ("core", None, int(m.group(1)))
+    m = re.fullmatch(r"(aggr|edge)(\d+)_(\d+)", host)
+    assert m, host
+    return (m.group(1), int(m.group(2)), int(m.group(3)))
+
+
+def iface(host):
+    t, p, x = role(host)
+    if t == "core":
+        return "Core"
+    if t == "aggr":
+        return "Aggr0" if p == 0 else "AggrOther"
+    if p == 0:
+        return "Origin" if x == 0 else "Edge0"
+    return "EdgeOther"
+
+
+def regexes(k):
+    h = k // 2
+    assert h <= 10 and k <= 99
+    a0 = f"(420000010[0-{h - 1}]|4200000101 4200000101 4200000101 4200000101)"
+    core = "42001000[0-9][0-9]"
+    aggr = "42000[0-9][0-9]10[0-9]"
+    return {
+        "Aggr0": ("^4200000200$", "false"),
+        "Edge0": (f"^{a0} 4200000200$", "true"),
+        "Core": (f"^{a0} 4200000200$", "false"),
+        "AggrOther": (f"^{core} {a0} 4200000200$", "true"),
+        "EdgeOther": (f"^{aggr} {core} {a0} 4200000200$", "true"),
+    }
+
+
+def through(fu, fv):
+    """Whether every route of `u`'s interface gets through to `v` (a CB-edge)."""
+    return (fu, fv) in {("Origin", "Aggr0"), ("Aggr0", "Core"), ("Aggr0", "Edge0"),
+                        ("Core", "AggrOther"), ("AggrOther", "EdgeOther")}
+
+
+def unfold(f):
+    if f == "Origin":
+        return ["Origin", "OriginConnected", "OriginBgp"]
+    return [f, "re" + f]
+
+
+def nest(items):
+    """`And.intro a (And.intro b ... trivial)`."""
+    s = "trivial"
+    for x in reversed(items):
+        s = f"And.intro {x} ({s})"
+    return s
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("k", type=int)
+    ap.add_argument("--per-module", type=int, default=48)
+    ap.add_argument("--cfgs-per-module", type=int, default=50)
+    args = ap.parse_args()
+    k, h = args.k, args.k // 2
+    t = topology(k)
+    hosts, senders = t["hosts"], t["senders"]
+    n = len(hosts)
+    o = hosts.index("edge0_0")
+    F = [iface(x) for x in hosts]
+    K = f"K{k}"
+    out = HERE.parent / K
+    out.mkdir(exist_ok=True)
+    for f in list(out.glob("Vcs*.lean")) + list(out.glob("Cfgs*.lean")) + list(out.glob("Sess*.lean")):
+        f.unlink()
+
+    # Contiguous ranges of interfaces, for `reOf` and `downOf` (the origin counts as any).
+    ranges = []
+    for i, f in enumerate(F):
+        if i == o:
+            continue
+        if ranges and ranges[-1][1] == f:
+            ranges[-1][0] = i + 1
+        else:
+            if ranges:
+                assert f not in [r[1] for r in ranges], f"{f} is not contiguous"
+            ranges.append([i + 1, f])
+    R = regexes(k)
+
+    def ite(fn):
+        s = fn(ranges[-1][1])
+        for hi, f in reversed(ranges[:-1]):
+            s = f"if i < {hi} then {fn(f)} else {s}"
+        return s
+
+    # The modules of verification conditions: contiguous ranges of receivers.
+    groups, cur, cnt = [], [], 0
+    for v in range(n):
+        cur.append(v)
+        cnt += len(senders[v])
+        if cnt >= args.per_module:
+            groups.append(cur)
+            cur, cnt = [], 0
+    if cur:
+        groups.append(cur)
+
+    # Defs.lean
+    d = []
+    w = d.append
+    w(f"""import experiments.fattree.spec.k{k}.Model
+import {LIB}.Table
+import LeanBatfishLib.Smt.Literal
+
+/-!
+# Definitions of the reference proofs of group C ({k} pods)
+
+Generated by `gen/generate.py {k}`. The interfaces of the routers (`P`), and the BGP process
+and redistribution policy of the origin as literal terms.
+-/
+
+namespace FatTree.{K}.ReferenceC
+
+open LeanBatfish LeanBatfish.Model FatTree.ReferenceC
+
+-- The BGP process of the origin, `edge0_0`.
+literal_def procO : BgpProcess := network.routers[{o}]!.bgp.get!
+-- The redistribution policy of the origin (its `network` statements).
+literal_def polRedistO : RoutingPolicy :=
+  (snapshot.configs[{o}]!.routingPolicies.find? "~BGP_REDISTRIBUTION_POLICY:default~").get!
+
+/-! ## Interfaces -/
+""")
+    docs = {
+        "Aggr0": "The routes of an aggregation router of pod 0: from `edge0_0`, never sent down.",
+        "Edge0": "The routes of the other edge routers of pod 0: from an aggregation router of "
+                 "pod 0, sent down.",
+        "Core": "The routes of a core: from an aggregation router of pod 0, never sent down.",
+        "AggrOther": "The routes of an aggregation router of the other pods: from a core, sent "
+                     "down.",
+        "EdgeOther": "The routes of an edge router of the other pods: from an aggregation router "
+                     "of its pod, sent down.",
+    }
+    for f, (rx, dn) in R.items():
+        w(f"/-- The AS paths of `{f}`. -/")
+        w(f'def re{f} : Regex := re% "{rx}"')
+        w(f"/-- {docs[f]} -/")
+        w(f"def {f} : Route → Prop := Learned re{f} {dn}\n")
+    w(f"/-- The origin, `edge0_0`. -/\nabbrev o : Nat := {o}\n")
+    w("/-- The AS paths of each router's interface. -/")
+    w(f"def reOf (i : Nat) : Regex :=\n  {ite(lambda f: 're' + f)}\n")
+    w("/-- Whether the routes of each router's interface carry `DOWN`. -/")
+    w(f"def downOf (i : Nat) : Bool :=\n  {ite(lambda f: R[f][1])}\n")
+    w("/-- The interfaces. -/\nabbrev P : Nat → Route → Prop := ifaceP o reOf downOf\n")
+    w("/-- The configuration of each router. -/")
+    w("abbrev cfgOf (u : Nat) : Configuration := snapshot.configs[u]!\n")
+    w(f"\nend FatTree.{K}.ReferenceC")
+    (out / "Defs.lean").write_text("\n".join(d) + "\n")
+
+    # Cfgs<m>.lean
+    cgroups = [list(range(i, min(n, i + args.cfgs_per_module)))
+               for i in range(0, n, args.cfgs_per_module)]
+    for ci, cg in enumerate(cgroups):
+        c = [f"""import experiments.fattree.spec.k{k}.Model
+import LeanBatfishLib.Smt.Literal
+
+/-!
+# The configurations of routers {cg[0]} to {cg[-1]} as literal terms ({k} pods)
+
+Generated by `gen/generate.py {k}`. `cfg<i>` is the configuration of router `i`, the `i`-th of
+the snapshot, written out as a term (`literal_def`), for the verification conditions.
+-/
+
+namespace FatTree.{K}.ReferenceC
+
+open LeanBatfish LeanBatfish.Model
+
+set_option maxRecDepth 100000
+"""]
+        for i in cg:
+            c.append(f"-- The configuration of `{hosts[i]}`.")
+            c.append(f"literal_def cfg{i} : Configuration := snapshot.configs[{i}]!")
+            c.append(f"theorem cfg{i}_eq : cfg{i} = snapshot.configs[{i}]! := rfl\n")
+        c.append(f"end FatTree.{K}.ReferenceC")
+        (out / f"Cfgs{ci}.lean").write_text("\n".join(c) + "\n")
+    cfg_imports = "\n".join(f"import {LIB}.{K}.Cfgs{ci}" for ci in range(len(cgroups)))
+
+    # Vcs<n>.lean
+    nvc = 0
+    for gi, g in enumerate(groups):
+        c = []
+        w = c.append
+        sc = [f"""import {LIB}.{K}.Defs
+
+/-!
+# The sessions of routers {g[0]} to {g[-1]} as literal terms ({k} pods)
+
+Generated by `gen/generate.py {k}`. `sess<u>_<v>` is the session of router `v` with router `u`,
+seen from `v` (`literal_def`), and `entries<v>` the sessions of router `v`, each marked whether
+it is a CB-edge; `chunk{gi}` collects them for these routers.
+-/
+
+namespace FatTree.{K}.ReferenceC
+
+open LeanBatfish LeanBatfish.Model FatTree.ReferenceC
+
+set_option maxRecDepth 100000
+"""]
+        for v in g:
+            sc.append(f"-- The sessions of `{hosts[v]}`, seen from it.")
+            sc.append(f"literal_def sessions{v} : Array.{{0}} Bgp.Session :=\n"
+                      f"  network.routers[{v}]!.bgpLinks.map (·.session)")
+            for j, u in enumerate(senders[v]):
+                sc.append(f"literal_def sess{u}_{v} : Bgp.Session := sessions{v}[{j}]!")
+            items = ", ".join(f"⟨⟨{u}, sess{u}_{v}⟩, {'true' if through(F[u], F[v]) else 'false'}⟩"
+                              for u in senders[v])
+            sc.append(f"/-- The sessions of `{hosts[v]}`, each marked whether it is a CB-edge. -/")
+            sc.append(f"def entries{v} : List LinkEntry := [{items}]\n")
+        sc.append(f"/-- The sessions of routers {g[0]} to {g[-1]}. -/")
+        sc.append(f"def chunk{gi} : List (List LinkEntry) := "
+                  f"[{', '.join(f'entries{v}' for v in g)}]\n")
+        sc.append(f"end FatTree.{K}.ReferenceC")
+        (out / f"Sess{gi}.lean").write_text("\n".join(sc) + "\n")
+        w(f"""import {LIB}.{K}.Sess{gi}
+{cfg_imports}
+
+/-!
+# Verification conditions of the links into routers {g[0]} to {g[-1]} ({k} pods)
+
+Generated by `gen/generate.py {k}`. One triple per session `u → v` about `transfer` (`u`'s
+export, then `v`'s import) on literal configurations, for every route of `u`'s interface: on a
+CB-edge, the route gets through into `v`'s interface (`VcThrough`); on the other links,
+whatever gets through is in `v`'s interface (`VcInv`). From the origin, also its connected
+route exported directly from its main RIB (`VcMain`). Each is proved by `iface_vc`, with the
+SMT solver. Then the conditions of each router's links (`all<v>`) and of the range
+(`table{gi}`).
+-/
+
+namespace FatTree.{K}.ReferenceC
+
+open LeanBatfish LeanBatfish.Model FatTree.ReferenceC LeanBatfish.Smt Std.WP
+
+set_option maxHeartbeats 4000000
+set_option maxRecDepth 10000
+set_option experimental.vcgen true
+""")
+        w("/-! ## The verification conditions -/\n")
+        for v in g:
+            oks = []
+            for u in senders[v]:
+                fu, fv = F[u], F[v]
+                ds = ", ".join(dict.fromkeys(unfold(fu) + unfold(fv)))
+                nvc += 1
+                if fu == "Origin":
+                    assert through(fu, fv)
+                    w(f"/-- `{hosts[u]}` → `{hosts[v]}`: its BGP route gets through. -/")
+                    w(f"theorem vc{u}_{v} : VcThrough OriginBgp {fv} cfg{u} cfg{v} sess{u}_{v} := by")
+                    w(f"  iface_vc [OriginBgp, {', '.join(unfold(fv))}]\n")
+                    w(f"/-- `{hosts[u]}` → `{hosts[v]}`: its connected route, from the main RIB. -/")
+                    w(f"theorem vc{u}_{v}_main : VcMain OriginConnected {fv} cfg{u} cfg{v} sess{u}_{v} := by")
+                    w(f"  iface_vc [OriginConnected, {', '.join(unfold(fv))}] unfolding "
+                      f"[Bgp.exportMainRibRoute, Bgp.fromMainRib]\n")
+                    nvc += 1
+                    oks.append(f"(LinkOk.ofOrigin {v} cfg{u}_eq cfg{v}_eq vc{u}_{v} vc{u}_{v}_main)")
+                elif through(fu, fv):
+                    w(f"/-- `{hosts[u]}` → `{hosts[v]}`: through. -/")
+                    w(f"theorem vc{u}_{v} : VcThrough {fu} {fv} cfg{u} cfg{v} sess{u}_{v} := by")
+                    w(f"  iface_vc [{ds}]\n")
+                    oks.append(f"(LinkOk.ofThrough {u} {v} cfg{u}_eq cfg{v}_eq vc{u}_{v})")
+                else:
+                    w(f"/-- `{hosts[u]}` → `{hosts[v]}`: within `{hosts[v]}`'s interface. -/")
+                    w(f"theorem vc{u}_{v} : VcInv {fu} {fv} cfg{u} cfg{v} sess{u}_{v} := by")
+                    w(f"  iface_vc [{ds}]\n")
+                    oks.append(f"(LinkOk.ofInv {u} {v} cfg{u}_eq cfg{v}_eq vc{u}_{v})")
+            w(f"/-- The links into `{hosts[v]}`. -/")
+            w(f"theorem all{v} : AllOk P cfgOf {v} entries{v} :=\n  {nest(oks)}\n")
+        w(f"/-- The links into routers {g[0]} to {g[-1]}. -/")
+        w(f"theorem table{gi} : TableOk P cfgOf {g[0]} chunk{gi} :=\n  "
+          f"{nest([f'all{v}' for v in g])}")
+        w(f"\nend FatTree.{K}.ReferenceC")
+        (out / f"Vcs{gi}.lean").write_text("\n".join(c) + "\n")
+
+    # Reach.lean
+    tbl = "table0"
+    for gi in range(1, len(groups)):
+        tbl = f"TableOk.append ({tbl}) table{gi} (by decide)"
+    imports = "\n".join(f"import {LIB}.{K}.Vcs{gi}" for gi in range(len(groups)))
+    fk = h - 1
+    r = f"""{imports}
+import experiments.fattree.spec.Properties.ReachDespiteFailures
+
+/-!
+# Reference proofs of R and RF of group C ({k} pods)
+
+Generated by `gen/generate.py {k}`. Every router reaches the destination (`reach`), and every
+edge router does when any {fk} links fail (`reach_despite_failures`), by the CB-graph of
+`Proof.lean` on the symbolic interfaces `P`:
+
+* the conditions on the routes of the interfaces are the verification conditions of the links
+  (`Vcs*.lean`, {nvc} triples) and of the redistribution at the origin (`orig`), proved by the
+  SMT solver;
+* the facts that do not mention routes are decided by one `native_decide` (`allChecks`): the
+  Boolean checks (`tableCheck`: the network, the origin, the conditions of `step_blockP`, and the
+  bridge from the network to the literal terms), the BGP process of the origin, and the chains of
+  the CB-graph: one to every router, and {fk + 1} link-disjoint ones to every edge router.
+-/
+
+namespace FatTree.{K}.ReferenceC
+
+open LeanBatfish LeanBatfish.Model FatTree.ReferenceC LeanBatfish.Smt Std.WP
+
+set_option maxHeartbeats 4000000
+set_option maxRecDepth 100000
+set_option experimental.vcgen true
+
+/-- Redistribution at the origin turns its connected route into its BGP route. -/
+theorem orig : ∀ r, OriginConnected r →
+    ⦃True⦄ Bgp.redistribute cfg{o} procO polRedistO .redistribute r
+    ⦃fun o => ∀ z, o = some z → OriginBgp z; fun _ => True⦄ := by
+  iface_vc [OriginConnected, OriginBgp] unfolding [Bgp.redistribute, Bgp.fromMainRib, polRedistO]
+
+/-- The sessions of every router. -/
+def rows : List (List LinkEntry) := {" ++ ".join(f"chunk{gi}" for gi in range(len(groups)))}
+
+/-- The links of every router. -/
+theorem table : TableOk P cfgOf 0 rows :=
+  {tbl}
+
+/-- The checks that do not mention routes, decided at once. -/
+def allChecks : Bool :=
+  tableCheck network snapshot rows o && network.routers[o]!.bgp == some procO &&
+  certsOk network (edgesFrom 0 rows) (allTargets network) 0 &&
+  certsOk network (edgesFrom 0 rows) (edgeTargets network) {fk}
+
+theorem allChecks_ok : allChecks = true := by native_decide
+
+theorem facts : tableCheck network snapshot rows o = true ∧
+    network.routers[o]!.bgp = some procO ∧
+    certsOk network (edgesFrom 0 rows) (allTargets network) 0 = true ∧
+    certsOk network (edgesFrom 0 rows) (edgeTargets network) {fk} = true := by
+  have h := allChecks_ok
+  simp only [allChecks, Bool.and_eq_true, beq_iff_eq] at h
+  exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
+
+/-- What the origin redistributes is its BGP route. -/
+theorem redist : ∀ (ho : o < network.size) p, network.routers[o].bgp = some p → ∀ name mech,
+    (name, mech) ∈ bgpOrigination snapshot.configs[o]! p →
+    ∀ pol, name.bind snapshot.configs[o]!.routingPolicies.find? = some pol →
+    ∀ x, OriginConnected x →
+      FitsOptP block OriginBgp (Bgp.redistribute snapshot.configs[o]! p pol mech x) := by
+  intro ho p hp name mech hmem pol hpol x hx
+  rw [← getElem!_pos network.routers o ho, facts.2.1] at hp
+  cases hp
+  rw [← cfg{o}_eq] at hmem hpol ⊢
+  have hb : bgpOrigination cfg{o} procO =
+      [(some "~BGP_REDISTRIBUTION_POLICY:default~", .redistribute), (none, .network)] := rfl
+  rw [hb] at hmem
+  simp only [List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hmem
+  rcases hmem with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · have hp : cfg{o}.routingPolicies.find? "~BGP_REDISTRIBUTION_POLICY:default~" =
+        some polRedistO := rfl
+    simp only [Option.bind_some, hp, Option.some.injEq] at hpol
+    subst hpol
+    exact fitsOptP_of_triple (orig x hx)
+  · simp at hpol
+
+theorem checks : Checks network P (edgesFrom 0 rows) :=
+  checks_of_table (fun i => config_mem_of_ofSnapshot snapshot (m := fun _ => true) i) facts.1
+    table redist
+
+/-- **R**: every router reaches the destination. -/
+theorem reach :
+    network.system.EventuallyStable (Quiet network) network.init (Reach.Requirement network) :=
+  reach_of_checks checks facts.2.2.1
+
+/-- **RF**: every edge router reaches the destination when any {fk} links fail. -/
+theorem reach_despite_failures (F : List (Fin network.size × Fin network.size))
+    (hF : ∀ l ∈ F, Link network l.1 l.2) (hk : F.length ≤ {fk}) :
+    network.system.EventuallyStableExcept (bothWays network F) (Quiet network) network.init
+      (ReachDespiteFailures.Requirement network) :=
+  reach_despite_failures_of_checks checks {fk} facts.2.2.2 F hF hk
+
+end FatTree.{K}.ReferenceC
+"""
+    (out / "Reach.lean").write_text(r)
+    print(f"k={k}: {n} routers, {sum(len(s) for s in senders)} sessions, {nvc} triples, "
+          f"{len(groups)} modules of VCs")
+
+
+if __name__ == "__main__":
+    main()

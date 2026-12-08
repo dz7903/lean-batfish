@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BATFISH_SRC = ROOT / "external" / "batfish"
 NETWORKS = ROOT / "networks"
+EXPERIMENTS = ROOT / "experiments"
 DATA = ROOT / "data" / "batfish"
 # The folder of a network that holds its export. Not `batfish/`, which Batfish reads as part
 # of the snapshot.
@@ -18,8 +19,13 @@ EXPORT = "export"
 
 
 def is_network(source: Path) -> bool:
-    """Whether a snapshot directory is one of this repository's networks."""
-    return source.resolve().parent == NETWORKS.resolve()
+    """Whether a snapshot directory is one of this repository's networks, or a network of
+    an experiment (`experiments/<name>/spec`, or `experiments/<name>/spec/<network>` for an
+    experiment with several); both keep their export next to them."""
+    source = source.resolve()
+    experiments = EXPERIMENTS.resolve()
+    return source.parent == NETWORKS.resolve() or source.parent.parent == experiments \
+        or (source.parent.name == "spec" and source.parent.parent.parent == experiments)
 
 
 def snapshot_id(source: Path) -> str:
@@ -31,7 +37,7 @@ def snapshot_id(source: Path) -> str:
             rel = source.relative_to(base.resolve())
         except ValueError:
             continue
-        if base == ROOT and rel.parts[:1] != ("networks",):
+        if base == ROOT and rel.parts[:1] not in (("networks",), ("experiments",)):
             continue
         return str(rel)
     return source.name
@@ -47,6 +53,8 @@ def export_dir(source: Path) -> Path:
 def exports() -> list[Path]:
     """Every exported snapshot: this repository's networks first, then the rest."""
     local = sorted(p.parent for p in NETWORKS.glob(f"*/{EXPORT}/viModel.json"))
+    local += sorted(p.parent for p in EXPERIMENTS.glob(f"*/spec/{EXPORT}/viModel.json"))
+    local += sorted(p.parent for p in EXPERIMENTS.glob(f"*/spec/*/{EXPORT}/viModel.json"))
     other = sorted(p.parent for p in DATA.rglob("viModel.json")) if DATA.exists() else []
     return local + other
 
@@ -54,6 +62,6 @@ def exports() -> list[Path]:
 def export_id(export: Path) -> str:
     """The snapshot id of an export directory."""
     export = export.resolve()
-    if export.name == EXPORT and export.parent.parent == NETWORKS.resolve():
+    if export.name == EXPORT and is_network(export.parent):
         return str(export.parent.relative_to(ROOT))
     return str(export.relative_to(DATA.resolve()))

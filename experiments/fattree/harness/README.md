@@ -1,0 +1,55 @@
+# Harness of the fat-tree agent experiment
+
+Runs one agent per trial in an isolated container of its group's image and grades the result.
+
+| File | What it does |
+| --- | --- |
+| `workspace.sh A\|B\|C` | assembles a group's workspace in `build/ws-<group>/` from the committed repository (`git archive HEAD`) |
+| `Dockerfile` | a group's image: Lean v4.36.0, Claude Code, comparator, lean4export, landrun, the workspace prebuilt (models included); Z3 and cvc5 for group C |
+| `build-images.sh` | the two steps above for each group, and the proxy's image |
+| `proxy/` | the allowlist proxy, the trials' only way out (to `api.anthropic.com`) |
+| `files/` | what agents get besides the workspace: `check.sh` and `audit.sh` (grading), `RULES.md`; for group C also `RULES-c.md` (appended) and `uses-solver.sh` |
+| `prompt.py` | the instructions; the groups' differ in the paragraphs on the library |
+| `run_trial.py` | one trial: agent, budget, collection to `runs/<id>/`, grading to `results/<id>/` |
+| `run_all.py` | the trials in order, with the skip rule; `--dry-run` lists them |
+| `launch.sh` | `run_all.py` detached from the terminal, log in `results/main.log` |
+| `summarize.py` | the trials' data as a Markdown table |
+| `refsolution.sh`, `refsolution-c.sh` | the reference proofs as solution folders |
+| `selfcheck.sh` | checks before any trial: grading rejects what it must, accepts the reference proofs, and egress is closed |
+
+## A trial
+
+The agent's container is on a Docker network without a route out; the proxy lets it reach only
+the Anthropic API. It gets the prompt on stdin and the tools Bash, Read, Edit, Write, Glob and
+Grep. The trial ends when the agent stops, at the time limit or at the token limit. The
+agent's folder is then copied out and graded in a fresh container of the same image, without
+network: `check.sh` runs the audit of `RULES.md`, then `comparator`, which checks that the
+solution states the challenge's theorem and proves it from the permitted axioms; for group C,
+`uses-solver.sh` then checks that the proof depends on the solver's axiom.
+
+## Grading by group
+
+| | Groups A and B | Group C |
+| --- | --- | --- |
+| Permitted axioms | `propext`, `Quot.sound`, `Classical.choice`, `native_decide`'s | the same and `Crush.crushSorry` |
+| The audit forbids | `sorry`, `axiom`, `implemented_by`, `extern`, `csimp`, `unsafe`, code run at build time | the same; naming `Crush.crushSorry` or extending `crush`; the finite-list invariant (`KeepsBlock`, `step_block`, `blockRouterCheck`, ...) |
+| Also required | | the proof uses the solver; a hand review against `RULES-c.md` |
+
+## Commands
+
+From `experiments/fattree/`, with the repository committed and `external/lean-crush` checked
+out:
+
+```sh
+harness/build-images.sh                  # or: harness/build-images.sh C
+harness/selfcheck.sh 4 12                # all groups; GROUPS_="C" for one
+harness/run_all.py --dry-run             # every trial of the design
+harness/run_all.py --groups C --properties R,RF --sizes 4,12 --dry-run
+harness/launch.sh --groups C --properties R,RF --sizes 4,12
+harness/run_trial.py opus C 4 Reach      # one trial, in the foreground
+harness/summarize.py
+```
+
+Running a trial needs `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` in the environment.
+`FT_CPUS` and `FT_MEMORY` set the containers' limits (6 and `20g`). A trial whose
+`results/<id>/meta.json` exists is skipped; `--prefix run2-` starts a second repetition.

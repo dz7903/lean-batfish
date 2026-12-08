@@ -74,6 +74,9 @@ of routing policies that is proved sound against the policy interpreter.
 - `networks/` holds test networks taken from Batfish's examples, tutorials and tests. Each
   network's directory also holds its Lean model (`Model.lean`, generated) and properties
   proved about it (`Properties.lean`).
+- `experiments/fattree/` is an experiment with proof agents on data-center fat trees: the
+  networks and their properties, three groups of agents with different parts of the library,
+  the harness that runs and grades them, and reference proofs (`experiments/fattree/README.md`).
 - `tools/` has the Python scripts that drive Batfish and compare answers.
 - `external/batfish` is a Git submodule: Batfish on our `lean-batfish` branch, which adds
   two things to upstream: static-route flags that the JSON export used to drop, and a

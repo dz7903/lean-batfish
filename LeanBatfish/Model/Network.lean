@@ -1,3 +1,4 @@
+import Std.Data.HashMap
 import LeanBatfish.IR.Snapshot
 import LeanBatfish.Model.Router
 import LeanBatfish.Semantics.Forwarding.Fib
@@ -152,9 +153,15 @@ def build (s : Snapshot) (modeled : String → Bool := fun _ => true) : EvalM Ne
   for c in configs do
     for (_, v) in c.vrfs.qsort (·.1 < ·.1) do
       routers := routers.push (← routerOf routers.size c v s.announcements)
-  let indexOf (host vrf : String) : Option Nat :=
-    routers.findIdx? fun r => r.config.hostname == host && r.vrf.name == vrf
-  let config? (host : String) : Option Configuration := configs.find? (·.hostname == host)
+  -- The first router of each VRF and the first configuration of each host, by name, so that
+  -- the loops over the edges below take linear time.
+  let indices : Std.HashMap (String × String) Nat :=
+    routers.foldl (init := ({}, 0)) (fun (m, i) r =>
+      (m.insertIfNew (r.config.hostname, r.vrf.name) i, i + 1)) |>.1
+  let byHost : Std.HashMap String Configuration :=
+    configs.foldl (init := {}) fun m c => m.insertIfNew c.hostname c
+  let indexOf (host vrf : String) : Option Nat := indices[(host, vrf)]?
+  let config? (host : String) : Option Configuration := byHost[host]?
   let iface? (ni : NodeInterface) : Option Interface := (config? ni.host).bind (·.interfaces.find? ni.iface)
   -- Forwarding: where each interface leads.
   for e in s.topology.layer3 do

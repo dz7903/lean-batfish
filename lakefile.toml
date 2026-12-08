@@ -46,3 +46,55 @@ name = "networks"
 roots = []
 globs = ["networks.+"]
 
+
+# The fat-tree experiment (`experiments/fattree/`). None of its libraries is a default target:
+# the challenges leave their proofs as `sorry`, and the models take minutes to build.
+
+# The fat trees' vocabulary and properties and the checks of the computed reference proofs,
+# compiled to shared libraries like the libraries above, so that `native_decide` runs the
+# checks as native code.
+[[lean_lib]]
+name = "FatTreeCompiled"
+roots = []
+globs = ["experiments.fattree.spec.Spec", "experiments.fattree.spec.Properties.+",
+  "experiments.fattree.reference.Reach.+"]
+precompileModules = true
+
+# The models, the challenges, the validation and the computed reference proofs.
+[[lean_lib]]
+name = "experiments"
+roots = []
+globs = ["experiments.fattree.spec.Challenges.+",
+  "experiments.fattree.spec.k4.+", "experiments.fattree.spec.k12.+",
+  "experiments.fattree.spec.k20.+", "experiments.fattree.validation.+",
+  "experiments.fattree.reference.K4.+", "experiments.fattree.reference.K12.+",
+  "experiments.fattree.reference.K20.+"]
+
+# The 40-pod model and its reference proof, with 4 GB thread stacks (Lean v4.36.0 overflows
+# the default ones; build with `ulimit -s 4194304`). Unpack the model's inputs first:
+# `tar -xJf experiments/fattree/spec/k40/export/inputs.tar.xz -C experiments/fattree/spec/k40/export`.
+[[lean_lib]]
+name = "FatTree40"
+roots = []
+globs = ["experiments.fattree.spec.k40.+", "experiments.fattree.reference.K40.+"]
+moreLeanArgs = ["--tstack=4194304"]
+
+# Samples the settings of the properties with the dynamics
+# (`experiments/fattree/validation/Main.lean`).
+[[lean_exe]]
+name = "fattree-validate"
+root = "experiments.fattree.validation.Main"
+
+# The symbolic reference proofs (`experiments/fattree/reference-c/`): the generic part,
+# compiled to shared libraries for `native_decide`, and the proofs for each fat tree. (Lake's
+# globs cannot name the folder `reference-c`, so these libraries list it in `roots`.)
+[[lean_lib]]
+name = "FatTreeReferenceC"
+roots = ["experiments.fattree.«reference-c».Lemmas", "experiments.fattree.«reference-c».Proof",
+  "experiments.fattree.«reference-c».Table"]
+precompileModules = true
+
+[[lean_lib]]
+name = "FatTreeReferenceCProofs"
+roots = ["experiments.fattree.«reference-c».K4", "experiments.fattree.«reference-c».K12",
+  "experiments.fattree.«reference-c».K20"]
