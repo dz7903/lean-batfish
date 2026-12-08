@@ -1,5 +1,4 @@
-import experiments.fattree.«reference-c».K4.Vcs0
-import experiments.fattree.«reference-c».K4.Vcs1
+import experiments.fattree.«reference-c».K4.Defs
 import experiments.fattree.spec.Properties.ReachDespiteFailures
 
 /-!
@@ -10,17 +9,18 @@ edge router does when any 1 links fail (`reach_despite_failures`), by the CB-gra
 `Proof.lean` on the symbolic interfaces `P`:
 
 * the conditions on the routes of the interfaces are the verification conditions of the links
-  (`Vcs*.lean`, 66 triples) and of the redistribution at the origin (`orig`), proved by the
-  SMT solver;
-* the facts that do not mention routes are decided by one `native_decide` (`allChecks`): the
-  Boolean checks (`tableCheck`: the network, the origin, the conditions of `step_blockP`, and the
-  bridge from the network to the literal terms), the BGP process of the origin, and the chains of
-  the CB-graph: one to every router, and 2 link-disjoint ones to every edge router.
+  (`links_ok`: one per class of links, proved by the SMT solver) and of the redistribution at
+  the origin (`orig`);
+* the facts that do not mention routes are decided by one `native_decide` (`allChecks`): that
+  every link is of one of the classes, the Boolean checks (`tableCheck`: the network, the
+  origin, the conditions of `step_blockP`, and the bridge from the network to the snapshot), the
+  BGP process of the origin, and the chains of the CB-graph: one to every router, and 2
+  link-disjoint ones to every edge router.
 -/
 
 namespace FatTree.K4.ReferenceC
 
-open LeanBatfish LeanBatfish.Model FatTree.ReferenceC LeanBatfish.Smt Std.WP
+open LeanBatfish LeanBatfish.Model LeanBatfish.Staged FatTree.ReferenceC LeanBatfish.Smt Std.WP
 
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 100000
@@ -28,69 +28,64 @@ set_option experimental.vcgen true
 
 /-- Redistribution at the origin turns its connected route into its BGP route. -/
 theorem orig : ∀ r, OriginConnected r →
-    ⦃True⦄ Bgp.redistribute cfg12 procO polRedistO .redistribute r
+    ⦃True⦄ Bgp.redistribute cfgO procO polRedistO .redistribute r
     ⦃fun o => ∀ z, o = some z → OriginBgp z; fun _ => True⦄ := by
   iface_vc [OriginConnected, OriginBgp] unfolding [Bgp.redistribute, Bgp.fromMainRib, polRedistO]
 
-/-- The sessions of every router. -/
-def rows : List (List LinkEntry) := chunk0 ++ chunk1
-
-/-- The links of every router. -/
-theorem table : TableOk P cfgOf 0 rows :=
-  TableOk.append (table0) table1 (by decide)
+-- The verification conditions of every link, given that every link is of one of the classes
+-- (`links_ok.classes`), which `allChecks` decides.
+set_option smt.classes.check false in
+fat_links links_ok : links unfolding [shape, reOf]
 
 /-- The checks that do not mention routes, decided at once. -/
 def allChecks : Bool :=
-  tableCheck network snapshot rows o && network.routers[o]!.bgp == some procO &&
-  certsOk network (edgesFrom 0 rows) (allTargets network) 0 &&
-  certsOk network (edgesFrom 0 rows) (edgeTargets network) 1
+  links.covered links_ok.classes && tableCheck network snapshot shape &&
+  network.routers[o]!.bgp == some procO &&
+  certsOk network (edgesOf network shape) (allTargets network) 0 &&
+  certsOk network (edgesOf network shape) (edgeTargets network) 1
 
 theorem allChecks_ok : allChecks = true := by native_decide
 
-theorem facts : tableCheck network snapshot rows o = true ∧
+theorem facts : links.covered links_ok.classes = true ∧ tableCheck network snapshot shape = true ∧
     network.routers[o]!.bgp = some procO ∧
-    certsOk network (edgesFrom 0 rows) (allTargets network) 0 = true ∧
-    certsOk network (edgesFrom 0 rows) (edgeTargets network) 1 = true := by
+    certsOk network (edgesOf network shape) (allTargets network) 0 = true ∧
+    certsOk network (edgesOf network shape) (edgeTargets network) 1 = true := by
   have h := allChecks_ok
   simp only [allChecks, Bool.and_eq_true, beq_iff_eq] at h
-  exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
+  exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
 /-- What the origin redistributes is its BGP route. -/
-theorem redist : ∀ (ho : o < network.size) p, network.routers[o].bgp = some p → ∀ name mech,
-    (name, mech) ∈ bgpOrigination snapshot.configs[o]! p →
-    ∀ pol, name.bind snapshot.configs[o]!.routingPolicies.find? = some pol →
+theorem redist : ∀ name mech, (name, mech) ∈ bgpOrigination cfgO procO →
+    ∀ pol, name.bind cfgO.routingPolicies.find? = some pol →
     ∀ x, OriginConnected x →
-      FitsOptP block OriginBgp (Bgp.redistribute snapshot.configs[o]! p pol mech x) := by
-  intro ho p hp name mech hmem pol hpol x hx
-  rw [← getElem!_pos network.routers o ho, facts.2.1] at hp
-  cases hp
-  rw [← cfg12_eq] at hmem hpol ⊢
-  have hb : bgpOrigination cfg12 procO =
+      FitsOptP block OriginBgp (Bgp.redistribute cfgO procO pol mech x) := by
+  intro name mech hmem pol hpol x hx
+  have hb : bgpOrigination cfgO procO =
       [(some "~BGP_REDISTRIBUTION_POLICY:default~", .redistribute), (none, .network)] := rfl
   rw [hb] at hmem
   simp only [List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hmem
   rcases hmem with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · have hp : cfg12.routingPolicies.find? "~BGP_REDISTRIBUTION_POLICY:default~" =
+  · have hp : cfgO.routingPolicies.find? "~BGP_REDISTRIBUTION_POLICY:default~" =
         some polRedistO := rfl
     simp only [Option.bind_some, hp, Option.some.injEq] at hpol
     subst hpol
     exact fitsOptP_of_triple (orig x hx)
   · simp at hpol
 
-theorem checks : Checks network P (edgesFrom 0 rows) :=
-  checks_of_table (fun i => config_mem_of_ofSnapshot snapshot (m := fun _ => true) i) facts.1
-    table redist
+theorem checks : Checks network P (edgesOf network shape) :=
+  checks_of_links (fun i => config_mem_of_ofSnapshot snapshot (m := fun _ => true) i) facts.2.1
+    (links_ok facts.1) cfgO_eq facts.2.2.1 redist
 
 /-- **R**: every router reaches the destination. -/
 theorem reach :
     network.system.EventuallyStable (Quiet network) network.init (Reach.Requirement network) :=
-  reach_of_checks checks facts.2.2.1
+  reach_of_checks checks facts.2.2.2.1
 
 /-- **RF**: every edge router reaches the destination when any 1 links fail. -/
 theorem reach_despite_failures (F : List (Fin network.size × Fin network.size))
     (hF : ∀ l ∈ F, Link network l.1 l.2) (hk : F.length ≤ 1) :
     network.system.EventuallyStableExcept (bothWays network F) (Quiet network) network.init
       (ReachDespiteFailures.Requirement network) :=
-  reach_despite_failures_of_checks checks 1 facts.2.2.2 F hF hk
+  reach_despite_failures_of_checks checks 1 facts.2.2.2.2 F hF hk
 
 end FatTree.K4.ReferenceC
