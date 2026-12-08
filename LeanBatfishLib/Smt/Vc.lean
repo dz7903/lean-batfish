@@ -84,6 +84,7 @@ macro_rules
   | `(tactic| route_vc [$ls,*]) => `(tactic| (
     route_vc_prepare [$ls,*]
     all_goals add_path_facts
+    all_goals path_lengths
     all_goals crush))
 
 end LeanBatfish.Smt
