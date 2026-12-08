@@ -55,10 +55,22 @@ their instructions say about it (`harness/prompt.py`):
 
 No group gets `LeanBatfishLib/Methods/`, the references, the plans or the harness.
 
-The reference proofs follow the two methods: `reference/` computes the route sets (group B's
-way), and `reference-c/` states interfaces by regular expressions on AS paths and proves one
-verification condition per link with the solver (group C's way; `reference-c/gen/generate.py`
-writes the per-size modules).
+The reference proofs follow the two methods. `reference/` computes the route sets (group B's
+way). `reference-c/` states the interfaces by role, with regular expressions on AS paths, and
+proves the conditions of all the links with the solver (group C's way): `link_classes` groups
+the links into classes that differ only in the routers' AS numbers and addresses, proves one
+condition per class, and checks by computation that every link is of a class
+(`reference-c/gen/generate.py` writes the two modules of each size). `reference-c/K4/Selection`
+is an example of proving which route a router selects.
+
+| Pods | Link conditions | Classes | Symbolic proof builds in | Computed proof builds in |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 66 | 16 | 5.7 s | 1.8 s |
+| 12 | 1,734 | 24 | 10 s | 3.1 s |
+| 20 | 8,010 | 32 | 20 s | 11 s |
+
+(Clean builds of the per-size modules on a 10-core Apple M-series machine that another job was
+loading; R and RF together.)
 
 ## Running it
 
@@ -99,5 +111,6 @@ group C.
   dropped.
 - Group C's rules (arm C′): R and RF at 4 and 12 pods, all four accepted, at 2 to 5 times
   group B's time; most of the extra time at 12 pods went to building per-link verification
-  conditions. The library has since been made faster at that (`LeanBatfishLib/Smt/Staged`),
-  and one trial on it (arm C″, 4 pods R) was accepted.
+  conditions, one solver call per link. One trial on a faster library (arm C″, 4 pods R) was
+  accepted. Since then the library proves the links by classes (`link_classes`); no trial has
+  run on that yet.
