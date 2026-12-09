@@ -61,15 +61,20 @@ their instructions say about it (`harness/prompt.py`):
 | `LeanBatfishLib/Lemmas/` (facts about the definitions) | yes | yes | yes |
 | `LeanBatfishLib/CBGraph/` (converges-before graphs) | no | yes | yes |
 | `LeanBatfishLib/Smt/` and lean-crush (SMT solver, Z3 and cvc5) | no | no | yes |
-| Method | free | free | symbolic interfaces, link conditions by the solver |
+| Method | free | a CB-graph | a CB-graph; symbolic interfaces, link conditions by the solver |
 
 - **Group A** has the specification and the lemmas. It learns nothing of CB-graphs: its
   workspace also leaves out the protocol view of routing systems
   (`Theory/Protocol`, `Theory/SystemProtocol`), which exists for them.
-- **Group B** also has the CB-graph theory. Its agents have always proved the properties by
-  computing each router's set of routes and checking it with `native_decide`.
-- **Group C** also has the SMT library, and its rules require the symbolic method
-  (`harness/files/RULES-c.md`): interfaces and converged predicates are predicates on routes'
+- **Group B** also has the CB-graph theory, and its rules require it
+  (`harness/files/RULES-b.md`): the property's eventual stability is concluded from the
+  library's CB-graph theorems (`SystemCBGraph` or `IndexedCBGraph`, `eventuallyStable*`), not
+  from an induction of the proof's own. How the CB-graph's invariant is established is free; in
+  the earlier runs its agents computed each router's set of routes and checked it with
+  `native_decide`. Grading rejects a proof whose theorem does not depend on one of those
+  theorems (`uses-cbgraph.sh`), and accepted solutions are read by hand against the rules.
+- **Group C** also has the SMT library, and its rules require group B's CB-graph and the
+  symbolic method (`harness/files/RULES-c.md`): interfaces and converged predicates are predicates on routes'
   attributes, every condition about the routes a link carries is proved by the solver, and
   `native_decide` only checks facts that mention no route. Grading rejects the finite-list
   invariant and a proof that does not depend on the solver's axiom, and accepted solutions are
@@ -144,7 +149,7 @@ cores and 32 GB of memory are enough):
 ```sh
 git submodule update --init external/lean-crush
 cd experiments/fattree
-harness/build-images.sh                 # the three images and the proxy, a few hours
+harness/build-images.sh                 # the three images and the proxy, one to two hours
 harness/selfcheck.sh 4 12               # grading and isolation; prints how long grading takes
 export CLAUDE_CODE_OAUTH_TOKEN=...      # or ANTHROPIC_API_KEY
 harness/run_all.py --dry-run --policies plain,open --properties R,RF --sizes 4,12   # the trials, in order
