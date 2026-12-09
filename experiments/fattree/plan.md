@@ -127,7 +127,7 @@ the reviews.
    HEAD`).
 3. `harness/build-images.sh`: the proxy and the three groups' images.
 4. `harness/selfcheck.sh 4 12 20 40`, extended for the changes (passed 2026-12-09, 79 checks,
-   images at `66074dc`; grading times below):
+   images at `acfc112`; grading times below):
    - group B's and C's images reject a correct proof without a CB-graph (a decoy) in
      `uses-cbgraph.sh`, and accept the reference proofs, which all use CB-graphs;
    - grading accepts the references under `plain` and `guarded` at 40 pods;
