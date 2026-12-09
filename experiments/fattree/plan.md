@@ -126,13 +126,28 @@ the reviews.
 2. The changes of §4 and §5, committed and pushed (the images are built from `git archive
    HEAD`).
 3. `harness/build-images.sh`: the proxy and the three groups' images.
-4. `harness/selfcheck.sh 4 12 20 40`, extended for the changes:
+4. `harness/selfcheck.sh 4 12 20 40`, extended for the changes (passed 2026-12-09, 79 checks,
+   images at `66074dc`; grading times below):
    - group B's and C's images reject a correct proof without a CB-graph (a decoy) in
      `uses-cbgraph.sh`, and accept the reference proofs, which all use CB-graphs;
    - grading accepts the references under `plain` and `guarded` at 40 pods;
    - the rest as now: unfilled challenges rejected, the solver's axiom required in group C,
      egress closed except for the Anthropic API.
    Every check must pass. The log (`harness/build/selfcheck.log`) gives the grading times.
+   Grading the reference proofs of R (RF takes the same):
+
+   | Pods | B, computed (`guarded`) | C, `plain` | C, `guarded` | C, `open` | C, `irregular` |
+   | ---: | ---: | ---: | ---: | ---: | ---: |
+   | 4 | 30 s | 52 s | 58 s | 73 s | 67 s |
+   | 20 | 90 s | 94 s | 123 s | 139 s | 236 s |
+   | 40 | 37 min | 23 min | 25 min | | |
+
+   Two findings on the way. Comparator's sandbox, once enforced, ran only Lean's toolchain, so
+   group C's solutions could not start the solver during their build; `check.sh` now gives
+   comparator a `landrun` that also runs Z3 and cvc5 (`landrun-solvers.sh`). The earlier group
+   C trials, graded on Docker Desktop, therefore cannot have run under an enforced sandbox.
+   And the grading scripts and rules now form the image's last layer (an overlay), so that
+   changing them rebuilds that layer only.
 5. `harness/run_all.py --dry-run` lists the 168 trials in order.
 6. `harness/launch.sh`, then `harness/summarize.py` as the trials finish.
 
