@@ -60,7 +60,7 @@ def descend (env : Environment) (n : Name) : Bool :=
     if n != root && !descend env n then
       continue
     if let some ci := env.find? n then
-      for m in ci.getUsedConstants do
+      for m in ci.getUsedConstantsAsSet.toList do
         unless seen.contains m do
           seen := seen.insert m
           parent := parent.insert m n
