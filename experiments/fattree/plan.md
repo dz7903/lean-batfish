@@ -149,7 +149,11 @@ the reviews.
    And the grading scripts and rules now form the image's last layer (an overlay), so that
    changing them rebuilds that layer only.
 5. `harness/run_all.py --dry-run` lists the 168 trials in order.
-6. `harness/launch.sh`, then `harness/summarize.py` as the trials finish.
+6. `harness/launch.sh`, then `harness/summarize.py` as the trials finish. Started 2026-12-09
+   at 07:02 under `nohup`; the first trial was killed two minutes later with the session that
+   had launched it (its systemd scope, which `nohup` does not leave), and is kept in
+   `results/aborted/`. `launch.sh` now starts the trials as the user service
+   `fattree-trials` (`systemctl --user status fattree-trials`); restarted at 14:56.
 
 ## 7. Data and outcomes
 
