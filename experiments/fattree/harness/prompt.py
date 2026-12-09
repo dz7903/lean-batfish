@@ -1,7 +1,8 @@
 """The instructions to the agents: the same for all groups, except for the paragraphs on the
 library. Group A's describe the lemmas and say nothing of a method; group B's add the
-converges-before graphs (`CBGraph/`); group C's add the SMT library and require a symbolic
-proof whose verification conditions the solver discharges."""
+converges-before graphs (`CBGraph/`) and require the proof to use one; group C's also add the
+SMT library and require, besides the CB-graph, a symbolic proof whose verification conditions
+the solver discharges."""
 
 BACKGROUND = """\
 **Background.** The model is a routing system (`LeanBatfish.Theory.System`). Each router
@@ -27,6 +28,19 @@ METHODS = """\
 `LeanBatfishLib/CBGraph/` holds converges-before graphs, a method for proving that a property
 is eventually stable, also when links fail; the modules' documentation explains them.
 
+**In this task the proof must use a converges-before graph:**
+- the property's eventual stability is concluded from the library's CB-graph theorems: a
+  `SystemCBGraph` or an `IndexedCBGraph` of the network, with the conclusion taken from
+  `eventuallyStable`, `eventuallyStableExcept`, `eventuallyStable_chains` or
+  `eventuallyStable_tolerates`; when links fail, the CB-graph handles the failures;
+- the proof does not replace the CB-graph with its own induction over time, over the routers
+  or over distances that leads to eventual stability, and does not reprove the CB-graph
+  theory.
+
+`RULES.md` states this rule. `check.sh` rejects a proof whose theorem does not depend on one of
+these CB-graph theorems (`uses-cbgraph.sh`), and every accepted solution is also read by hand
+against the rule.
+
 """
 
 # Group C: the SMT library, and the method is required.
@@ -42,8 +56,8 @@ a built network to the snapshot's. The modules' documentation explains the tacti
 from one condition per class of links, and the conditions on which route a router selects
 (`Smt/Selection`).
 
-**In this task the proof must be symbolic, with the SMT solver discharging its verification
-conditions:**
+**In this task the proof must also be symbolic, with the SMT solver discharging its
+verification conditions:**
 - the interfaces, the routes each router may hold, are predicates on a route's attributes
   (prefix, AS path, communities, local preference, ...), used through `KeepsBlockP`; they are
   not lists of routes, nor membership in a list computed from the network;
@@ -57,7 +71,8 @@ conditions:**
 
 `RULES.md` states these rules. `check.sh` rejects the finite-list invariant (`KeepsBlock`,
 `step_block`, `blockRouterCheck`) and a proof whose axioms do not include the solver's
-(`Crush.crushSorry`), and every accepted solution is also read by hand against the rules.
+(`Crush.crushSorry`), and every accepted solution is also read by hand against the rules, the
+CB-graph's included.
 
 """
 
@@ -102,7 +117,7 @@ explain why in `NOTES.md`, with the evidence. Do not use the internet.
 """
 
 # The policies and the sizes each has a model for.
-POLICIES = {"plain": [4, 12, 20], "guarded": [4, 12, 20, 40], "open": [4, 12, 20],
+POLICIES = {"plain": [4, 12, 20, 40], "guarded": [4, 12, 20, 40], "open": [4, 12, 20],
             "irregular": [4, 12, 20]}
 
 # The properties: the challenge file's name and the theorem's name in

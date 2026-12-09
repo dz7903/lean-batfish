@@ -11,7 +11,9 @@ Usage:
     .venv/bin/python tools/export.py --discover external/batfish
 
 With `--discover`, every directory below the given roots that contains a
-`configs/` folder is treated as a snapshot. The snapshot id is its path relative
+`configs/` folder is treated as a snapshot. With `--model-only`, only the answers a Lean
+model reads (and the sessions) are exported, not Batfish's routes, BGP RIBs and FIBs: for
+networks too large for a differential test, such as the 40-pod fat trees. The snapshot id is its path relative
 to the Batfish checkout, or `networks/<name>` for this repository's networks.
 """
 
@@ -69,7 +71,12 @@ def source_name(path: Path) -> str:
         return str(path.resolve())
 
 
-def export(bf: Session, path: Path, force: bool, version: dict) -> dict:
+# The answers a Lean model reads (`batfish_snapshot`), with the sessions and the parse issues.
+MODEL_ONLY = ["initIssues", "viModel", "layer3Edges", "ospfEdges", "bgpEdges", "bgpSessionStatus"]
+
+
+def export(bf: Session, path: Path, force: bool, version: dict,
+           questions: list[str] | None = None) -> dict:
     sid = snapshot_id(path)
     out = export_dir(path)
     if (out / "meta.json").exists() and not force:
@@ -90,6 +97,8 @@ def export(bf: Session, path: Path, force: bool, version: dict) -> dict:
         meta["errors"]["init"] = "".join(traceback.format_exception_only(e)).strip()
     else:
         for qname, make in QUESTIONS.items():
+            if questions is not None and qname not in questions:
+                continue
             try:
                 answer = dict(make(bf.q).answer(snapshot=name))
                 # Batfish names each question instance randomly; a fixed name keeps exports
@@ -120,6 +129,8 @@ def main():
     ap.add_argument("--discover", nargs="*", type=Path, default=[])
     ap.add_argument("--host", default="localhost")
     ap.add_argument("--force", action="store_true", help="re-export existing snapshots")
+    ap.add_argument("--model-only", action="store_true",
+                    help="only the answers a Lean model reads, not routes, BGP RIBs and FIBs")
     args = ap.parse_args()
 
     logging.disable(logging.WARNING)
@@ -131,7 +142,7 @@ def main():
     bf.set_network(NETWORK)
     version = batfish_version(bf)
     for i, path in enumerate(snapshots, 1):
-        meta = export(bf, path, args.force, version)
+        meta = export(bf, path, args.force, version, MODEL_ONLY if args.model_only else None)
         status = "ok" if not meta["errors"] else "errors: " + ", ".join(meta["errors"])
         print(f"[{i}/{len(snapshots)}] {meta['snapshot']} ({meta.get('seconds')}s) {status}",
               flush=True)

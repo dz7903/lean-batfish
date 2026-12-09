@@ -28,6 +28,11 @@ cat > "$cfg" <<EOF
 }
 EOF
 lake env comparator "$cfg"
+# Where the rules require a CB-graph (1: groups B and C), the theorem must depend on one.
+cbgraph=0
+if [ $cbgraph = 1 ]; then
+  ./uses-cbgraph.sh "$trial" "$policy" "$k" "$name"
+fi
 # Where the rules require a symbolic proof (1), it must use the SMT solver.
 symbolic=0
 if [ $symbolic = 1 ]; then

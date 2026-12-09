@@ -4,7 +4,7 @@
 # harness/build/refc-<policy>-K<k>-<Name>/, with the module names of a trial's folder. Used by
 # selfcheck.sh to confirm that grading accepts a correct solution; never given to agents. As any
 # solution's own code, the copied modules are interpreted, not compiled.
-# Usage: harness/refsolution-c.sh plain|guarded|open|irregular 4|12|20
+# Usage: harness/refsolution-c.sh plain|guarded|open|irregular 4|12|20|40   (40: plain and guarded)
 set -euo pipefail
 policy=$1
 k=$2

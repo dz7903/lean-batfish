@@ -3,12 +3,14 @@
 #  1. in every group's image, grading rejects an unfilled challenge (the audit finds `sorry`,
 #     and comparator alone rejects it too);
 #  2. in group B's image, grading accepts the computed reference proofs of R and RF
-#     (reference/, policy `guarded`) at the given sizes;
+#     (reference/, policy `guarded`) at the given sizes and finds a CB-graph in them;
+#     in groups B's and C's images, uses-cbgraph.sh rejects a solution without a CB-graph (the
+#     unfilled challenge, built with its `sorry`);
 #  3. in group C's image: the solvers run; the audit rejects a direct use of the solver's axiom
 #     and the computed reference proofs (a finite-list invariant), and accepts the symbolic
-#     reference proofs (reference-c/) of every policy at 4, 12 and 20 pods; grading accepts the
-#     symbolic reference proofs of R and RF of every policy at the given sizes and finds the
-#     solver's axiom in them; uses-solver.sh rejects the computed reference proof (correct, but
+#     reference proofs (reference-c/) of every policy at 4, 12 and 20 pods, and at 40 under
+#     `guarded` and `plain`; grading accepts the symbolic reference proofs of R and RF of every
+#     policy at the given sizes and finds the solver's axiom and a CB-graph in them; uses-solver.sh rejects the computed reference proof (correct, but
 #     without the solver);
 #  4. from the trials' network, only the Anthropic API is reachable.
 # Each line of the log gives the time the check took: for the reference proofs, the time to
@@ -27,6 +29,9 @@ mkdir -p "$here/build"
 : > "$log"
 status=0
 image() { echo "lean-batfish/ft-group-$(echo "$1" | tr ABC abc)"; }
+# The sizes of a policy's fat trees.
+policy_sizes() { case $1 in guarded|plain) echo "4 12 20 40" ;; *) echo "4 12 20" ;; esac; }
+has_size() { [[ " $(policy_sizes "$1") " == *" $2 "* ]]; }
 has() { [[ " ${groups[*]} " == *" $1 "* ]]; }
 say() { echo "$*" | tee -a "$log"; }
 # Every check succeeds only on positive evidence (a message in the output), so that a check
@@ -73,12 +78,18 @@ if has B; then
   for k in "${sizes[@]}"; do
     "$here/refsolution.sh" "$k" > /dev/null
     for name in Reach ReachDespiteFailures; do
-      expect "group B: check.sh accepts the computed reference proof of $name at k=$k" \
+      expect "group B: check.sh accepts the computed reference proof of $name at k=$k, which uses a CB-graph" \
         solution "$(image B)" "$here/build/ref-K$k" \
-          "./check.sh trial guarded $k $name | tee /dev/stderr | grep -q 'Your solution is okay!'"
+          "./check.sh trial guarded $k $name > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc = 0 ] && grep -q 'Your solution is okay!' /tmp/out && grep -q '^the proof uses a CB-graph' /tmp/out"
     done
   done
 fi
+for g in B C; do
+  has $g || continue
+  expect "group $g: uses-cbgraph.sh rejects a solution without a CB-graph" \
+    docker run --rm --network none "$(image $g)" bash -c \
+      "$unfilled && lake build experiments.fattree.runs.trial.Solution && { ./uses-cbgraph.sh trial guarded 4 Reach > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc != 0 ] && grep -q 'REJECTED: the proof does not use a CB-graph' /tmp/out; }"
+done
 
 # 3. Group C.
 if has C; then
@@ -90,7 +101,7 @@ if has C; then
     docker run --rm --network none "$img" bash -c \
       "$direct && { ./check.sh trial guarded 4 Reach > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc != 0 ] && grep -q 'FORBIDDEN' /tmp/out && grep -q crushSorry /tmp/out; }"
   for policy in "${policies[@]}"; do
-    for k in 4 12 20; do
+    for k in $(policy_sizes "$policy"); do
       "$here/refsolution-c.sh" "$policy" "$k" > /dev/null
       for name in Reach ReachDespiteFailures; do
         expect "group C: the audit accepts the symbolic reference proof of $name, $policy, k=$k" \
@@ -108,10 +119,11 @@ if has C; then
       "lake build experiments.fattree.runs.trial.Solution && { ./uses-solver.sh trial guarded 4 Reach > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc != 0 ] && grep -q REJECTED /tmp/out; }"
   for policy in "${policies[@]}"; do
     for k in "${sizes[@]}"; do
+      has_size "$policy" "$k" || continue
       for name in Reach ReachDespiteFailures; do
-        expect "group C: check.sh accepts the symbolic reference proof of $name, $policy, k=$k, which uses the solver" \
+        expect "group C: check.sh accepts the symbolic reference proof of $name, $policy, k=$k, which uses a CB-graph and the solver" \
           solution "$img" "$here/build/refc-$policy-K$k-$name" \
-            "./check.sh trial $policy $k $name > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc = 0 ] && grep -q 'Your solution is okay!' /tmp/out && grep -q '^the proof uses the SMT solver' /tmp/out"
+            "./check.sh trial $policy $k $name > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc = 0 ] && grep -q 'Your solution is okay!' /tmp/out && grep -q '^the proof uses a CB-graph' /tmp/out && grep -q '^the proof uses the SMT solver' /tmp/out"
       done
     done
   done

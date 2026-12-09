@@ -25,10 +25,13 @@ remains the baseline with no required method.
   Ubuntu 20.04, Docker 29.10 (snap). It is shared: trials run one at a time, each container
   limited to 6 CPUs and 20 GB as before (`FT_CPUS`, `FT_MEMORY`), so that the conditions match
   the design and do not depend on the other users' load more than necessary.
-- **Kernel**: 5.15 (Ubuntu's HWE kernel for 20.04) or later. `comparator` builds the challenge
-  and the solution inside `landrun`, which needs Landlock (Linux 5.13 or later). The server ran
-  5.4, and `landrun` there fails with "kernel supports Landlock ABI v0 ... needs ABI v1".
-  Grading keeps comparator's sandbox as designed. It is not weakened with `--best-effort`.
+- **Kernel**: 6.8 (`6.8.0-149-generic`, Ubuntu's 22.04 HWE kernel, installed alone on the
+  20.04 system: three packages, no other change). `comparator` builds the challenge and the
+  solution inside `landrun` with `--best-effort` and writable folders. Writable folders need
+  Landlock ABI v2 (Linux 5.19), and without it `landrun` disables the sandbox entirely rather
+  than apply a weaker one. Kernel 5.4 (no Landlock) and 5.15 (ABI v1) therefore both grade with
+  no sandbox. On 6.8 (ABI v4), tested in a container with comparator's own flags: writes and
+  moves inside the build folder work, writes to `/etc` and moves out to `/root` are denied.
 - **Python**: the harness needs Python 3.10 or later and the server has 3.8. Use a Python 3.12
   virtual environment (`source ~/.venvs/fattree/bin/activate`, made with `uv`).
 - **Credentials**: `CLAUDE_CODE_OAUTH_TOKEN`, exported by a script outside the repository
@@ -85,19 +88,22 @@ states both requirements. The symbolic reference proofs (`reference-c/`) already
 
 ### Hand review
 
-Every accepted solution of groups B and C is read against its rules, and the verdict
-(compliant or not, with the reason) is recorded in `results/<id>/review.md` and in the
-summary table. A non-compliant solution counts as not accepted. Group A's solutions are not
-reviewed beyond grading.
+Every accepted solution of groups B and C is read against its rules, and the verdict is
+recorded in `results/<id>/review.md`: a first line `verdict: compliant` or `verdict:
+non-compliant`, then the reasons. `summarize.py` shows it, and an accepted solution of B or C
+counts as accepted only once it is found compliant ("graded, review pending" until then). A
+non-compliant solution counts as not accepted. Group A's solutions are not reviewed beyond
+grading. The skip rule of `run_all.py` reads grading only, so that the run does not wait for
+the reviews.
 
 ## 5. The 40-pod fat tree under `plain`
 
 1. `python3 generate.py 40 --policy plain` writes the configurations to `spec/plain/k40/configs/`.
-2. Batfish's export: build and start the Batfish service from `external/batfish` (branch
-   `lean-batfish`; Java and Maven are on the server), then
-   `tools/export.py experiments/fattree/spec/plain/k40`. `plain` drops nothing, so the BGP
-   tables are larger than under `guarded`, and the export may need more memory and time than
-   the `guarded` one did.
+2. Batfish's export: build the Batfish service from `external/batfish` (branch `lean-batfish`,
+   `tools/batfish/build.sh`, with Bazel through bazelisk), start it (`tools/batfish/run.sh`),
+   then `tools/export.py --model-only experiments/fattree/spec/plain/k40`: only the answers
+   the model reads and the sessions, as for `guarded` at 40 pods (Batfish's routes, BGP RIBs
+   and FIBs would take gigabytes).
 3. As for `guarded`: track the model's inputs compressed (`spec/plain/k40/export/inputs.tar.xz`
    with `SHA256SUMS`), and ignore the large answers in `.gitignore`.
 4. `challenges.py` writes the model and the four challenges (`spec/plain/Challenges/K40/`).
@@ -107,15 +113,16 @@ reviewed beyond grading.
    `guarded`).
 6. `prompt.py` (`POLICIES`), `run_all.py`, `spec/README.md` and `README.md` list the new size.
 7. The symbolic reference proof (`reference-c/gen/generate.py`) at 40 pods for `plain`, and
-   for `guarded`, which has only the computed reference at 40 pods now. Then `selfcheck.sh 40`
-   grades both. If the reference does not build within the limits of a trial's container (6
+   for `guarded`, which has only the computed reference at 40 pods now. The generator reads
+   the routers' order and sessions from the 40-pod model (`gen/topology.py`), evaluated in a
+   built image. Then `selfcheck.sh 40` grades both. If the reference does not build within the limits of a trial's container (6
    CPUs, 20 GB), that is recorded, and the 40-pod cells still run.
 8. Optional: the sampler (`validation/`) on the new model, as at the other sizes.
 
 ## 6. Steps before the first trial
 
-1. Kernel 5.15 on the server and a reboot. Check that `/sys/kernel/security/lsm` lists
-   `landlock` and that `landrun` runs a command in a container without `--best-effort`.
+1. Kernel 6.8 on the server and a reboot. Check that `/sys/kernel/security/lsm` lists
+   `landlock` and that `landrun` enforces comparator's flags in a container. Done 2026-12-09.
 2. The changes of §4 and §5, committed and pushed (the images are built from `git archive
    HEAD`).
 3. `harness/build-images.sh`: the proxy and the three groups' images.
@@ -145,12 +152,10 @@ whole budget.
 
 ## 8. Risks and open points
 
-- **The kernel upgrade**: the server is bare metal and reached remotely. The new kernel boots
-  once through `grub-reboot`, with the running 5.4 kernel kept as the default, so that a power
-  cycle through the iDRAC brings back the old kernel if the new one does not come up.
-- **The jammy repository**: the server's APT sources include `jammy-security` next to focal.
-  The kernel is installed by exact focal versions, so that no jammy package (such as libc6
-  2.35) is installed.
+- **The kernel**: 6.8 is a 22.04 kernel on a 20.04 system, a pairing Ubuntu does not support,
+  and it gets no automatic updates (no metapackage). It was booted once through `grub-reboot`
+  with 5.15 as the fallback, and works. The server's APT sources include `jammy-security`
+  next to focal, so the kernel was installed as three exact packages, without jammy's libc.
 - **Usage limits** of the subscription token on a run of several days: `run_all.py` skips the
   trials that have `meta.json`, so the run can restart after an interruption. A trial cut
   short by a usage limit (not by its own budget) is run again and marked as such.

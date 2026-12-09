@@ -2,7 +2,7 @@
 """Run the trials one at a time.
 
 The design: group (A, B, C) × policy (plain, guarded, open, irregular) × property (R, RF, V,
-VF) × size (4, 12, 20; also 40 under `guarded`), smallest size first, then policy by policy,
+VF) × size (4, 12, 20; also 40 under `guarded` and `plain`), smallest size first, then policy by policy,
 the order of the groups in each cell drawn once with a fixed seed. A cell at a larger size is
 skipped when every group run failed it at the smaller size of the same policy. Trials that
 already have `results/<id>/meta.json` are skipped, so the script can be restarted.

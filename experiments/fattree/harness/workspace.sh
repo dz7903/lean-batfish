@@ -6,9 +6,11 @@
 #            (LeanBatfish/Theory/{Protocol,SystemProtocol} and their lemmas in
 #            LeanBatfishLib/Lemmas/Theory/) is left out: no challenge uses it, and it exists for
 #            the converges-before graphs.
-#   group B: group A's, with the protocol view, plus LeanBatfishLib/CBGraph.
-#   group C: group B's, plus LeanBatfishLib/Smt and lean-crush (external/lean-crush). Its rules
-#            require a symbolic proof whose verification conditions the SMT solver discharges:
+#   group B: group A's, with the protocol view, plus LeanBatfishLib/CBGraph. Its rules require
+#            the proof to conclude eventual stability from a CB-graph (RULES-b.md): grading
+#            also runs uses-cbgraph.sh.
+#   group C: group B's (the CB-graph required too), plus LeanBatfishLib/Smt and lean-crush
+#            (external/lean-crush). Its rules also require a symbolic proof whose verification conditions the SMT solver discharges:
 #            the audit also forbids the finite-list invariant, and grading permits and requires
 #            the axiom of the trusted solver, Crush.crushSorry.
 #   No group gets LeanBatfishLib/Methods; the lemmas' documentation no longer points to it.
@@ -48,13 +50,15 @@ if [ "$group" != C ]; then
 EOT
 fi
 git -C "$root" rev-parse HEAD > "$out/.commit"
-# The 40-pod model's inputs are tracked compressed (430 MB otherwise); unpack them, checked
-# against the tracked checksums.
-k40=$out/experiments/fattree/spec/guarded/k40/export
-tar -xJf "$k40/inputs.tar.xz" -C "$k40"
-rm "$k40/inputs.tar.xz"
+# The 40-pod models' inputs (policies `guarded` and `plain`) are tracked compressed (hundreds
+# of MB otherwise); unpack them, checked against the tracked checksums.
 sum=$(command -v sha256sum || echo "shasum -a 256")
-(cd "$k40" && $sum -c SHA256SUMS) || { echo "the 40-pod export differs from SHA256SUMS"; exit 1; }
+for policy in guarded plain; do
+  k40=$out/experiments/fattree/spec/$policy/k40/export
+  tar -xJf "$k40/inputs.tar.xz" -C "$k40"
+  rm "$k40/inputs.tar.xz"
+  (cd "$k40" && $sum -c SHA256SUMS) || { echo "the 40-pod export of $policy differs from SHA256SUMS"; exit 1; }
+done
 
 if [ "$group" = A ]; then
   rm "$out/LeanBatfish/Theory/Protocol.lean" "$out/LeanBatfish/Theory/SystemProtocol.lean"
@@ -104,25 +108,35 @@ precompileModules = true
 name = "experiments"
 roots = []
 globs = ["experiments.fattree.spec.plain.k4.+", "experiments.fattree.spec.plain.k12.+",
-  "experiments.fattree.spec.plain.k20.+", "experiments.fattree.spec.plain.Challenges.+",
+  "experiments.fattree.spec.plain.k20.+", "experiments.fattree.spec.plain.Challenges.K4.+",
+  "experiments.fattree.spec.plain.Challenges.K12.+", "experiments.fattree.spec.plain.Challenges.K20.+",
   "experiments.fattree.spec.guarded.k4.+", "experiments.fattree.spec.guarded.k12.+",
-  "experiments.fattree.spec.guarded.k20.+", "experiments.fattree.spec.guarded.Challenges.+",
+  "experiments.fattree.spec.guarded.k20.+", "experiments.fattree.spec.guarded.Challenges.K4.+",
+  "experiments.fattree.spec.guarded.Challenges.K12.+", "experiments.fattree.spec.guarded.Challenges.K20.+",
   "experiments.fattree.spec.open.k4.+", "experiments.fattree.spec.open.k12.+",
   "experiments.fattree.spec.open.k20.+", "experiments.fattree.spec.open.Challenges.+",
   "experiments.fattree.spec.irregular.k4.+", "experiments.fattree.spec.irregular.k12.+",
   "experiments.fattree.spec.irregular.k20.+", "experiments.fattree.spec.irregular.Challenges.+",
   "experiments.fattree.runs.+"]
 
-# The 40-pod model (policy `guarded`), with 4 GB thread stacks (Lean v4.36.0 overflows the
-# default ones).
+# The 40-pod models (policies `guarded` and `plain`) and their challenges, with 4 GB thread
+# stacks (Lean v4.36.0 overflows the default ones).
 [[lean_lib]]
 name = "FatTree40"
 roots = []
-globs = ["experiments.fattree.spec.guarded.k40.+"]
+globs = ["experiments.fattree.spec.guarded.k40.+", "experiments.fattree.spec.guarded.Challenges.K40.+",
+  "experiments.fattree.spec.plain.k40.+", "experiments.fattree.spec.plain.Challenges.K40.+"]
 moreLeanArgs = ["--tstack=4194304"]
 EOT
 cp "$here/files/check.sh" "$here/files/audit.sh" "$out/"
 cp "$here/files/RULES.md" "$out/experiments/fattree/runs/"
+if [ "$group" != A ]; then
+  # Groups B and C: the proof must use a CB-graph (`cbgraph=1`).
+  perl -i -pe 's/^cbgraph=0$/cbgraph=1/' "$out/check.sh"
+  grep -qx 'cbgraph=1' "$out/check.sh"
+  cp "$here/files/uses-cbgraph.sh" "$out/"
+  cat "$here/files/RULES-b.md" >> "$out/experiments/fattree/runs/RULES.md"
+fi
 if [ "$group" = C ]; then
   cat >> "$out/lakefile.toml" <<'EOT'
 
