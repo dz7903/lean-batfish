@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Assemble the workspace of a group into harness/build/ws-<group>/, from the committed state of
-# the repository (HEAD), so that a workspace holds no uncommitted or git-ignored file.
+# Assemble the workspace of a group into harness/build/ws-<group>/, and its grading scripts and
+# rules into harness/build/overlay-<group>/, from the committed state of the repository (HEAD),
+# so that a workspace holds no uncommitted or git-ignored file.
 #   group A: LeanBatfish, the specification (experiments/fattree/spec) and LeanBatfishLib/Lemmas,
 #            the facts about the definitions. The protocol view of routing systems
 #            (LeanBatfish/Theory/{Protocol,SystemProtocol} and their lemmas in
@@ -128,14 +129,20 @@ globs = ["experiments.fattree.spec.guarded.k40.+", "experiments.fattree.spec.gua
   "experiments.fattree.spec.plain.k40.+", "experiments.fattree.spec.plain.Challenges.K40.+"]
 moreLeanArgs = ["--tstack=4194304"]
 EOT
-cp "$here/files/check.sh" "$here/files/audit.sh" "$out/"
-cp "$here/files/RULES.md" "$out/experiments/fattree/runs/"
+# The grading scripts and the rules go to an overlay, harness/build/overlay-<group>/, which the
+# image copies over the workspace after building it: changing them does not rebuild the
+# workspace.
+ov=$here/build/overlay-$group
+rm -rf "$ov"
+mkdir -p "$ov/experiments/fattree/runs"
+cp "$here/files/check.sh" "$here/files/audit.sh" "$ov/"
+cp "$here/files/RULES.md" "$ov/experiments/fattree/runs/"
 if [ "$group" != A ]; then
   # Groups B and C: the proof must use a CB-graph (`cbgraph=1`).
-  perl -i -pe 's/^cbgraph=0$/cbgraph=1/' "$out/check.sh"
-  grep -qx 'cbgraph=1' "$out/check.sh"
-  cp "$here/files/uses-cbgraph.sh" "$out/"
-  cat "$here/files/RULES-b.md" >> "$out/experiments/fattree/runs/RULES.md"
+  perl -i -pe 's/^cbgraph=0$/cbgraph=1/' "$ov/check.sh"
+  grep -qx 'cbgraph=1' "$ov/check.sh"
+  cp "$here/files/uses-cbgraph.sh" "$ov/"
+  cat "$here/files/RULES-b.md" >> "$ov/experiments/fattree/runs/RULES.md"
 fi
 if [ "$group" = C ]; then
   cat >> "$out/lakefile.toml" <<'EOT'
@@ -153,13 +160,13 @@ EOT
   done
   # The trusted solver's axiom is permitted. The audit forbids naming it, so it only comes
   # from `crush`. The proof must be symbolic and use the solver (`symbolic=1`).
-  perl -i -pe 's/"permitted_axioms": \["propext", "Quot.sound", "Classical.choice"\]/"permitted_axioms": ["propext", "Quot.sound", "Classical.choice", "Crush.crushSorry"]/' "$out/check.sh"
-  grep -q 'Crush.crushSorry' "$out/check.sh"
-  perl -i -pe 's/^symbolic=0$/symbolic=1/' "$out/check.sh" "$out/audit.sh"
-  grep -qx 'symbolic=1' "$out/check.sh" && grep -qx 'symbolic=1' "$out/audit.sh"
-  cp "$here/files/uses-solver.sh" "$out/"
-  cat "$here/files/RULES-c.md" >> "$out/experiments/fattree/runs/RULES.md"
+  perl -i -pe 's/"permitted_axioms": \["propext", "Quot.sound", "Classical.choice"\]/"permitted_axioms": ["propext", "Quot.sound", "Classical.choice", "Crush.crushSorry"]/' "$ov/check.sh"
+  grep -q 'Crush.crushSorry' "$ov/check.sh"
+  perl -i -pe 's/^symbolic=0$/symbolic=1/' "$ov/check.sh" "$ov/audit.sh"
+  grep -qx 'symbolic=1' "$ov/check.sh" && grep -qx 'symbolic=1' "$ov/audit.sh"
+  cp "$here/files/uses-solver.sh" "$ov/"
+  cat "$here/files/RULES-c.md" >> "$ov/experiments/fattree/runs/RULES.md"
 fi
-chmod +x "$out"/*.sh
+chmod +x "$ov"/*.sh
 cp "$here/comparator-native-decide.patch" "$here/build/"
-echo "$out"
+echo "$out" "$ov"

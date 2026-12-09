@@ -3,7 +3,7 @@
 # models of the four fat trees included). Group C's image also has the SMT solvers Z3 and cvc5
 # (Z3's arm64 build needs glibc 2.38, hence trixie).
 # Build context: harness/build (holding ws-<group>/ and the comparator patch, from
-# harness/workspace.sh). The 40-pod model overflows the stack on Lean v4.36.0 unless the stack
+# harness/workspace.sh), and overlay-<group>/ (its grading scripts and rules). The 40-pod model overflows the stack on Lean v4.36.0 unless the stack
 # limit is large and finite (with `unlimited`, Lean's main thread keeps a small stack), so:
 #   docker build --ulimit stack=4294967296:4294967296 -f harness/Dockerfile \
 #     --build-arg GROUP=A --build-arg TOOLS=a -t lean-batfish/ft-group-a harness/build
@@ -74,6 +74,12 @@ COPY --chown=agent:agent ws-${GROUP}/ /work/
 WORKDIR /work
 RUN lake build LeanBatfish LeanBatfishLib FatTreeSpec experiments
 
-# The 40-pod model: about 20 minutes, and the large stack limit of the build command above.
-FROM prebuilt AS group
+# The 40-pod models: about 30 minutes, and the large stack limit of the build command above.
+FROM prebuilt AS built
 RUN ulimit -s 4194304 && lake build
+
+# The grading scripts and the rules (harness/build/overlay-<group>/), last, so that changing
+# them does not rebuild the workspace.
+FROM built AS group
+ARG GROUP
+COPY --chown=agent:agent overlay-${GROUP}/ /work/

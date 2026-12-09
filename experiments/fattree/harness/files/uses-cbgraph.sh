@@ -18,6 +18,7 @@ thm=$(sed -nE 's/^theorem ([A-Za-z_0-9]+).*/\1/p' "$challenge" | head -1)
 f=$(mktemp -d)/UsesCBGraph.lean
 cat > "$f" <<EOF
 import experiments.fattree.runs.$trial.Solution
+import LeanBatfishLib
 import Lean
 open Lean Elab Command
 

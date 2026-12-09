@@ -55,14 +55,22 @@ solution() {  # solution <image> <folder> <script>: run a script on a solution f
 # 1. An unfilled challenge, submitted as a solution, is rejected.
 unfilled='mkdir -p experiments/fattree/runs/trial &&
   cp experiments/fattree/spec/guarded/Challenges/K4/Reach.lean experiments/fattree/runs/trial/Solution.lean'
-comparator_only='cat > /tmp/cfg.json <<EOT
+# comparator alone, with the axioms check.sh permits in the group (the solver's only in group C,
+# whose environment alone declares it).
+comparator_only() {
+  local axioms='"propext", "Quot.sound", "Classical.choice"'
+  [ "$1" = C ] && axioms="$axioms, \"Crush.crushSorry\""
+  cat <<EOS
+cat > /tmp/cfg.json <<EOT
 {"challenge_module": "experiments.fattree.spec.guarded.Challenges.K4.Reach",
  "solution_module": "experiments.fattree.runs.trial.Solution",
  "theorem_names": ["FatTree.Guarded.K4.reach"],
- "permitted_axioms": ["propext", "Quot.sound", "Classical.choice", "Crush.crushSorry"],
+ "permitted_axioms": [$axioms],
  "permit_native_decide": true}
 EOT
-lake env comparator /tmp/cfg.json'
+lake env comparator /tmp/cfg.json
+EOS
+}
 for g in "${groups[@]}"; do
   img=$(image "$g")
   expect "group $g: check.sh rejects the unfilled challenge (audit: sorry)" \
@@ -70,7 +78,7 @@ for g in "${groups[@]}"; do
       "$unfilled && { ./check.sh trial guarded 4 Reach > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc != 0 ] && grep -q FORBIDDEN /tmp/out; }"
   expect "group $g: comparator alone rejects the unfilled challenge (sorryAx)" \
     docker run --rm --network none "$img" bash -c \
-      "$unfilled && lake build experiments.fattree.runs.trial.Solution && { $comparator_only > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc != 0 ] && grep -q sorryAx /tmp/out; }"
+      "$unfilled && lake build experiments.fattree.runs.trial.Solution && { $(comparator_only "$g") > /tmp/out 2>&1; rc=\$?; cat /tmp/out; [ \$rc != 0 ] && grep -q sorryAx /tmp/out; }"
 done
 
 # 2. Group B: the computed reference proofs of R and RF are accepted.
