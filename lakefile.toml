@@ -64,7 +64,9 @@ precompileModules = true
 [[lean_lib]]
 name = "experiments"
 roots = []
-globs = ["experiments.fattree.spec.plain.Challenges.+", "experiments.fattree.spec.plain.k4.+",
+globs = ["experiments.fattree.spec.plain.Challenges.K4.+",
+  "experiments.fattree.spec.plain.Challenges.K12.+",
+  "experiments.fattree.spec.plain.Challenges.K20.+", "experiments.fattree.spec.plain.k4.+",
   "experiments.fattree.spec.plain.k12.+", "experiments.fattree.spec.plain.k20.+",
   "experiments.fattree.spec.guarded.Challenges.K4.+",
   "experiments.fattree.spec.guarded.Challenges.K12.+",
@@ -79,14 +81,17 @@ globs = ["experiments.fattree.spec.plain.Challenges.+", "experiments.fattree.spe
   "experiments.fattree.reference.K4.+", "experiments.fattree.reference.K12.+",
   "experiments.fattree.reference.K20.+"]
 
-# The 40-pod model (policy `guarded`), its challenges and its reference proof, with 4 GB thread
-# stacks (Lean v4.36.0 overflows the default ones; build with `ulimit -s 4194304`). Unpack the
-# model's inputs first:
-# `tar -xJf experiments/fattree/spec/guarded/k40/export/inputs.tar.xz -C experiments/fattree/spec/guarded/k40/export`.
+# The 40-pod models (policies `guarded` and `plain`), their challenges, the computed reference
+# proof (`guarded`),
+# with 4 GB thread stacks (Lean v4.36.0 overflows the default ones; build with
+# `ulimit -s 4194304`). Unpack the models' inputs first, for each policy:
+# `tar -xJf experiments/fattree/spec/<policy>/k40/export/inputs.tar.xz -C experiments/fattree/spec/<policy>/k40/export`.
 [[lean_lib]]
 name = "FatTree40"
 roots = []
-globs = ["experiments.fattree.spec.guarded.k40.+", "experiments.fattree.reference.K40.+"]
+globs = ["experiments.fattree.spec.guarded.k40.+", "experiments.fattree.spec.plain.k40.+",
+  "experiments.fattree.spec.guarded.Challenges.K40.+",
+  "experiments.fattree.spec.plain.Challenges.K40.+", "experiments.fattree.reference.K40.+"]
 moreLeanArgs = ["--tstack=4194304"]
 
 # Samples the settings of the properties with the dynamics

@@ -20,7 +20,7 @@ A fat tree with `k` pods (Al-Fares et al., SIGCOMM 2008) has three tiers of rout
 | 4 | 20 | 32 | `<policy>/k4/` |
 | 12 | 180 | 864 | `<policy>/k12/` |
 | 20 | 500 | 4000 | `<policy>/k20/` |
-| 40 | 2000 | 32000 | `guarded/k40/` |
+| 40 | 2000 | 32000 | `guarded/k40/`, `plain/k40/` |
 
 Each folder holds the Cisco IOS configurations (`configs/`, written by
 `experiments/fattree/generate.py`), Batfish's model of them (`export/`, written by

@@ -1,0 +1,3 @@
+# Build outputs (Lake) and Python caches.
+.lake/
+__pycache__/

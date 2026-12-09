@@ -9,14 +9,19 @@ spec/*/k20/export/bgpRib.json
 spec/*/k20/export/routes.json
 spec/*/k20/export/fibs.json
 spec/*/k20/export/bgpSessionStatus.json
-# At 40 pods the model's own inputs are too large to track as they are (430 MB for
-# viModel.json): they are tracked compressed, in `spec/guarded/k40/export/inputs.tar.xz` (4 MB), and
-# `SHA256SUMS` records them. Unpack them to build the 40-pod model:
-#   tar -xJf spec/guarded/k40/export/inputs.tar.xz -C spec/guarded/k40/export
+# At 40 pods the models' own inputs are too large to track as they are (430 MB for
+# viModel.json under `guarded`): they are tracked compressed, in
+# `spec/<policy>/k40/export/inputs.tar.xz` (4 MB), and `SHA256SUMS` records them. Unpack them to
+# build a 40-pod model:
+#   tar -xJf spec/<policy>/k40/export/inputs.tar.xz -C spec/<policy>/k40/export
 spec/guarded/k40/export/viModel.json
 spec/guarded/k40/export/layer3Edges.json
 spec/guarded/k40/export/bgpEdges.json
 spec/guarded/k40/export/bgpSessionStatus.json
+spec/plain/k40/export/viModel.json
+spec/plain/k40/export/layer3Edges.json
+spec/plain/k40/export/bgpEdges.json
+spec/plain/k40/export/bgpSessionStatus.json
 
 # The harness's build context (workspaces, reference solutions, self-check log), and the
 # trials' data: transcripts and grading in `results/`, the agents' solutions in `runs/`.

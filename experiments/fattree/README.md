@@ -9,7 +9,7 @@ one fat tree and a budget, and grades what it writes with `comparator`.
 
 - `generate.py K --policy P` writes the configurations of the fat tree with `K` pods under the
   policy `P` into `spec/<P>/k<K>/configs/`. Sizes: 4, 12 and 20 pods (20, 180 and 500 routers)
-  under every policy, and 40 pods (2,000 routers) under `guarded`.
+  under every policy, and 40 pods (2,000 routers) under `guarded` and `plain`.
 - `challenges.py` writes the Lean model and the four challenges of every exported snapshot.
 - `spec/` is what the agents get: the snapshots and their Lean models (`<policy>/k<K>/`), the
   vocabulary (`Spec.lean`), the requirements (`Properties/`) and the theorems to prove, left as
@@ -159,8 +159,9 @@ git-ignored. The images are built from the committed repository (`git archive HE
 commit before building. An image holds the models of every policy, so it is built once per
 group.
 
-To build the models and the references outside Docker, unpack the 40-pod model's inputs first
-(`tar -xJf spec/guarded/k40/export/inputs.tar.xz -C spec/guarded/k40/export`), then
+To build the models and the references outside Docker, unpack the 40-pod models' inputs first
+(`tar -xJf spec/<policy>/k40/export/inputs.tar.xz -C spec/<policy>/k40/export` for `guarded` and
+`plain`), then
 `lake build experiments` and `lake build FatTreeReferenceCProofs` (needs Z3 on `PATH`).
 
 To add or change a policy: edit `generate.py`, write the configurations, export them with
