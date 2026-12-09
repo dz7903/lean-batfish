@@ -166,7 +166,7 @@ EOT
   grep -q 'Crush.crushSorry' "$ov/check.sh"
   perl -i -pe 's/^symbolic=0$/symbolic=1/' "$ov/check.sh" "$ov/audit.sh"
   grep -qx 'symbolic=1' "$ov/check.sh" && grep -qx 'symbolic=1' "$ov/audit.sh"
-  cp "$here/files/uses-solver.sh" "$ov/"
+  cp "$here/files/uses-solver.sh" "$here/files/landrun-solvers.sh" "$ov/"
   cat "$here/files/RULES-c.md" >> "$ov/experiments/fattree/runs/RULES.md"
 fi
 chmod +x "$ov"/*.sh

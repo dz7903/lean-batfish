@@ -14,6 +14,10 @@ challenge=experiments/fattree/spec/$policy/Challenges/K$k/$name.lean
 [ -f "$challenge" ] || { echo "no challenge $challenge"; exit 2; }
 [ -f "$dir/Solution.lean" ] || { echo "no $dir/Solution.lean"; exit 2; }
 thm=$(sed -nE 's/^theorem ([A-Za-z_0-9]+).*/\1/p' "$challenge" | head -1)
+# What the group's rules require besides comparator: a CB-graph (cbgraph=1: groups B and C), a
+# symbolic proof that uses the SMT solver (symbolic=1: group C).
+cbgraph=0
+symbolic=0
 
 ./audit.sh "$dir"
 
@@ -27,14 +31,17 @@ cat > "$cfg" <<EOF
   "permit_native_decide": true
 }
 EOF
+if [ $symbolic = 1 ]; then
+  # comparator builds the solution in a landrun sandbox that runs only Lean's toolchain; the
+  # solution's `crush` calls must also run the SMT solvers.
+  export COMPARATOR_LANDRUN=$PWD/landrun-solvers.sh
+fi
 lake env comparator "$cfg"
-# Where the rules require a CB-graph (1: groups B and C), the theorem must depend on one.
-cbgraph=0
+# Where the rules require a CB-graph, the theorem must depend on one.
 if [ $cbgraph = 1 ]; then
   ./uses-cbgraph.sh "$trial" "$policy" "$k" "$name"
 fi
-# Where the rules require a symbolic proof (1), it must use the SMT solver.
-symbolic=0
+# Where the rules require a symbolic proof, it must use the SMT solver.
 if [ $symbolic = 1 ]; then
   ./uses-solver.sh "$trial" "$policy" "$k" "$name"
 fi
