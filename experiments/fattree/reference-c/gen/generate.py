@@ -6,7 +6,8 @@
 writes `../<policy>/K<K>/`: `Defs.lean` (the origin's configuration as a literal term, the
 roles of the routers, the interfaces and the good routes of each role, the table of the links)
 and `Reach.lean` (the verification conditions, the checks and the theorems); `--all` does so
-for every policy at 4, 12 and 20 pods, and writes the root module of each policy and size. The
+for every policy at 4, 12 and 20 pods and for `guarded` and `plain` at 40, and writes the root
+module of each policy and size. The
 hostnames, in the model's order, are read from the Lean model (`topology.py`).
 
 The proof is the same for every policy and size (`../Proof.lean`, `../Table.lean`). What
@@ -43,6 +44,8 @@ import generate as fabric  # noqa: E402  (experiments/fattree/generate.py)
 
 POLICIES = fabric.POLICIES
 SIZES = (4, 12, 20)
+# The sizes of each policy's fat trees: 40 pods under `guarded` and `plain` too.
+POLICY_SIZES = {p: SIZES + ((40,) if p in ("guarded", "plain") else ()) for p in POLICIES}
 ORIGIN_AS = fabric.asn("edge", 0, 0)
 
 
@@ -73,23 +76,31 @@ def digits(lo, hi):
 def regexes(k, policy):
     """The AS paths of each role's routes: (regex, whether they carry DOWN, distance)."""
     h = k // 2
-    assert h <= 10 and k <= 99
+    assert k <= 99
     nodes, order, _ = fabric.build(k, policy)
+    # The varying last digits of an aggregation router's index (`i < h`) and of a core's
+    # (`c < h²`). Up to 10 aggregation routers per pod (20 pods), these are the patterns the
+    # references at 4, 12 and 20 pods were written with; beyond, the index has two digits and
+    # a core's three. Like those, they may describe more ASes than exist.
+    if h <= 10:
+        idx0, idx, core = digits(0, h - 1), "0[0-9]", "42001000[0-9][0-9]"
+    else:
+        idx0 = idx = f"{digits(0, (h - 1) // 10)}[0-9]"
+        core = f"4200100{digits(0, (h * h - 1) // 100)}[0-9][0-9]"
     # What an aggregation router of pod 0 puts in front: its AS, once or as often as a
     # drained router repeats it.
     drained0 = {host: fabric.prepends(policy, host, nd) for host, nd in nodes.items()
                 if nd["role"] == "aggr" and nd["pod"] == 0}
-    plain0 = f"420000010{digits(0, h - 1)}"
+    plain0 = f"420000010{idx0}" if h <= 10 else f"42000001{idx0}"
     alts0 = [plain0] + [" ".join([str(nodes[host]["asn"])] * (n + 1))
                         for host, n in sorted(drained0.items()) if n]
     a0 = alts0[0] if len(alts0) == 1 else "(" + "|".join(alts0) + ")"
-    core = "42001000[0-9][0-9]"
     # An aggregation router of another pod: its AS, regular or legacy, as often as a drained
     # one of that kind repeats it. One alternative for each kind and number of repetitions.
     others = [nd for nd in nodes.values() if nd["role"] == "aggr" and nd["pod"] != 0]
     kinds = {}
     for nd in others:
-        pattern = "64[6-9]0[0-9]" if fabric.legacy(policy, nd["pod"]) else "42000[0-9][0-9]10[0-9]"
+        pattern = "64[6-9]0[0-9]" if fabric.legacy(policy, nd["pod"]) else f"42000[0-9][0-9]1{idx}"
         n = 1 + fabric.prepends(policy, f"aggr{nd['pod']}_{nd['idx']}", nd)
         kinds.setdefault(pattern, set()).add(n)
     alts = [" ".join([pattern] * n) for pattern in sorted(kinds) for n in sorted(kinds[pattern])]
@@ -393,7 +404,7 @@ def main():
         generate(args.k, args.policy)
         return
     for policy in POLICIES:
-        for k in SIZES:
+        for k in POLICY_SIZES[policy]:
             generate(k, policy)
             (HERE.parent / policy / f"K{k}.lean").write_text(
                 f"import {LIB}.{policy}.K{k}.Reach\n")

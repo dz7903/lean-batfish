@@ -123,3 +123,11 @@ roots = ["experiments.fattree.«reference-c».plain.K4",
   "experiments.fattree.«reference-c».irregular.K4",
   "experiments.fattree.«reference-c».irregular.K12",
   "experiments.fattree.«reference-c».irregular.K20"]
+
+# The symbolic reference proofs at 40 pods (`guarded` and `plain`), with the 4 GB thread stacks
+# of the 40-pod models (build with `ulimit -s 4194304`).
+[[lean_lib]]
+name = "FatTreeReferenceCProofs40"
+roots = ["experiments.fattree.«reference-c».plain.K40",
+  "experiments.fattree.«reference-c».guarded.K40"]
+moreLeanArgs = ["--tstack=4194304"]
