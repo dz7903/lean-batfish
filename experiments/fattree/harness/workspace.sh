@@ -50,7 +50,6 @@ if [ "$group" != C ]; then
  "fixedToolchain": false}
 EOT
 fi
-git -C "$root" rev-parse HEAD > "$out/.commit"
 # The 40-pod models' inputs (policies `guarded` and `plain`) are tracked compressed (hundreds
 # of MB otherwise); unpack them, checked against the tracked checksums.
 sum=$(command -v sha256sum || echo "shasum -a 256")
@@ -135,6 +134,9 @@ EOT
 ov=$here/build/overlay-$group
 rm -rf "$ov"
 mkdir -p "$ov/experiments/fattree/runs"
+# The commit the image is built from (in the overlay: the workspace's layer stays cached across
+# commits that do not change its content).
+git -C "$root" rev-parse HEAD > "$ov/.commit"
 cp "$here/files/check.sh" "$here/files/audit.sh" "$ov/"
 cp "$here/files/RULES.md" "$ov/experiments/fattree/runs/"
 if [ "$group" != A ]; then
