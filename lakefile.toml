@@ -118,3 +118,36 @@ roots = ["experiments.fattree.«reference-c».plain.K4",
   "experiments.fattree.«reference-c».irregular.K4",
   "experiments.fattree.«reference-c».irregular.K12",
   "experiments.fattree.«reference-c».irregular.K20"]
+
+
+# The fault-tolerance experiment (`experiments/tolerance/`): fat trees whose policy is written
+# with communities from a random assignment of links to tenants. None of its libraries is a
+# default target.
+
+# The vocabulary and the requirement, compiled like the libraries above.
+[[lean_lib]]
+name = "ToleranceSpec"
+roots = []
+globs = ["experiments.tolerance.spec.Spec", "experiments.tolerance.spec.Properties.+"]
+precompileModules = true
+
+# The models and the challenges.
+[[lean_lib]]
+name = "tolerance"
+roots = []
+globs = ["experiments.tolerance.spec.light.+", "experiments.tolerance.spec.heavy.+"]
+
+# The reference proofs (`experiments/tolerance/reference/`): the generic part, compiled to
+# shared libraries for `native_decide`, and the proofs for each network (they need Z3 on
+# `PATH`).
+[[lean_lib]]
+name = "ToleranceReference"
+roots = []
+globs = ["experiments.tolerance.reference.Lemmas", "experiments.tolerance.reference.Flow",
+  "experiments.tolerance.reference.Proof", "experiments.tolerance.reference.Table"]
+precompileModules = true
+
+[[lean_lib]]
+name = "ToleranceReferenceProofs"
+roots = []
+globs = ["experiments.tolerance.reference.light.+", "experiments.tolerance.reference.heavy.+"]

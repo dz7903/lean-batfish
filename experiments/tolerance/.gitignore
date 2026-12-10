@@ -1,0 +1,23 @@
+# Batfish's answers for the larger fat trees (hundreds of MB); nothing here reads them, and
+# `export.sh` writes them again. The Lean models read `viModel.json` and the edge files.
+spec/*/k12/export/bgpRib.json
+spec/*/k12/export/routes.json
+spec/*/k12/export/fibs.json
+spec/*/k12/export/bgpSessionStatus.json
+spec/*/k20/export/bgpRib.json
+spec/*/k20/export/routes.json
+spec/*/k20/export/fibs.json
+spec/*/k20/export/bgpSessionStatus.json
+# At 20 pods the model's own inputs are tracked compressed, in `export/inputs.tar.xz`, with
+# `SHA256SUMS`. Unpack them to build a 20-pod model:
+#   tar -xJf spec/light/k20/export/inputs.tar.xz -C spec/light/k20/export
+spec/*/k20/export/viModel.json
+spec/*/k20/export/layer3Edges.json
+spec/*/k20/export/bgpEdges.json
+
+# The harness's build context (workspaces, reference solutions, self-check log), and the
+# trials' data: transcripts and grading in `results/`, the agents' solutions in `runs/`.
+harness/build/
+results/
+runs/
+__pycache__/
