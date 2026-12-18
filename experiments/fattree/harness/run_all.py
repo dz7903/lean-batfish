@@ -5,7 +5,9 @@ The design: group (A, B, C) × policy (plain, guarded, open, irregular) × prope
 VF) × size (4, 12, 20; also 40 under `guarded` and `plain`), smallest size first, then policy by policy,
 the order of the groups in each cell drawn once with a fixed seed. A cell at a larger size is
 skipped when every group run failed it at the smaller size of the same policy. Trials that
-already have `results/<id>/meta.json` are skipped, so the script can be restarted.
+already have `results/<id>/meta.json` are skipped, so the script can be restarted. A trial
+stopped by the account's usage limit is set aside in `results/aborted/` and run again once the
+limit resets.
 
     run_all.py [--groups A,B,C] [--policies plain,open] [--properties R,RF] [--sizes 4,12]
                [--models opus] [--hours T] [--tokens K] [--prefix P] [--dry-run]
@@ -16,15 +18,18 @@ given ones, in the design's order. `--prefix` goes before the trial ids (for a p
 """
 
 import argparse
+import datetime as dt
 import json
 import random
+import re
 import sys
+import time
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 from prompt import GROUPS, POLICIES, SIZES  # noqa: E402
-from run_trial import EXP, require_credentials, run, trial_id  # noqa: E402
+from run_trial import EXP, UsageLimit, now, require_credentials, run, trial_id  # noqa: E402
 
 PROPERTIES = ["Reach", "ReachDespiteFailures", "ValleyFree", "ValleyFreeDespiteFailures"]
 SHORT = {"R": "Reach", "RF": "ReachDespiteFailures", "V": "ValleyFree",
@@ -59,6 +64,32 @@ def failed_below(model: str, policy: str, k: int, name: str, prefix: str,
         return False
     ms = [meta(trial_id(model, g, policy, smaller[-1], name, prefix)) for g in groups]
     return all(m is not None and not m.get("accepted") for m in ms)
+
+
+def reset_time(message: str) -> dt.datetime | None:
+    """The reset time in a usage-limit message such as "resets Dec 14, 6am (UTC)"."""
+    m = re.search(r"resets (\w{3}) (\d{1,2}), (\d{1,2})(?::(\d{2}))?\s*([ap]m) \(UTC\)", message)
+    if not m:
+        return None
+    mon, day, hour, minute, ampm = m.groups()
+    hour = int(hour) % 12 + (12 if ampm == "pm" else 0)
+    t = dt.datetime.now(dt.timezone.utc)
+    month = dt.datetime.strptime(mon, "%b").month
+    r = t.replace(month=month, day=int(day), hour=hour, minute=int(minute or 0), second=0,
+                  microsecond=0)
+    if r < t - dt.timedelta(days=180):
+        r = r.replace(year=r.year + 1)
+    return r
+
+
+def wait_for_reset(message: str) -> None:
+    """Sleep until the usage limit resets (and 5 minutes more), or for an hour if the message
+    gives no time or the time has passed."""
+    t = dt.datetime.now(dt.timezone.utc)
+    r = reset_time(message)
+    until = r + dt.timedelta(minutes=5) if r and r > t else t + dt.timedelta(hours=1)
+    print(f"[{now()}] waiting for the usage limit to reset, until {until.isoformat()}", flush=True)
+    time.sleep(max(60.0, (until - t).total_seconds()))
 
 
 def main() -> None:
@@ -98,7 +129,12 @@ def main() -> None:
         if a.dry_run:
             print(tid)
             continue
-        m = run(model, group, policy, k, name, a.hours, a.tokens, a.prefix)
+        while True:
+            try:
+                m = run(model, group, policy, k, name, a.hours, a.tokens, a.prefix)
+                break
+            except UsageLimit as e:
+                wait_for_reset(e.message)
         print(json.dumps({key: m.get(key) for key in
                           ("id", "wall_seconds", "stop_reason", "accepted")}), flush=True)
 

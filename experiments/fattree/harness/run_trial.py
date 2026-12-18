@@ -139,6 +139,32 @@ class Usage:
         return t["input_tokens"] + t["output_tokens"] + t["cache_creation_input_tokens"]
 
 
+class UsageLimit(Exception):
+    """The account's usage limit stopped the agent: the trial says nothing about the task. It
+    is set aside in `results/aborted/` and run again after the limit resets."""
+
+    def __init__(self, tid: str, message: str):
+        super().__init__(f"{tid}: {message}")
+        self.message = message
+
+
+def usage_limited(result: dict | None) -> bool:
+    return bool(result) and (result.get("api_error") == "usage_limit_reached"
+                             or result.get("api_error_status") == 429)
+
+
+def set_aside(tid: str, why: str) -> Path:
+    """Move a trial's results and solution to `results/aborted/<id>-<UTC time>/`."""
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M")
+    dest = EXP / "results" / "aborted" / f"{tid}-{stamp}"
+    dest.mkdir(parents=True)
+    for src, name in ((EXP / "results" / tid, "results"), (EXP / "runs" / tid, "run")):
+        if src.exists():
+            src.rename(dest / name)
+    (dest / "why.txt").write_text(why + "\n")
+    return dest
+
+
 def trial_id(model: str, group: str, policy: str, k: int, name: str, prefix: str = "") -> str:
     return f"{prefix}{model}-{group}-{policy}-K{k}-{name}"
 
@@ -244,6 +270,13 @@ def run(model: str, group: str, policy: str, k: int, name: str, hours: float, to
                           ("subtype", "is_error", "num_turns", "duration_ms",
                            "duration_api_ms", "total_cost_usd", "usage")}
         meta["final_message"] = str(usage.result.get("result", ""))[-4000:]
+
+    if usage_limited(usage.result):
+        sh("docker", "rm", "-f", container, check=False)
+        msg = str(usage.result.get("result", "usage limit reached"))
+        dest = set_aside(tid, f"{now()} usage limit after {meta['wall_seconds']} s: {msg}")
+        print(f"[{now()}] usage limit {tid}: {msg}; set aside in {dest}", flush=True)
+        raise UsageLimit(tid, msg)
 
     # Collect the agent's folder; nothing else leaves the container.
     if run_dir.exists():

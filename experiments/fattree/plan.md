@@ -154,6 +154,13 @@ the reviews.
    had launched it (its systemd scope, which `nohup` does not leave), and is kept in
    `results/aborted/`. `launch.sh` now starts the trials as the user service
    `fattree-trials` (`systemctl --user status fattree-trials`); restarted at 14:56.
+   On 2026-12-10 at 18:32 the account's weekly usage limit stopped the agents: one trial
+   (`opus-B-plain-K12-ValleyFree`) after 23 minutes, and the following 64 within seconds each,
+   which `run_all.py` recorded as failures. All 65 are set aside in `results/aborted/`. A trial
+   stopped by a usage limit is now set aside by `run_trial.py`, and `run_all.py` waits for the
+   reset and runs it again. Restarted on 2026-12-18 with `--sizes 4,12,20` (the user's
+   request: everything up to 20 pods first), from 55 finished trials (54 accepted).
+   `history/run-2026-12/summary.md` records the table of finished trials (`summarize.py`).
 
 ## 7. Data and outcomes
 
