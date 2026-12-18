@@ -33,7 +33,7 @@ from prompt import POLICIES, PROPERTIES, SIZES, TRIAL, prompt, theorem  # noqa: 
 
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
-MODELS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5"}
+MODELS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "haiku": "claude-haiku-5-5"}
 IMAGES = {"A": "lean-batfish/ft-group-a", "B": "lean-batfish/ft-group-b",
           "C": "lean-batfish/ft-group-c"}
 # The credentials Claude Code may use; those set in the environment are passed on.
@@ -148,6 +148,48 @@ class UsageLimit(Exception):
         self.message = message
 
 
+class WeeklyStop(Exception):
+    """The account's weekly usage reached the threshold set with `FT_STOP_WEEKLY` (a fraction,
+    e.g. 0.97): the run stops, and a trial cut short by it is set aside to run again."""
+
+
+STOP_WEEKLY = float(os.environ.get("FT_STOP_WEEKLY", "0") or 0)
+
+
+def weekly_utilization() -> float | None:
+    """The account's weekly usage, from the rate-limit headers of a one-token request (OAuth
+    tokens only; None if it cannot be read)."""
+    import urllib.error
+    import urllib.request
+    token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN")
+    if not token:
+        return None
+    body = json.dumps({"model": MODELS["haiku"], "max_tokens": 1,
+                       "system": "You are Claude Code, Anthropic's official CLI for Claude.",
+                       "messages": [{"role": "user", "content": "hi"}]}).encode()
+    req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, headers={
+        "Authorization": f"Bearer {token}", "anthropic-beta": "oauth-2025-04-20",
+        "anthropic-version": "2023-06-01", "content-type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            v = r.headers.get("anthropic-ratelimit-unified-7d-utilization")
+    except urllib.error.HTTPError as e:
+        v = e.headers.get("anthropic-ratelimit-unified-7d-utilization")
+    except Exception:
+        return None
+    try:
+        return float(v) if v is not None else None
+    except ValueError:
+        return None
+
+
+def weekly_exhausted() -> bool:
+    if STOP_WEEKLY <= 0:
+        return False
+    u = weekly_utilization()
+    return u is not None and u >= STOP_WEEKLY
+
+
 def usage_limited(result: dict | None) -> bool:
     return bool(result) and (result.get("api_error") == "usage_limit_reached"
                              or result.get("api_error_status") == 429)
@@ -232,6 +274,8 @@ def run(model: str, group: str, policy: str, k: int, name: str, hours: float, to
                     stop_reason = "time limit"
                 elif usage.budget_tokens() > tokens:
                     stop_reason = "token limit"
+                elif ticks % 30 == 29 and weekly_exhausted():
+                    stop_reason = "weekly usage threshold"
                 elif usage.result_time and time.monotonic() - usage.result_time > IDLE:
                     # The agent has given its final answer, but a background command it
                     # started keeps Claude Code from exiting.
@@ -271,6 +315,12 @@ def run(model: str, group: str, policy: str, k: int, name: str, hours: float, to
                            "duration_api_ms", "total_cost_usd", "usage")}
         meta["final_message"] = str(usage.result.get("result", ""))[-4000:]
 
+    if stop_reason == "weekly usage threshold":
+        sh("docker", "rm", "-f", container, check=False)
+        dest = set_aside(tid, f"{now()} weekly usage reached {STOP_WEEKLY:.0%} after "
+                              f"{meta['wall_seconds']} s; the run stopped")
+        print(f"[{now()}] weekly usage threshold {tid}: set aside in {dest}", flush=True)
+        raise WeeklyStop(tid)
     if usage_limited(usage.result):
         sh("docker", "rm", "-f", container, check=False)
         msg = str(usage.result.get("result", "usage limit reached"))

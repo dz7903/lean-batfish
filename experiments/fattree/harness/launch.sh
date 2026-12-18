@@ -29,7 +29,7 @@ if command -v systemd-run > /dev/null && systemctl --user show-environment > /de
     if [ -n "${!v:-}" ]; then printf '%s=%s\n' "$v" "${!v}" >> "$envfile"; fi
   done
   systemd-run --user --unit=fattree-trials --collect --quiet --same-dir \
-    --setenv=PATH="$PATH" --property=EnvironmentFile="$envfile" \
+    --setenv=PATH="$PATH" --setenv=FT_STOP_WEEKLY="${FT_STOP_WEEKLY:-0}" --property=EnvironmentFile="$envfile" \
     --property=StandardOutput=append:"$log" --property=StandardError=append:"$log" \
     "$(command -v python3)" -B "$here/run_all.py" "$@"
   echo "started as the user service fattree-trials; progress in $log"

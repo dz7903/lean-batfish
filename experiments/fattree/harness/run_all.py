@@ -29,7 +29,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 from prompt import GROUPS, POLICIES, SIZES  # noqa: E402
-from run_trial import EXP, UsageLimit, now, require_credentials, run, trial_id  # noqa: E402
+from run_trial import (EXP, STOP_WEEKLY, UsageLimit, WeeklyStop, now, require_credentials,  # noqa: E402
+                       run, trial_id, weekly_exhausted, weekly_utilization)
 
 PROPERTIES = ["Reach", "ReachDespiteFailures", "ValleyFree", "ValleyFreeDespiteFailures"]
 SHORT = {"R": "Reach", "RF": "ReachDespiteFailures", "V": "ValleyFree",
@@ -129,12 +130,22 @@ def main() -> None:
         if a.dry_run:
             print(tid)
             continue
+        if weekly_exhausted():
+            print(f"[{now()}] weekly usage {weekly_utilization()} reached {STOP_WEEKLY}: "
+                  f"stopping before {tid}", flush=True)
+            return
         while True:
             try:
                 m = run(model, group, policy, k, name, a.hours, a.tokens, a.prefix)
                 break
             except UsageLimit as e:
+                if STOP_WEEKLY > 0:
+                    print(f"[{now()}] usage limit with FT_STOP_WEEKLY set: stopping", flush=True)
+                    return
                 wait_for_reset(e.message)
+            except WeeklyStop:
+                print(f"[{now()}] weekly usage reached {STOP_WEEKLY}: stopping", flush=True)
+                return
         print(json.dumps({key: m.get(key) for key in
                           ("id", "wall_seconds", "stop_reason", "accepted")}), flush=True)
 
