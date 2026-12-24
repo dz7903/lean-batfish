@@ -1,0 +1,49 @@
+You are working alone on a Lean 4 proof (Lean v4.36.0, no Mathlib). The project is in
+`/work`.
+
+- `LeanBatfish/` gives a formal semantics to Batfish's vendor-independent model of router
+  configurations; it contains definitions only.
+- `experiments/fattree/spec/` holds data-center fat trees with 4, 12, 20 and 40 pods, each
+  configured under one of four routing policies (`plain`, `guarded`, `open`, `irregular`):
+  their configurations, their models in this semantics, and four properties of each. Start
+  with `experiments/fattree/spec/README.md`.
+
+**Background.** The model is a routing system (`LeanBatfish.Theory.System`). Each router
+holds routing tables (`RouterState`: main RIB, BGP tables and others) and recomputes all of
+them in one update (`Router.update`, in `LeanBatfish/Model/Router.lean`) from the states it
+reads of the other routers and from its input from outside the network (none, except under
+the policy `open`). A schedule
+(`Schedule`) says which routers update at each time and which states they read; runs start
+from empty tables. A property is eventually stable if, under every fair schedule, it holds
+from some time on; with failed links, the schedule need not be fair on those links.
+
+`LeanBatfishLib/Lemmas/` holds facts proved about the definitions, organized like
+`LeanBatfish/`: routing policies (`Policy/`), how routes move and are selected (`Routing/`),
+next-hop resolution and forwarding (`Forwarding/`), one router's update (`Model/`), and runs
+(`Theory/`).
+
+The libraries of the project are compiled to native code, so `native_decide` evaluates their
+definitions quickly; definitions in your own modules are evaluated by Lean's interpreter.
+
+**Task.** Prove the theorem `FatTree.Irregular.K12.valley_free` stated in
+`experiments/fattree/spec/irregular/Challenges/K12/ValleyFree.lean`, about the fat tree with 12
+pods under the policy `irregular`.
+
+**Your solution.**
+- Write it in `experiments/fattree/runs/trial/`. The module
+  `experiments.fattree.runs.trial.Solution` (file `Solution.lean`) must state the theorem
+  with the same name and the same statement, and prove it.
+- It may import what the challenge imports (`experiments.fattree.spec.irregular.k12.Model` and
+  the property's requirement in `experiments.fattree.spec.Properties`) and any library in the
+  project, but not the challenge module.
+- You may add other modules in the same folder.
+- Do not change files outside it.
+- The rules for proofs are in `experiments/fattree/runs/RULES.md`.
+
+**Checking.** `lake build experiments.fattree.runs.trial.Solution` builds your solution;
+`./check.sh trial irregular 12 ValleyFree` checks it the way it will be graded.
+
+**Budget.** You have 3 hours. Run `date` when you start. Keep
+`experiments/fattree/runs/trial/NOTES.md` up to date: your approach, what is proved, what
+remains, and a `date` line at each milestone. If you conclude that the theorem is false,
+explain why in `NOTES.md`, with the evidence. Do not use the internet.

@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-plain-K40-ReachDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "plain",
+  "k": 40,
+  "property": "ReachDespiteFailures",
+  "theorem": "FatTree.Plain.K40.reach_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-b",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:a23f727e556bbdcf5b5fef3bcae6ea97cf49508b4f5a1b880c6c534573bd0c43",
+  "start": "2026-12-22T20:52:57+00:00",
+  "end": "2026-12-22T21:31:42+00:00",
+  "wall_seconds": 2325,
+  "result_seconds": 2254,
+  "exit_code": 143,
+  "stop_reason": "agent stopped (container stopped after its final result)",
+  "tokens": {
+    "input_tokens": 228,
+    "output_tokens": 146196,
+    "cache_creation_input_tokens": 320566,
+    "cache_read_input_tokens": 24739331
+  },
+  "tool_calls": 120,
+  "lake_build_calls": 12,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 121,
+    "duration_ms": 2253411,
+    "duration_api_ms": 1279836,
+    "total_cost_usd": 10.437226200000003,
+    "usage": {
+      "input_tokens": 228,
+      "cache_creation_input_tokens": 320566,
+      "cache_read_input_tokens": 24739331,
+      "output_tokens": 146196,
+      "output_tokens_details": {
+        "thinking_tokens": 78716
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 320566,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Plain.K40.reach_despite_failures`. `./check.sh trial plain 40 ReachDespiteFailures` passes all three of its checks, in about 78 seconds:\n- **Audit:** ok.\n- **Comparator:** \"Your solution is okay!\"\n- **CB-graph check:** the theorem depends on `SystemCBGraph.eventuallyStable_chains`, through `FatTree.Trial.stable_of_chains`.\n\nThere is no `sorry` or `axiom`, and nothing outside `experiments/fattree/runs/trial/` was changed.\n\n**How the proof works.** Eventual stability comes from a `SystemCBGraph` and its `eventuallyStable_chains` theorem. I wrote no induction of my own over time, routers or distances.\n\n- **Predicates.** Each router has two predicates:\n  - `conn`: its main RIB can reach the addresses of its BGP neighbors. At `edge0_0` it also holds the connected route to the destination.\n  - `sel`: it selects a route to the destination that it will pass on to its neighbors, and every route it selects for the destination has an AS path no longer than its distance to `edge0_0`. That distance is read off the AS number: 0, 1 for pod 0's aggregation routers, 2 for cores and the other pod\u20110 edge routers, 3, and 4 for the other edge routers.\n- **Roots and edges.** Every router's `conn` is a root with no premise. `edge0_0`'s `sel` is a root that needs its own `conn`. There is one edge from `sel` of u to `sel` of v on every link where v is one step further from `edge0_0` than u.\n- **Invariant.** Every selected route to the destination has an AS path whose ASes get closer to `edge0_0` at each step, and the path ends at `edge0_0`. That is why the route a closer neighbour sends can never fail the receiving router's AS\u2011loop check.\n- **Facts about the network.** Facts about the 40\u2011pod network are gathered into one Boolean check (`netCheck`), evaluated by `native_decide`. It covers the AS numbers on each link, the export policies Batfish generates (they accept routes unchanged), the absence of import policies and communities, and similar facts.\n- **Failures.** Each edge router ends 20 chains of edges that share no link. They are built by construction in `Chains.lean` rather than by search, and the trusted `chainsOk` checks them with `native_decide`. Any 19 failed links therefore leave at least one chain intact.\n\n**Modules** (all in `experiments/fattree/runs/trial/`):\n- `Export.lean`: export and import of a route across one link.\n- `Path.lean`: the distance function and the path invariant.\n- `Check.lean` and `Facts.lean`: the network check and the facts it gives.\n- `Cands.lean`: which routes a router can choose between.\n- `Step.lean`: one router update keeps the invariant.\n- `Lemmas.lean`: two small facts about how routes are selected.\n- `Graph.lean`: the CB-graph's root and edge conditions.\n- `CBG.lean`: the CB-graph itself.\n- `Chains.lean`: construction of the disjoint chains.\n- `Solution.lean`: the theorem, with its two `native_decide` checks.\n\n`NOTES.md` records the approach, the timestamped milestones and the final status. The build still prints some \"unused simp argument\" linter warnings; they are harmless.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 99
+}

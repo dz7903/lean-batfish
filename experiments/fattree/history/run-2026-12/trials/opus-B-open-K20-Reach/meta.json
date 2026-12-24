@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-open-K20-Reach",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "open",
+  "k": 20,
+  "property": "Reach",
+  "theorem": "FatTree.Open.K20.reach",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-b",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:a23f727e556bbdcf5b5fef3bcae6ea97cf49508b4f5a1b880c6c534573bd0c43",
+  "start": "2026-12-21T23:45:02+00:00",
+  "end": "2026-12-22T00:16:40+00:00",
+  "wall_seconds": 1898,
+  "result_seconds": 1897,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 210,
+    "output_tokens": 94978,
+    "cache_creation_input_tokens": 256643,
+    "cache_read_input_tokens": 17767946
+  },
+  "tool_calls": 113,
+  "lake_build_calls": 9,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 114,
+    "duration_ms": 1896482,
+    "duration_api_ms": 941340,
+    "total_cost_usd": 7.507133200000001,
+    "usage": {
+      "input_tokens": 210,
+      "cache_creation_input_tokens": 256643,
+      "cache_read_input_tokens": 17767946,
+      "output_tokens": 94978,
+      "output_tokens_details": {
+        "thinking_tokens": 49021
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 256643,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "`FatTree.Open.K20.reach` is proved with no `sorry`. `./check.sh trial open 20 Reach` reports \"Your solution is okay!\" and \"the proof uses a CB-graph\", with the chain `FatTree.Open.K20.reach \u2192 FatTreeTrial.reach_of_checks \u2192 SystemCBGraph.eventuallyStable`. The only axioms are `propext`, `Quot.sound`, `Classical.choice` and the auxiliary axioms that `native_decide` creates. It took about 30 minutes of the 3-hour budget.\n\n**How the proof works** (all in `experiments/fattree/runs/trial/`):\n- **Invariant:** each router only ever holds routes to the destination 10.0.0.0/24 from a fixed list for that router. The list is computed in Lean by repeatedly adding what a router's neighbors export and it imports, until nothing changes; it has about 42,000 routes in total. The library's `step_block` shows every update keeps the invariant, whatever the WAN announces.\n- **Why the WAN can't inject the destination:** I proved a lemma in `Reject.lean`. Any policy whose first statement is \"if the network is in prefix list L, return false\" rejects every route L covers, whatever its other attributes. Each core's `FROM-WAN` starts this way, with list `INTERNAL`, which covers 10.0.0.0/8.\n- **CB-graph** (`Graph.lean`, `cbGraph`), written for any network that passes the checks:\n  - Converged predicates: a router's BGP neighbors' addresses resolve; `edge0_0`'s main RIB has its connected route to the destination; a router selects a route to the destination that it will advertise.\n  - Roots: the first predicate for every router, and the other two for `edge0_0`.\n  - Edges: every BGP link that passes a computed check. Only links that follow the valley-free directions end up in the graph.\n- **Conclusion:** every router reaches the \"selects a route\" predicate. Together with a check that every route in the lists ends with `edge0_0`'s AS, this gives the property, through `SystemCBGraph.eventuallyStable`.\n- **The single computed fact:** `Solution.lean` uses one `native_decide` to check that the 20-pod network passes everything: the router checks, the CB-edge checks, and that every target is reached within 8 rounds of the library's `closure`. It takes about 2 minutes to evaluate.\n\nTo make sure that `native_decide` isn't trivially true, I ran the same check with 3 rounds instead of 8; it is correctly reported as false. I also ran the whole proof end to end on the 4-pod network.\n\nThe build prints harmless linter warnings, such as a deprecated `if_pos` in `Lemmas.lean`. `NOTES.md` has the approach, the status and the timestamped milestones. Outside the solution folder, I only wrote scratch files under `/tmp/scratch` and a note on this approach in my memory directory.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 50
+}

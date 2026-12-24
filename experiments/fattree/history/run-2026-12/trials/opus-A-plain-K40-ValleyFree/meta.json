@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-plain-K40-ValleyFree",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "plain",
+  "k": 40,
+  "property": "ValleyFree",
+  "theorem": "FatTree.Plain.K40.valley_free",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-a",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:6c4919f1dda1bd4a213926ccbc9d4868c0cf6a83572b17ca0a1c372a6b38045c",
+  "start": "2026-12-22T23:05:20+00:00",
+  "end": "2026-12-22T23:33:44+00:00",
+  "wall_seconds": 1705,
+  "result_seconds": 1705,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 236,
+    "output_tokens": 143344,
+    "cache_creation_input_tokens": 298197,
+    "cache_read_input_tokens": 22600838
+  },
+  "tool_calls": 120,
+  "lake_build_calls": 14,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 121,
+    "duration_ms": 1703719,
+    "duration_api_ms": 1381771,
+    "total_cost_usd": 9.773567599999998,
+    "usage": {
+      "input_tokens": 236,
+      "cache_creation_input_tokens": 298197,
+      "cache_read_input_tokens": 22600838,
+      "output_tokens": 143344,
+      "output_tokens_details": {
+        "thinking_tokens": 77215
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 298197,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I proved `FatTree.Plain.K40.valley_free`. `./check.sh trial plain 40 ValleyFree` passes the audit, and comparator says \"Your solution is okay!\". It took about 30 minutes of the 3-hour budget.\n\nThe proof uses only the permitted axioms plus the `native_decide` axiom for one check, `FatTree.Plain.K40.check_ok`. To make sure that check is really evaluated, I tried proving it `= false` with `native_decide`, and Lean rejected it. That check takes about 4 s inside the build and about 31 s when run separately.\n\n**How it works.** The argument is written once for any network that passes a computable check (`FatTree.VF.check`). `Solution.lean` then runs that check on the 40-pod network.\n\n- **What the check covers** (`Checks.lean`):\n  - Every router runs BGP only and has no statics, generated routes, aggregates, announcements or multipath.\n  - Every session is eBGP with no import policy. Its export policy has the form \"if `~BGP_COMMON_EXPORT_POLICY~` then accept\" (that common policy just returns true), it sends no communities, and a connected route covers the neighbour's address.\n  - The check also covers the hop distances to `edge0_0` (at most 4), distinct AS numbers, the tiers, `edge0_0`'s own routes for the destination, and the library's `stepCheck`.\n- **Safety, at every time:** every best route for `10.0.0.0/24` has an AS path that follows real sessions back to `edge0_0` (`Chain`), so its length is at least the router's distance. At `edge0_0` the only such routes are its own, with an empty AS path.\n- **Liveness:** under a fair schedule, every router first updates once, so its neighbours' addresses resolve. Then, by induction on distance 0..4, each router ends up with a best route for the destination, and every such route has AS-path length equal to its distance. This uses the library's lemma that a dominant candidate is the one selected.\n- **Valley-free:** a shortest chain back to `edge0_0` gives a tier list that goes up then down. A local up/down condition, checked on every shortest step, establishes this. It holds for every router, not just edge routers.\n\nThe files in `experiments/fattree/runs/trial/` are `Checks`, `Transfer`, `Graph`, `Run`, `Cands`, `Step`, `Facts`, `Main` and `Solution`, plus `NOTES.md` with the approach and timestamps. I deleted the scratch files I used for testing, because one contained `#eval`, which the rules forbid. I also ran the same proof on the 4-pod plain network as a quick test; that file is gone too.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 84
+}

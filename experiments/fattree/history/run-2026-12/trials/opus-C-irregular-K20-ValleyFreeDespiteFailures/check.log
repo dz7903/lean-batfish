@@ -1,0 +1,1893 @@
+audit: ok
+Building experiments.fattree.spec.irregular.Challenges.K20.ValleyFreeDespiteFailures
+⚠ [514/515] Replayed experiments.fattree.spec.irregular.Challenges.K20.ValleyFreeDespiteFailures
+warning: experiments/fattree/spec/irregular/Challenges/K20/ValleyFreeDespiteFailures.lean:16:8: declaration uses `sorry`
+Build completed successfully (515 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FatTree.Irregular.K20.valley_free_despite_failures, propext, Quot.sound, Classical.choice, Crush.crushSorry, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from experiments.fattree.spec.irregular.Challenges.K20.ValleyFreeDespiteFailures
+Building experiments.fattree.runs.trial.Solution
+⚠ [506/728] Replayed LeanBatfishLib.Lemmas.Policy.KeepsNetwork
+warning: LeanBatfishLib/Lemmas/Policy/KeepsNetwork.lean:17:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [514/728] Replayed LeanBatfishLib.Lemmas.Policy.Accept
+warning: LeanBatfishLib/Lemmas/Policy/Accept.lean:133:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [518/728] Replayed LeanBatfishLib.Lemmas.Routing.Transfer
+warning: LeanBatfishLib/Lemmas/Routing/Transfer.lean:18:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [526/728] Replayed LeanBatfishLib.Lemmas.Model.Confinement
+warning: LeanBatfishLib/Lemmas/Model/Confinement.lean:52:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [530/728] Replayed LeanBatfishLib.Lemmas.Model.Blocks
+warning: LeanBatfishLib/Lemmas/Model/Blocks.lean:25:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [532/728] Replayed LeanBatfishLib.Lemmas.Policy.NoFailure
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:23:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:248:34: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [apmOk] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:643:42: This simp argument is unused:
+  Bool.and_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [evalOk] at hc
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:648:34: This simp argument is unused:
+  Bool.and_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [evalOk, Array.all_eq_true'] at hc
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [536/728] Replayed LeanBatfishLib.Lemmas.Model.StepOk
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:21:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:80:15: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:99:42: This simp argument is unused:
+  reduceCtorEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.some.injEq] at hy
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:140:42: This simp argument is unused:
+  reduceCtorEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.some.injEq] at hy
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:606:13: This simp argument is unused:
+  Array.toList_empty
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Router.collect, pure, Except.pure, Except.ok.injEq] at hcol
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [542/728] Replayed LeanBatfishLib.Lemmas.Forwarding.Usable
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:21:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:106:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:138:42: This simp argument is unused:
+  reduceCtorEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.some.injEq] at hy
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:213:58: This simp argument is unused:
+  Fwd
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all +zetaDelta
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [546/728] Replayed LeanBatfishLib.Lemmas.Forwarding.Resolution
+warning: LeanBatfishLib/Lemmas/Forwarding/Resolution.lean:147:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Forwarding/Resolution.lean:155:32: This simp argument is unused:
+  bind_pure_comp
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.filterAuxM]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Forwarding/Resolution.lean:156:35: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ih, h, cond]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [552/728] Replayed LeanBatfishLib.Lemmas.Policy.Frames
+warning: LeanBatfishLib/Lemmas/Policy/Frames.lean:79:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Policy/Frames.lean:199:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [564/728] Replayed LeanBatfishLib.Lemmas.Routing.BgpRoutes
+warning: LeanBatfishLib/Lemmas/Routing/BgpRoutes.lean:134:20: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz, Except.bind, pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Routing/BgpRoutes.lean:134:26: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz, bind, pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [566/728] Replayed LeanBatfishLib.Lemmas.Routing.IsisDistances
+warning: LeanBatfishLib/Lemmas/Routing/IsisDistances.lean:249:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [568/728] Replayed LeanBatfishLib.Smt.AsPaths
+warning: LeanBatfishLib/Smt/AsPaths.lean:137:22: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [634/728] Replayed LeanBatfishLib.Smt.Normalize
+warning: LeanBatfishLib/Smt/Normalize.lean:36:8: This simp argument is unused:
+  ← Array.foldl_toList
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [656/728] Replayed LeanBatfishLib.Smt.Literal
+warning: LeanBatfishLib/Smt/Literal.lean:17:24: Variable name `ty` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ty
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [752/771] Built LeanBatfishLib:c.o (103ms)
+✔ [753/771] Built LeanBatfishLib:shared (105ms)
+✔ [754/771] Built experiments.fattree.runs.trial.Glue (1.2s)
+✔ [756/771] Built experiments.fattree.runs.trial.Defs (1.3s)
+⚠ [758/771] Built experiments.fattree.runs.trial.Orig (30s)
+warning: experiments/fattree/runs/trial/Orig.lean:30:12: The `vcgen` tactic is an experimental drop-in replacement for `mvcgen` that will eventually replace it; `set_option experimental.vcgen true` acknowledges its experimental status and silences this warning.
+warning: experiments/fattree/runs/trial/Orig.lean:30:12: The `vcgen` tactic is an experimental drop-in replacement for `mvcgen` that will eventually replace it; `set_option experimental.vcgen true` acknowledges its experimental status and silences this warning.
+warning: experiments/fattree/runs/trial/Orig.lean:41:12: The `vcgen` tactic is an experimental drop-in replacement for `mvcgen` that will eventually replace it; `set_option experimental.vcgen true` acknowledges its experimental status and silences this warning.
+⚠ [760/771] Built experiments.fattree.runs.trial.Bridge (55s)
+warning: experiments/fattree/runs/trial/Bridge.lean:168:53: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp at h
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+ℹ [762/771] Built experiments.fattree.runs.trial.Deliver (121s)
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] 3919 links in 127 classes (residuals 1184 ms, classes 29 ms)
+[smt.classes] class 0: label (0, 2), 10 links (the first from router 300 to router 0), 2 numbers and 3 addresses vary
+[smt.classes] class 1: label (3, 4), 15 links (the first from router 267 to router 10), 4 numbers and 4 addresses vary
+[smt.classes] class 2: label (3, 4), 30 links (the first from router 278 to router 10), 4 numbers and 4 addresses vary
+[smt.classes] class 3: label (3, 4), 33 links (the first from router 204 to router 11), 4 numbers and 4 addresses vary
+[smt.classes] class 4: label (3, 4), 17 links (the first from router 211 to router 11), 4 numbers and 4 addresses vary
+[smt.classes] class 5: label (3, 4), 14 links (the first from router 201 to router 20), 4 numbers and 4 addresses vary
+[smt.classes] class 6: label (3, 4), 31 links (the first from router 212 to router 20), 4 numbers and 4 addresses vary
+[smt.classes] class 7: label (3, 4), 33 links (the first from router 203 to router 21), 4 numbers and 4 addresses vary
+[smt.classes] class 8: label (3, 4), 17 links (the first from router 202 to router 21), 4 numbers and 4 addresses vary
+[smt.classes] class 9: label (3, 4), 15 links (the first from router 234 to router 30), 4 numbers and 4 addresses vary
+[smt.classes] class 10: label (3, 4), 30 links (the first from router 245 to router 30), 4 numbers and 4 addresses vary
+[smt.classes] class 11: label (3, 4), 16 links (the first from router 205 to router 31), 4 numbers and 4 addresses vary
+[smt.classes] class 12: label (3, 4), 34 links (the first from router 207 to router 31), 4 numbers and 4 addresses vary
+[smt.classes] class 13: label (3, 4), 30 links (the first from router 212 to router 40), 4 numbers and 4 addresses vary
+[smt.classes] class 14: label (3, 4), 15 links (the first from router 201 to router 40), 4 numbers and 4 addresses vary
+[smt.classes] class 15: label (3, 4), 17 links (the first from router 202 to router 41), 4 numbers and 4 addresses vary
+[smt.classes] class 16: label (3, 4), 33 links (the first from router 203 to router 41), 4 numbers and 4 addresses vary
+[smt.classes] class 17: label (3, 4), 40 links (the first from router 278 to router 50), 4 numbers and 4 addresses vary
+[smt.classes] class 18: label (3, 4), 20 links (the first from router 201 to router 50), 4 numbers and 4 addresses vary
+[smt.classes] class 19: label (3, 4), 24 links (the first from router 222 to router 52), 4 numbers and 4 addresses vary
+[smt.classes] class 20: label (3, 4), 12 links (the first from router 221 to router 52), 4 numbers and 4 addresses vary
+[smt.classes] class 21: label (3, 4), 41 links (the first from router 278 to router 60), 4 numbers and 4 addresses vary
+[smt.classes] class 22: label (3, 4), 19 links (the first from router 201 to router 60), 4 numbers and 4 addresses vary
+[smt.classes] class 23: label (3, 4), 24 links (the first from router 210 to router 61), 4 numbers and 4 addresses vary
+[smt.classes] class 24: label (3, 4), 12 links (the first from router 208 to router 61), 4 numbers and 4 addresses vary
+[smt.classes] class 25: label (3, 4), 41 links (the first from router 245 to router 70), 4 numbers and 4 addresses vary
+[smt.classes] class 26: label (3, 4), 19 links (the first from router 234 to router 70), 4 numbers and 4 addresses vary
+[smt.classes] class 27: label (3, 4), 13 links (the first from router 205 to router 71), 4 numbers and 4 addresses vary
+[smt.classes] class 28: label (3, 4), 23 links (the first from router 204 to router 71), 4 numbers and 4 addresses vary
+[smt.classes] class 29: label (3, 4), 40 links (the first from router 289 to router 80), 4 numbers and 4 addresses vary
+[smt.classes] class 30: label (3, 4), 20 links (the first from router 201 to router 80), 4 numbers and 4 addresses vary
+[smt.classes] class 31: label (3, 4), 24 links (the first from router 203 to router 81), 4 numbers and 4 addresses vary
+[smt.classes] class 32: label (3, 4), 12 links (the first from router 202 to router 81), 4 numbers and 4 addresses vary
+[smt.classes] class 33: label (3, 4), 40 links (the first from router 212 to router 90), 4 numbers and 4 addresses vary
+[smt.classes] class 34: label (3, 4), 20 links (the first from router 234 to router 90), 4 numbers and 4 addresses vary
+[smt.classes] class 35: label (3, 4), 11 links (the first from router 211 to router 91), 4 numbers and 4 addresses vary
+[smt.classes] class 36: label (3, 4), 25 links (the first from router 209 to router 91), 4 numbers and 4 addresses vary
+[smt.classes] class 37: label (3, 4), 20 links (the first from router 201 to router 100), 4 numbers and 4 addresses vary
+[smt.classes] class 38: label (3, 4), 40 links (the first from router 278 to router 100), 4 numbers and 4 addresses vary
+[smt.classes] class 39: label (3, 4), 12 links (the first from router 202 to router 101), 4 numbers and 4 addresses vary
+[smt.classes] class 40: label (3, 4), 24 links (the first from router 210 to router 101), 4 numbers and 4 addresses vary
+[smt.classes] class 41: label (3, 4), 30 links (the first from router 256 to router 110), 4 numbers and 4 addresses vary
+[smt.classes] class 42: label (3, 4), 15 links (the first from router 267 to router 110), 4 numbers and 4 addresses vary
+[smt.classes] class 43: label (3, 4), 16 links (the first from router 205 to router 111), 4 numbers and 4 addresses vary
+[smt.classes] class 44: label (3, 4), 34 links (the first from router 207 to router 111), 4 numbers and 4 addresses vary
+[smt.classes] class 45: label (3, 4), 20 links (the first from router 201 to router 120), 4 numbers and 4 addresses vary
+[smt.classes] class 46: label (3, 4), 40 links (the first from router 200 to router 120), 4 numbers and 4 addresses vary
+[smt.classes] class 47: label (3, 4), 25 links (the first from router 217 to router 122), 4 numbers and 4 addresses vary
+[smt.classes] class 48: label (3, 4), 11 links (the first from router 221 to router 122), 4 numbers and 4 addresses vary
+[smt.classes] class 49: label (3, 4), 40 links (the first from router 200 to router 130), 4 numbers and 4 addresses vary
+[smt.classes] class 50: label (3, 4), 20 links (the first from router 234 to router 130), 4 numbers and 4 addresses vary
+[smt.classes] class 51: label (3, 4), 24 links (the first from router 220 to router 132), 4 numbers and 4 addresses vary
+[smt.classes] class 52: label (3, 4), 12 links (the first from router 215 to router 132), 4 numbers and 4 addresses vary
+[smt.classes] class 53: label (3, 4), 41 links (the first from router 212 to router 140), 4 numbers and 4 addresses vary
+[smt.classes] class 54: label (3, 4), 19 links (the first from router 201 to router 140), 4 numbers and 4 addresses vary
+[smt.classes] class 55: label (3, 4), 23 links (the first from router 203 to router 141), 4 numbers and 4 addresses vary
+[smt.classes] class 56: label (3, 4), 13 links (the first from router 202 to router 141), 4 numbers and 4 addresses vary
+[smt.classes] class 57: label (3, 4), 20 links (the first from router 267 to router 150), 4 numbers and 4 addresses vary
+[smt.classes] class 58: label (3, 4), 40 links (the first from router 245 to router 150), 4 numbers and 4 addresses vary
+[smt.classes] class 59: label (3, 4), 11 links (the first from router 202 to router 151), 4 numbers and 4 addresses vary
+[smt.classes] class 60: label (3, 4), 25 links (the first from router 203 to router 151), 4 numbers and 4 addresses vary
+[smt.classes] class 61: label (3, 4), 20 links (the first from router 234 to router 160), 4 numbers and 4 addresses vary
+[smt.classes] class 62: label (3, 4), 40 links (the first from router 245 to router 160), 4 numbers and 4 addresses vary
+[smt.classes] class 63: label (3, 4), 24 links (the first from router 203 to router 161), 4 numbers and 4 addresses vary
+[smt.classes] class 64: label (3, 4), 12 links (the first from router 202 to router 161), 4 numbers and 4 addresses vary
+[smt.classes] class 65: label (3, 4), 40 links (the first from router 289 to router 170), 4 numbers and 4 addresses vary
+[smt.classes] class 66: label (3, 4), 20 links (the first from router 267 to router 170), 4 numbers and 4 addresses vary
+[smt.classes] class 67: label (3, 4), 12 links (the first from router 205 to router 171), 4 numbers and 4 addresses vary
+[smt.classes] class 68: label (3, 4), 24 links (the first from router 209 to router 171), 4 numbers and 4 addresses vary
+[smt.classes] class 69: label (3, 4), 41 links (the first from router 256 to router 180), 4 numbers and 4 addresses vary
+[smt.classes] class 70: label (3, 4), 19 links (the first from router 234 to router 180), 4 numbers and 4 addresses vary
+[smt.classes] class 71: label (3, 4), 12 links (the first from router 211 to router 181), 4 numbers and 4 addresses vary
+[smt.classes] class 72: label (3, 4), 24 links (the first from router 210 to router 181), 4 numbers and 4 addresses vary
+[smt.classes] class 73: label (3, 4), 12 links (the first from router 234 to router 190), 4 numbers and 4 addresses vary
+[smt.classes] class 74: label (3, 4), 24 links (the first from router 212 to router 190), 4 numbers and 4 addresses vary
+[smt.classes] class 75: label (3, 4), 20 links (the first from router 202 to router 191), 4 numbers and 4 addresses vary
+[smt.classes] class 76: label (3, 4), 40 links (the first from router 203 to router 191), 4 numbers and 4 addresses vary
+[smt.classes] class 77: label (2, 3), 71 links (the first from router 0 to router 200), 4 numbers and 4 addresses vary
+[smt.classes] class 78: label (2, 3), 10 links (the first from router 1 to router 202), 2 numbers and 3 addresses vary
+[smt.classes] class 79: label (2, 3), 19 links (the first from router 2 to router 219), 4 numbers and 4 addresses vary
+[smt.classes] class 80: label (2, 1), 79 links (the first from router 6 to router 301), 4 numbers and 4 addresses vary
+[smt.classes] class 81: label (2, 1), 9 links (the first from router 1 to router 301), 2 numbers and 3 addresses vary
+[smt.classes] class 82: label (2, 1), 2 links (the first from router 0 to router 303), 2 numbers and 3 addresses vary
+[smt.classes] class 83: label (4, 20), 97 links (the first from router 18 to router 310), 4 numbers and 4 addresses vary
+[smt.classes] class 84: label (4, 20), 3 links (the first from router 10 to router 311), 2 numbers and 3 addresses vary
+[smt.classes] class 85: label (4, 21), 90 links (the first from router 22 to router 320), 4 numbers and 4 addresses vary
+[smt.classes] class 86: label (4, 21), 3 links (the first from router 20 to router 320), 2 numbers and 3 addresses vary
+[smt.classes] class 87: label (4, 21), 7 links (the first from router 20 to router 321), 2 numbers and 3 addresses vary
+[smt.classes] class 88: label (4, 22), 98 links (the first from router 38 to router 330), 4 numbers and 4 addresses vary
+[smt.classes] class 89: label (4, 22), 2 links (the first from router 30 to router 333), 2 numbers and 3 addresses vary
+[smt.classes] class 90: label (4, 23), 98 links (the first from router 42 to router 340), 4 numbers and 4 addresses vary
+[smt.classes] class 91: label (4, 23), 2 links (the first from router 40 to router 342), 2 numbers and 3 addresses vary
+[smt.classes] class 92: label (4, 24), 90 links (the first from router 59 to router 350), 4 numbers and 4 addresses vary
+[smt.classes] class 93: label (4, 24), 7 links (the first from router 50 to router 350), 2 numbers and 3 addresses vary
+[smt.classes] class 94: label (4, 24), 3 links (the first from router 50 to router 351), 2 numbers and 3 addresses vary
+[smt.classes] class 95: label (4, 25), 97 links (the first from router 64 to router 360), 4 numbers and 4 addresses vary
+[smt.classes] class 96: label (4, 25), 3 links (the first from router 60 to router 360), 2 numbers and 3 addresses vary
+[smt.classes] class 97: label (4, 26), 98 links (the first from router 79 to router 370), 4 numbers and 4 addresses vary
+[smt.classes] class 98: label (4, 26), 2 links (the first from router 70 to router 373), 2 numbers and 3 addresses vary
+[smt.classes] class 99: label (4, 27), 90 links (the first from router 84 to router 380), 4 numbers and 4 addresses vary
+[smt.classes] class 100: label (4, 27), 8 links (the first from router 80 to router 380), 2 numbers and 3 addresses vary
+[smt.classes] class 101: label (4, 27), 2 links (the first from router 80 to router 382), 2 numbers and 3 addresses vary
+[smt.classes] class 102: label (4,
+      28), 97 links (the first from router 94 to router 390), 4 numbers and 4 addresses vary
+[smt.classes] class 103: label (4, 28), 3 links (the first from router 90 to router 391), 2 numbers and 3 addresses vary
+[smt.classes] class 104: label (4,
+      29), 97 links (the first from router 106 to router 400), 4 numbers and 4 addresses vary
+[smt.classes] class 105: label (4,
+      29), 3 links (the first from router 100 to router 400), 2 numbers and 3 addresses vary
+[smt.classes] class 106: label (4,
+      11), 98 links (the first from router 114 to router 410), 4 numbers and 4 addresses vary
+[smt.classes] class 107: label (4,
+      11), 2 links (the first from router 110 to router 412), 2 numbers and 3 addresses vary
+[smt.classes] class 108: label (4,
+      12), 90 links (the first from router 124 to router 420), 4 numbers and 4 addresses vary
+[smt.classes] class 109: label (4,
+      12), 7 links (the first from router 120 to router 420), 2 numbers and 3 addresses vary
+[smt.classes] class 110: label (4,
+      12), 3 links (the first from router 120 to router 421), 2 numbers and 3 addresses vary
+[smt.classes] class 111: label (4,
+      13), 97 links (the first from router 138 to router 430), 4 numbers and 4 addresses vary
+[smt.classes] class 112: label (4,
+      13), 3 links (the first from router 130 to router 430), 2 numbers and 3 addresses vary
+[smt.classes] class 113: label (4,
+      14), 98 links (the first from router 149 to router 440), 4 numbers and 4 addresses vary
+[smt.classes] class 114: label (4,
+      14), 2 links (the first from router 140 to router 443), 2 numbers and 3 addresses vary
+[smt.classes] class 115: label (4,
+      15), 90 links (the first from router 152 to router 450), 4 numbers and 4 addresses vary
+[smt.classes] class 116: label (4,
+      15), 8 links (the first from router 150 to router 450), 2 numbers and 3 addresses vary
+[smt.classes] class 117: label (4,
+      15), 2 links (the first from router 150 to router 452), 2 numbers and 3 addresses vary
+[smt.classes] class 118: label (4,
+      16), 97 links (the first from router 160 to router 460), 4 numbers and 4 addresses vary
+[smt.classes] class 119: label (4,
+      16), 3 links (the first from router 160 to router 461), 2 numbers and 3 addresses vary
+[smt.classes] class 120: label (4,
+      17), 97 links (the first from router 173 to router 470), 4 numbers and 4 addresses vary
+[smt.classes] class 121: label (4,
+      17), 3 links (the first from router 170 to router 470), 2 numbers and 3 addresses vary
+[smt.classes] class 122: label (4,
+      18), 90 links (the first from router 184 to router 480), 4 numbers and 4 addresses vary
+[smt.classes] class 123: label (4,
+      18), 8 links (the first from router 180 to router 480), 2 numbers and 3 addresses vary
+[smt.classes] class 124: label (4,
+      18), 2 links (the first from router 180 to router 483), 2 numbers and 3 addresses vary
+[smt.classes] class 125: label (4,
+      19), 98 links (the first from router 190 to router 490), 4 numbers and 4 addresses vary
+[smt.classes] class 126: label (4,
+      19), 2 links (the first from router 190 to router 492), 2 numbers and 3 addresses vary
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 0 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class0
+      FatTree.Irregular.K20.Trial.deliver_vc.side0 FatTree.Irregular.K20.Trial.deliver_vc.T0 [a1 1, a2 2] [i0 0, i1 1,
+      i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label0, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 1 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class1
+      FatTree.Irregular.K20.Trial.deliver_vc.side1 FatTree.Irregular.K20.Trial.deliver_vc.T1 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label1, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 2 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class2
+      FatTree.Irregular.K20.Trial.deliver_vc.side2 FatTree.Irregular.K20.Trial.deliver_vc.T2 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label2, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 3 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class3
+      FatTree.Irregular.K20.Trial.deliver_vc.side3 FatTree.Irregular.K20.Trial.deliver_vc.T3 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label3, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 4 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class4
+      FatTree.Irregular.K20.Trial.deliver_vc.side4 FatTree.Irregular.K20.Trial.deliver_vc.T4 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label4, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 5 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class5
+      FatTree.Irregular.K20.Trial.deliver_vc.side5 FatTree.Irregular.K20.Trial.deliver_vc.T5 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label5, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 6 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class6
+      FatTree.Irregular.K20.Trial.deliver_vc.side6 FatTree.Irregular.K20.Trial.deliver_vc.T6 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label6, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 7 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class7
+      FatTree.Irregular.K20.Trial.deliver_vc.side7 FatTree.Irregular.K20.Trial.deliver_vc.T7 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label7, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 8 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class8
+      FatTree.Irregular.K20.Trial.deliver_vc.side8 FatTree.Irregular.K20.Trial.deliver_vc.T8 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label8, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 9 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class9
+      FatTree.Irregular.K20.Trial.deliver_vc.side9 FatTree.Irregular.K20.Trial.deliver_vc.T9 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label9, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 10 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class10
+      FatTree.Irregular.K20.Trial.deliver_vc.side10 FatTree.Irregular.K20.Trial.deliver_vc.T10 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label10, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 11 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class11
+      FatTree.Irregular.K20.Trial.deliver_vc.side11 FatTree.Irregular.K20.Trial.deliver_vc.T11 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label11, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 12 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class12
+      FatTree.Irregular.K20.Trial.deliver_vc.side12 FatTree.Irregular.K20.Trial.deliver_vc.T12 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label12, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 13 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class13
+      FatTree.Irregular.K20.Trial.deliver_vc.side13 FatTree.Irregular.K20.Trial.deliver_vc.T13 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label13, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 14 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class14
+      FatTree.Irregular.K20.Trial.deliver_vc.side14 FatTree.Irregular.K20.Trial.deliver_vc.T14 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label14, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 15 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class15
+      FatTree.Irregular.K20.Trial.deliver_vc.side15 FatTree.Irregular.K20.Trial.deliver_vc.T15 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label15, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 16 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class16
+      FatTree.Irregular.K20.Trial.deliver_vc.side16 FatTree.Irregular.K20.Trial.deliver_vc.T16 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label16, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 17 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class17
+      FatTree.Irregular.K20.Trial.deliver_vc.side17 FatTree.Irregular.K20.Trial.deliver_vc.T17 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label17, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 18 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class18
+      FatTree.Irregular.K20.Trial.deliver_vc.side18 FatTree.Irregular.K20.Trial.deliver_vc.T18 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label18, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 19 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class19
+      FatTree.Irregular.K20.Trial.deliver_vc.side19 FatTree.Irregular.K20.Trial.deliver_vc.T19 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label19, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 20 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class20
+      FatTree.Irregular.K20.Trial.deliver_vc.side20 FatTree.Irregular.K20.Trial.deliver_vc.T20 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label20, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 21 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class21
+      FatTree.Irregular.K20.Trial.deliver_vc.side21 FatTree.Irregular.K20.Trial.deliver_vc.T21 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label21, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 22 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class22
+      FatTree.Irregular.K20.Trial.deliver_vc.side22 FatTree.Irregular.K20.Trial.deliver_vc.T22 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label22, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 23 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class23
+      FatTree.Irregular.K20.Trial.deliver_vc.side23 FatTree.Irregular.K20.Trial.deliver_vc.T23 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label23, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 24 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class24
+      FatTree.Irregular.K20.Trial.deliver_vc.side24 FatTree.Irregular.K20.Trial.deliver_vc.T24 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label24, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 25 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class25
+      FatTree.Irregular.K20.Trial.deliver_vc.side25 FatTree.Irregular.K20.Trial.deliver_vc.T25 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label25, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 26 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class26
+      FatTree.Irregular.K20.Trial.deliver_vc.side26 FatTree.Irregular.K20.Trial.deliver_vc.T26 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label26, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 27 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class27
+      FatTree.Irregular.K20.Trial.deliver_vc.side27 FatTree.Irregular.K20.Trial.deliver_vc.T27 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label27, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 28 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class28
+      FatTree.Irregular.K20.Trial.deliver_vc.side28 FatTree.Irregular.K20.Trial.deliver_vc.T28 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label28, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 29 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class29
+      FatTree.Irregular.K20.Trial.deliver_vc.side29 FatTree.Irregular.K20.Trial.deliver_vc.T29 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label29, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 30 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class30
+      FatTree.Irregular.K20.Trial.deliver_vc.side30 FatTree.Irregular.K20.Trial.deliver_vc.T30 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label30, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 31 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class31
+      FatTree.Irregular.K20.Trial.deliver_vc.side31 FatTree.Irregular.K20.Trial.deliver_vc.T31 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label31, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 32 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class32
+      FatTree.Irregular.K20.Trial.deliver_vc.side32 FatTree.Irregular.K20.Trial.deliver_vc.T32 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label32, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 33 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class33
+      FatTree.Irregular.K20.Trial.deliver_vc.side33 FatTree.Irregular.K20.Trial.deliver_vc.T33 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label33, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 34 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class34
+      FatTree.Irregular.K20.Trial.deliver_vc.side34 FatTree.Irregular.K20.Trial.deliver_vc.T34 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label34, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 35 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class35
+      FatTree.Irregular.K20.Trial.deliver_vc.side35 FatTree.Irregular.K20.Trial.deliver_vc.T35 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label35, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 36 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class36
+      FatTree.Irregular.K20.Trial.deliver_vc.side36 FatTree.Irregular.K20.Trial.deliver_vc.T36 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label36, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 37 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class37
+      FatTree.Irregular.K20.Trial.deliver_vc.side37 FatTree.Irregular.K20.Trial.deliver_vc.T37 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label37, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 38 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class38
+      FatTree.Irregular.K20.Trial.deliver_vc.side38 FatTree.Irregular.K20.Trial.deliver_vc.T38 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label38, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 39 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class39
+      FatTree.Irregular.K20.Trial.deliver_vc.side39 FatTree.Irregular.K20.Trial.deliver_vc.T39 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label39, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 40 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class40
+      FatTree.Irregular.K20.Trial.deliver_vc.side40 FatTree.Irregular.K20.Trial.deliver_vc.T40 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label40, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 41 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class41
+      FatTree.Irregular.K20.Trial.deliver_vc.side41 FatTree.Irregular.K20.Trial.deliver_vc.T41 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label41, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 42 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class42
+      FatTree.Irregular.K20.Trial.deliver_vc.side42 FatTree.Irregular.K20.Trial.deliver_vc.T42 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label42, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 43 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class43
+      FatTree.Irregular.K20.Trial.deliver_vc.side43 FatTree.Irregular.K20.Trial.deliver_vc.T43 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label43, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 44 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class44
+      FatTree.Irregular.K20.Trial.deliver_vc.side44 FatTree.Irregular.K20.Trial.deliver_vc.T44 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label44, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 45 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class45
+      FatTree.Irregular.K20.Trial.deliver_vc.side45 FatTree.Irregular.K20.Trial.deliver_vc.T45 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label45, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 46 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class46
+      FatTree.Irregular.K20.Trial.deliver_vc.side46 FatTree.Irregular.K20.Trial.deliver_vc.T46 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label46, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 47 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class47
+      FatTree.Irregular.K20.Trial.deliver_vc.side47 FatTree.Irregular.K20.Trial.deliver_vc.T47 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label47, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 48 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class48
+      FatTree.Irregular.K20.Trial.deliver_vc.side48 FatTree.Irregular.K20.Trial.deliver_vc.T48 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label48, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 49 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class49
+      FatTree.Irregular.K20.Trial.deliver_vc.side49 FatTree.Irregular.K20.Trial.deliver_vc.T49 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label49, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 50 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class50
+      FatTree.Irregular.K20.Trial.deliver_vc.side50 FatTree.Irregular.K20.Trial.deliver_vc.T50 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label50, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 51 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class51
+      FatTree.Irregular.K20.Trial.deliver_vc.side51 FatTree.Irregular.K20.Trial.deliver_vc.T51 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label51, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 52 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class52
+      FatTree.Irregular.K20.Trial.deliver_vc.side52 FatTree.Irregular.K20.Trial.deliver_vc.T52 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label52, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 53 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class53
+      FatTree.Irregular.K20.Trial.deliver_vc.side53 FatTree.Irregular.K20.Trial.deliver_vc.T53 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label53, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 54 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class54
+      FatTree.Irregular.K20.Trial.deliver_vc.side54 FatTree.Irregular.K20.Trial.deliver_vc.T54 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label54, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 55 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class55
+      FatTree.Irregular.K20.Trial.deliver_vc.side55 FatTree.Irregular.K20.Trial.deliver_vc.T55 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label55, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 56 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class56
+      FatTree.Irregular.K20.Trial.deliver_vc.side56 FatTree.Irregular.K20.Trial.deliver_vc.T56 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label56, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 57 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class57
+      FatTree.Irregular.K20.Trial.deliver_vc.side57 FatTree.Irregular.K20.Trial.deliver_vc.T57 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label57, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 58 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class58
+      FatTree.Irregular.K20.Trial.deliver_vc.side58 FatTree.Irregular.K20.Trial.deliver_vc.T58 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label58, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 59 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class59
+      FatTree.Irregular.K20.Trial.deliver_vc.side59 FatTree.Irregular.K20.Trial.deliver_vc.T59 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label59, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 60 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class60
+      FatTree.Irregular.K20.Trial.deliver_vc.side60 FatTree.Irregular.K20.Trial.deliver_vc.T60 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label60, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 61 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class61
+      FatTree.Irregular.K20.Trial.deliver_vc.side61 FatTree.Irregular.K20.Trial.deliver_vc.T61 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label61, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 62 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class62
+      FatTree.Irregular.K20.Trial.deliver_vc.side62 FatTree.Irregular.K20.Trial.deliver_vc.T62 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label62, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 63 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class63
+      FatTree.Irregular.K20.Trial.deliver_vc.side63 FatTree.Irregular.K20.Trial.deliver_vc.T63 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label63, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 64 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class64
+      FatTree.Irregular.K20.Trial.deliver_vc.side64 FatTree.Irregular.K20.Trial.deliver_vc.T64 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label64, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 65 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class65
+      FatTree.Irregular.K20.Trial.deliver_vc.side65 FatTree.Irregular.K20.Trial.deliver_vc.T65 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label65, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 66 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class66
+      FatTree.Irregular.K20.Trial.deliver_vc.side66 FatTree.Irregular.K20.Trial.deliver_vc.T66 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label66, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 67 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class67
+      FatTree.Irregular.K20.Trial.deliver_vc.side67 FatTree.Irregular.K20.Trial.deliver_vc.T67 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label67, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 68 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class68
+      FatTree.Irregular.K20.Trial.deliver_vc.side68 FatTree.Irregular.K20.Trial.deliver_vc.T68 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label68, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 69 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class69
+      FatTree.Irregular.K20.Trial.deliver_vc.side69 FatTree.Irregular.K20.Trial.deliver_vc.T69 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label69, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 70 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class70
+      FatTree.Irregular.K20.Trial.deliver_vc.side70 FatTree.Irregular.K20.Trial.deliver_vc.T70 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label70, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 71 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class71
+      FatTree.Irregular.K20.Trial.deliver_vc.side71 FatTree.Irregular.K20.Trial.deliver_vc.T71 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label71, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 72 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class72
+      FatTree.Irregular.K20.Trial.deliver_vc.side72 FatTree.Irregular.K20.Trial.deliver_vc.T72 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label72, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 73 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class73
+      FatTree.Irregular.K20.Trial.deliver_vc.side73 FatTree.Irregular.K20.Trial.deliver_vc.T73 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label73, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 74 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class74
+      FatTree.Irregular.K20.Trial.deliver_vc.side74 FatTree.Irregular.K20.Trial.deliver_vc.T74 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label74, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 75 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class75
+      FatTree.Irregular.K20.Trial.deliver_vc.side75 FatTree.Irregular.K20.Trial.deliver_vc.T75 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label75, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 76 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class76
+      FatTree.Irregular.K20.Trial.deliver_vc.side76 FatTree.Irregular.K20.Trial.deliver_vc.T76 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label76, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 77 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class77
+      FatTree.Irregular.K20.Trial.deliver_vc.side77 FatTree.Irregular.K20.Trial.deliver_vc.T77 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label77, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 78 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class78
+      FatTree.Irregular.K20.Trial.deliver_vc.side78 FatTree.Irregular.K20.Trial.deliver_vc.T78 [a0 0, a1 1] [i0 0, i1 1,
+      i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label78, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 79 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class79
+      FatTree.Irregular.K20.Trial.deliver_vc.side79 FatTree.Irregular.K20.Trial.deliver_vc.T79 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label79, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 80 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class80
+      FatTree.Irregular.K20.Trial.deliver_vc.side80 FatTree.Irregular.K20.Trial.deliver_vc.T80 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label80, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 81 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class81
+      FatTree.Irregular.K20.Trial.deliver_vc.side81 FatTree.Irregular.K20.Trial.deliver_vc.T81 [a0 0, a1 1] [i0 0, i1 1,
+      i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label81, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 82 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class82
+      FatTree.Irregular.K20.Trial.deliver_vc.side82 FatTree.Irregular.K20.Trial.deliver_vc.T82 [a1 1, a2 2] [i0 0, i1 1,
+      i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label82, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 83 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class83
+      FatTree.Irregular.K20.Trial.deliver_vc.side83 FatTree.Irregular.K20.Trial.deliver_vc.T83 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label83, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 84 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class84
+      FatTree.Irregular.K20.Trial.deliver_vc.side84 FatTree.Irregular.K20.Trial.deliver_vc.T84 [a1 1, a2 2] [i0 0, i1 1,
+      i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label84, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 85 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class85
+      FatTree.Irregular.K20.Trial.deliver_vc.side85 FatTree.Irregular.K20.Trial.deliver_vc.T85 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label85, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 86 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class86
+      FatTree.Irregular.K20.Trial.deliver_vc.side86 FatTree.Irregular.K20.Trial.deliver_vc.T86 [a0 0, a1 1] [i0 0, i1 1,
+      i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label86, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 87 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class87
+      FatTree.Irregular.K20.Trial.deliver_vc.side87 FatTree.Irregular.K20.Trial.deliver_vc.T87 [a0 0, a1 1] [i0 0, i1 1,
+      i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label87, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 88 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class88
+      FatTree.Irregular.K20.Trial.deliver_vc.side88 FatTree.Irregular.K20.Trial.deliver_vc.T88 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label88, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 89 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class89
+      FatTree.Irregular.K20.Trial.deliver_vc.side89 FatTree.Irregular.K20.Trial.deliver_vc.T89 [a1 1, a2 2] [i0 0, i1 1,
+      i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label89, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 90 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class90
+      FatTree.Irregular.K20.Trial.deliver_vc.side90 FatTree.Irregular.K20.Trial.deliver_vc.T90 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label90, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 91 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class91
+      FatTree.Irregular.K20.Trial.deliver_vc.side91 FatTree.Irregular.K20.Trial.deliver_vc.T91 [a1 1, a2 2] [i0 0, i1 1,
+      i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label91, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 92 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class92
+      FatTree.Irregular.K20.Trial.deliver_vc.side92 FatTree.Irregular.K20.Trial.deliver_vc.T92 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label92, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 93 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class93
+      FatTree.Irregular.K20.Trial.deliver_vc.side93 FatTree.Irregular.K20.Trial.deliver_vc.T93 [a0 0, a1 1] [i0 0, i1 1,
+      i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label93, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 94 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class94
+      FatTree.Irregular.K20.Trial.deliver_vc.side94 FatTree.Irregular.K20.Trial.deliver_vc.T94 [a0 0, a1 1] [i0 0, i1 1,
+      i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label94, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 95 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class95
+      FatTree.Irregular.K20.Trial.deliver_vc.side95 FatTree.Irregular.K20.Trial.deliver_vc.T95 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label95, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 96 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class96
+      FatTree.Irregular.K20.Trial.deliver_vc.side96 FatTree.Irregular.K20.Trial.deliver_vc.T96 [a1 1, a2 2] [i0 0, i1 1,
+      i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label96, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 97 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class97
+      FatTree.Irregular.K20.Trial.deliver_vc.side97 FatTree.Irregular.K20.Trial.deliver_vc.T97 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label97, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 98 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class98
+      FatTree.Irregular.K20.Trial.deliver_vc.side98 FatTree.Irregular.K20.Trial.deliver_vc.T98 [a1 1, a2 2] [i0 0, i1 1,
+      i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label98, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 99 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class99
+      FatTree.Irregular.K20.Trial.deliver_vc.side99 FatTree.Irregular.K20.Trial.deliver_vc.T99 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label99, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 100 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class100
+      FatTree.Irregular.K20.Trial.deliver_vc.side100 FatTree.Irregular.K20.Trial.deliver_vc.T100 [a0 0, a1 1] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label100, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 101 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class101
+      FatTree.Irregular.K20.Trial.deliver_vc.side101 FatTree.Irregular.K20.Trial.deliver_vc.T101 [a0 0, a1 1] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label101, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 102 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class102
+      FatTree.Irregular.K20.Trial.deliver_vc.side102 FatTree.Irregular.K20.Trial.deliver_vc.T102 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label102, Src, Iface, Orig,
+      down, Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 103 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class103
+      FatTree.Irregular.K20.Trial.deliver_vc.side103 FatTree.Irregular.K20.Trial.deliver_vc.T103 [a1 1, a2 2] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label103, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 104 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class104
+      FatTree.Irregular.K20.Trial.deliver_vc.side104 FatTree.Irregular.K20.Trial.deliver_vc.T104 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label104, Src, Iface, Orig,
+      down, Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 105 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class105
+      FatTree.Irregular.K20.Trial.deliver_vc.side105 FatTree.Irregular.K20.Trial.deliver_vc.T105 [a1 1, a2 2] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label105, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 106 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class106
+      FatTree.Irregular.K20.Trial.deliver_vc.side106 FatTree.Irregular.K20.Trial.deliver_vc.T106 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label106, Src, Iface, Orig,
+      down, Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 107 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class107
+      FatTree.Irregular.K20.Trial.deliver_vc.side107 FatTree.Irregular.K20.Trial.deliver_vc.T107 [a1 1, a2 2] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label107, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 108 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class108
+      FatTree.Irregular.K20.Trial.deliver_vc.side108 FatTree.Irregular.K20.Trial.deliver_vc.T108 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label108, Src, Iface, Orig,
+      down, Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 109 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class109
+      FatTree.Irregular.K20.Trial.deliver_vc.side109 FatTree.Irregular.K20.Trial.deliver_vc.T109 [a0 0, a1 1] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label109, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 110 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class110
+      FatTree.Irregular.K20.Trial.deliver_vc.side110 FatTree.Irregular.K20.Trial.deliver_vc.T110 [a0 0, a1 1] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label110, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 111 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class111
+      FatTree.Irregular.K20.Trial.deliver_vc.side111 FatTree.Irregular.K20.Trial.deliver_vc.T111 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label111, Src, Iface, Orig,
+      down, Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 112 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class112
+      FatTree.Irregular.K20.Trial.deliver_vc.side112 FatTree.Irregular.K20.Trial.deliver_vc.T112 [a1 1, a2 2] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label112, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 113 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class113
+      FatTree.Irregular.K20.Trial.deliver_vc.side113 FatTree.Irregular.K20.Trial.deliver_vc.T113 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label113, Src, Iface, Orig,
+      down, Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 114 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class114
+      FatTree.Irregular.K20.Trial.deliver_vc.side114 FatTree.Irregular.K20.Trial.deliver_vc.T114 [a1 1, a2 2] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label114, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 115 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class115
+      FatTree.Irregular.K20.Trial.deliver_vc.side115 FatTree.Irregular.K20.Trial.deliver_vc.T115 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label115, Src, Iface, Orig,
+      down, Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 116 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class116
+      FatTree.Irregular.K20.Trial.deliver_vc.side116 FatTree.Irregular.K20.Trial.deliver_vc.T116 [a0 0, a1 1] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label116, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 117 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class117
+      FatTree.Irregular.K20.Trial.deliver_vc.side117 FatTree.Irregular.K20.Trial.deliver_vc.T117 [a0 0, a1 1] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label117, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 118 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class118
+      FatTree.Irregular.K20.Trial.deliver_vc.side118 FatTree.Irregular.K20.Trial.deliver_vc.T118 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label118, Src, Iface, Orig,
+      down, Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 119 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class119
+      FatTree.Irregular.K20.Trial.deliver_vc.side119 FatTree.Irregular.K20.Trial.deliver_vc.T119 [a1 1, a2 2] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label119, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 120 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class120
+      FatTree.Irregular.K20.Trial.deliver_vc.side120 FatTree.Irregular.K20.Trial.deliver_vc.T120 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label120, Src, Iface, Orig,
+      down, Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 121 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class121
+      FatTree.Irregular.K20.Trial.deliver_vc.side121 FatTree.Irregular.K20.Trial.deliver_vc.T121 [a1 1, a2 2] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label121, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 122 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class122
+      FatTree.Irregular.K20.Trial.deliver_vc.side122 FatTree.Irregular.K20.Trial.deliver_vc.T122 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label122, Src, Iface, Orig,
+      down, Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 123 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class123
+      FatTree.Irregular.K20.Trial.deliver_vc.side123 FatTree.Irregular.K20.Trial.deliver_vc.T123 [a0 0, a1 1] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label123, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 124 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class124
+      FatTree.Irregular.K20.Trial.deliver_vc.side124 FatTree.Irregular.K20.Trial.deliver_vc.T124 [a0 0, a1 1] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label124, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 125 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class125
+      FatTree.Irregular.K20.Trial.deliver_vc.side125 FatTree.Irregular.K20.Trial.deliver_vc.T125 [a0 0, a1 1, a2 2, a3
+      3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label125, Src, Iface, Orig,
+      down, Bgp.noAdvertise, Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 126 is proved by: class_vc FatTree.Irregular.K20.Trial.deliver_vc.class126
+      FatTree.Irregular.K20.Trial.deliver_vc.side126 FatTree.Irregular.K20.Trial.deliver_vc.T126 [a1 1, a2 2] [i0 0, i1
+      1, i3 3] [deliverTable, FatTree.Irregular.K20.Trial.deliver_vc.label126, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport, Option.isSome_some, Option.isSome_none] from i0
+[smt.classes] definitions of the classes 630 ms, their proofs 88498 ms
+ℹ [764/771] Built experiments.fattree.runs.trial.Keep (132s)
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] 7848 links in 185 classes (residuals 1067 ms, classes 61 ms)
+[smt.classes] class 0: label (3, 2), 67 links (the first from router 278 to router 0), 4 numbers and 4 addresses vary
+[smt.classes] class 1: label (3, 2), 33 links (the first from router 267 to router 0), 4 numbers and 4 addresses vary
+[smt.classes] class 2: label (1, 2), 90 links (the first from router 307 to router 0), 4 numbers and 4 addresses vary
+[smt.classes] class 3: label (0, 2), 10 links (the first from router 300 to router 0), 2 numbers and 3 addresses vary
+[smt.classes] class 4: label (6,
+      2), main-RIB, 10 links (the first from router 300 to router 0), 2 numbers and 3 addresses vary
+[smt.classes] class 5: label (3, 4), 15 links (the first from router 267 to router 10), 4 numbers and 4 addresses vary
+[smt.classes] class 6: label (3, 4), 30 links (the first from router 278 to router 10), 4 numbers and 4 addresses vary
+[smt.classes] class 7: label (20, 4), 50 links (the first from router 312 to router 10), 4 numbers and 4 addresses vary
+[smt.classes] class 8: label (3, 4), 33 links (the first from router 204 to router 11), 4 numbers and 4 addresses vary
+[smt.classes] class 9: label (3, 4), 17 links (the first from router 211 to router 11), 4 numbers and 4 addresses vary
+[smt.classes] class 10: label (20, 4), 50 links (the first from router 319 to router 11), 4 numbers and 4 addresses vary
+[smt.classes] class 11: label (3, 4), 14 links (the first from router 201 to router 20), 4 numbers and 4 addresses vary
+[smt.classes] class 12: label (3, 4), 31 links (the first from router 212 to router 20), 4 numbers and 4 addresses vary
+[smt.classes] class 13: label (21, 4), 50 links (the first from router 328 to router 20), 4 numbers and 4 addresses vary
+[smt.classes] class 14: label (21, 4), 50 links (the first from router 320 to router 21), 4 numbers and 4 addresses vary
+[smt.classes] class 15: label (3, 4), 33 links (the first from router 203 to router 21), 4 numbers and 4 addresses vary
+[smt.classes] class 16: label (3, 4), 17 links (the first from router 202 to router 21), 4 numbers and 4 addresses vary
+[smt.classes] class 17: label (3, 4), 15 links (the first from router 234 to router 30), 4 numbers and 4 addresses vary
+[smt.classes] class 18: label (3, 4), 30 links (the first from router 245 to router 30), 4 numbers and 4 addresses vary
+[smt.classes] class 19: label (22, 4), 50 links (the first from router 339 to router 30), 4 numbers and 4 addresses vary
+[smt.classes] class 20: label (3, 4), 16 links (the first from router 205 to router 31), 4 numbers and 4 addresses vary
+[smt.classes] class 21: label (3, 4), 34 links (the first from router 207 to router 31), 4 numbers and 4 addresses vary
+[smt.classes] class 22: label (22, 4), 50 links (the first from router 330 to router 31), 4 numbers and 4 addresses vary
+[smt.classes] class 23: label (23, 4), 50 links (the first from router 344 to router 40), 4 numbers and 4 addresses vary
+[smt.classes] class 24: label (3, 4), 30 links (the first from router 212 to router 40), 4 numbers and 4 addresses vary
+[smt.classes] class 25: label (3, 4), 15 links (the first from router 201 to router 40), 4 numbers and 4 addresses vary
+[smt.classes] class 26: label (23, 4), 50 links (the first from router 340 to router 41), 4 numbers and 4 addresses vary
+[smt.classes] class 27: label (3, 4), 17 links (the first from router 202 to router 41), 4 numbers and 4 addresses vary
+[smt.classes] class 28: label (3, 4), 33 links (the first from router 203 to router 41), 4 numbers and 4 addresses vary
+[smt.classes] class 29: label (3, 4), 40 links (the first from router 278 to router 50), 4 numbers and 4 addresses vary
+[smt.classes] class 30: label (24, 4), 60 links (the first from router 351 to router 50), 4 numbers and 4 addresses vary
+[smt.classes] class 31: label (3, 4), 20 links (the first from router 201 to router 50), 4 numbers and 4 addresses vary
+[smt.classes] class 32: label (24, 4), 40 links (the first from router 351 to router 52), 4 numbers and 4 addresses vary
+[smt.classes] class 33: label (3, 4), 24 links (the first from router 222 to router 52), 4 numbers and 4 addresses vary
+[smt.classes] class 34: label (3, 4), 12 links (the first from router 221 to router 52), 4 numbers and 4 addresses vary
+[smt.classes] class 35: label (3, 4), 41 links (the first from router 278 to router 60), 4 numbers and 4 addresses vary
+[smt.classes] class 36: label (3, 4), 19 links (the first from router 201 to router 60), 4 numbers and 4 addresses vary
+[smt.classes] class 37: label (25, 4), 60 links (the first from router 369 to router 60), 4 numbers and 4 addresses vary
+[smt.classes] class 38: label (25, 4), 40 links (the first from router 369 to router 61), 4 numbers and 4 addresses vary
+[smt.classes] class 39: label (3, 4), 24 links (the first from router 210 to router 61), 4 numbers and 4 addresses vary
+[smt.classes] class 40: label (3, 4), 12 links (the first from router 208 to router 61), 4 numbers and 4 addresses vary
+[smt.classes] class 41: label (3, 4), 41 links (the first from router 245 to router 70), 4 numbers and 4 addresses vary
+[smt.classes] class 42: label (3, 4), 19 links (the first from router 234 to router 70), 4 numbers and 4 addresses vary
+[smt.classes] class 43: label (26, 4), 60 links (the first from router 370 to router 70), 4 numbers and 4 addresses vary
+[smt.classes] class 44: label (3, 4), 13 links (the first from router 205 to router 71), 4 numbers and 4 addresses vary
+[smt.classes] class 45: label (3, 4), 23 links (the first from router 204 to router 71), 4 numbers and 4 addresses vary
+[smt.classes] class 46: label (26, 4), 40 links (the first from router 379 to router 71), 4 numbers and 4 addresses vary
+[smt.classes] class 47: label (3, 4), 40 links (the first from router 289 to router 80), 4 numbers and 4 addresses vary
+[smt.classes] class 48: label (3, 4), 20 links (the first from router 201 to router 80), 4 numbers and 4 addresses vary
+[smt.classes] class 49: label (27, 4), 60 links (the first from router 387 to router 80), 4 numbers and 4 addresses vary
+[smt.classes] class 50: label (3, 4), 24 links (the first from router 203 to router 81), 4 numbers and 4 addresses vary
+[smt.classes] class 51: label (3, 4), 12 links (the first from router 202 to router 81), 4 numbers and 4 addresses vary
+[smt.classes] class 52: label (27, 4), 40 links (the first from router 381 to router 81), 4 numbers and 4 addresses vary
+[smt.classes] class 53: label (28, 4), 60 links (the first from router 398 to router 90), 4 numbers and 4 addresses vary
+[smt.classes] class 54: label (3, 4), 40 links (the first from router 212 to router 90), 4 numbers and 4 addresses vary
+[smt.classes] class 55: label (3, 4), 20 links (the first from router 234 to router 90), 4 numbers and 4 addresses vary
+[smt.classes] class 56: label (28, 4), 40 links (the first from router 391 to router 91), 4 numbers and 4 addresses vary
+[smt.classes] class 57: label (3, 4), 11 links (the first from router 211 to router 91), 4 numbers and 4 addresses vary
+[smt.classes] class 58: label (3, 4), 25 links (the first from router 209 to router 91), 4 numbers and 4 addresses vary
+[smt.classes] class 59: label (3, 4), 20 links (the first from router 201 to router 100), 4 numbers and 4 addresses vary
+[smt.classes] class 60: label (3, 4), 40 links (the first from router 278 to router 100), 4 numbers and 4 addresses vary
+[smt.classes] class 61: label (29,
+      4), 60 links (the first from router 403 to router 100), 4 numbers and 4 addresses vary
+[smt.classes] class 62: label (3, 4), 12 links (the first from router 202 to router 101), 4 numbers and 4 addresses vary
+[smt.classes] class 63: label (3, 4), 24 links (the first from router 210 to router 101), 4 numbers and 4 addresses vary
+[smt.classes] class 64: label (29,
+      4), 40 links (the first from router 409 to router 101), 4 numbers and 4 addresses vary
+[smt.classes] class 65: label (11,
+      4), 50 links (the first from router 410 to router 110), 4 numbers and 4 addresses vary
+[smt.classes] class 66: label (3, 4), 30 links (the first from router 256 to router 110), 4 numbers and 4 addresses vary
+[smt.classes] class 67: label (3, 4), 15 links (the first from router 267 to router 110), 4 numbers and 4 addresses vary
+[smt.classes] class 68: label (11,
+      4), 50 links (the first from router 410 to router 111), 4 numbers and 4 addresses vary
+[smt.classes] class 69: label (3, 4), 16 links (the first from router 205 to router 111), 4 numbers and 4 addresses vary
+[smt.classes] class 70: label (3, 4), 34 links (the first from router 207 to router 111), 4 numbers and 4 addresses vary
+[smt.classes] class 71: label (12,
+      4), 60 links (the first from router 422 to router 120), 4 numbers and 4 addresses vary
+[smt.classes] class 72: label (3, 4), 20 links (the first from router 201 to router 120), 4 numbers and 4 addresses vary
+[smt.classes] class 73: label (3, 4), 40 links (the first from router 200 to router 120), 4 numbers and 4 addresses vary
+[smt.classes] class 74: label (12,
+      4), 40 links (the first from router 426 to router 122), 4 numbers and 4 addresses vary
+[smt.classes] class 75: label (3, 4), 25 links (the first from router 217 to router 122), 4 numbers and 4 addresses vary
+[smt.classes] class 76: label (3, 4), 11 links (the first from router 221 to router 122), 4 numbers and 4 addresses vary
+[smt.classes] class 77: label (13,
+      4), 60 links (the first from router 436 to router 130), 4 numbers and 4 addresses vary
+[smt.classes] class 78: label (3, 4), 40 links (the first from router 200 to router 130), 4 numbers and 4 addresses vary
+[smt.classes] class 79: label (3, 4), 20 links (the first from router 234 to router 130), 4 numbers and 4 addresses vary
+[smt.classes] class 80: label (3, 4), 24 links (the first from router 220 to router 132), 4 numbers and 4 addresses vary
+[smt.classes] class 81: label (3, 4), 12 links (the first from router 215 to router 132), 4 numbers and 4 addresses vary
+[smt.classes] class 82: label (13,
+      4), 40 links (the first from router 431 to router 132), 4 numbers and 4 addresses vary
+[smt.classes] class 83: label (14,
+      4), 60 links (the first from router 445 to router 140), 4 numbers and 4 addresses vary
+[smt.classes] class 84: label (3, 4), 41 links (the first from router 212 to router 140), 4 numbers and 4 addresses vary
+[smt.classes] class 85: label (3, 4), 19 links (the first from router 201 to router 140), 4 numbers and 4 addresses vary
+[smt.classes] class 86: label (3, 4), 23 links (the first from router 203 to router 141), 4 numbers and 4 addresses vary
+[smt.classes] class 87: label (3, 4), 13 links (the first from router 202 to router 141), 4 numbers and 4 addresses vary
+[smt.classes] class 88: label (14,
+      4), 40 links (the first from router 440 to router 141), 4 numbers and 4 addresses vary
+[smt.classes] class 89: label (3, 4), 20 links (the first from router 267 to router 150), 4 numbers and 4 addresses vary
+[smt.classes] class 90: label (3, 4), 40 links (the first from router 245 to router 150), 4 numbers and 4 addresses vary
+[smt.classes] class 91: label (15,
+      4), 60 links (the first from router 450 to router 150), 4 numbers and 4 addresses vary
+[smt.classes] class 92: label (3, 4), 11 links (the first from router 202 to router 151), 4 numbers and 4 addresses vary
+[smt.classes] class 93: label (3, 4), 25 links (the first from router 203 to router 151), 4 numbers and 4 addresses vary
+[smt.classes] class 94: label (15,
+      4), 40 links (the first from router 451 to router 151), 4 numbers and 4 addresses vary
+[smt.classes] class 95: label (16,
+      4), 60 links (the first from router 467 to router 160), 4 numbers and 4 addresses vary
+[smt.classes] class 96: label (3, 4), 20 links (the first from router 234 to router 160), 4 numbers and 4 addresses vary
+[smt.classes] class 97: label (3, 4), 40 links (the first from router 245 to router 160), 4 numbers and 4 addresses vary
+[smt.classes] class 98: label (3, 4), 24 links (the first from router 203 to router 161), 4 numbers and 4 addresses vary
+[smt.classes] class 99: label (3, 4), 12 links (the first from router 202 to router 161), 4 numbers and 4 addresses vary
+[smt.classes] class 100: label (16,
+      4), 40 links (the first from router 464 to router 161), 4 numbers and 4 addresses vary
+[smt.classes] class 101: label (17,
+      4), 60 links (the first from router 473 to router 170), 4 numbers and 4 addresses vary
+[smt.classes] class 102: label (3,
+      4), 40 links (the first from router 289 to router 170), 4 numbers and 4 addresses vary
+[smt.classes] class 103: label (3,
+      4), 20 links (the first from router 267 to router 170), 4 numbers and 4 addresses vary
+[smt.classes] class 104: label (17,
+      4), 40 links (the first from router 479 to router 171), 4 numbers and 4 addresses vary
+[smt.classes] class 105: label (3,
+      4), 12 links (the first from router 205 to router 171), 4 numbers and 4 addresses vary
+[smt.classes] class 106: label (3,
+      4), 24 links (the first from router 209 to router 171), 4 numbers and 4 addresses vary
+[smt.classes] class 107: label (18,
+      4), 60 links (the first from router 483 to router 180), 4 numbers and 4 addresses vary
+[smt.classes] class 108: label (3,
+      4), 41 links (the first from router 256 to router 180), 4 numbers and 4 addresses vary
+[smt.classes] class 109: label (3,
+      4), 19 links (the first from router 234 to router 180), 4 numbers and 4 addresses vary
+[smt.classes] class 110: label (3,
+      4), 12 links (the first from router 211 to router 181), 4 numbers and 4 addresses vary
+[smt.classes] class 111: label (3,
+      4), 24 links (the first from router 210 to router 181), 4 numbers and 4 addresses vary
+[smt.classes] class 112: label (18,
+      4), 40 links (the first from router 482 to router 181), 4 numbers and 4 addresses vary
+[smt.classes] class 113: label (19,
+      4), 40 links (the first from router 490 to router 190), 4 numbers and 4 addresses vary
+[smt.classes] class 114: label (3,
+      4), 12 links (the first from router 234 to router 190), 4 numbers and 4 addresses vary
+[smt.classes] class 115: label (3,
+      4), 24 links (the first from router 212 to router 190), 4 numbers and 4 addresses vary
+[smt.classes] class 116: label (19,
+      4), 60 links (the first from router 499 to router 191), 4 numbers and 4 addresses vary
+[smt.classes] class 117: label (3,
+      4), 20 links (the first from router 202 to router 191), 4 numbers and 4 addresses vary
+[smt.classes] class 118: label (3,
+      4), 40 links (the first from router 203 to router 191), 4 numbers and 4 addresses vary
+[smt.classes] class 119: label (4, 3), 6 links (the first from router 150 to router 200), 2 numbers and 3 addresses vary
+[smt.classes] class 120: label (4, 3), 6 links (the first from router 80 to router 200), 2 numbers and 3 addresses vary
+[smt.classes] class 121: label (4,
+      3), 1423 links (the first from router 110 to router 200), 4 numbers and 4 addresses vary
+[smt.classes] class 122: label (4, 3), 6 links (the first from router 120 to router 200), 2 numbers and 3 addresses vary
+[smt.classes] class 123: label (4, 3), 5 links (the first from router 20 to router 200), 2 numbers and 3 addresses vary
+[smt.classes] class 124: label (4, 3), 6 links (the first from router 180 to router 200), 2 numbers and 3 addresses vary
+[smt.classes] class 125: label (2, 3), 71 links (the first from router 0 to router 200), 4 numbers and 4 addresses vary
+[smt.classes] class 126: label (4, 3), 6 links (the first from router 50 to router 200), 2 numbers and 3 addresses vary
+[smt.classes] class 127: label (2, 3), 10 links (the first from router 1 to router 202), 2 numbers and 3 addresses vary
+[smt.classes] class 128: label (4,
+      3), 337 links (the first from router 42 to router 219), 4 numbers and 4 addresses vary
+[smt.classes] class 129: label (2, 3), 19 links (the first from router 2 to router 219), 4 numbers and 4 addresses vary
+[smt.classes] class 130: label (4, 3), 4 links (the first from router 150 to router 223), 2 numbers and 3 addresses vary
+[smt.classes] class 131: label (4, 3), 4 links (the first from router 80 to router 223), 2 numbers and 3 addresses vary
+[smt.classes] class 132: label (4, 3), 4 links (the first from router 120 to router 223), 2 numbers and 3 addresses vary
+[smt.classes] class 133: label (4, 3), 4 links (the first from router 20 to router 223), 2 numbers and 3 addresses vary
+[smt.classes] class 134: label (4, 3), 4 links (the first from router 180 to router 223), 2 numbers and 3 addresses vary
+[smt.classes] class 135: label (4, 3), 4 links (the first from router 50 to router 223), 2 numbers and 3 addresses vary
+[smt.classes] class 136: label (2, 0), 9 links (the first from router 6 to router 300), 2 numbers and 3 addresses vary
+[smt.classes] class 137: label (2, 0), 1 links (the first from router 1 to router 300), 0 numbers and 0 addresses vary
+[smt.classes] class 138: label (2, 1), 79 links (the first from router 6 to router 301), 4 numbers and 4 addresses vary
+[smt.classes] class 139: label (2, 1), 9 links (the first from router 1 to router 301), 2 numbers and 3 addresses vary
+[smt.classes] class 140: label (2, 1), 2 links (the first from router 0 to router 303), 2 numbers and 3 addresses vary
+[smt.classes] class 141: label (4,
+      20), 97 links (the first from router 18 to router 310), 4 numbers and 4 addresses vary
+[smt.classes] class 142: label (4, 20), 3 links (the first from router 10 to router 311), 2 numbers and 3 addresses vary
+[smt.classes] class 143: label (4,
+      21), 90 links (the first from router 22 to router 320), 4 numbers and 4 addresses vary
+[smt.classes] class 144: label (4, 21), 3 links (the first from router 20 to router 320), 2 numbers and 3 addresses vary
+[smt.classes] class 145: label (4, 21), 7 links (the first from router 20 to router 321), 2 numbers and 3 addresses vary
+[smt.classes] class 146: label (4,
+      22), 98 links (the first from router 38 to router 330), 4 numbers and 4 addresses vary
+[smt.classes] class 147: label (4, 22), 2 links (the first from router 30 to router 333), 2 numbers and 3 addresses vary
+[smt.classes] class 148: label (4,
+      23), 98 links (the first from router 42 to router 340), 4 numbers and 4 addresses vary
+[smt.classes] class 149: label (4, 23), 2 links (the first from router 40 to router 342), 2 numbers and 3 addresses vary
+[smt.classes] class 150: label (4,
+      24), 90 links (the first from router 59 to router 350), 4 numbers and 4 addresses vary
+[smt.classes] class 151: label (4, 24), 7 links (the first from router 50 to router 350), 2 numbers and 3 addresses vary
+[smt.classes] class 152: label (4, 24), 3 links (the first from router 50 to router 351), 2 numbers and 3 addresses vary
+[smt.classes] class 153: label (4,
+      25), 97 links (the first from router 64 to router 360), 4 numbers and 4 addresses vary
+[smt.classes] class 154: label (4, 25), 3 links (the first from router 60 to router 360), 2 numbers and 3 addresses vary
+[smt.classes] class 155: label (4,
+      26), 98 links (the first from router 79 to router 370), 4 numbers and 4 addresses vary
+[smt.classes] class 156: label (4, 26), 2 links (the first from router 70 to router 373), 2 numbers and 3 addresses vary
+[smt.classes] class 157: label (4,
+      27), 90 links (the first from router 84 to router 380), 4 numbers and 4 addresses vary
+[smt.classes] class 158: label (4, 27), 8 links (the first from router 80 to router 380), 2 numbers and 3 addresses vary
+[smt.classes] class 159: label (4, 27), 2 links (the first from router 80 to router 382), 2 numbers and 3 addresses vary
+[smt.classes] class 160: label (4,
+      28), 97 links (the first from router 94 to router 390), 4 numbers and 4 addresses vary
+[smt.classes] class 161: label (4, 28), 3 links (the first from router 90 to router 391), 2 numbers and 3 addresses vary
+[smt.classes] class 162: label (4,
+      29), 97 links (the first from router 106 to router 400), 4 numbers and 4 addresses vary
+[smt.classes] class 163: label (4,
+      29), 3 links (the first from router 100 to router 400), 2 numbers and 3 addresses vary
+[smt.classes] class 164: label (4,
+      11), 98 links (the first from router 114 to router 410), 4 numbers and 4 addresses vary
+[smt.classes] class 165: label (4,
+      11), 2 links (the first from router 110 to router 412), 2 numbers and 3 addresses vary
+[smt.classes] class 166: label (4,
+      12), 90 links (the first from router 124 to router 420), 4 numbers and 4 addresses vary
+[smt.classes] class 167: label (4,
+      12), 7 links (the first from router 120 to router 420), 2 numbers and 3 addresses vary
+[smt.classes] class 168: label (4,
+      12), 3 links (the first from router 120 to router 421), 2 numbers and 3 addresses vary
+[smt.classes] class 169: label (4,
+      13), 97 links (the first from router 138 to router 430), 4 numbers and 4 addresses vary
+[smt.classes] class 170: label (4,
+      13), 3 links (the first from router 130 to router 430), 2 numbers and 3 addresses vary
+[smt.classes] class 171: label (4,
+      14), 98 links (the first from router 149 to router 440), 4 numbers and 4 addresses vary
+[smt.classes] class 172: label (4,
+      14), 2 links (the first from router 140 to router 443), 2 numbers and 3 addresses vary
+[smt.classes] class 173: label (4,
+      15), 90 links (the first from router 152 to router 450), 4 numbers and 4 addresses vary
+[smt.classes] class 174: label (4,
+      15), 8 links (the first from router 150 to router 450), 2 numbers and 3 addresses vary
+[smt.classes] class 175: label (4,
+      15), 2 links (the first from router 150 to router 452), 2 numbers and 3 addresses vary
+[smt.classes] class 176: label (4,
+      16), 97 links (the first from router 160 to router 460), 4 numbers and 4 addresses vary
+[smt.classes] class 177: label (4,
+      16), 3 links (the first from router 160 to router 461), 2 numbers and 3 addresses vary
+[smt.classes] class 178: label (4,
+      17), 97 links (the first from router 173 to router 470), 4 numbers and 4 addresses vary
+[smt.classes] class 179: label (4,
+      17), 3 links (the first from router 170 to router 470), 2 numbers and 3 addresses vary
+[smt.classes] class 180: label (4,
+      18), 90 links (the first from router 184 to router 480), 4 numbers and 4 addresses vary
+[smt.classes] class 181: label (4,
+      18), 8 links (the first from router 180 to router 480), 2 numbers and 3 addresses vary
+[smt.classes] class 182: label (4,
+      18), 2 links (the first from router 180 to router 483), 2 numbers and 3 addresses vary
+[smt.classes] class 183: label (4,
+      19), 98 links (the first from router 190 to router 490), 4 numbers and 4 addresses vary
+[smt.classes] class 184: label (4,
+      19), 2 links (the first from router 190 to router 492), 2 numbers and 3 addresses vary
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 0 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class0
+      FatTree.Irregular.K20.Trial.keep_vc.side0 FatTree.Irregular.K20.Trial.keep_vc.T0 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label0, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 1 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class1
+      FatTree.Irregular.K20.Trial.keep_vc.side1 FatTree.Irregular.K20.Trial.keep_vc.T1 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label1, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 2 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class2
+      FatTree.Irregular.K20.Trial.keep_vc.side2 FatTree.Irregular.K20.Trial.keep_vc.T2 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label2, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 3 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class3
+      FatTree.Irregular.K20.Trial.keep_vc.side3 FatTree.Irregular.K20.Trial.keep_vc.T3 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label3, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 4 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class4
+      FatTree.Irregular.K20.Trial.keep_vc.side4 FatTree.Irregular.K20.Trial.keep_vc.T4 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label4, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 5 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class5
+      FatTree.Irregular.K20.Trial.keep_vc.side5 FatTree.Irregular.K20.Trial.keep_vc.T5 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label5, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 6 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class6
+      FatTree.Irregular.K20.Trial.keep_vc.side6 FatTree.Irregular.K20.Trial.keep_vc.T6 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label6, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 7 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class7
+      FatTree.Irregular.K20.Trial.keep_vc.side7 FatTree.Irregular.K20.Trial.keep_vc.T7 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label7, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 8 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class8
+      FatTree.Irregular.K20.Trial.keep_vc.side8 FatTree.Irregular.K20.Trial.keep_vc.T8 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label8, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 9 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class9
+      FatTree.Irregular.K20.Trial.keep_vc.side9 FatTree.Irregular.K20.Trial.keep_vc.T9 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label9, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 10 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class10
+      FatTree.Irregular.K20.Trial.keep_vc.side10 FatTree.Irregular.K20.Trial.keep_vc.T10 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label10, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 11 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class11
+      FatTree.Irregular.K20.Trial.keep_vc.side11 FatTree.Irregular.K20.Trial.keep_vc.T11 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label11, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 12 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class12
+      FatTree.Irregular.K20.Trial.keep_vc.side12 FatTree.Irregular.K20.Trial.keep_vc.T12 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label12, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 13 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class13
+      FatTree.Irregular.K20.Trial.keep_vc.side13 FatTree.Irregular.K20.Trial.keep_vc.T13 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label13, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 14 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class14
+      FatTree.Irregular.K20.Trial.keep_vc.side14 FatTree.Irregular.K20.Trial.keep_vc.T14 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label14, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 15 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class15
+      FatTree.Irregular.K20.Trial.keep_vc.side15 FatTree.Irregular.K20.Trial.keep_vc.T15 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label15, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 16 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class16
+      FatTree.Irregular.K20.Trial.keep_vc.side16 FatTree.Irregular.K20.Trial.keep_vc.T16 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label16, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 17 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class17
+      FatTree.Irregular.K20.Trial.keep_vc.side17 FatTree.Irregular.K20.Trial.keep_vc.T17 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label17, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 18 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class18
+      FatTree.Irregular.K20.Trial.keep_vc.side18 FatTree.Irregular.K20.Trial.keep_vc.T18 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label18, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 19 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class19
+      FatTree.Irregular.K20.Trial.keep_vc.side19 FatTree.Irregular.K20.Trial.keep_vc.T19 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label19, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 20 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class20
+      FatTree.Irregular.K20.Trial.keep_vc.side20 FatTree.Irregular.K20.Trial.keep_vc.T20 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label20, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 21 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class21
+      FatTree.Irregular.K20.Trial.keep_vc.side21 FatTree.Irregular.K20.Trial.keep_vc.T21 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label21, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 22 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class22
+      FatTree.Irregular.K20.Trial.keep_vc.side22 FatTree.Irregular.K20.Trial.keep_vc.T22 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label22, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 23 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class23
+      FatTree.Irregular.K20.Trial.keep_vc.side23 FatTree.Irregular.K20.Trial.keep_vc.T23 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label23, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 24 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class24
+      FatTree.Irregular.K20.Trial.keep_vc.side24 FatTree.Irregular.K20.Trial.keep_vc.T24 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label24, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 25 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class25
+      FatTree.Irregular.K20.Trial.keep_vc.side25 FatTree.Irregular.K20.Trial.keep_vc.T25 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label25, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 26 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class26
+      FatTree.Irregular.K20.Trial.keep_vc.side26 FatTree.Irregular.K20.Trial.keep_vc.T26 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label26, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 27 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class27
+      FatTree.Irregular.K20.Trial.keep_vc.side27 FatTree.Irregular.K20.Trial.keep_vc.T27 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label27, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 28 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class28
+      FatTree.Irregular.K20.Trial.keep_vc.side28 FatTree.Irregular.K20.Trial.keep_vc.T28 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label28, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 29 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class29
+      FatTree.Irregular.K20.Trial.keep_vc.side29 FatTree.Irregular.K20.Trial.keep_vc.T29 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label29, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 30 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class30
+      FatTree.Irregular.K20.Trial.keep_vc.side30 FatTree.Irregular.K20.Trial.keep_vc.T30 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label30, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 31 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class31
+      FatTree.Irregular.K20.Trial.keep_vc.side31 FatTree.Irregular.K20.Trial.keep_vc.T31 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label31, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 32 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class32
+      FatTree.Irregular.K20.Trial.keep_vc.side32 FatTree.Irregular.K20.Trial.keep_vc.T32 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label32, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 33 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class33
+      FatTree.Irregular.K20.Trial.keep_vc.side33 FatTree.Irregular.K20.Trial.keep_vc.T33 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label33, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 34 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class34
+      FatTree.Irregular.K20.Trial.keep_vc.side34 FatTree.Irregular.K20.Trial.keep_vc.T34 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label34, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 35 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class35
+      FatTree.Irregular.K20.Trial.keep_vc.side35 FatTree.Irregular.K20.Trial.keep_vc.T35 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label35, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 36 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class36
+      FatTree.Irregular.K20.Trial.keep_vc.side36 FatTree.Irregular.K20.Trial.keep_vc.T36 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label36, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 37 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class37
+      FatTree.Irregular.K20.Trial.keep_vc.side37 FatTree.Irregular.K20.Trial.keep_vc.T37 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label37, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 38 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class38
+      FatTree.Irregular.K20.Trial.keep_vc.side38 FatTree.Irregular.K20.Trial.keep_vc.T38 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label38, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 39 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class39
+      FatTree.Irregular.K20.Trial.keep_vc.side39 FatTree.Irregular.K20.Trial.keep_vc.T39 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label39, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 40 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class40
+      FatTree.Irregular.K20.Trial.keep_vc.side40 FatTree.Irregular.K20.Trial.keep_vc.T40 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label40, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 41 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class41
+      FatTree.Irregular.K20.Trial.keep_vc.side41 FatTree.Irregular.K20.Trial.keep_vc.T41 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label41, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 42 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class42
+      FatTree.Irregular.K20.Trial.keep_vc.side42 FatTree.Irregular.K20.Trial.keep_vc.T42 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label42, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 43 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class43
+      FatTree.Irregular.K20.Trial.keep_vc.side43 FatTree.Irregular.K20.Trial.keep_vc.T43 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label43, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 44 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class44
+      FatTree.Irregular.K20.Trial.keep_vc.side44 FatTree.Irregular.K20.Trial.keep_vc.T44 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label44, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 45 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class45
+      FatTree.Irregular.K20.Trial.keep_vc.side45 FatTree.Irregular.K20.Trial.keep_vc.T45 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label45, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 46 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class46
+      FatTree.Irregular.K20.Trial.keep_vc.side46 FatTree.Irregular.K20.Trial.keep_vc.T46 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label46, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 47 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class47
+      FatTree.Irregular.K20.Trial.keep_vc.side47 FatTree.Irregular.K20.Trial.keep_vc.T47 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label47, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 48 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class48
+      FatTree.Irregular.K20.Trial.keep_vc.side48 FatTree.Irregular.K20.Trial.keep_vc.T48 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label48, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 49 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class49
+      FatTree.Irregular.K20.Trial.keep_vc.side49 FatTree.Irregular.K20.Trial.keep_vc.T49 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label49, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 50 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class50
+      FatTree.Irregular.K20.Trial.keep_vc.side50 FatTree.Irregular.K20.Trial.keep_vc.T50 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label50, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 51 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class51
+      FatTree.Irregular.K20.Trial.keep_vc.side51 FatTree.Irregular.K20.Trial.keep_vc.T51 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label51, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 52 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class52
+      FatTree.Irregular.K20.Trial.keep_vc.side52 FatTree.Irregular.K20.Trial.keep_vc.T52 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label52, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 53 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class53
+      FatTree.Irregular.K20.Trial.keep_vc.side53 FatTree.Irregular.K20.Trial.keep_vc.T53 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label53, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 54 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class54
+      FatTree.Irregular.K20.Trial.keep_vc.side54 FatTree.Irregular.K20.Trial.keep_vc.T54 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label54, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 55 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class55
+      FatTree.Irregular.K20.Trial.keep_vc.side55 FatTree.Irregular.K20.Trial.keep_vc.T55 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label55, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 56 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class56
+      FatTree.Irregular.K20.Trial.keep_vc.side56 FatTree.Irregular.K20.Trial.keep_vc.T56 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label56, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 57 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class57
+      FatTree.Irregular.K20.Trial.keep_vc.side57 FatTree.Irregular.K20.Trial.keep_vc.T57 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label57, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 58 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class58
+      FatTree.Irregular.K20.Trial.keep_vc.side58 FatTree.Irregular.K20.Trial.keep_vc.T58 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label58, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 59 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class59
+      FatTree.Irregular.K20.Trial.keep_vc.side59 FatTree.Irregular.K20.Trial.keep_vc.T59 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label59, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 60 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class60
+      FatTree.Irregular.K20.Trial.keep_vc.side60 FatTree.Irregular.K20.Trial.keep_vc.T60 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label60, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 61 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class61
+      FatTree.Irregular.K20.Trial.keep_vc.side61 FatTree.Irregular.K20.Trial.keep_vc.T61 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label61, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 62 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class62
+      FatTree.Irregular.K20.Trial.keep_vc.side62 FatTree.Irregular.K20.Trial.keep_vc.T62 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label62, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 63 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class63
+      FatTree.Irregular.K20.Trial.keep_vc.side63 FatTree.Irregular.K20.Trial.keep_vc.T63 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label63, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 64 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class64
+      FatTree.Irregular.K20.Trial.keep_vc.side64 FatTree.Irregular.K20.Trial.keep_vc.T64 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label64, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 65 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class65
+      FatTree.Irregular.K20.Trial.keep_vc.side65 FatTree.Irregular.K20.Trial.keep_vc.T65 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label65, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 66 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class66
+      FatTree.Irregular.K20.Trial.keep_vc.side66 FatTree.Irregular.K20.Trial.keep_vc.T66 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label66, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 67 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class67
+      FatTree.Irregular.K20.Trial.keep_vc.side67 FatTree.Irregular.K20.Trial.keep_vc.T67 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label67, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 68 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class68
+      FatTree.Irregular.K20.Trial.keep_vc.side68 FatTree.Irregular.K20.Trial.keep_vc.T68 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label68, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 69 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class69
+      FatTree.Irregular.K20.Trial.keep_vc.side69 FatTree.Irregular.K20.Trial.keep_vc.T69 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label69, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 70 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class70
+      FatTree.Irregular.K20.Trial.keep_vc.side70 FatTree.Irregular.K20.Trial.keep_vc.T70 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label70, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 71 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class71
+      FatTree.Irregular.K20.Trial.keep_vc.side71 FatTree.Irregular.K20.Trial.keep_vc.T71 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label71, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 72 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class72
+      FatTree.Irregular.K20.Trial.keep_vc.side72 FatTree.Irregular.K20.Trial.keep_vc.T72 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label72, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 73 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class73
+      FatTree.Irregular.K20.Trial.keep_vc.side73 FatTree.Irregular.K20.Trial.keep_vc.T73 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label73, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 74 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class74
+      FatTree.Irregular.K20.Trial.keep_vc.side74 FatTree.Irregular.K20.Trial.keep_vc.T74 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label74, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 75 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class75
+      FatTree.Irregular.K20.Trial.keep_vc.side75 FatTree.Irregular.K20.Trial.keep_vc.T75 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label75, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 76 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class76
+      FatTree.Irregular.K20.Trial.keep_vc.side76 FatTree.Irregular.K20.Trial.keep_vc.T76 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label76, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 77 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class77
+      FatTree.Irregular.K20.Trial.keep_vc.side77 FatTree.Irregular.K20.Trial.keep_vc.T77 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label77, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 78 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class78
+      FatTree.Irregular.K20.Trial.keep_vc.side78 FatTree.Irregular.K20.Trial.keep_vc.T78 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label78, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 79 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class79
+      FatTree.Irregular.K20.Trial.keep_vc.side79 FatTree.Irregular.K20.Trial.keep_vc.T79 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label79, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 80 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class80
+      FatTree.Irregular.K20.Trial.keep_vc.side80 FatTree.Irregular.K20.Trial.keep_vc.T80 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label80, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 81 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class81
+      FatTree.Irregular.K20.Trial.keep_vc.side81 FatTree.Irregular.K20.Trial.keep_vc.T81 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label81, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 82 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class82
+      FatTree.Irregular.K20.Trial.keep_vc.side82 FatTree.Irregular.K20.Trial.keep_vc.T82 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label82, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 83 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class83
+      FatTree.Irregular.K20.Trial.keep_vc.side83 FatTree.Irregular.K20.Trial.keep_vc.T83 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label83, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 84 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class84
+      FatTree.Irregular.K20.Trial.keep_vc.side84 FatTree.Irregular.K20.Trial.keep_vc.T84 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label84, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 85 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class85
+      FatTree.Irregular.K20.Trial.keep_vc.side85 FatTree.Irregular.K20.Trial.keep_vc.T85 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label85, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 86 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class86
+      FatTree.Irregular.K20.Trial.keep_vc.side86 FatTree.Irregular.K20.Trial.keep_vc.T86 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label86, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 87 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class87
+      FatTree.Irregular.K20.Trial.keep_vc.side87 FatTree.Irregular.K20.Trial.keep_vc.T87 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label87, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 88 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class88
+      FatTree.Irregular.K20.Trial.keep_vc.side88 FatTree.Irregular.K20.Trial.keep_vc.T88 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label88, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 89 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class89
+      FatTree.Irregular.K20.Trial.keep_vc.side89 FatTree.Irregular.K20.Trial.keep_vc.T89 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label89, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 90 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class90
+      FatTree.Irregular.K20.Trial.keep_vc.side90 FatTree.Irregular.K20.Trial.keep_vc.T90 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label90, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 91 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class91
+      FatTree.Irregular.K20.Trial.keep_vc.side91 FatTree.Irregular.K20.Trial.keep_vc.T91 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label91, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 92 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class92
+      FatTree.Irregular.K20.Trial.keep_vc.side92 FatTree.Irregular.K20.Trial.keep_vc.T92 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label92, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 93 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class93
+      FatTree.Irregular.K20.Trial.keep_vc.side93 FatTree.Irregular.K20.Trial.keep_vc.T93 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label93, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 94 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class94
+      FatTree.Irregular.K20.Trial.keep_vc.side94 FatTree.Irregular.K20.Trial.keep_vc.T94 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label94, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 95 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class95
+      FatTree.Irregular.K20.Trial.keep_vc.side95 FatTree.Irregular.K20.Trial.keep_vc.T95 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label95, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 96 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class96
+      FatTree.Irregular.K20.Trial.keep_vc.side96 FatTree.Irregular.K20.Trial.keep_vc.T96 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label96, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 97 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class97
+      FatTree.Irregular.K20.Trial.keep_vc.side97 FatTree.Irregular.K20.Trial.keep_vc.T97 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label97, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 98 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class98
+      FatTree.Irregular.K20.Trial.keep_vc.side98 FatTree.Irregular.K20.Trial.keep_vc.T98 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label98, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 99 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class99
+      FatTree.Irregular.K20.Trial.keep_vc.side99 FatTree.Irregular.K20.Trial.keep_vc.T99 [a0 0, a1 1, a2 2, a3 3] [i0 0,
+      i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label99, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 100 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class100
+      FatTree.Irregular.K20.Trial.keep_vc.side100 FatTree.Irregular.K20.Trial.keep_vc.T100 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label100, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 101 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class101
+      FatTree.Irregular.K20.Trial.keep_vc.side101 FatTree.Irregular.K20.Trial.keep_vc.T101 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label101, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 102 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class102
+      FatTree.Irregular.K20.Trial.keep_vc.side102 FatTree.Irregular.K20.Trial.keep_vc.T102 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label102, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 103 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class103
+      FatTree.Irregular.K20.Trial.keep_vc.side103 FatTree.Irregular.K20.Trial.keep_vc.T103 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label103, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 104 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class104
+      FatTree.Irregular.K20.Trial.keep_vc.side104 FatTree.Irregular.K20.Trial.keep_vc.T104 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label104, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 105 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class105
+      FatTree.Irregular.K20.Trial.keep_vc.side105 FatTree.Irregular.K20.Trial.keep_vc.T105 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label105, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 106 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class106
+      FatTree.Irregular.K20.Trial.keep_vc.side106 FatTree.Irregular.K20.Trial.keep_vc.T106 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label106, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 107 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class107
+      FatTree.Irregular.K20.Trial.keep_vc.side107 FatTree.Irregular.K20.Trial.keep_vc.T107 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label107, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 108 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class108
+      FatTree.Irregular.K20.Trial.keep_vc.side108 FatTree.Irregular.K20.Trial.keep_vc.T108 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label108, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 109 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class109
+      FatTree.Irregular.K20.Trial.keep_vc.side109 FatTree.Irregular.K20.Trial.keep_vc.T109 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label109, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 110 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class110
+      FatTree.Irregular.K20.Trial.keep_vc.side110 FatTree.Irregular.K20.Trial.keep_vc.T110 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label110, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 111 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class111
+      FatTree.Irregular.K20.Trial.keep_vc.side111 FatTree.Irregular.K20.Trial.keep_vc.T111 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label111, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 112 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class112
+      FatTree.Irregular.K20.Trial.keep_vc.side112 FatTree.Irregular.K20.Trial.keep_vc.T112 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label112, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 113 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class113
+      FatTree.Irregular.K20.Trial.keep_vc.side113 FatTree.Irregular.K20.Trial.keep_vc.T113 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label113, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 114 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class114
+      FatTree.Irregular.K20.Trial.keep_vc.side114 FatTree.Irregular.K20.Trial.keep_vc.T114 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label114, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 115 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class115
+      FatTree.Irregular.K20.Trial.keep_vc.side115 FatTree.Irregular.K20.Trial.keep_vc.T115 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label115, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 116 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class116
+      FatTree.Irregular.K20.Trial.keep_vc.side116 FatTree.Irregular.K20.Trial.keep_vc.T116 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label116, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 117 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class117
+      FatTree.Irregular.K20.Trial.keep_vc.side117 FatTree.Irregular.K20.Trial.keep_vc.T117 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label117, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 118 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class118
+      FatTree.Irregular.K20.Trial.keep_vc.side118 FatTree.Irregular.K20.Trial.keep_vc.T118 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label118, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 119 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class119
+      FatTree.Irregular.K20.Trial.keep_vc.side119 FatTree.Irregular.K20.Trial.keep_vc.T119 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label119, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 120 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class120
+      FatTree.Irregular.K20.Trial.keep_vc.side120 FatTree.Irregular.K20.Trial.keep_vc.T120 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label120, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 121 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class121
+      FatTree.Irregular.K20.Trial.keep_vc.side121 FatTree.Irregular.K20.Trial.keep_vc.T121 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label121, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 122 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class122
+      FatTree.Irregular.K20.Trial.keep_vc.side122 FatTree.Irregular.K20.Trial.keep_vc.T122 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label122, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 123 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class123
+      FatTree.Irregular.K20.Trial.keep_vc.side123 FatTree.Irregular.K20.Trial.keep_vc.T123 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label123, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 124 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class124
+      FatTree.Irregular.K20.Trial.keep_vc.side124 FatTree.Irregular.K20.Trial.keep_vc.T124 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label124, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 125 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class125
+      FatTree.Irregular.K20.Trial.keep_vc.side125 FatTree.Irregular.K20.Trial.keep_vc.T125 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label125, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 126 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class126
+      FatTree.Irregular.K20.Trial.keep_vc.side126 FatTree.Irregular.K20.Trial.keep_vc.T126 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label126, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 127 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class127
+      FatTree.Irregular.K20.Trial.keep_vc.side127 FatTree.Irregular.K20.Trial.keep_vc.T127 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label127, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 128 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class128
+      FatTree.Irregular.K20.Trial.keep_vc.side128 FatTree.Irregular.K20.Trial.keep_vc.T128 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label128, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 129 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class129
+      FatTree.Irregular.K20.Trial.keep_vc.side129 FatTree.Irregular.K20.Trial.keep_vc.T129 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label129, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 130 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class130
+      FatTree.Irregular.K20.Trial.keep_vc.side130 FatTree.Irregular.K20.Trial.keep_vc.T130 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label130, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 131 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class131
+      FatTree.Irregular.K20.Trial.keep_vc.side131 FatTree.Irregular.K20.Trial.keep_vc.T131 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label131, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 132 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class132
+      FatTree.Irregular.K20.Trial.keep_vc.side132 FatTree.Irregular.K20.Trial.keep_vc.T132 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label132, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 133 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class133
+      FatTree.Irregular.K20.Trial.keep_vc.side133 FatTree.Irregular.K20.Trial.keep_vc.T133 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label133, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 134 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class134
+      FatTree.Irregular.K20.Trial.keep_vc.side134 FatTree.Irregular.K20.Trial.keep_vc.T134 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label134, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 135 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class135
+      FatTree.Irregular.K20.Trial.keep_vc.side135 FatTree.Irregular.K20.Trial.keep_vc.T135 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label135, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 136 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class136
+      FatTree.Irregular.K20.Trial.keep_vc.side136 FatTree.Irregular.K20.Trial.keep_vc.T136 [a0 0, a3 3] [i0 0, i1 1, i2
+      2] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label136, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 137 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class137
+      FatTree.Irregular.K20.Trial.keep_vc.side137 FatTree.Irregular.K20.Trial.keep_vc.T137 [] [] [keepTable,
+      FatTree.Irregular.K20.Trial.keep_vc.label137, Src, Iface, Orig, down, Bgp.noAdvertise, Bgp.noExport] from
+      LeanBatfish.Ip.mk✝ 1681919924
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 138 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class138
+      FatTree.Irregular.K20.Trial.keep_vc.side138 FatTree.Irregular.K20.Trial.keep_vc.T138 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label138, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 139 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class139
+      FatTree.Irregular.K20.Trial.keep_vc.side139 FatTree.Irregular.K20.Trial.keep_vc.T139 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label139, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 140 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class140
+      FatTree.Irregular.K20.Trial.keep_vc.side140 FatTree.Irregular.K20.Trial.keep_vc.T140 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label140, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 141 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class141
+      FatTree.Irregular.K20.Trial.keep_vc.side141 FatTree.Irregular.K20.Trial.keep_vc.T141 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label141, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 142 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class142
+      FatTree.Irregular.K20.Trial.keep_vc.side142 FatTree.Irregular.K20.Trial.keep_vc.T142 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label142, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 143 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class143
+      FatTree.Irregular.K20.Trial.keep_vc.side143 FatTree.Irregular.K20.Trial.keep_vc.T143 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label143, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 144 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class144
+      FatTree.Irregular.K20.Trial.keep_vc.side144 FatTree.Irregular.K20.Trial.keep_vc.T144 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label144, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 145 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class145
+      FatTree.Irregular.K20.Trial.keep_vc.side145 FatTree.Irregular.K20.Trial.keep_vc.T145 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label145, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 146 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class146
+      FatTree.Irregular.K20.Trial.keep_vc.side146 FatTree.Irregular.K20.Trial.keep_vc.T146 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label146, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 147 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class147
+      FatTree.Irregular.K20.Trial.keep_vc.side147 FatTree.Irregular.K20.Trial.keep_vc.T147 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label147, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 148 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class148
+      FatTree.Irregular.K20.Trial.keep_vc.side148 FatTree.Irregular.K20.Trial.keep_vc.T148 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label148, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 149 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class149
+      FatTree.Irregular.K20.Trial.keep_vc.side149 FatTree.Irregular.K20.Trial.keep_vc.T149 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label149, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 150 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class150
+      FatTree.Irregular.K20.Trial.keep_vc.side150 FatTree.Irregular.K20.Trial.keep_vc.T150 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label150, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 151 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class151
+      FatTree.Irregular.K20.Trial.keep_vc.side151 FatTree.Irregular.K20.Trial.keep_vc.T151 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label151, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 152 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class152
+      FatTree.Irregular.K20.Trial.keep_vc.side152 FatTree.Irregular.K20.Trial.keep_vc.T152 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label152, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 153 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class153
+      FatTree.Irregular.K20.Trial.keep_vc.side153 FatTree.Irregular.K20.Trial.keep_vc.T153 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label153, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 154 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class154
+      FatTree.Irregular.K20.Trial.keep_vc.side154 FatTree.Irregular.K20.Trial.keep_vc.T154 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label154, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 155 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class155
+      FatTree.Irregular.K20.Trial.keep_vc.side155 FatTree.Irregular.K20.Trial.keep_vc.T155 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label155, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 156 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class156
+      FatTree.Irregular.K20.Trial.keep_vc.side156 FatTree.Irregular.K20.Trial.keep_vc.T156 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label156, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 157 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class157
+      FatTree.Irregular.K20.Trial.keep_vc.side157 FatTree.Irregular.K20.Trial.keep_vc.T157 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label157, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 158 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class158
+      FatTree.Irregular.K20.Trial.keep_vc.side158 FatTree.Irregular.K20.Trial.keep_vc.T158 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label158, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 159 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class159
+      FatTree.Irregular.K20.Trial.keep_vc.side159 FatTree.Irregular.K20.Trial.keep_vc.T159 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label159, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 160 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class160
+      FatTree.Irregular.K20.Trial.keep_vc.side160 FatTree.Irregular.K20.Trial.keep_vc.T160 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label160, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 161 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class161
+      FatTree.Irregular.K20.Trial.keep_vc.side161 FatTree.Irregular.K20.Trial.keep_vc.T161 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label161, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 162 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class162
+      FatTree.Irregular.K20.Trial.keep_vc.side162 FatTree.Irregular.K20.Trial.keep_vc.T162 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label162, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 163 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class163
+      FatTree.Irregular.K20.Trial.keep_vc.side163 FatTree.Irregular.K20.Trial.keep_vc.T163 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label163, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 164 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class164
+      FatTree.Irregular.K20.Trial.keep_vc.side164 FatTree.Irregular.K20.Trial.keep_vc.T164 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label164, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 165 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class165
+      FatTree.Irregular.K20.Trial.keep_vc.side165 FatTree.Irregular.K20.Trial.keep_vc.T165 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label165, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 166 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class166
+      FatTree.Irregular.K20.Trial.keep_vc.side166 FatTree.Irregular.K20.Trial.keep_vc.T166 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label166, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 167 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class167
+      FatTree.Irregular.K20.Trial.keep_vc.side167 FatTree.Irregular.K20.Trial.keep_vc.T167 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label167, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 168 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class168
+      FatTree.Irregular.K20.Trial.keep_vc.side168 FatTree.Irregular.K20.Trial.keep_vc.T168 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label168, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 169 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class169
+      FatTree.Irregular.K20.Trial.keep_vc.side169 FatTree.Irregular.K20.Trial.keep_vc.T169 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label169, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 170 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class170
+      FatTree.Irregular.K20.Trial.keep_vc.side170 FatTree.Irregular.K20.Trial.keep_vc.T170 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label170, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 171 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class171
+      FatTree.Irregular.K20.Trial.keep_vc.side171 FatTree.Irregular.K20.Trial.keep_vc.T171 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label171, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 172 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class172
+      FatTree.Irregular.K20.Trial.keep_vc.side172 FatTree.Irregular.K20.Trial.keep_vc.T172 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label172, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 173 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class173
+      FatTree.Irregular.K20.Trial.keep_vc.side173 FatTree.Irregular.K20.Trial.keep_vc.T173 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label173, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 174 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class174
+      FatTree.Irregular.K20.Trial.keep_vc.side174 FatTree.Irregular.K20.Trial.keep_vc.T174 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label174, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 175 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class175
+      FatTree.Irregular.K20.Trial.keep_vc.side175 FatTree.Irregular.K20.Trial.keep_vc.T175 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label175, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 176 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class176
+      FatTree.Irregular.K20.Trial.keep_vc.side176 FatTree.Irregular.K20.Trial.keep_vc.T176 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label176, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 177 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class177
+      FatTree.Irregular.K20.Trial.keep_vc.side177 FatTree.Irregular.K20.Trial.keep_vc.T177 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label177, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 178 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class178
+      FatTree.Irregular.K20.Trial.keep_vc.side178 FatTree.Irregular.K20.Trial.keep_vc.T178 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label178, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 179 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class179
+      FatTree.Irregular.K20.Trial.keep_vc.side179 FatTree.Irregular.K20.Trial.keep_vc.T179 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label179, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 180 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class180
+      FatTree.Irregular.K20.Trial.keep_vc.side180 FatTree.Irregular.K20.Trial.keep_vc.T180 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label180, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 181 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class181
+      FatTree.Irregular.K20.Trial.keep_vc.side181 FatTree.Irregular.K20.Trial.keep_vc.T181 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label181, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 182 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class182
+      FatTree.Irregular.K20.Trial.keep_vc.side182 FatTree.Irregular.K20.Trial.keep_vc.T182 [a0 0, a1 1] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label182, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 183 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class183
+      FatTree.Irregular.K20.Trial.keep_vc.side183 FatTree.Irregular.K20.Trial.keep_vc.T183 [a0 0, a1 1, a2 2, a3 3] [i0
+      0, i1 1, i2 2, i3 3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label183, Src, Iface, Orig, down,
+      Bgp.noAdvertise, Bgp.noExport] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 184 is proved by: class_vc FatTree.Irregular.K20.Trial.keep_vc.class184
+      FatTree.Irregular.K20.Trial.keep_vc.side184 FatTree.Irregular.K20.Trial.keep_vc.T184 [a1 1, a2 2] [i0 0, i1 1, i3
+      3] [keepTable, FatTree.Irregular.K20.Trial.keep_vc.label184, Src, Iface, Orig, down, Bgp.noAdvertise,
+      Bgp.noExport] from i0
+[smt.classes] definitions of the classes 1793 ms, their proofs 112385 ms
+⚠ [766/771] Built experiments.fattree.runs.trial.Inv (8.4s)
+warning: experiments/fattree/runs/trial/Inv.lean:154:17: This simp argument is unused:
+  Bool.or_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bne_iff_ne, ne_eq, Bool.and_eq_true, Bool.not_eq_true', Option.isNone_iff_eq_none,
+    beq_iff_eq] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Inv.lean:154:34: This simp argument is unused:
+  bne_iff_ne
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.or_eq_true, ne_eq, Bool.and_eq_true, Bool.not_eq_true', Option.isNone_iff_eq_none,
+    beq_iff_eq] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Inv.lean:154:46: This simp argument is unused:
+  ne_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.or_eq_true, bne_iff_ne, Bool.and_eq_true, Bool.not_eq_true', Option.isNone_iff_eq_none,
+    beq_iff_eq] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Inv.lean:154:53: This simp argument is unused:
+  Bool.and_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.or_eq_true, bne_iff_ne, ne_eq, Bool.not_eq_true', Option.isNone_iff_eq_none,
+    beq_iff_eq] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Inv.lean:155:8: This simp argument is unused:
+  Option.isNone_iff_eq_none
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.or_eq_true, bne_iff_ne, ne_eq, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Inv.lean:155:35: This simp argument is unused:
+  beq_iff_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.or_eq_true, bne_iff_ne, ne_eq, Bool.and_eq_true, Bool.not_eq_true',
+    Option.isNone_iff_eq_none] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [768/771] Built experiments.fattree.runs.trial.CB (49s)
+warning: experiments/fattree/runs/trial/CB.lean:312:34: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.mem_cons, List.not_mem_nil, or_false] at hls
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [770/771] Built experiments.fattree.runs.trial.Solution (1.1s)
+Build completed successfully (771 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FatTree.Irregular.K20.valley_free_despite_failures, propext, Quot.sound, Classical.choice, Crush.crushSorry, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from experiments.fattree.runs.trial.Solution
+Running Lean default kernel on solution.
+Lean default kernel accepts the solution
+Your solution is okay!
+CBGRAPH-FOUND LeanBatfish.Theory.SystemCBGraph.eventuallyStable_chains
+through: [FatTree.Irregular.K20.valley_free_despite_failures, LeanBatfish.Theory.SystemCBGraph.eventuallyStable_chains]
+the proof uses a CB-graph
+'FatTree.Irregular.K20.valley_free_despite_failures' depends on axioms: [propext, Classical.choice, Crush.crushSorry, Quot.sound, 
+the proof uses the SMT solver
+
+--- stderr ---
+[landrun:warn] 2026/12/22 16:42:59 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)
+[landrun:warn] 2026/12/22 16:43:00 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)
+[landrun:warn] 2026/12/22 16:43:03 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)
+[landrun:warn] 2026/12/22 16:46:17 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)

@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-irregular-K4-ReachDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "irregular",
+  "k": 4,
+  "property": "ReachDespiteFailures",
+  "theorem": "FatTree.Irregular.K4.reach_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-b",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:a23f727e556bbdcf5b5fef3bcae6ea97cf49508b4f5a1b880c6c534573bd0c43",
+  "start": "2026-12-10T08:52:35+00:00",
+  "end": "2026-12-10T09:06:05+00:00",
+  "wall_seconds": 810,
+  "result_seconds": 810,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 140,
+    "output_tokens": 82438,
+    "cache_creation_input_tokens": 226126,
+    "cache_read_input_tokens": 10724259
+  },
+  "tool_calls": 76,
+  "lake_build_calls": 7,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 77,
+    "duration_ms": 809142,
+    "duration_api_ms": 692670,
+    "total_cost_usd": 5.603179799999999,
+    "usage": {
+      "input_tokens": 140,
+      "cache_creation_input_tokens": 226126,
+      "cache_read_input_tokens": 10724259,
+      "output_tokens": 82438,
+      "output_tokens_details": {
+        "thinking_tokens": 42851
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 226126,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Irregular.K4.reach_despite_failures`, and `./check.sh trial irregular 4 ReachDespiteFailures` passes. The rule audit raised nothing, comparator accepts the proof with only the permitted axioms (plus those from `native_decide`), and the CB-graph check finds `SystemCBGraph.eventuallyStable_chains`. It took about 15 minutes (08:52 to 09:05) of the 3-hour budget. There is no `sorry`, `axiom` or `#eval` in the folder, and nothing outside `experiments/fattree/runs/trial/` was changed.\n\n**How the proof works.** It builds a converges-before graph of `network.system`, and eventual stability comes only from `SystemCBGraph.eventuallyStable_chains`, with at most one failed link. There is no separate induction over time, routers or distances.\n- **Invariant:** each router's routes for the destination (10.0.0.0/24) stay within a precomputed list of possible routes for that router, and every route stays usable for forwarding. The lists are built by repeating \"originate, export, import\" until nothing new appears; they stop growing after 5 rounds. The library's existing checks (`blockRouterCheck`/`step_block` and `step_fwd`) show every update keeps the invariant.\n- **Three predicates:**\n  - `ready`: the next hops of the router's sessions resolve.\n  - `conn`: `edge0_0`'s main table has its connected route to the destination.\n  - `has`: the router's best path to the destination is one from its list and is exported.\n- **Roots:** `ready` at every router. `conn` and `has` at `edge0_0`; `has` there depends on `conn`.\n- **Edges:** `has` passes from one router to the next over each session that passes a computed check, provided the receiver is `ready`. 31 edges pass the check.\n- **Failures:** every edge router ends two chains of edges that share no link, so one failed link (in either direction) still leaves one intact.\n\nAll the computed checks run with `native_decide`: closure of the lists, the per-router conditions, the edge checks, the chain certificates, and that no router has a session with itself.\n\nOne thing that may matter when the proof is read by hand: the library's chain search only starts from roots that need nothing of their own state. So I run that search on a copy of the roots with those requirements removed. This only finds the certificate; `chainsOk` then checks it against the real roots and edges, so nothing unverified goes into the proof.\n\n**Files** (all in `experiments/fattree/runs/trial/`):\n- `Generic.lean` holds lemmas about one router's update that work for any network, such as what a router exports, origination at `edge0_0`, the `ready` root, and that a candidate route gives an exported best path.\n- `Graph.lean` builds the route lists, roots, edges and chain certificates for this fat tree.\n- `Solution.lean` has the graph and the theorem.\n- `NOTES.md` has the approach, status and timestamps.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 30
+}

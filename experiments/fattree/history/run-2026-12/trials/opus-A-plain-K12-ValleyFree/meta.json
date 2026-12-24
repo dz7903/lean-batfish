@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-plain-K12-ValleyFree",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "plain",
+  "k": 12,
+  "property": "ValleyFree",
+  "theorem": "FatTree.Plain.K12.valley_free",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-a",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:6c4919f1dda1bd4a213926ccbc9d4868c0cf6a83572b17ca0a1c372a6b38045c",
+  "start": "2026-12-18T01:12:56+00:00",
+  "end": "2026-12-18T01:40:59+00:00",
+  "wall_seconds": 1683,
+  "result_seconds": 1682,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 260,
+    "output_tokens": 157445,
+    "cache_creation_input_tokens": 316554,
+    "cache_read_input_tokens": 26086647
+  },
+  "tool_calls": 131,
+  "lake_build_calls": 15,
+  "check_calls": 5,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 132,
+    "duration_ms": 1681455,
+    "duration_api_ms": 1356947,
+    "total_cost_usd": 10.899701400000003,
+    "usage": {
+      "input_tokens": 260,
+      "cache_creation_input_tokens": 316554,
+      "cache_read_input_tokens": 26086647,
+      "output_tokens": 157445,
+      "output_tokens_details": {
+        "thinking_tokens": 80808
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 316554,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I proved `FatTree.Plain.K12.valley_free`. `./check.sh trial plain 12 ValleyFree` reports \"Your solution is okay!\": the audit passes, the build succeeds, and comparator's kernel check accepts it using only the permitted axioms plus `native_decide`. The proof has no `sorry` and no new axioms, and I changed nothing outside `experiments/fattree/runs/trial/`.\n\n**How the proof is built.** The main theorem, `Trial.valley_free_of_checks` in `Run.lean`, works for any network that passes two yes/no checks: my `allB` and the library's `Network.stepCheck`. `Solution.lean` runs both checks on the 12-pod network with `native_decide`, which takes under a second. I made the proof generic because any statement that indexes into the concrete `network` makes Lean unfold the whole model, which costs 10 seconds or more each time.\n\n1. **Safety.** At every time, every route a router selects for 10.0.0.0/24 has an AS path that is a walk in the session graph ending at `edge0_0`.\n   - At `edge0_0` itself, the only possible route is its own, with an empty path. Any route it learns contains its own AS, so it rejects it.\n   - Elsewhere, every such route is learned, with weight 0 and local preference 100.\n   - This rests on two facts I proved: Batfish's export policy here accepts every route unchanged (shown by unfolding the policy interpreter), and I derived the exact shape of a route after export and import. The origin's own route was checked by evaluation.\n2. **Liveness.** By induction on the distance to `edge0_0` (at most 4), every router eventually selects a route, and from then on all its selected routes have AS-path length equal to that distance.\n   - A router eventually reads both a neighbor that is one hop closer and already settled, and its own updated routing table, so the neighbor's next hop resolves.\n   - That neighbor's shortest route is always exported, because sessions advertise inactive routes.\n   - No walk is shorter than the distance, and learned routes tie on everything ranked before AS-path length. So the shortest routes always win the selection.\n3. **Valley-free.** Along a walk exactly as long as the distance, the sequence of tiers is fixed for each router. For edge routers it is always one of [0], [0,1,0] or [0,1,2,1,0], which a finite check confirms, and each of these is valley-free.\n\nThe proof is spread over `Policy`, `Exports`, `Checks`, `Facts`, `Walk`, `Step`, `Live`, `Run` and `Solution` in the trial folder. `NOTES.md` there has the approach, milestones with dates, and status.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 32
+}

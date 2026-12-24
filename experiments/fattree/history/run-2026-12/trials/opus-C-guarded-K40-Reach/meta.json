@@ -1,0 +1,65 @@
+{
+  "id": "opus-C-guarded-K40-Reach",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "guarded",
+  "k": 40,
+  "property": "Reach",
+  "theorem": "FatTree.Guarded.K40.reach",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-c",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:385c1e2c0c8beb03ff8a3f6644b418b4bbdf26ee9bb5f40a3deb82e6565ceaec",
+  "start": "2026-12-23T06:24:29+00:00",
+  "end": "2026-12-23T07:20:24+00:00",
+  "wall_seconds": 3355,
+  "result_seconds": 3355,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 268,
+    "output_tokens": 136515,
+    "cache_creation_input_tokens": 355358,
+    "cache_read_input_tokens": 30508203
+  },
+  "tool_calls": 140,
+  "lake_build_calls": 31,
+  "check_calls": 8,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 141,
+    "duration_ms": 3353918,
+    "duration_api_ms": 1241364,
+    "total_cost_usd": 11.675876599999993,
+    "usage": {
+      "input_tokens": 268,
+      "cache_creation_input_tokens": 355358,
+      "cache_read_input_tokens": 30508203,
+      "output_tokens": 136515,
+      "output_tokens_details": {
+        "thinking_tokens": 75275
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 355358,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I proved `FatTree.Guarded.K40.reach`. `./check.sh trial guarded 40 Reach` passes all four stages: the rule audit, comparator (the kernel accepts the solution), the CB-graph check and the solver check. The axioms are `propext`, `Classical.choice`, `Quot.sound`, `Crush.crushSorry` and the `native_decide` auxiliaries. It took about an hour of the three-hour budget.\n\n**How the proof works** (code in `experiments/fattree/runs/trial/`)\n- **Conclusion:** eventual stability comes only from `SystemCBGraph.eventuallyStable`, in `reach_of` (`Proof.lean`). That file is written for any network; everything specific to 40 pods is a hypothesis, discharged in the `K40*.lean` files.\n- **Invariant:** `KeepsBlockP` for the destination prefix 10.0.0.0/24. Each router's allowed routes depend on its kind (decided by hostname) and are stated on route attributes:\n  - the AS path, either as an exact string or as a regex on its rendering (e.g. `^(42000001[0-9][0-9] )+4200000200$`);\n  - whether the route carries the DOWN community `65000:1`;\n  - that it carries neither no-advertise nor no-export.\n- **Converged predicates:**\n  - `conn`: every BGP neighbour's address resolves in the router's main RIB (a root at every router);\n  - `orig`: edge0_0's main RIB holds its connected route for the destination (a root at edge0_0);\n  - `sel`: the router selects a route for the destination within its interface. Edges carry it along edge0_0\u2192aggr0_i, aggr0_i\u2192cores, aggr0_i\u2192edge0_x, core\u2192aggr p_i (p\u22600) and aggr p_i\u2192edge p_x.\n- **Connectivity:** chain certificates checked by `native_decide`, with no failed links.\n- **Solver conditions:**\n  - `link_classes` proves the conditions of all 64,000 BGP sessions, plus edge0_0's main-RIB exports, in 51 classes (`K40Links.lean`).\n  - `route_vc` proves edge0_0's two redistribution conditions on its configuration as a literal from the snapshot (`K40Orig.lean`).\n\n**One point a reviewer may question:** the structural check (`Checks`, by `native_decide`) reads each router's base routes, i.e. the connected and local routes built from interface addresses. It only checks configuration facts:\n- these routes are outside the destination prefix, or at edge0_0 have no BGP attributes;\n- each neighbour's address is covered by a connected route;\n- edge0_0's connected route for 10.0.0.0/24 exists.\n\nEvery condition about routes that BGP carries goes to the solver. I've recorded this in `NOTES.md`.\n\nThe solution builds in about 3 minutes and the full check takes about 1.5 minutes. `NOTES.md` also has the approach, the file layout and a timestamped log.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 275
+}

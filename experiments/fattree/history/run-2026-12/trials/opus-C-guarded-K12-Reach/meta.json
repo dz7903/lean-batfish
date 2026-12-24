@@ -1,0 +1,65 @@
+{
+  "id": "opus-C-guarded-K12-Reach",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "guarded",
+  "k": 12,
+  "property": "Reach",
+  "theorem": "FatTree.Guarded.K12.reach",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-c",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:385c1e2c0c8beb03ff8a3f6644b418b4bbdf26ee9bb5f40a3deb82e6565ceaec",
+  "start": "2026-12-18T04:00:24+00:00",
+  "end": "2026-12-18T04:30:20+00:00",
+  "wall_seconds": 1796,
+  "result_seconds": 1796,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 290,
+    "output_tokens": 150298,
+    "cache_creation_input_tokens": 371015,
+    "cache_read_input_tokens": 32658083
+  },
+  "tool_calls": 157,
+  "lake_build_calls": 41,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 158,
+    "duration_ms": 1795348,
+    "duration_api_ms": 1302664,
+    "total_cost_usd": 12.506856599999999,
+    "usage": {
+      "input_tokens": 290,
+      "cache_creation_input_tokens": 371015,
+      "cache_read_input_tokens": 32658083,
+      "output_tokens": 150298,
+      "output_tokens_details": {
+        "thinking_tokens": 83901
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 371015,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Guarded.K12.reach`. `./check.sh trial guarded 12 Reach` passes: the kernel accepts the proof, the theorem depends on `SystemCBGraph.eventuallyStable`, and its axioms include `Crush.crushSorry`. The full check takes about 30 seconds.\n\n**How the proof works** (all in `experiments/fattree/runs/trial/`):\n- **What each router may hold** (`Table.lean`): routers are split into five roles: edge0_0, the other edge routers, the pod-0 aggregation routers, the other aggregation routers, and the cores. Each role has a predicate on a route's attributes: the AS path matched by regular expressions, whether it carries the communities 65000:1, no-advertise or no-export, and a few flags. The invariant is `KeepsBlockP` with these predicates.\n- **Link conditions** (`Links.lean`): one table covers all 2598 conditions. Every link keeps routes within the receiver's predicate, and the links the graph uses deliver a route whose next hop is the sender. `link_classes` proves them with the solver in 41 classes, in about 7 seconds. edge0_0 originating the destination is proved separately with `route_vc` (`Origin.lean`).\n- **The converges-before graph** (`CB.lean`, `Solution.lean`): it uses two predicates per router.\n  - *conn*: the router's main RIB holds its connected routes, so its neighbours' addresses resolve. Every router reaches it as a root.\n  - *sel*: the router selects a BGP route for 10.0.0.0/24 and advertises it. edge0_0 reaches it as a root once it has *conn*. The other routers reach it along the links edge0_0 \u2192 pod-0 aggregation \u2192 cores \u2192 other pods' aggregation \u2192 edge routers, and pod-0 aggregation \u2192 edge0_x.\n  - Every router's *sel* is shown connected to the roots by `native_decide`, and *sel* gives the requirement.\n- **Supporting files:** `Proof.lean` contains the per-router invariant conditions and shows that every update keeps the invariant. `Lemmas.lean` holds generic facts about a single router's update.\n\n**Judgement call for the hand review:** `native_decide` is used for configuration and topology checks, the library's `stepCheck`, and the graph's connectivity. Some of those checks read the routers' *base* routes, meaning their connected and local routes. One check confirms that each BGP neighbour's address falls in one of the router's connected prefixes. Another checks that edge0_0 has a connected route for 10.0.0.0/24 with no BGP attributes. I treated these as configuration literals, since they come from interface addresses and are never propagated routes. A reviewer could read the \"no routes in `native_decide`\" rule more strictly. `NOTES.md` explains this choice and lists every use of `native_decide`.\n\nI also saved a memory note with the pitfalls I hit (local `irreducible` on `network`/`snapshot`, the unfolding list `link_classes` needs, `route_vc` on redistribution) for related challenges.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 55
+}

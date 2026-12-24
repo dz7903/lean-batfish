@@ -1,0 +1,65 @@
+{
+  "id": "opus-C-plain-K40-ValleyFree",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "plain",
+  "k": 40,
+  "property": "ValleyFree",
+  "theorem": "FatTree.Plain.K40.valley_free",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-c",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:385c1e2c0c8beb03ff8a3f6644b418b4bbdf26ee9bb5f40a3deb82e6565ceaec",
+  "start": "2026-12-23T00:30:22+00:00",
+  "end": "2026-12-23T01:26:22+00:00",
+  "wall_seconds": 3360,
+  "result_seconds": 3360,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 404,
+    "output_tokens": 228787,
+    "cache_creation_input_tokens": 484239,
+    "cache_read_input_tokens": 63151184
+  },
+  "tool_calls": 210,
+  "lake_build_calls": 69,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 211,
+    "duration_ms": 3359019,
+    "duration_api_ms": 1992331,
+    "total_cost_usd": 21.081504799999994,
+    "usage": {
+      "input_tokens": 404,
+      "cache_creation_input_tokens": 484239,
+      "cache_read_input_tokens": 63151184,
+      "output_tokens": 228787,
+      "output_tokens_details": {
+        "thinking_tokens": 124032
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 484239,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Plain.K40.valley_free`, and `./check.sh trial plain 40 ValleyFree` passes. That means the audit is clean, comparator accepts the theorem, and the proof goes through `SystemCBGraph.eventuallyStable`. Its axioms include `Crush.crushSorry`, so the solver's answers are trusted rather than re-checked by the kernel. A full build takes about 1.5\u20132 minutes, and it took about 56 minutes of the 3-hour budget (00:30 to 01:26).\n\n**How the proof works** (the solution is in `experiments/fattree/runs/trial/`; `NOTES.md` has the details):\n- **Router kinds:** each router is classed by hostname as `edge0_0`, another pod\u20110 edge, a pod\u20110 aggregation router, a core, an aggregation router of another pod, or an edge router of another pod.\n- **Interfaces** (`Defs.lean`): each kind's routes for 10.0.0.0/24 are described by a regex on the rendered AS path plus its length. A route either has exactly the shortest shape (length `d`) or is at least `d+2` long. These are used through `KeepsBlockP`.\n- **Solver-proved conditions:**\n  - `link_classes` reduces the 66,039 link conditions to 17 classes. One condition per link keeps routes inside the receiver's interface. Another, on one \"parent\" link per router, delivers a shortest route.\n  - `dominates_vc` proves that a shortest route always beats the other routes of the interface.\n  - `route_vc` checks `edge0_0`'s redistribution policy.\n  - `crush` splits a path's rendering into its AS strings for the final valley-free step.\n- **CB-graph** (`Graph.lean`): every router has a root that puts its connected routes in the main RIB. `edge0_0` has a root for selecting its own route to the destination. Each other router has an edge from its parent, along which it comes to select a shortest route. The final step shows that the shortest shapes at edge routers have tiers 0\u20111\u20110 or 0\u20111\u20112\u20111\u20110, i.e. valley-free.\n\n**Two points a hand-reader might question:**\n- **`native_decide` on configuration-derived routes.** Besides topology, regex-language and AS-tier checks, some checks look at the connected routes each router builds from its interfaces. They check that these cover the neighbours' addresses, and that `edge0_0`'s routes for the destination carry no BGP attributes. They never touch routes that flow over BGP, but they do mention route objects, which the rule's wording (\"facts that mention no route\") could be read to forbid. Replacing them would mean proving, from how the network is built, what these routes look like.\n- **Connectivity proof.** I proved that the CB-graph is connected by hand, by induction on each router kind's depth, instead of using the library's `connected` check, which is too slow for 2,000 routers. The induction only establishes the graph's connectivity; eventual stability itself comes from the library theorem.\n\nI also saved a memory note with the pitfalls I hit (solver timeouts and elaboration problems on the 40-pod network) for future tasks.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 147
+}

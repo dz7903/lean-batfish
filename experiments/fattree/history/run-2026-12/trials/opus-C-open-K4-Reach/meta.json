@@ -1,0 +1,65 @@
+{
+  "id": "opus-C-open-K4-Reach",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "open",
+  "k": 4,
+  "property": "Reach",
+  "theorem": "FatTree.Open.K4.reach",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-c",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:385c1e2c0c8beb03ff8a3f6644b418b4bbdf26ee9bb5f40a3deb82e6565ceaec",
+  "start": "2026-12-10T02:13:52+00:00",
+  "end": "2026-12-10T03:06:16+00:00",
+  "wall_seconds": 3145,
+  "result_seconds": 3144,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 298,
+    "output_tokens": 143697,
+    "cache_creation_input_tokens": 381322,
+    "cache_read_input_tokens": 35390095
+  },
+  "tool_calls": 151,
+  "lake_build_calls": 60,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 152,
+    "duration_ms": 3143445,
+    "duration_api_ms": 1313598,
+    "total_cost_usd": 13.003726999999996,
+    "usage": {
+      "input_tokens": 298,
+      "cache_creation_input_tokens": 381322,
+      "cache_read_input_tokens": 35390095,
+      "output_tokens": 143697,
+      "output_tokens_details": {
+        "thinking_tokens": 74360
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 381322,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "`FatTree.Open.K4.reach` is proved, and `./check.sh trial open 4 Reach` passes. That means the audit is clean, the kernel accepts the solution, it states the same theorem as the challenge, the proof goes through `SystemCBGraph.eventuallyStable`, and the only axiom beyond the standard ones is `Crush.crushSorry` (the solver). The work took about an hour of the three-hour budget, with no `sorry` or `axiom` left.\n\n**How it works** (files in `experiments/fattree/runs/trial/`):\n- **What each router may hold** (`Defs.lean`): routes for 10.0.0.0/24 are described by predicates on their attributes, per role (edge0_0, pod\u20110 aggregation routers, cores, other aggregation routers, other edges). They constrain the AS\u2011path text (exact strings or regular expressions), the \"went down a link\" community 65000:1, NO_EXPORT/NO_ADVERTISE, `nonRouting` and `generated`. The invariant is `KeepsBlockP` with these predicates.\n- **Link conditions, all proved by the solver** (`Links.lean`, `link_classes`): every BGP link keeps the receiver within its predicate; edge0_0's direct export of its connected route does too; on the links the graph uses, a route actually gets through, with the sender's address as next hop.\n- **edge0_0's own announcement** (`Orig.lean`): `route_vc` on its redistribution policy, read from its configuration written out as a literal.\n- **WAN announcements**: the cores' import policy rejects 10.0.0.0/24 whatever the other attributes, checked on the configuration alone with `rejectsNet`. So the arbitrary `Open` inputs never touch the destination.\n- **Converges-before graph** (`Graph.lean`, `Solution.lean`):\n  - `conn` (the main RIB resolves every BGP neighbor's address) is a root at every router.\n  - `sel` (a route for the destination is selected and fits the router's predicate) is a root at edge0_0.\n  - `sel` edges follow the valley-free paths: edge0_0 \u2192 pod\u20110 aggregation routers \u2192 cores \u2192 other aggregation routers \u2192 edges, plus pod\u20110 aggregation \u2192 edge0_1.\n  - Connectivity is checked by `native_decide`. The four update conditions are in `Inv.lean`, `Conn.lean`, `Edge.lean` and `Root.lean`.\n- **Origin of selected routes** (`Origin.lean`): `FromOrigin` follows from the predicates, with the regex facts proved by `crush`.\n\n**Point for the hand review:** besides topology, session flags, hostnames, graph connectivity and `rejectsNet`, a few `native_decide` checks look at routes the configurations themselves produce (connected and local routes). They check which of those fall in the destination prefix (only edge0_0's connected 10.0.0.0/24) and that each BGP neighbor's /31 has an admin\u20110 connected route. I treat these as configuration facts; no route carried over BGP is decided by computation. `NOTES.md` records this, the approach, the pitfalls and a timeline.\n\n**Pitfalls I hit, recorded in `NOTES.md`:**\n- The predicates must rule out NO_EXPORT and NO_ADVERTISE; without that, the \"route gets through\" conditions are false.\n- A regex one digit short showed up as a solver timeout, not a counterexample.\n- Letting `reduceClosed` evaluate a field of the built network made the kernel reject the proof. I fixed it by passing the BGP process's two used fields as hypotheses.\n- `crush` looped on a regex inclusion; I avoided it by putting the needed fact into the role\u20113 predicate.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 57
+}

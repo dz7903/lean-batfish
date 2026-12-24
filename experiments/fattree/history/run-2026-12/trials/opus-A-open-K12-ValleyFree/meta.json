@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-open-K12-ValleyFree",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "open",
+  "k": 12,
+  "property": "ValleyFree",
+  "theorem": "FatTree.Open.K12.valley_free",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-a",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:6c4919f1dda1bd4a213926ccbc9d4868c0cf6a83572b17ca0a1c372a6b38045c",
+  "start": "2026-12-18T13:58:49+00:00",
+  "end": "2026-12-18T14:24:46+00:00",
+  "wall_seconds": 1558,
+  "result_seconds": 1557,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 246,
+    "output_tokens": 117738,
+    "cache_creation_input_tokens": 276268,
+    "cache_read_input_tokens": 23288486
+  },
+  "tool_calls": 130,
+  "lake_build_calls": 18,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 131,
+    "duration_ms": 1556443,
+    "duration_api_ms": 1065833,
+    "total_cost_usd": 9.223585199999999,
+    "usage": {
+      "input_tokens": 246,
+      "cache_creation_input_tokens": 276268,
+      "cache_read_input_tokens": 23288486,
+      "output_tokens": 117738,
+      "output_tokens_details": {
+        "thinking_tokens": 61429
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 276268,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I proved `FatTree.Open.K12.valley_free` with no `sorry`, and `./check.sh trial open 12 ValleyFree` reports \"Your solution is okay!\". I ran it again after deleting the solution's build outputs and rebuilding from scratch, and it still passes. The audit passes too. The proof depends only on `propext`, `Classical.choice`, `Quot.sound` and the two axioms that `native_decide` creates. It took about 25 minutes (13:58 to 14:23), well within the 3 hours.\n\n**How the proof works** (all files are in `experiments/fattree/runs/trial/`):\n\n- **Possible routes:** for each router, I computed by a fixpoint the finite set of routes it can ever hold for the destination 10.0.0.0/24 (`Defs.lean`). Routers have about 2 to 12 each.\n- **Safety, at every time:** every router holds only routes from its set. This uses the library's `KeepsBlock` / `step_block` as a per-router invariant (`Safety.lean`).\n- **The WAN:** neighbours outside the network may announce anything, including the destination itself. I proved that a route map whose first clause is \"match a prefix list, then return false\" rejects every prefix that list covers (`Reject.lean`). A computed check confirms every core's `FROM-WAN` map has that shape, and its INTERNAL list covers 10.0.0.0/24. So no route for the destination ever enters from the WAN.\n- **Valley-free:** a computed check confirms every route in every router's set is valley-free. Combined with safety, every route a router selects for the destination is valley-free.\n- **Every router eventually selects a route:** routers are ranked by distance from `edge0_0`, and each one other than `edge0_0` has a link from a router of lower rank. If that router already selects a route, then once the receiver has updated at least once and reads fresh enough states, its next update also selects one (`Live.lean`); `edge0_0` gets its route from its own connected subnet. Fairness then gives a time after which this holds forever (`Timing.lean`, `Main.lean`).\n- **Computed checks:** they are bundled into two `native_decide` facts, `allB_true` and `stepCheck_true` (`Checks.lean`).\n\nAll the lemmas are stated for any network that passes the checks, not for the concrete one. Writing terms like `network.routers[i]` directly makes Lean try to evaluate the whole network and hit its recursion limit. `Solution.lean` then applies the general theorem to the fat tree.\n\n`NOTES.md` records the approach, the timestamped milestones and what each file contains.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 29
+}

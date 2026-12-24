@@ -1,0 +1,65 @@
+{
+  "id": "opus-C-guarded-K4-ValleyFreeDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "guarded",
+  "k": 4,
+  "property": "ValleyFreeDespiteFailures",
+  "theorem": "FatTree.Guarded.K4.valley_free_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-c",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:385c1e2c0c8beb03ff8a3f6644b418b4bbdf26ee9bb5f40a3deb82e6565ceaec",
+  "start": "2026-12-10T01:29:37+00:00",
+  "end": "2026-12-10T01:59:32+00:00",
+  "wall_seconds": 1795,
+  "result_seconds": 1795,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 262,
+    "output_tokens": 135913,
+    "cache_creation_input_tokens": 352269,
+    "cache_read_input_tokens": 30184826
+  },
+  "tool_calls": 132,
+  "lake_build_calls": 20,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 133,
+    "duration_ms": 1793764,
+    "duration_api_ms": 1343257,
+    "total_cost_usd": 11.574425200000002,
+    "usage": {
+      "input_tokens": 262,
+      "cache_creation_input_tokens": 352269,
+      "cache_read_input_tokens": 30184826,
+      "output_tokens": 135913,
+      "output_tokens_details": {
+        "thinking_tokens": 70333
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 352269,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Guarded.K4.valley_free_despite_failures`, with no `sorry`. `./check.sh trial guarded 4 ValleyFreeDespiteFailures` passes all of its checks: the audit, the comparator, the CB-graph check (`SystemCBGraph.eventuallyStable_chains`) and the solver check (`Crush.crushSorry`). It took about 30 minutes, from 01:29 to 01:59.\n\n**How the proof works** (all in `experiments/fattree/runs/trial/`):\n- **CB-graph** (`Solution.lean`): stability comes from `eventuallyStable_chains` with k = 1. Every edge router's \"selects a route\" predicate is reached by two chains that share no link; the chains were found by `findChains` and are checked by `chainsOk` with `native_decide`. The failed links (both directions of the at most one link in `F`) are matched to `F` with `sameLink`.\n- **Interfaces** (`Interfaces.lean`): each router role has a predicate on route attributes: the AS path's rendering equals one of a few literal strings, plus conditions on communities (`65000:1`, no-advertise, no-export) and a few flags.\n- **Invariant** (`Inv.lean`): `KeepsBlockP` with those interfaces, plus \"every route is usable for forwarding\" (`AllFwd`), kept by `step_blockP` and `step_fwd`.\n- **Converged predicates** (`CB.lean`):\n  - `conn`: the router's main RIB resolves its neighbours' next hops.\n  - `orig`: `edge0_0`'s main RIB holds its connected route to the destination.\n  - `sel`: the router selects a route to the destination that it advertises.\n  - The roots and the 32 edge links (up from `edge0_0` to the cores, then down to every edge router) each have their own lemma.\n- **Solver** (`KeepLinks.lean`, `DeliverLinks.lean`, `Orig.lean`):\n  - `link_classes` proves the 66 \"the link keeps routes within the receiver's interface\" conditions and the 32 \"the link delivers a route\" conditions.\n  - `route_vc` with `crush` proves the origination at `edge0_0`.\n  - I set `smt.classes.ids false`: with the default identifier abstraction, the aggregation\u2192edge classes timed out in the solver.\n- **Valley-free** (`PathInv.lean`, `Valley.lean`): an AS-path rendering equal to a literal list of AS numbers determines the path itself. The tiers of those literal paths are then checked against the topology by `native_decide`.\n\n**Where a hand reading might push back:**\n- I added `AllFwd` to the invariant next to `KeepsBlockP`. Without it I couldn't show that next hops resolve.\n- A few `native_decide` facts mention route-shaped configuration literals: the routers' connected base routes and the literal AS paths in `paths_vf`. None of them is about a route a BGP link carries.\n\nThe build prints only harmless warnings (a deprecated `if_neg`, experimental `vcgen`). `NOTES.md` records the approach and the timeline.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 67
+}

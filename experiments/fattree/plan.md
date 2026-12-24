@@ -161,6 +161,11 @@ the reviews.
    reset and runs it again. Restarted on 2026-12-18 with `--sizes 4,12,20` (the user's
    request: everything up to 20 pods first), from 55 finished trials (54 accepted).
    `history/run-2026-12/summary.md` records the table of finished trials (`summarize.py`).
+   Later stops at the user's request near the end of the weekly usage (2026-12-19 to 12-21,
+   `FT_STOP_WEEKLY`); restarted 2026-12-21 with every remaining trial, 40 pods included, and
+   finished 2026-12-23: 168 trials, 166 accepted, 110 hand reviews, all compliant.
+   `history/run-2026-12/` keeps the summary, the reviews, the solutions, the grading data and
+   the transcripts (`README.md` there).
 
 ## 7. Data and outcomes
 

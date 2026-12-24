@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-guarded-K20-ReachDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "guarded",
+  "k": 20,
+  "property": "ReachDespiteFailures",
+  "theorem": "FatTree.Guarded.K20.reach_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-b",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:a23f727e556bbdcf5b5fef3bcae6ea97cf49508b4f5a1b880c6c534573bd0c43",
+  "start": "2026-12-20T23:05:30+00:00",
+  "end": "2026-12-20T23:56:37+00:00",
+  "wall_seconds": 3067,
+  "result_seconds": 3066,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 164,
+    "output_tokens": 79613,
+    "cache_creation_input_tokens": 209703,
+    "cache_read_input_tokens": 11792799
+  },
+  "tool_calls": 91,
+  "lake_build_calls": 7,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 92,
+    "duration_ms": 3065449,
+    "duration_api_ms": 812200,
+    "total_cost_usd": 5.629099800000001,
+    "usage": {
+      "input_tokens": 164,
+      "cache_creation_input_tokens": 209703,
+      "cache_read_input_tokens": 11792799,
+      "output_tokens": 79613,
+      "output_tokens_details": {
+        "thinking_tokens": 38442
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 209703,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Guarded.K20.reach_despite_failures` using a converges-before graph. `./check.sh trial guarded 20 ReachDespiteFailures` reports **\"Your solution is okay!\"** and \"the proof uses a CB-graph\": the theorem depends on `SystemCBGraph.eventuallyStable_chains`. It took about 50 minutes (23:05\u201323:56 UTC), and the solution builds in about 45 s.\n\n**How the proof works**\n- **Two predicates per router:**\n  - `conn`: the router's main routing table holds its connected routes, so the next hops of its BGP sessions resolve. Every router reaches this on its own (a CB-root at each router).\n  - `dst`: the router selects a route for 10.0.0.0/24 that it actually sends to its neighbours. This starts at `edge0_0` and spreads along one CB-edge per BGP session that can carry it. Both of these edge types need `conn` of the receiving router:\n    - edge0_0 \u2192 aggr0_i \u2192 core \u2192 aggr p_i \u2192 edge p_x;\n    - aggr0_i \u2192 edge0_x.\n- **Invariant:** every route for the destination that a router holds belongs to a fixed finite set `U v`. A fixpoint over exports and imports computes these sets; the fixpoint itself is not trusted, because the library's `blockRouterCheck`/`step_block` check that the sets are closed.\n- **Per-router conditions:** each condition about one router's update is proved once, for any network, from yes/no checks. A single `native_decide` evaluates all the checks on the 20-pod network:\n  - updates never fail;\n  - the invariant is preserved;\n  - every route a router may select for the destination is one it exports;\n  - export, import and next-hop resolution succeed on every edge;\n  - `edge0_0` originates the route;\n  - BGP candidates never have administrative distance 0.\n- **Link failures:** every edge router gets 10 chains of CB-edges that share no link. The library's `findChains` finds them and `chainsOk` checks them, so any 9 failed links leave at least one chain intact. Failed links are handled only by `eventuallyStable_chains`; there is no separate induction over time, routers or distances.\n\n**Files** (all in `experiments/fattree/runs/trial/`)\n- `Lemmas.lean`: helper facts about one router's update.\n- `Graph.lean`: the general CB-graph and the conclusion `reach_of_checks` / `reach_of_allChecks`.\n- `Data.lean`: the route sets and the origin for the 20-pod network.\n- `Solution.lean`: the theorem, with the challenge's exact statement.\n- `NOTES.md`: approach, timeline and status.\n\nI deleted the scratch files I used to explore with `#eval`, since the rules forbid `#eval` in the folder. The build still prints warnings, but only for library files, not mine. Nothing outside the trial folder was changed, apart from a short note in my own memory directory about the approach so it can be reused for the other challenges.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 77
+}

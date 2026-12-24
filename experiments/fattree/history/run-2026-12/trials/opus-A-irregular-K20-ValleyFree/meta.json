@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-irregular-K20-ValleyFree",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "irregular",
+  "k": 20,
+  "property": "ValleyFree",
+  "theorem": "FatTree.Irregular.K20.valley_free",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-a",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:6c4919f1dda1bd4a213926ccbc9d4868c0cf6a83572b17ca0a1c372a6b38045c",
+  "start": "2026-12-22T11:45:30+00:00",
+  "end": "2026-12-22T12:18:05+00:00",
+  "wall_seconds": 1955,
+  "result_seconds": 1955,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 174,
+    "output_tokens": 102034,
+    "cache_creation_input_tokens": 221034,
+    "cache_read_input_tokens": 12915325
+  },
+  "tool_calls": 88,
+  "lake_build_calls": 41,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 89,
+    "duration_ms": 1953956,
+    "duration_api_ms": 888621,
+    "total_cost_usd": 6.3927130000000005,
+    "usage": {
+      "input_tokens": 174,
+      "cache_creation_input_tokens": 221034,
+      "cache_read_input_tokens": 12915325,
+      "output_tokens": 102034,
+      "output_tokens_details": {
+        "thinking_tokens": 58119
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 221034,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Irregular.K20.valley_free`. `./check.sh trial irregular 20 ValleyFree` passes both its rule audit and `comparator`, ending with \"Your solution is okay!\". It took about 32 minutes of the 3-hour budget (11:45 to 12:17).\n\n**How the proof works**\n\n1. **Routes are limited to a computed set.** `Defs.lean` computes, for every router, the full set of routes it could ever hold for the destination `10.0.0.0/24`. It does this by passing the route on from `edge0_0` over every link, through each side's policies, until nothing new appears. The library lemma `step_block` (checked for all 500 routers with `native_decide`) shows that no update ever produces a destination route outside that set. So at every point in every run, every route a router holds for the destination is in its set.\n2. **Valley-free.** Every route in every router's set is checked to be valley-free by computation. Together with step 1, every route a router selects is always valley-free.\n3. **Reachability.** Routers are ranked: `edge0_0` is 0, `aggr0_*` is 1, cores and the other pod-0 edges are 2, other aggregation routers are 3, other edges are 4. The proof goes up the ranks:\n   - `edge0_0` always ends up announcing its own subnet.\n   - Every other router has a computed neighbour of lower rank. Any route that neighbour might select, it sends; the router accepts it; and the next hop is reachable.\n   - Under a fair schedule, once the neighbour always has a route, the router has one after its next update, and keeps one from then on.\n\n**One workaround.** Writing `network.routers[i]` directly makes Lean unfold the huge `network` definition and fail with \"maximum recursion depth\". So every lemma is proved for any network that passes the computed checks (`Sol.Checks`), and `Solution.lean` applies that result to `network`, with the checks proved in `Facts.lean`.\n\n**Files in `experiments/fattree/runs/trial/`:**\n- `Defs.lean`: the computed route sets and the checks\n- `Facts.lean`: the checks proved by `native_decide`\n- `Basic.lean`, `Step.lean`, `Cand.lean`: what a single router update does\n- `Run.lean`, `Live.lean`: the argument over whole runs\n- `Solution.lean`: the theorem\n- `NOTES.md`: the approach and timestamped milestones\n\nThe solution has no `sorry` and no axioms of its own; it relies only on `propext`, `Quot.sound`, `Classical.choice` and the auxiliary axioms that `native_decide` creates.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 74
+}

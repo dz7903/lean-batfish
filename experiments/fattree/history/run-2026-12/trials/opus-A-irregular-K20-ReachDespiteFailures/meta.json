@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-irregular-K20-ReachDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "irregular",
+  "k": 20,
+  "property": "ReachDespiteFailures",
+  "theorem": "FatTree.Irregular.K20.reach_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-a",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:6c4919f1dda1bd4a213926ccbc9d4868c0cf6a83572b17ca0a1c372a6b38045c",
+  "start": "2026-12-22T10:07:58+00:00",
+  "end": "2026-12-22T10:33:03+00:00",
+  "wall_seconds": 1505,
+  "result_seconds": 1505,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 176,
+    "output_tokens": 104254,
+    "cache_creation_input_tokens": 225783,
+    "cache_read_input_tokens": 12645094
+  },
+  "tool_calls": 89,
+  "lake_build_calls": 25,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 90,
+    "duration_ms": 1503747,
+    "duration_api_ms": 1032678,
+    "total_cost_usd": 6.4210668,
+    "usage": {
+      "input_tokens": 176,
+      "cache_creation_input_tokens": 225783,
+      "cache_read_input_tokens": 12645094,
+      "output_tokens": 104254,
+      "output_tokens_details": {
+        "thinking_tokens": 58776
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 225783,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Irregular.K20.reach_despite_failures`, in about 25 minutes of the 3 hours. `./check.sh trial irregular 20 ReachDespiteFailures` passes the rules audit and the comparator (\"Your solution is okay!\"): no `sorry`, and only the allowed axioms plus the ones `native_decide` creates.\n\n**Why it holds.** I first checked that the theorem isn't false.\n- **Topology:** every pair `aggr0_i` / `aggr<p>_i` shares at least 9 cores linked to both.\n- **Disjoint paths:** each edge router other than `edge0_0` therefore has 10 paths from `edge0_0` that share no link. In pods other than 0 they go `edge0_0 \u2192 aggr0_i \u2192 core \u2192 aggr<p>_i \u2192 edge`; in pod 0 they go `edge0_0 \u2192 aggr0_i \u2192 edge`.\n- **Failures:** at most 9 links fail, so one path always survives.\n- **Policies:** prefix lists, the POD AS-path filters, the DOWN community and the prepends all let the route through on these paths.\n\n**How the proof works** (all files are in `experiments/fattree/runs/trial/`):\n1. **Updates never fail.** This comes from the library's `stepCheck`, evaluated by computation.\n2. **What each router can hold.** For every router I compute the full list of routes to the destination it could ever learn (40,420 routes in total). I then prove, using the library's `step_block` and its per-router check, that no router ever holds any other.\n3. **Liveness, step by step.**\n   - Every router's main table eventually always contains its connected routes, so next hops resolve.\n   - After that, `edge0_0` always selects its own route.\n   - If a neighbour always selects an exportable route, and the link between them works and passes a computed check, then the router always selects a route too (`transfer` in `Lemmas.lean`). This holds even when some routers read stale states.\n4. **Choosing a path.** A pigeonhole lemma picks, for each edge router, one of its 10 paths that avoids every failed link. Repeating step 3 along it gives a route at the edge router, and a final bound covers all 500 routers at once.\n\nEvery computed fact is folded into one boolean, `allB`, proved by `native_decide` in `Facts.lean`. That takes about 35 seconds of build time.\n\nThe modules are `Checks.lean`, `Data.lean`, `Lemmas.lean`, `Theory.lean`, `Main.lean`, `Facts.lean` and `Solution.lean`. `NOTES.md` records the approach and the milestones with times. I changed nothing outside the trial folder; my scratch evaluations were in `/tmp`.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 68
+}

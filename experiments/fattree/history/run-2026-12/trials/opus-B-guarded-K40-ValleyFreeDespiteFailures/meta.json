@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-guarded-K40-ValleyFreeDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "guarded",
+  "k": 40,
+  "property": "ValleyFreeDespiteFailures",
+  "theorem": "FatTree.Guarded.K40.valley_free_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-b",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:a23f727e556bbdcf5b5fef3bcae6ea97cf49508b4f5a1b880c6c534573bd0c43",
+  "start": "2026-12-23T16:37:58+00:00",
+  "end": "2026-12-23T18:09:05+00:00",
+  "wall_seconds": 5468,
+  "result_seconds": 5467,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 264,
+    "output_tokens": 122906,
+    "cache_creation_input_tokens": 294923,
+    "cache_read_input_tokens": 26445090
+  },
+  "tool_calls": 135,
+  "lake_build_calls": 22,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 136,
+    "duration_ms": 5466432,
+    "duration_api_ms": 1358332,
+    "total_cost_usd": 10.107578,
+    "usage": {
+      "input_tokens": 264,
+      "cache_creation_input_tokens": 294923,
+      "cache_read_input_tokens": 26445090,
+      "output_tokens": 122906,
+      "output_tokens_details": {
+        "thinking_tokens": 65713
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 294923,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I proved `FatTree.Guarded.K40.valley_free_despite_failures`, and `./check.sh trial guarded 40 ValleyFreeDespiteFailures` accepts it. The audit passed, comparator said \"Your solution is okay!\" and the kernel accepted the proof. `uses-cbgraph.sh` finds `SystemCBGraph.eventuallyStable_chains` reached through `Trial.stable`. Building the solution takes about 2 minutes, almost all of it one `native_decide`; the whole check took about 3\u00bd minutes.\n\n**How the proof works** (files in `experiments/fattree/runs/trial/`):\n- **The graph:** a `SystemCBGraph` of `network.system`, and stability under any 19 failed links comes from `eventuallyStable_chains` with k = 19. There is no induction of my own over time, routers or distances.\n- **Invariant:** every route a router holds for the destination is in a precomputed list `U i` (656,802 routes in total), and every route stays usable for forwarding. Both are kept by existing library lemmas (`step_block` in Blocks.lean, `step_fwd` in Usable.lean).\n- **Predicates:**\n  - `conn`: a router can resolve its BGP neighbours' addresses and keeps its own base routes for the destination.\n  - `has`: a router selects a BGP route for the destination and exports it.\n- **Roots and edges:** `conn` is a root at every router, and edge0_0 gets `has` by redistributing its connected 10.0.0.0/24. `has` passes from router to router over 32,000 CB-edges, one per link where every route the sender may hold gets through.\n- **Chains:** each of the 800 edge routers has 20 chains that share no link: up from edge0_0 through aggregation router *i* of pod 0 and a core, then down. Any 19 failed links miss at least one chain. The chains are built from the graph's shape and checked by the library's `chainsOk`, so they don't need to be trusted.\n- **Valley-free:** every route in `U` for the destination is checked by computation to be valley-free. The check uses a simple formula for the tier of each AS number, verified against the spec's `tierOfAs` for every AS that occurs.\n\n**Files:**\n- `Proof.lean`: the CB-graph and all its conditions, proved for any network that passes the boolean checks `allChecks`.\n- `Lemmas.lean`: general facts about one router's update.\n- `Compute.lean`: the computed data, certificates and checks.\n- `Solution.lean`: runs `allChecks` once by `native_decide` on the 40-pod network.\n\n`NOTES.md` has the approach, a timestamped log and the pitfalls I hit.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 213
+}

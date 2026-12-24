@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-open-K4-ReachDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "open",
+  "k": 4,
+  "property": "ReachDespiteFailures",
+  "theorem": "FatTree.Open.K4.reach_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-a",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:6c4919f1dda1bd4a213926ccbc9d4868c0cf6a83572b17ca0a1c372a6b38045c",
+  "start": "2026-12-10T04:08:39+00:00",
+  "end": "2026-12-10T04:26:48+00:00",
+  "wall_seconds": 1089,
+  "result_seconds": 1089,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 188,
+    "output_tokens": 103104,
+    "cache_creation_input_tokens": 262397,
+    "cache_read_input_tokens": 16642703
+  },
+  "tool_calls": 98,
+  "lake_build_calls": 5,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 99,
+    "duration_ms": 1087775,
+    "duration_api_ms": 895751,
+    "total_cost_usd": 7.490548600000002,
+    "usage": {
+      "input_tokens": 188,
+      "cache_creation_input_tokens": 262397,
+      "cache_read_input_tokens": 16642703,
+      "output_tokens": 103104,
+      "output_tokens_details": {
+        "thinking_tokens": 54141
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 262397,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I proved `FatTree.Open.K4.reach_despite_failures`, and `./check.sh trial open 4 ReachDespiteFailures` passes: it ends with \"Your solution is okay!\" and the Lean kernel accepts the proof. There is no `sorry`, and the only axioms are the allowed ones plus those `native_decide` creates. It took about 18 minutes (04:08 to 04:26 UTC) of the 3-hour budget.\n\n**How the proof works.** The theorem has two parts: no router ever selects a route for 10.0.0.0/24 that `edge0_0` did not originate, and every edge router eventually always selects one.\n\n- **No foreign routes.** I compute, for each router, the finite list of routes for the destination it can ever hold (2 to 8 per router). The library's invariant for this assumes outside announcements come from a fixed finite list, which doesn't fit `open`, where the WAN can announce anything. So I copied that lemma and changed one hypothesis: every import from a peer outside the network must give nothing for the destination. I then proved directly from the policy evaluator that the cores' `FROM-WAN` policy rejects any route in 10.0.0.0/8, whatever its other attributes. A single `native_decide` confirms that every route in those lists was originated by `edge0_0`.\n- **Edge routers reach the destination.** `edge0_0` eventually always selects its own route. A router that reads, over a link that has not failed, a neighbour that eventually always has a route for the destination ends up always having one too. On each link I check by computation that every possible route is exported and imported, with a next hop that resolves through a connected route, which always stays in the main table. The same `native_decide` confirms that, starting from `edge0_0`, the working links reach every edge router with no failure and for each of the 400 possible failed pairs.\n\nOne detail mattered: `edge0_0`'s list includes its connected route for the subnet, which can't be exported. So the liveness property also requires the selected route not to be a connected route, and I proved that no candidate route for the destination ever is.\n\n**Files**, all in `experiments/fattree/runs/trial/`:\n- `Solution.lean`: the theorem, with the same statement as the challenge.\n- `Reject.lean`: the proof that `FROM-WAN` rejects the fabric's prefixes.\n- `Block.lean`: the adapted invariant lemma.\n- `Eventually.lean`: general lemmas about runs and fair schedules.\n- `Live.lean`: lemmas about one router's update.\n- `Data.lean`: the computed route lists and links, and the single `native_decide` check.\n- `NOTES.md`: the approach and timestamped milestones.\n\nI also saved a short memory note on this approach for future fat-tree challenges.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 33
+}

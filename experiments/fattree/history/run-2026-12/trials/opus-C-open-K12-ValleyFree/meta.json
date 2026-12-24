@@ -1,0 +1,65 @@
+{
+  "id": "opus-C-open-K12-ValleyFree",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "open",
+  "k": 12,
+  "property": "ValleyFree",
+  "theorem": "FatTree.Open.K12.valley_free",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-c",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:385c1e2c0c8beb03ff8a3f6644b418b4bbdf26ee9bb5f40a3deb82e6565ceaec",
+  "start": "2026-12-18T14:25:16+00:00",
+  "end": "2026-12-18T15:21:24+00:00",
+  "wall_seconds": 3368,
+  "result_seconds": 3368,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 400,
+    "output_tokens": 212039,
+    "cache_creation_input_tokens": 468321,
+    "cache_read_input_tokens": 59923621
+  },
+  "tool_calls": 212,
+  "lake_build_calls": 22,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 213,
+    "duration_ms": 3366813,
+    "duration_api_ms": 1921156,
+    "total_cost_usd": 19.97367220000001,
+    "usage": {
+      "input_tokens": 400,
+      "cache_creation_input_tokens": 468321,
+      "cache_read_input_tokens": 59923621,
+      "output_tokens": 212039,
+      "output_tokens_details": {
+        "thinking_tokens": 119578
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 468321,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "`FatTree.Open.K12.valley_free` is proved in `experiments/fattree/runs/trial/`, with no `sorry`. `./check.sh trial open 12 ValleyFree` passes in full: the audit, comparator and kernel accept it, it depends on `SystemCBGraph.eventuallyStable`, and its axioms include `Crush.crushSorry`. It took about 55 minutes of the 3 hours.\n\n**How the proof works**\n- **Interfaces:** each router's allowed routes for the destination are a predicate on route attributes, used through `KeepsBlockP`. The AS-path rendering must be one of a small set of literal strings set by the router's role (pod 0 or another pod, edge, aggregation or core; at most 216 strings). The community DOWN (`65000:1`) must be absent or present as the role requires, and no-export/no-advertise must be absent. The drained `aggr0_1`, which prepends its AS three times, is included.\n- **Valley-freeness** follows from the interfaces alone. A lemma in `Paths.lean` recovers a path of single ASes from its rendering. A `native_decide` check on the strings and the AS numbers then shows the tiers along every path climb and then descend.\n- **CB-graph** (`Graph.lean`), two converged predicates per router:\n  - `conn`: the main RIB resolves the router's BGP neighbors' addresses. This is a root at every router.\n  - `sel`: the router has a best path for the destination. This is a root at `edge0_0`, plus one edge per link that carries the route down the fat tree.\n- **Solver work:**\n  - `link_classes` proves that every link keeps routes within the receiver's interface: 2160 link conditions in 174 classes.\n  - `link_classes` also proves that every link of the CB-graph delivers a route: 864 links in 72 classes.\n  - `route_vc` proves that each of the 36 cores refuses the destination from the WAN, and what `edge0_0`'s redistribution produces.\n- **Build time:** about 2.5 minutes in total, most of it in the solver modules (`KeepProof` ~70 s, `DelivProof` ~50 s, `Local` ~30 s).\n\n**Two points a strict reviewer may question**\n- Some `native_decide` facts mention the routers' configured connected routes: their prefix, distance 0, metric 0 and flags. I count these as configuration literals rather than routes a router learns, but they are routes.\n- The lemma that `edge0_0` actually redistributes its connected route (`e00_redistribute_some`) uses `route_vc_prepare`. The goals left over are trivial and closed by `exact`/`simp`, so the solver may never be called there. This is redistribution, not a BGP link, so I believe the solver rule doesn't apply to it. Plain `route_vc` timed out on those trivial goals.\n\n`NOTES.md` describes the approach and has timestamps and these caveats; the scratch experiments are in `/tmp/scratch`, outside the project.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 166
+}

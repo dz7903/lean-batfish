@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-plain-K40-ReachDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "plain",
+  "k": 40,
+  "property": "ReachDespiteFailures",
+  "theorem": "FatTree.Plain.K40.reach_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-a",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:6c4919f1dda1bd4a213926ccbc9d4868c0cf6a83572b17ca0a1c372a6b38045c",
+  "start": "2026-12-22T20:13:49+00:00",
+  "end": "2026-12-22T20:51:14+00:00",
+  "wall_seconds": 2245,
+  "result_seconds": 2245,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 306,
+    "output_tokens": 184920,
+    "cache_creation_input_tokens": 367945,
+    "cache_read_input_tokens": 36674190
+  },
+  "tool_calls": 164,
+  "lake_build_calls": 28,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 165,
+    "duration_ms": 2244191,
+    "duration_api_ms": 1688775,
+    "total_cost_usd": 13.978022,
+    "usage": {
+      "input_tokens": 306,
+      "cache_creation_input_tokens": 367945,
+      "cache_read_input_tokens": 36674190,
+      "output_tokens": 184920,
+      "output_tokens_details": {
+        "thinking_tokens": 104407
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 367945,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Plain.K40.reach_despite_failures` with no `sorry`. `lake build experiments.fattree.runs.trial.Solution` succeeds, and `./check.sh trial plain 40 ReachDespiteFailures` passes the audit and prints \"Your solution is okay!\" The proof uses only `propext`, `Quot.sound`, `Classical.choice` and the auxiliary axioms that `native_decide` creates. It took about 35 minutes of the 3-hour budget (20:13 to 20:49).\n\n**How the proof works**\n1. **A per-router invariant that holds at all times.** It holds for every update, whatever stale states a router reads, so failed or flapping links can't break it. It says:\n   - Every best route a router holds for 10.0.0.0/24 is either `edge0_0`'s own route or has an AS path made of single ASes.\n   - Along that path, each AS is no farther (in hops) from `edge0_0` than the rest of the path is long.\n   - Communities are empty and the route is a real BGP route.\n\n   It depends on three facts I proved first: the plain export policy passes routes through unchanged, so exports and imports can be computed exactly; a router only sends its best paths; and `edge0_0` never imports anything for its own prefix.\n2. **What a single update guarantees.**\n   - Once `edge0_0`'s routing table has its connected subnet, it selects its own route, which has an empty AS path.\n   - One hop: if a router reads a neighbor whose best routes have at most L ASes, and L is at most the router's own distance, then it selects a route of at most L+1 ASes. The receiver never rejects it as a loop, because every AS on such a path is closer than L.\n3. **Over time.** Over links that work, a fact that eventually holds for good at one router passes to its neighbor. A router's link to itself always works.\n4. **Failures.** Each edge router has 20 paths from `edge0_0` that share no link, one per plane `j`:\n   - in pods 1\u201339: `edge0_0 \u2192 aggr0_j \u2192 core(20j) \u2192 aggrp_j \u2192 edge`;\n   - in pod 0: `edge0_0 \u2192 aggr0_j \u2192 edge`.\n\n   With at most 19 failed links, a counting argument shows at least one of these paths is untouched, and steps 2\u20133 carry a route along it.\n5. **The 40-pod instance.** The facts about the configuration are checked by `native_decide` on decidable statements, with a soundness lemma for each check. These cover that every session is plain eBGP, that only `edge0_0` originates the destination, the AS distances, and that the 20 paths per edge router exist and are disjoint.\n\nOne snag: Lean blew its recursion limit whenever type-checking had to unfold the concrete 40-pod network. I worked around it by defining the instance generically over any network, marking one computed index `@[irreducible]`, and rewriting with `simp only` instead of relying on definitional equality.\n\nThe solution is spread over 16 modules in `experiments/fattree/runs/trial/`, with `Solution.lean` as the entry point. `NOTES.md` has the approach, status and timestamps. I deleted my scratch files, since one of them contained `#eval`, which the audit forbids. I also saved a memory note on the recursion-limit workaround.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 102
+}

@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-plain-K12-Reach",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "plain",
+  "k": 12,
+  "property": "Reach",
+  "theorem": "FatTree.Plain.K12.reach",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-a",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:6c4919f1dda1bd4a213926ccbc9d4868c0cf6a83572b17ca0a1c372a6b38045c",
+  "start": "2026-12-10T12:13:43+00:00",
+  "end": "2026-12-10T12:51:11+00:00",
+  "wall_seconds": 2248,
+  "result_seconds": 2248,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 250,
+    "output_tokens": 144732,
+    "cache_creation_input_tokens": 313346,
+    "cache_read_input_tokens": 25782078
+  },
+  "tool_calls": 130,
+  "lake_build_calls": 51,
+  "check_calls": 5,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 131,
+    "duration_ms": 2246839,
+    "duration_api_ms": 1281395,
+    "total_cost_usd": 10.558823600000002,
+    "usage": {
+      "input_tokens": 250,
+      "cache_creation_input_tokens": 313346,
+      "cache_read_input_tokens": 25782078,
+      "output_tokens": 144732,
+      "output_tokens_details": {
+        "thinking_tokens": 81540
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 313346,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Plain.K12.reach`. `./check.sh trial plain 12 Reach` passes the audit, Lean's kernel accepts the proof, and the check ends with \"Your solution is okay!\". The proof contains no `sorry`, and it uses only the permitted axioms plus the ones `native_decide` creates. Building it takes about 3 minutes, almost all of it in the `native_decide` checks. It took about 40 minutes of the 3-hour budget.\n\n**How the proof works.** It goes layer by layer outward from `edge0_0`, which originates the destination. Every router is at most 4 BGP hops away. \"Good\" means a router selects a route for the destination and every such route it selects has an AS path as long as its distance from `edge0_0`.\n\n- **Invariant (holds at all times):** at `edge0_0`, routes for the destination are only its connected route and the route it originates from it. At every other router they are learned eBGP routes whose AS path has length at least the router's distance and steps one router closer to the origin at each AS. That last property means any learned path ends with `edge0_0`'s AS, so `edge0_0` rejects every route its neighbors send back. It also means a neighbor's shortest path never contains the receiving router's AS, so the receiver accepts it.\n- **After each router's first update:** next hops on every session resolve, and `edge0_0`'s main RIB holds its connected route.\n- **Stages:** once every router closer to the origin is Good, the next layer becomes Good. Its neighbor's shortest route reaches it as a candidate, and since all candidates have weight 0 and local preference 100, the shortest AS path wins. A general fairness lemma turns each \"eventually\" into the next one. After stage 5 every router selects a route, which is the requirement.\n- **Network facts checked by `native_decide`:**\n  - the links and distances;\n  - the export policies accept every route unchanged, and there are no import policies;\n  - no router runs OSPF or IS-IS, or has conditional statics, aggregates or multipath;\n  - remote addresses on a router's sessions are distinct;\n  - what `edge0_0` originates for the destination;\n  - router updates never fail (`stepCheck`).\n\nAsking the model's routers for their facts directly made Lean try to evaluate the whole network and fail. So the argument is proved for any network that satisfies a bundle of facts (`Hyp`), and the fat tree's facts are checked at the end. Rebuilding is slow because the router distances are recomputed many times during the checks.\n\nEverything is in `experiments/fattree/runs/trial/`: `Solution.lean` plus eight supporting modules. `NOTES.md` describes the approach and has the dated milestones.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 220
+}

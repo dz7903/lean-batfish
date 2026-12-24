@@ -1,0 +1,969 @@
+audit: ok
+Building experiments.fattree.spec.guarded.Challenges.K40.ValleyFreeDespiteFailures
+⚠ [514/515] Replayed experiments.fattree.spec.guarded.Challenges.K40.ValleyFreeDespiteFailures
+warning: experiments/fattree/spec/guarded/Challenges/K40/ValleyFreeDespiteFailures.lean:16:8: declaration uses `sorry`
+Build completed successfully (515 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FatTree.Guarded.K40.valley_free_despite_failures, propext, Quot.sound, Classical.choice, Crush.crushSorry, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from experiments.fattree.spec.guarded.Challenges.K40.ValleyFreeDespiteFailures
+Building experiments.fattree.runs.trial.Solution
+⚠ [506/730] Replayed LeanBatfishLib.Lemmas.Policy.KeepsNetwork
+warning: LeanBatfishLib/Lemmas/Policy/KeepsNetwork.lean:17:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [514/730] Replayed LeanBatfishLib.Lemmas.Policy.Accept
+warning: LeanBatfishLib/Lemmas/Policy/Accept.lean:133:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [518/730] Replayed LeanBatfishLib.Lemmas.Routing.Transfer
+warning: LeanBatfishLib/Lemmas/Routing/Transfer.lean:18:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [526/730] Replayed LeanBatfishLib.Lemmas.Model.Confinement
+warning: LeanBatfishLib/Lemmas/Model/Confinement.lean:52:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [530/730] Replayed LeanBatfishLib.Lemmas.Model.Blocks
+warning: LeanBatfishLib/Lemmas/Model/Blocks.lean:25:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [532/730] Replayed LeanBatfishLib.Lemmas.Policy.NoFailure
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:23:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:248:34: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [apmOk] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:643:42: This simp argument is unused:
+  Bool.and_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [evalOk] at hc
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:648:34: This simp argument is unused:
+  Bool.and_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [evalOk, Array.all_eq_true'] at hc
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [536/730] Replayed LeanBatfishLib.Lemmas.Model.StepOk
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:21:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:80:15: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:99:42: This simp argument is unused:
+  reduceCtorEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.some.injEq] at hy
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:140:42: This simp argument is unused:
+  reduceCtorEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.some.injEq] at hy
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:606:13: This simp argument is unused:
+  Array.toList_empty
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Router.collect, pure, Except.pure, Except.ok.injEq] at hcol
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [542/730] Replayed LeanBatfishLib.Lemmas.Forwarding.Usable
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:21:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:106:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:138:42: This simp argument is unused:
+  reduceCtorEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.some.injEq] at hy
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:213:58: This simp argument is unused:
+  Fwd
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all +zetaDelta
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [546/730] Replayed LeanBatfishLib.Lemmas.Forwarding.Resolution
+warning: LeanBatfishLib/Lemmas/Forwarding/Resolution.lean:147:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Forwarding/Resolution.lean:155:32: This simp argument is unused:
+  bind_pure_comp
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.filterAuxM]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Forwarding/Resolution.lean:156:35: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ih, h, cond]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [552/730] Replayed LeanBatfishLib.Lemmas.Policy.Frames
+warning: LeanBatfishLib/Lemmas/Policy/Frames.lean:79:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Policy/Frames.lean:199:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [564/730] Replayed LeanBatfishLib.Lemmas.Routing.BgpRoutes
+warning: LeanBatfishLib/Lemmas/Routing/BgpRoutes.lean:134:20: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz, Except.bind, pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Routing/BgpRoutes.lean:134:26: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz, bind, pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [566/730] Replayed LeanBatfishLib.Lemmas.Routing.IsisDistances
+warning: LeanBatfishLib/Lemmas/Routing/IsisDistances.lean:249:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [568/730] Replayed LeanBatfishLib.Smt.AsPaths
+warning: LeanBatfishLib/Smt/AsPaths.lean:137:22: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [634/730] Replayed LeanBatfishLib.Smt.Normalize
+warning: LeanBatfishLib/Smt/Normalize.lean:36:8: This simp argument is unused:
+  ← Array.foldl_toList
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [656/730] Replayed LeanBatfishLib.Smt.Literal
+warning: LeanBatfishLib/Smt/Literal.lean:17:24: Variable name `ty` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ty
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [729/775] Built LeanBatfishLib:c.o (100ms)
+✔ [753/775] Built LeanBatfishLib:shared (97ms)
+✔ [754/775] Built experiments.fattree.runs.trial.Defs (1.4s)
+✔ [756/775] Built experiments.fattree.runs.trial.VF (1.7s)
+⚠ [758/775] Built experiments.fattree.runs.trial.Origin (1.2s)
+warning: experiments/fattree/runs/trial/Origin.lean:39:18: This simp argument is unused:
+  Route.isBgpRoute
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Torig, Tree.vcAcc, Tree.vc, Cond.holds, Act.apply, Bgp.fromMainRib, Q0, P, DOWN, Advertisable,
+    Route.asPath, Route.communities, Route.modifyBgp, Option.map_some, Option.getD_some, Option.map_none,
+    Option.getD_none, ↓reduceIte, Bool.false_eq_true, AsPath.render_nil, CommunitySet.contains_empty,
+    Option.isSome_some, Bool.true_and, Bool.not_false, false_implies, true_and, and_true, implies_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Origin.lean:40:39: This simp argument is unused:
+  Option.map_none
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Torig, Tree.vcAcc, Tree.vc, Cond.holds, Act.apply, Bgp.fromMainRib, Q0, P, DOWN, Advertisable,
+    Route.isBgpRoute, Route.asPath, Route.communities, Route.modifyBgp, Option.map_some, Option.getD_some,
+    Option.getD_none, ↓reduceIte, Bool.false_eq_true, AsPath.render_nil, CommunitySet.contains_empty,
+    Option.isSome_some, Bool.true_and, Bool.not_false, false_implies, true_and, and_true, implies_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Origin.lean:40:56: This simp argument is unused:
+  Option.getD_none
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Torig, Tree.vcAcc, Tree.vc, Cond.holds, Act.apply, Bgp.fromMainRib, Q0, P, DOWN, Advertisable,
+    Route.isBgpRoute, Route.asPath, Route.communities, Route.modifyBgp, Option.map_some, Option.getD_some,
+    Option.map_none, ↓reduceIte, Bool.false_eq_true, AsPath.render_nil, CommunitySet.contains_empty, Option.isSome_some,
+    Bool.true_and, Bool.not_false, false_implies, true_and, and_true, implies_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Origin.lean:41:72: This simp argument is unused:
+  Option.isSome_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Torig, Tree.vcAcc, Tree.vc, Cond.holds, Act.apply, Bgp.fromMainRib, Q0, P, DOWN, Advertisable,
+    Route.isBgpRoute, Route.asPath, Route.communities, Route.modifyBgp, Option.map_some, Option.getD_some,
+    Option.map_none, Option.getD_none, ↓reduceIte, Bool.false_eq_true, AsPath.render_nil, CommunitySet.contains_empty,
+    Bool.true_and, Bool.not_false, false_implies, true_and, and_true, implies_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Origin.lean:41:92: This simp argument is unused:
+  Bool.true_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Torig, Tree.vcAcc, Tree.vc, Cond.holds, Act.apply, Bgp.fromMainRib, Q0, P, DOWN, Advertisable,
+    Route.isBgpRoute, Route.asPath, Route.communities, Route.modifyBgp, Option.map_some, Option.getD_some,
+    Option.map_none, Option.getD_none, ↓reduceIte, Bool.false_eq_true, AsPath.render_nil, CommunitySet.contains_empty,
+    Option.isSome_some, Bool.not_false, false_implies, true_and, and_true, implies_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Origin.lean:42:4: This simp argument is unused:
+  Bool.not_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Torig, Tree.vcAcc, Tree.vc, Cond.holds, Act.apply, Bgp.fromMainRib, Q0, P, DOWN, Advertisable,
+    Route.isBgpRoute, Route.asPath, Route.communities, Route.modifyBgp, Option.map_some, Option.getD_some,
+    Option.map_none, Option.getD_none, ↓reduceIte, Bool.false_eq_true, AsPath.render_nil, CommunitySet.contains_empty,
+    Option.isSome_some, Bool.true_and, false_implies, true_and, and_true, implies_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Origin.lean:42:20: This simp argument is unused:
+  false_implies
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Torig, Tree.vcAcc, Tree.vc, Cond.holds, Act.apply, Bgp.fromMainRib, Q0, P, DOWN, Advertisable,
+    Route.isBgpRoute, Route.asPath, Route.communities, Route.modifyBgp, Option.map_some, Option.getD_some,
+    Option.map_none, Option.getD_none, ↓reduceIte, Bool.false_eq_true, AsPath.render_nil, CommunitySet.contains_empty,
+    Option.isSome_some, Bool.true_and, Bool.not_false, true_and, and_true, implies_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Origin.lean:42:35: This simp argument is unused:
+  true_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Torig, Tree.vcAcc, Tree.vc, Cond.holds, Act.apply, Bgp.fromMainRib, Q0, P, DOWN, Advertisable,
+    Route.isBgpRoute, Route.asPath, Route.communities, Route.modifyBgp, Option.map_some, Option.getD_some,
+    Option.map_none, Option.getD_none, ↓reduceIte, Bool.false_eq_true, AsPath.render_nil, CommunitySet.contains_empty,
+    Option.isSome_some, Bool.true_and, Bool.not_false, false_implies, and_true, implies_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Origin.lean:51:53: This simp argument is unused:
+  Act.apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Torig, Tree.vcAcc, Tree.vc, Cond.holds, hp, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Origin.lean:88:5: Variable name `hg` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hg
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [760/775] Built experiments.fattree.runs.trial.Generic (3.5s)
+⚠ [762/775] Built experiments.fattree.runs.trial.Facts (12s)
+warning: experiments/fattree/runs/trial/Facts.lean:198:6: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: experiments/fattree/runs/trial/Facts.lean:210:6: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+ℹ [764/775] Built experiments.fattree.runs.trial.Deliver (32s)
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] 32000 links in 45 classes (residuals 1046 ms, classes 2068 ms)
+[smt.classes] class 0: label (0, 1), 20 links (the first from router 1200 to router 0), 2 numbers and 3 addresses vary
+[smt.classes] class 1: label (2, 3), 400 links (the first from router 890 to router 20), 4 numbers and 4 addresses vary
+[smt.classes] class 2: label (2, 3), 400 links (the first from router 901 to router 40), 4 numbers and 4 addresses vary
+[smt.classes] class 3: label (2, 3), 400 links (the first from router 857 to router 60), 4 numbers and 4 addresses vary
+[smt.classes] class 4: label (2, 3), 400 links (the first from router 890 to router 80), 4 numbers and 4 addresses vary
+[smt.classes] class 5: label (2,
+      3), 400 links (the first from router 1134 to router 100), 4 numbers and 4 addresses vary
+[smt.classes] class 6: label (2, 3), 400 links (the first from router 802 to router 120), 4 numbers and 4 addresses vary
+[smt.classes] class 7: label (2,
+      3), 400 links (the first from router 1023 to router 140), 4 numbers and 4 addresses vary
+[smt.classes] class 8: label (2, 3), 400 links (the first from router 802 to router 160), 4 numbers and 4 addresses vary
+[smt.classes] class 9: label (2, 3), 400 links (the first from router 857 to router 180), 4 numbers and 4 addresses vary
+[smt.classes] class 10: label (2,
+      3), 400 links (the first from router 879 to router 200), 4 numbers and 4 addresses vary
+[smt.classes] class 11: label (2,
+      3), 400 links (the first from router 1178 to router 220), 4 numbers and 4 addresses vary
+[smt.classes] class 12: label (2,
+      3), 400 links (the first from router 879 to router 240), 4 numbers and 4 addresses vary
+[smt.classes] class 13: label (2,
+      3), 400 links (the first from router 835 to router 260), 4 numbers and 4 addresses vary
+[smt.classes] class 14: label (2,
+      3), 400 links (the first from router 1189 to router 280), 4 numbers and 4 addresses vary
+[smt.classes] class 15: label (2,
+      3), 400 links (the first from router 802 to router 300), 4 numbers and 4 addresses vary
+[smt.classes] class 16: label (2,
+      3), 400 links (the first from router 912 to router 320), 4 numbers and 4 addresses vary
+[smt.classes] class 17: label (2,
+      3), 400 links (the first from router 1023 to router 340), 4 numbers and 4 addresses vary
+[smt.classes] class 18: label (2,
+      3), 400 links (the first from router 890 to router 360), 4 numbers and 4 addresses vary
+[smt.classes] class 19: label (2,
+      3), 400 links (the first from router 800 to router 380), 4 numbers and 4 addresses vary
+[smt.classes] class 20: label (2,
+      3), 400 links (the first from router 1167 to router 400), 4 numbers and 4 addresses vary
+[smt.classes] class 21: label (2,
+      3), 400 links (the first from router 857 to router 420), 4 numbers and 4 addresses vary
+[smt.classes] class 22: label (2,
+      3), 400 links (the first from router 813 to router 440), 4 numbers and 4 addresses vary
+[smt.classes] class 23: label (2,
+      3), 400 links (the first from router 901 to router 460), 4 numbers and 4 addresses vary
+[smt.classes] class 24: label (2,
+      3), 400 links (the first from router 813 to router 480), 4 numbers and 4 addresses vary
+[smt.classes] class 25: label (2,
+      3), 400 links (the first from router 890 to router 500), 4 numbers and 4 addresses vary
+[smt.classes] class 26: label (2,
+      3), 400 links (the first from router 901 to router 520), 4 numbers and 4 addresses vary
+[smt.classes] class 27: label (2,
+      3), 400 links (the first from router 802 to router 540), 4 numbers and 4 addresses vary
+[smt.classes] class 28: label (2,
+      3), 400 links (the first from router 901 to router 560), 4 numbers and 4 addresses vary
+[smt.classes] class 29: label (2,
+      3), 400 links (the first from router 1178 to router 580), 4 numbers and 4 addresses vary
+[smt.classes] class 30: label (2,
+      3), 400 links (the first from router 813 to router 600), 4 numbers and 4 addresses vary
+[smt.classes] class 31: label (2,
+      3), 400 links (the first from router 824 to router 620), 4 numbers and 4 addresses vary
+[smt.classes] class 32: label (2,
+      3), 400 links (the first from router 802 to router 640), 4 numbers and 4 addresses vary
+[smt.classes] class 33: label (2,
+      3), 400 links (the first from router 801 to router 660), 4 numbers and 4 addresses vary
+[smt.classes] class 34: label (2,
+      3), 400 links (the first from router 813 to router 680), 4 numbers and 4 addresses vary
+[smt.classes] class 35: label (2,
+      3), 400 links (the first from router 813 to router 700), 4 numbers and 4 addresses vary
+[smt.classes] class 36: label (2,
+      3), 400 links (the first from router 802 to router 720), 4 numbers and 4 addresses vary
+[smt.classes] class 37: label (2,
+      3), 400 links (the first from router 813 to router 740), 4 numbers and 4 addresses vary
+[smt.classes] class 38: label (2,
+      3), 400 links (the first from router 1167 to router 760), 4 numbers and 4 addresses vary
+[smt.classes] class 39: label (2,
+      3), 400 links (the first from router 846 to router 780), 4 numbers and 4 addresses vary
+[smt.classes] class 40: label (1, 2), 380 links (the first from router 0 to router 800), 4 numbers and 4 addresses vary
+[smt.classes] class 41: label (1, 2), 20 links (the first from router 1 to router 913), 2 numbers and 3 addresses vary
+[smt.classes] class 42: label (1, 4), 361 links (the first from router 3 to router 1201), 4 numbers and 4 addresses vary
+[smt.classes] class 43: label (1, 4), 19 links (the first from router 1 to router 1201), 2 numbers and 3 addresses vary
+[smt.classes] class 44: label (3,
+      5), 15600 links (the first from router 24 to router 1220), 4 numbers and 4 addresses vary
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 0 is proved by: class_vc VF40.deliver_vc.class0 VF40.deliver_vc.side0 VF40.deliver_vc.T0 [a1 1, a2
+      2] [i0 0, i1 1, i3 3] [deliverTable, VF40.deliver_vc.label0, P, DOWN, Advertisable, Route.isBgpRoute,
+      Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none, Option.getD_none,
+      Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 1 is proved by: class_vc VF40.deliver_vc.class1 VF40.deliver_vc.side1 VF40.deliver_vc.T1 [a0 0, a1
+      1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label1, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 2 is proved by: class_vc VF40.deliver_vc.class2 VF40.deliver_vc.side2 VF40.deliver_vc.T2 [a0 0, a1
+      1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label2, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 3 is proved by: class_vc VF40.deliver_vc.class3 VF40.deliver_vc.side3 VF40.deliver_vc.T3 [a0 0, a1
+      1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label3, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 4 is proved by: class_vc VF40.deliver_vc.class4 VF40.deliver_vc.side4 VF40.deliver_vc.T4 [a0 0, a1
+      1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label4, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 5 is proved by: class_vc VF40.deliver_vc.class5 VF40.deliver_vc.side5 VF40.deliver_vc.T5 [a0 0, a1
+      1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label5, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 6 is proved by: class_vc VF40.deliver_vc.class6 VF40.deliver_vc.side6 VF40.deliver_vc.T6 [a0 0, a1
+      1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label6, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 7 is proved by: class_vc VF40.deliver_vc.class7 VF40.deliver_vc.side7 VF40.deliver_vc.T7 [a0 0, a1
+      1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label7, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 8 is proved by: class_vc VF40.deliver_vc.class8 VF40.deliver_vc.side8 VF40.deliver_vc.T8 [a0 0, a1
+      1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label8, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 9 is proved by: class_vc VF40.deliver_vc.class9 VF40.deliver_vc.side9 VF40.deliver_vc.T9 [a0 0, a1
+      1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label9, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 10 is proved by: class_vc VF40.deliver_vc.class10 VF40.deliver_vc.side10 VF40.deliver_vc.T10 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label10, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 11 is proved by: class_vc VF40.deliver_vc.class11 VF40.deliver_vc.side11 VF40.deliver_vc.T11 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label11, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 12 is proved by: class_vc VF40.deliver_vc.class12 VF40.deliver_vc.side12 VF40.deliver_vc.T12 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label12, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 13 is proved by: class_vc VF40.deliver_vc.class13 VF40.deliver_vc.side13 VF40.deliver_vc.T13 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label13, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 14 is proved by: class_vc VF40.deliver_vc.class14 VF40.deliver_vc.side14 VF40.deliver_vc.T14 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label14, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 15 is proved by: class_vc VF40.deliver_vc.class15 VF40.deliver_vc.side15 VF40.deliver_vc.T15 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label15, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 16 is proved by: class_vc VF40.deliver_vc.class16 VF40.deliver_vc.side16 VF40.deliver_vc.T16 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label16, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 17 is proved by: class_vc VF40.deliver_vc.class17 VF40.deliver_vc.side17 VF40.deliver_vc.T17 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label17, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 18 is proved by: class_vc VF40.deliver_vc.class18 VF40.deliver_vc.side18 VF40.deliver_vc.T18 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label18, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 19 is proved by: class_vc VF40.deliver_vc.class19 VF40.deliver_vc.side19 VF40.deliver_vc.T19 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label19, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 20 is proved by: class_vc VF40.deliver_vc.class20 VF40.deliver_vc.side20 VF40.deliver_vc.T20 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label20, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 21 is proved by: class_vc VF40.deliver_vc.class21 VF40.deliver_vc.side21 VF40.deliver_vc.T21 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label21, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 22 is proved by: class_vc VF40.deliver_vc.class22 VF40.deliver_vc.side22 VF40.deliver_vc.T22 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label22, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 23 is proved by: class_vc VF40.deliver_vc.class23 VF40.deliver_vc.side23 VF40.deliver_vc.T23 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label23, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 24 is proved by: class_vc VF40.deliver_vc.class24 VF40.deliver_vc.side24 VF40.deliver_vc.T24 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label24, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 25 is proved by: class_vc VF40.deliver_vc.class25 VF40.deliver_vc.side25 VF40.deliver_vc.T25 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label25, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 26 is proved by: class_vc VF40.deliver_vc.class26 VF40.deliver_vc.side26 VF40.deliver_vc.T26 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label26, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 27 is proved by: class_vc VF40.deliver_vc.class27 VF40.deliver_vc.side27 VF40.deliver_vc.T27 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label27, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 28 is proved by: class_vc VF40.deliver_vc.class28 VF40.deliver_vc.side28 VF40.deliver_vc.T28 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label28, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 29 is proved by: class_vc VF40.deliver_vc.class29 VF40.deliver_vc.side29 VF40.deliver_vc.T29 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label29, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 30 is proved by: class_vc VF40.deliver_vc.class30 VF40.deliver_vc.side30 VF40.deliver_vc.T30 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label30, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 31 is proved by: class_vc VF40.deliver_vc.class31 VF40.deliver_vc.side31 VF40.deliver_vc.T31 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label31, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 32 is proved by: class_vc VF40.deliver_vc.class32 VF40.deliver_vc.side32 VF40.deliver_vc.T32 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label32, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 33 is proved by: class_vc VF40.deliver_vc.class33 VF40.deliver_vc.side33 VF40.deliver_vc.T33 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label33, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 34 is proved by: class_vc VF40.deliver_vc.class34 VF40.deliver_vc.side34 VF40.deliver_vc.T34 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label34, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 35 is proved by: class_vc VF40.deliver_vc.class35 VF40.deliver_vc.side35 VF40.deliver_vc.T35 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label35, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 36 is proved by: class_vc VF40.deliver_vc.class36 VF40.deliver_vc.side36 VF40.deliver_vc.T36 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label36, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 37 is proved by: class_vc VF40.deliver_vc.class37 VF40.deliver_vc.side37 VF40.deliver_vc.T37 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label37, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 38 is proved by: class_vc VF40.deliver_vc.class38 VF40.deliver_vc.side38 VF40.deliver_vc.T38 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label38, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 39 is proved by: class_vc VF40.deliver_vc.class39 VF40.deliver_vc.side39 VF40.deliver_vc.T39 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label39, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 40 is proved by: class_vc VF40.deliver_vc.class40 VF40.deliver_vc.side40 VF40.deliver_vc.T40 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label40, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 41 is proved by: class_vc VF40.deliver_vc.class41 VF40.deliver_vc.side41 VF40.deliver_vc.T41 [a0 0,
+      a1 1] [i0 0, i1 1, i3 3] [deliverTable, VF40.deliver_vc.label41, P, DOWN, Advertisable, Route.isBgpRoute,
+      Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none, Option.getD_none,
+      Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 42 is proved by: class_vc VF40.deliver_vc.class42 VF40.deliver_vc.side42 VF40.deliver_vc.T42 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label42, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 43 is proved by: class_vc VF40.deliver_vc.class43 VF40.deliver_vc.side43 VF40.deliver_vc.T43 [a0 0,
+      a1 1] [i0 0, i1 1, i3 3] [deliverTable, VF40.deliver_vc.label43, P, DOWN, Advertisable, Route.isBgpRoute,
+      Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none, Option.getD_none,
+      Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from i0
+info: experiments/fattree/runs/trial/Deliver.lean:11:0: [smt.classes] class 44 is proved by: class_vc VF40.deliver_vc.class44 VF40.deliver_vc.side44 VF40.deliver_vc.T44 [a0 0,
+      a1 1, a2 2, a3 3] [i0 0, i1 1, i2 2, i3 3] [deliverTable, VF40.deliver_vc.label44, P, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+[smt.classes] definitions of the classes 235 ms, their proofs 12143 ms
+ℹ [766/775] Built experiments.fattree.runs.trial.Keep (38s)
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] 64020 links in 52 classes (residuals 1534 ms, classes 12459 ms)
+[smt.classes] class 0: label (4, 1,
+      false), 380 links (the first from router 1218 to router 0), 4 numbers and 4 addresses vary
+[smt.classes] class 1: label (2, 1,
+      false), 400 links (the first from router 1178 to router 0), 4 numbers and 4 addresses vary
+[smt.classes] class 2: label (0, 1,
+      false), 20 links (the first from router 1200 to router 0), 2 numbers and 3 addresses vary
+[smt.classes] class 3: label (0, 1,
+      true), main-RIB, 20 links (the first from router 1200 to router 0), 2 numbers and 3 addresses vary
+[smt.classes] class 4: label (2, 3,
+      false), 400 links (the first from router 890 to router 20), 4 numbers and 4 addresses vary
+[smt.classes] class 5: label (5, 3,
+      false), 15600 links (the first from router 1238 to router 20), 4 numbers and 4 addresses vary
+[smt.classes] class 6: label (2, 3,
+      false), 400 links (the first from router 901 to router 40), 4 numbers and 4 addresses vary
+[smt.classes] class 7: label (2, 3,
+      false), 400 links (the first from router 857 to router 60), 4 numbers and 4 addresses vary
+[smt.classes] class 8: label (2, 3,
+      false), 400 links (the first from router 890 to router 80), 4 numbers and 4 addresses vary
+[smt.classes] class 9: label (2, 3,
+      false), 400 links (the first from router 1134 to router 100), 4 numbers and 4 addresses vary
+[smt.classes] class 10: label (2, 3,
+      false), 400 links (the first from router 802 to router 120), 4 numbers and 4 addresses vary
+[smt.classes] class 11: label (2, 3,
+      false), 400 links (the first from router 1023 to router 140), 4 numbers and 4 addresses vary
+[smt.classes] class 12: label (2, 3,
+      false), 400 links (the first from router 802 to router 160), 4 numbers and 4 addresses vary
+[smt.classes] class 13: label (2, 3,
+      false), 400 links (the first from router 857 to router 180), 4 numbers and 4 addresses vary
+[smt.classes] class 14: label (2, 3,
+      false), 400 links (the first from router 879 to router 200), 4 numbers and 4 addresses vary
+[smt.classes] class 15: label (2, 3,
+      false), 400 links (the first from router 1178 to router 220), 4 numbers and 4 addresses vary
+[smt.classes] class 16: label (2, 3,
+      false), 400 links (the first from router 879 to router 240), 4 numbers and 4 addresses vary
+[smt.classes] class 17: label (2, 3,
+      false), 400 links (the first from router 835 to router 260), 4 numbers and 4 addresses vary
+[smt.classes] class 18: label (2, 3,
+      false), 400 links (the first from router 1189 to router 280), 4 numbers and 4 addresses vary
+[smt.classes] class 19: label (2, 3,
+      false), 400 links (the first from router 802 to router 300), 4 numbers and 4 addresses vary
+[smt.classes] class 20: label (2, 3,
+      false), 400 links (the first from router 912 to router 320), 4 numbers and 4 addresses vary
+[smt.classes] class 21: label (2, 3,
+      false), 400 links (the first from router 1023 to router 340), 4 numbers and 4 addresses vary
+[smt.classes] class 22: label (2, 3,
+      false), 400 links (the first from router 890 to router 360), 4 numbers and 4 addresses vary
+[smt.classes] class 23: label (2, 3,
+      false), 400 links (the first from router 800 to router 380), 4 numbers and 4 addresses vary
+[smt.classes] class 24: label (2, 3,
+      false), 400 links (the first from router 1167 to router 400), 4 numbers and 4 addresses vary
+[smt.classes] class 25: label (2, 3,
+      false), 400 links (the first from router 857 to router 420), 4 numbers and 4 addresses vary
+[smt.classes] class 26: label (2, 3,
+      false), 400 links (the first from router 813 to router 440), 4 numbers and 4 addresses vary
+[smt.classes] class 27: label (2, 3,
+      false), 400 links (the first from router 901 to router 460), 4 numbers and 4 addresses vary
+[smt.classes] class 28: label (2, 3,
+      false), 400 links (the first from router 813 to router 480), 4 numbers and 4 addresses vary
+[smt.classes] class 29: label (2, 3,
+      false), 400 links (the first from router 890 to router 500), 4 numbers and 4 addresses vary
+[smt.classes] class 30: label (2, 3,
+      false), 400 links (the first from router 901 to router 520), 4 numbers and 4 addresses vary
+[smt.classes] class 31: label (2, 3,
+      false), 400 links (the first from router 802 to router 540), 4 numbers and 4 addresses vary
+[smt.classes] class 32: label (2, 3,
+      false), 400 links (the first from router 901 to router 560), 4 numbers and 4 addresses vary
+[smt.classes] class 33: label (2, 3,
+      false), 400 links (the first from router 1178 to router 580), 4 numbers and 4 addresses vary
+[smt.classes] class 34: label (2, 3,
+      false), 400 links (the first from router 813 to router 600), 4 numbers and 4 addresses vary
+[smt.classes] class 35: label (2, 3,
+      false), 400 links (the first from router 824 to router 620), 4 numbers and 4 addresses vary
+[smt.classes] class 36: label (2, 3,
+      false), 400 links (the first from router 802 to router 640), 4 numbers and 4 addresses vary
+[smt.classes] class 37: label (2, 3,
+      false), 400 links (the first from router 801 to router 660), 4 numbers and 4 addresses vary
+[smt.classes] class 38: label (2, 3,
+      false), 400 links (the first from router 813 to router 680), 4 numbers and 4 addresses vary
+[smt.classes] class 39: label (2, 3,
+      false), 400 links (the first from router 813 to router 700), 4 numbers and 4 addresses vary
+[smt.classes] class 40: label (2, 3,
+      false), 400 links (the first from router 802 to router 720), 4 numbers and 4 addresses vary
+[smt.classes] class 41: label (2, 3,
+      false), 400 links (the first from router 813 to router 740), 4 numbers and 4 addresses vary
+[smt.classes] class 42: label (2, 3,
+      false), 400 links (the first from router 1167 to router 760), 4 numbers and 4 addresses vary
+[smt.classes] class 43: label (2, 3,
+      false), 400 links (the first from router 846 to router 780), 4 numbers and 4 addresses vary
+[smt.classes] class 44: label (3, 2,
+      false), 15600 links (the first from router 300 to router 800), 4 numbers and 4 addresses vary
+[smt.classes] class 45: label (1, 2,
+      false), 380 links (the first from router 0 to router 800), 4 numbers and 4 addresses vary
+[smt.classes] class 46: label (1, 2,
+      false), 20 links (the first from router 1 to router 913), 2 numbers and 3 addresses vary
+[smt.classes] class 47: label (1, 0,
+      false), 19 links (the first from router 5 to router 1200), 2 numbers and 3 addresses vary
+[smt.classes] class 48: label (1, 0,
+      false), 1 links (the first from router 1 to router 1200), 0 numbers and 0 addresses vary
+[smt.classes] class 49: label (1, 4,
+      false), 361 links (the first from router 3 to router 1201), 4 numbers and 4 addresses vary
+[smt.classes] class 50: label (1, 4,
+      false), 19 links (the first from router 1 to router 1201), 2 numbers and 3 addresses vary
+[smt.classes] class 51: label (3, 5,
+      false), 15600 links (the first from router 24 to router 1220), 4 numbers and 4 addresses vary
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 0 is proved by: class_vc VF40.keep_vc.class0 VF40.keep_vc.side0 VF40.keep_vc.T0 [a0 0, a1 1, a2 2,
+      a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label0, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 1 is proved by: class_vc VF40.keep_vc.class1 VF40.keep_vc.side1 VF40.keep_vc.T1 [a0 0, a1 1, a2 2,
+      a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label1, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 2 is proved by: class_vc VF40.keep_vc.class2 VF40.keep_vc.side2 VF40.keep_vc.T2 [a1 1, a2 2] [i0 0,
+      i1 1, i3 3] [keepTable, VF40.keep_vc.label2, Pre, P, PostP, DOWN, Advertisable, Route.isBgpRoute, Route.asPath,
+      Route.communities, Option.map_some, Option.getD_some, Option.map_none, Option.getD_none, Bool.not_eq_true',
+      Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 3 is proved by: class_vc VF40.keep_vc.class3 VF40.keep_vc.side3 VF40.keep_vc.T3 [a1 1, a2 2] [i0 0,
+      i1 1, i3 3] [keepTable, VF40.keep_vc.label3, Pre, P, PostP, DOWN, Advertisable, Route.isBgpRoute, Route.asPath,
+      Route.communities, Option.map_some, Option.getD_some, Option.map_none, Option.getD_none, Bool.not_eq_true',
+      Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 4 is proved by: class_vc VF40.keep_vc.class4 VF40.keep_vc.side4 VF40.keep_vc.T4 [a0 0, a1 1, a2 2,
+      a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label4, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 5 is proved by: class_vc VF40.keep_vc.class5 VF40.keep_vc.side5 VF40.keep_vc.T5 [a0 0, a1 1, a2 2,
+      a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label5, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 6 is proved by: class_vc VF40.keep_vc.class6 VF40.keep_vc.side6 VF40.keep_vc.T6 [a0 0, a1 1, a2 2,
+      a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label6, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 7 is proved by: class_vc VF40.keep_vc.class7 VF40.keep_vc.side7 VF40.keep_vc.T7 [a0 0, a1 1, a2 2,
+      a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label7, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 8 is proved by: class_vc VF40.keep_vc.class8 VF40.keep_vc.side8 VF40.keep_vc.T8 [a0 0, a1 1, a2 2,
+      a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label8, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 9 is proved by: class_vc VF40.keep_vc.class9 VF40.keep_vc.side9 VF40.keep_vc.T9 [a0 0, a1 1, a2 2,
+      a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label9, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 10 is proved by: class_vc VF40.keep_vc.class10 VF40.keep_vc.side10 VF40.keep_vc.T10 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label10, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 11 is proved by: class_vc VF40.keep_vc.class11 VF40.keep_vc.side11 VF40.keep_vc.T11 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label11, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 12 is proved by: class_vc VF40.keep_vc.class12 VF40.keep_vc.side12 VF40.keep_vc.T12 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label12, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 13 is proved by: class_vc VF40.keep_vc.class13 VF40.keep_vc.side13 VF40.keep_vc.T13 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label13, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 14 is proved by: class_vc VF40.keep_vc.class14 VF40.keep_vc.side14 VF40.keep_vc.T14 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label14, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 15 is proved by: class_vc VF40.keep_vc.class15 VF40.keep_vc.side15 VF40.keep_vc.T15 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label15, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 16 is proved by: class_vc VF40.keep_vc.class16 VF40.keep_vc.side16 VF40.keep_vc.T16 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label16, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 17 is proved by: class_vc VF40.keep_vc.class17 VF40.keep_vc.side17 VF40.keep_vc.T17 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label17, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 18 is proved by: class_vc VF40.keep_vc.class18 VF40.keep_vc.side18 VF40.keep_vc.T18 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label18, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 19 is proved by: class_vc VF40.keep_vc.class19 VF40.keep_vc.side19 VF40.keep_vc.T19 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label19, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 20 is proved by: class_vc VF40.keep_vc.class20 VF40.keep_vc.side20 VF40.keep_vc.T20 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label20, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 21 is proved by: class_vc VF40.keep_vc.class21 VF40.keep_vc.side21 VF40.keep_vc.T21 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label21, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 22 is proved by: class_vc VF40.keep_vc.class22 VF40.keep_vc.side22 VF40.keep_vc.T22 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label22, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 23 is proved by: class_vc VF40.keep_vc.class23 VF40.keep_vc.side23 VF40.keep_vc.T23 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label23, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 24 is proved by: class_vc VF40.keep_vc.class24 VF40.keep_vc.side24 VF40.keep_vc.T24 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label24, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 25 is proved by: class_vc VF40.keep_vc.class25 VF40.keep_vc.side25 VF40.keep_vc.T25 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label25, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 26 is proved by: class_vc VF40.keep_vc.class26 VF40.keep_vc.side26 VF40.keep_vc.T26 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label26, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 27 is proved by: class_vc VF40.keep_vc.class27 VF40.keep_vc.side27 VF40.keep_vc.T27 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label27, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 28 is proved by: class_vc VF40.keep_vc.class28 VF40.keep_vc.side28 VF40.keep_vc.T28 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label28, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 29 is proved by: class_vc VF40.keep_vc.class29 VF40.keep_vc.side29 VF40.keep_vc.T29 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label29, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 30 is proved by: class_vc VF40.keep_vc.class30 VF40.keep_vc.side30 VF40.keep_vc.T30 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label30, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 31 is proved by: class_vc VF40.keep_vc.class31 VF40.keep_vc.side31 VF40.keep_vc.T31 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label31, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 32 is proved by: class_vc VF40.keep_vc.class32 VF40.keep_vc.side32 VF40.keep_vc.T32 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label32, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 33 is proved by: class_vc VF40.keep_vc.class33 VF40.keep_vc.side33 VF40.keep_vc.T33 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label33, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 34 is proved by: class_vc VF40.keep_vc.class34 VF40.keep_vc.side34 VF40.keep_vc.T34 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label34, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 35 is proved by: class_vc VF40.keep_vc.class35 VF40.keep_vc.side35 VF40.keep_vc.T35 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label35, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 36 is proved by: class_vc VF40.keep_vc.class36 VF40.keep_vc.side36 VF40.keep_vc.T36 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label36, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 37 is proved by: class_vc VF40.keep_vc.class37 VF40.keep_vc.side37 VF40.keep_vc.T37 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label37, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 38 is proved by: class_vc VF40.keep_vc.class38 VF40.keep_vc.side38 VF40.keep_vc.T38 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label38, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 39 is proved by: class_vc VF40.keep_vc.class39 VF40.keep_vc.side39 VF40.keep_vc.T39 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label39, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 40 is proved by: class_vc VF40.keep_vc.class40 VF40.keep_vc.side40 VF40.keep_vc.T40 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label40, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 41 is proved by: class_vc VF40.keep_vc.class41 VF40.keep_vc.side41 VF40.keep_vc.T41 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label41, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 42 is proved by: class_vc VF40.keep_vc.class42 VF40.keep_vc.side42 VF40.keep_vc.T42 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label42, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 43 is proved by: class_vc VF40.keep_vc.class43 VF40.keep_vc.side43 VF40.keep_vc.T43 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label43, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 44 is proved by: class_vc VF40.keep_vc.class44 VF40.keep_vc.side44 VF40.keep_vc.T44 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label44, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 45 is proved by: class_vc VF40.keep_vc.class45 VF40.keep_vc.side45 VF40.keep_vc.T45 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label45, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 46 is proved by: class_vc VF40.keep_vc.class46 VF40.keep_vc.side46 VF40.keep_vc.T46 [a0 0, a1 1] [i0
+      0, i1 1, i3 3] [keepTable, VF40.keep_vc.label46, Pre, P, PostP, DOWN, Advertisable, Route.isBgpRoute,
+      Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none, Option.getD_none,
+      Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 47 is proved by: class_vc VF40.keep_vc.class47 VF40.keep_vc.side47 VF40.keep_vc.T47 [a0 0, a3 3] [i0
+      0, i1 1, i2 2] [keepTable, VF40.keep_vc.label47, Pre, P, PostP, DOWN, Advertisable, Route.isBgpRoute,
+      Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none, Option.getD_none,
+      Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 48 is proved by: class_vc VF40.keep_vc.class48 VF40.keep_vc.side48
+      VF40.keep_vc.T48 [] [] [keepTable, VF40.keep_vc.label48, Pre, P, PostP, DOWN, Advertisable, Route.isBgpRoute,
+      Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none, Option.getD_none,
+      Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      LeanBatfish.Ip.mk✝ 1681947944
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 49 is proved by: class_vc VF40.keep_vc.class49 VF40.keep_vc.side49 VF40.keep_vc.T49 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label49, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 50 is proved by: class_vc VF40.keep_vc.class50 VF40.keep_vc.side50 VF40.keep_vc.T50 [a0 0, a1 1] [i0
+      0, i1 1, i3 3] [keepTable, VF40.keep_vc.label50, Pre, P, PostP, DOWN, Advertisable, Route.isBgpRoute,
+      Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none, Option.getD_none,
+      Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from i0
+info: experiments/fattree/runs/trial/Keep.lean:11:0: [smt.classes] class 51 is proved by: class_vc VF40.keep_vc.class51 VF40.keep_vc.side51 VF40.keep_vc.T51 [a0 0, a1 1, a2
+      2, a3 3] [i0 0, i1 1, i2 2, i3 3] [keepTable, VF40.keep_vc.label51, Pre, P, PostP, DOWN, Advertisable,
+      Route.isBgpRoute, Route.asPath, Route.communities, Option.map_some, Option.getD_some, Option.map_none,
+      Option.getD_none, Bool.not_eq_true', Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and] from
+      i0
+[smt.classes] definitions of the classes 221 ms, their proofs 13727 ms
+⚠ [768/775] Built experiments.fattree.runs.trial.Inv (2.6s)
+warning: experiments/fattree/runs/trial/Inv.lean:57:0: automatically included section variable(s) unused in theorem `VF40.states_inv`:
+  hM
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hM in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: experiments/fattree/runs/trial/Inv.lean:96:31: This simp argument is unused:
+  index_eq hM
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [keepTable, specOf, index_eq' hM]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Inv.lean:117:31: This simp argument is unused:
+  index_eq hM
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [keepTable, specOf, index_eq' hM]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Inv.lean:143:0: automatically included section variable(s) unused in theorem `VF40.pi_bgp`:
+  hM
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hM in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+✔ [770/775] Built experiments.fattree.runs.trial.Graph (4.6s)
+✔ [772/775] Built experiments.fattree.runs.trial.Final (14s)
+✔ [774/775] Built experiments.fattree.runs.trial.Solution (1.1s)
+Build completed successfully (775 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FatTree.Guarded.K40.valley_free_despite_failures, propext, Quot.sound, Classical.choice, Crush.crushSorry, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from experiments.fattree.runs.trial.Solution
+Running Lean default kernel on solution.
+Lean default kernel accepts the solution
+Your solution is okay!
+CBGRAPH-FOUND LeanBatfish.Theory.SystemCBGraph.eventuallyStable_chains
+through: [FatTree.Guarded.K40.valley_free_despite_failures,
+ VF40.main,
+ LeanBatfish.Theory.SystemCBGraph.eventuallyStable_chains]
+the proof uses a CB-graph
+'FatTree.Guarded.K40.valley_free_despite_failures' depends on axioms: [propext, Classical.choice, Crush.crushSorry, Quot.sound, 
+the proof uses the SMT solver
+
+--- stderr ---
+[landrun:warn] 2026/12/23 16:35:25 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)
+[landrun:warn] 2026/12/23 16:35:26 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)
+[landrun:warn] 2026/12/23 16:35:39 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)
+[landrun:warn] 2026/12/23 16:36:43 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)

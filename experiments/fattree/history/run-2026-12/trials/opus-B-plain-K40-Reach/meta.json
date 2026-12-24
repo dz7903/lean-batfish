@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-plain-K40-Reach",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "plain",
+  "k": 40,
+  "property": "Reach",
+  "theorem": "FatTree.Plain.K40.reach",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-b",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:a23f727e556bbdcf5b5fef3bcae6ea97cf49508b4f5a1b880c6c534573bd0c43",
+  "start": "2026-12-22T19:21:24+00:00",
+  "end": "2026-12-22T19:46:56+00:00",
+  "wall_seconds": 1532,
+  "result_seconds": 1532,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 198,
+    "output_tokens": 129465,
+    "cache_creation_input_tokens": 312658,
+    "cache_read_input_tokens": 19657211
+  },
+  "tool_calls": 110,
+  "lake_build_calls": 36,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 111,
+    "duration_ms": 1530631,
+    "duration_api_ms": 1127395,
+    "total_cost_usd": 9.022798199999997,
+    "usage": {
+      "input_tokens": 198,
+      "cache_creation_input_tokens": 312658,
+      "cache_read_input_tokens": 19657211,
+      "output_tokens": 129465,
+      "output_tokens_details": {
+        "thinking_tokens": 68543
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 312658,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Plain.K40.reach`, and `./check.sh trial plain 40 Reach` passes. The audit is ok, the comparator accepts the proof in the default kernel, and `uses-cbgraph.sh` finds the conclusion coming from `SystemCBGraph.eventuallyStable`. The proof has no `sorry` and uses only the permitted axioms plus three `native_decide` ones. It builds in about 2 minutes and took about 25 minutes in total.\n\n**How the proof works.** It is a `SystemCBGraph` with two predicates per router:\n- **`conn`:** the next hop of every BGP session the router has resolves in its main RIB. At `edge0_0` (the origin), it also means its connected route for 10.0.0.0/24 is in the main RIB.\n- **`sel`:** the router selects a route for the destination, and every route it selects for it has an AS path no longer than its BFS distance to `edge0_0`.\n- **Invariant:** every selected route for the destination has an AS path that is \"valid\": each AS on it belongs to a router no farther from the origin than the rest of the path is long, and the path is at least as long as the router's own distance. This is what rules out AS-loop rejection along shortest paths.\n- **Roots and edges:** `conn` is a root at every router, and `sel` is a root at the origin (it needs `conn`). Each router has one CB-edge from its BFS parent (it also needs its own `conn`). Shortest routes then win by AS-path length.\n- **Connectivity:** checked with the library's `chainsOk` at k = 0, using certificates found by `findChains`. There is no induction of my own over time, routers or distances.\n\nThe facts about the network are checked by evaluation (`allChecks`): no route maps, the shape of Batfish's generated export policy, eBGP sessions, no import policies, and AS-to-distance consistency. One lemma is proved by symbolic evaluation: that the generated export policy accepts every route unchanged.\n\n**Files**, all in `experiments/fattree/runs/trial/`:\n- `Defs.lean`: definitions, the Bool checks and the CB-graph's roots and edges.\n- `Compute.lean`: BFS distances and parents (computed, not trusted).\n- `Export.lean`: export and import lemmas.\n- `Core.lean` and `Update.lean`: unpacking the checks, and where a router's candidate routes come from.\n- `Conditions.lean`: the invariant and the root and edge conditions.\n- `Graph.lean`: the `cbGraph` and the generic theorem `reach_of_checks`.\n- `Solution.lean`: the 40-pod instance.\n\n`NOTES.md` records the approach and the milestones with dates. I also ran the same generic theorem on the 4-pod `plain` network in a scratch file outside the folder, and it goes through there too.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 257
+}

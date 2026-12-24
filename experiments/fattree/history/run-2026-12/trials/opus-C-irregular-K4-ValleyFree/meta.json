@@ -1,0 +1,65 @@
+{
+  "id": "opus-C-irregular-K4-ValleyFree",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "irregular",
+  "k": 4,
+  "property": "ValleyFree",
+  "theorem": "FatTree.Irregular.K4.valley_free",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-c",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:385c1e2c0c8beb03ff8a3f6644b418b4bbdf26ee9bb5f40a3deb82e6565ceaec",
+  "start": "2026-12-10T10:06:52+00:00",
+  "end": "2026-12-10T10:35:53+00:00",
+  "wall_seconds": 1741,
+  "result_seconds": 1741,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 268,
+    "output_tokens": 144188,
+    "cache_creation_input_tokens": 358393,
+    "cache_read_input_tokens": 29194907
+  },
+  "tool_calls": 138,
+  "lake_build_calls": 32,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 139,
+    "duration_ms": 1739983,
+    "duration_api_ms": 1256010,
+    "total_cost_usd": 11.590957399999999,
+    "usage": {
+      "input_tokens": 268,
+      "cache_creation_input_tokens": 358393,
+      "cache_read_input_tokens": 29194907,
+      "output_tokens": 144188,
+      "output_tokens_details": {
+        "thinking_tokens": 82519
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 358393,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Irregular.K4.valley_free`. `./check.sh trial irregular 4 ValleyFree` passes: the audit is clean, comparator and the kernel accept the theorem, it goes through `SystemCBGraph.eventuallyStable`, and its axioms include `Crush.crushSorry`. It took about half an hour of the 3 hours (10:07 to 10:36).\n\n**How the proof works** (files in `experiments/fattree/runs/trial/`, details in `NOTES.md`):\n\n- **Interfaces** (`Interfaces.lean`): each router's interface is a predicate on the route's attributes, used through `KeepsBlockP`, with the destination as the block. It fixes the AS-path rendering to one of a few literal strings: the paths the policies allow up to that router. It also says whether the route has the `DOWN` community (`65000:1`), that it is a BGP route without the well-known no-advertise/no-export communities, and, at `edge0_0`, that it originated there. At `edge0_0` the connected route is also allowed.\n- **Solver conditions** (`Tables.lean`): `link_classes` proves two sets of link conditions:\n  - every BGP session (64 conditions) keeps routes inside the receiver's interface;\n  - the 19 sessions the CB-graph uses deliver a route, with the sender's address as next hop.\n\n  `route_vc` proves the two conditions on what `edge0_0` originates from its connected route.\n- **Invariant** (`Keep.lean`): every update keeps it, through `step_blockP`.\n- **CB-graph** (`Graph.lean`, `Assemble.lean`): three converged predicates, stated on the routing tables:\n  - the main RIB resolves the neighbours' addresses;\n  - at `edge0_0`, the connected route for the destination is in the main RIB;\n  - the router selects a route for the destination, within its interface, that it passes on.\n\n  Edges run `edge0_0` \u2192 `aggr0_x` \u2192 cores and `edge0_1` \u2192 the other pods' aggregation routers \u2192 their edge routers. A computation checks that every router's last predicate is connected.\n- **Valley-free** (`Decode.lean`): a rendering made of decimal AS numbers separated by spaces determines the AS path. So each literal rendering in an interface can be checked valley-free at its router by computation on the string and the topology alone.\n\nTwo things a reviewer might question against the rules:\n- **Literal renderings in the interfaces.** They are written as exact strings rather than regexes with repetition. They constrain only the AS-path attribute, not whole routes, and the solver reasons about them symbolically. Still, a strict reading of \"interfaces are not lists of routes\" could object to a finite set of exact paths.\n- **Computation on base routes.** `decide`/`native_decide` check only topology and configuration facts, CB-graph connectivity, and the string/topology check above. Some of those facts look at each router's connected and local routes from its configuration, the same kind of check the library's own `step_main_blockP` takes as a Boolean.\n\nI also saved a short memory note with the pitfalls I hit (the form `link_classes` needs for interfaces, and the no-advertise/no-export condition the delivery checks need), for later fat-tree challenges.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 92
+}

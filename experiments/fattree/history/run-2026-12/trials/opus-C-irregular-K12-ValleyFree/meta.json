@@ -1,0 +1,65 @@
+{
+  "id": "opus-C-irregular-K12-ValleyFree",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "irregular",
+  "k": 12,
+  "property": "ValleyFree",
+  "theorem": "FatTree.Irregular.K12.valley_free",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-c",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:385c1e2c0c8beb03ff8a3f6644b418b4bbdf26ee9bb5f40a3deb82e6565ceaec",
+  "start": "2026-12-19T02:49:37+00:00",
+  "end": "2026-12-19T03:44:19+00:00",
+  "wall_seconds": 3282,
+  "result_seconds": 3281,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 372,
+    "output_tokens": 203070,
+    "cache_creation_input_tokens": 433876,
+    "cache_read_input_tokens": 46598812
+  },
+  "tool_calls": 191,
+  "lake_build_calls": 13,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 192,
+    "duration_ms": 3280522,
+    "duration_api_ms": 2025688,
+    "total_cost_usd": 16.8536584,
+    "usage": {
+      "input_tokens": 372,
+      "cache_creation_input_tokens": 433876,
+      "cache_read_input_tokens": 46598812,
+      "output_tokens": 203070,
+      "output_tokens_details": {
+        "thinking_tokens": 114326
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 433876,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Irregular.K12.valley_free`, and `./check.sh trial irregular 12 ValleyFree` passes: the audit is clean, comparator accepts the proof in the kernel, the theorem depends on `SystemCBGraph.eventuallyStable`, and its axioms include `Crush.crushSorry`. It took about 55 minutes of the 3-hour budget.\n\n**How the proof works** (files in `experiments/fattree/runs/trial/`):\n- **The routes:** only `edge0_0` originates 10.0.0.0/24. Routes go up to the pod-0 aggregation routers, then to the cores, then down to the other pods' aggregation and edge routers. Every core still has its link to pod 0's aggregation layer; the 17 missing links are elsewhere.\n- **Interfaces (`Iface.lean`):** each router may hold only routes whose AS-path rendering is one of a short list of literal strings. These lists are written out from the configurations (AS numbers, extra prepends on drained routers, which cores serve which aggregation index). The interfaces also fix the community 65000:1, which routes get when sent down: absent on the way up, present on the way down. They are used through `KeepsBlockP`.\n- **Links (`Links.lean`):** one table holds all 1700 BGP link conditions, each saying the link either delivers a route or blocks it. All are proved by `link_classes` in about 1\u20132 minutes.\n- **Origination (`Origin.lean`):** `route_vc` plus the solver show that `edge0_0`'s `network` statement produces a route in its interface.\n- **CB-graph (`Graph.lean`):** it has two predicates per router. One says the main RIB resolves the neighbors' addresses. The other says the router selects, and advertises, a route to the destination. The roots are the first predicate everywhere and the second at `edge0_0`; the edges follow the links that deliver.\n- **Valley-free:** `Render.lean` shows that a path rendered as a listed string is exactly that list of single ASes. Their tiers are then checked by computation.\n\n**Choices the hand review should know about:**\n- **cvc5 instead of z3:** I set `crush.backend \"cvc5\"` because z3 timed out on the string goals. The rules only forbid `crush.additionalArgs`, not the backend.\n- **Some links proved one at a time:** the links from cores to pod-0 aggregation routers each get their own class. Grouped together, they timed out even at 120 s.\n- **Proof stated for any network:** the main proof takes a list of facts about the network as a hypothesis, and `Solution.lean` proves those facts for the actual network. Writing it directly about the 180-router network made Lean try to unfold the network and time out.\n- **Gray area:** one `native_decide` check (`routerFacts`) reads the routers' connected routes. These come straight from the interface addresses in the configurations, so I treated them as configuration literals rather than routes. The other `native_decide` checks are about topology, strings and graph connectivity.\n\n`NOTES.md` has the approach, what `native_decide` checks, and the timeline.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 161
+}

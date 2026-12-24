@@ -1,0 +1,65 @@
+{
+  "id": "opus-C-plain-K4-Reach",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "plain",
+  "k": 4,
+  "property": "Reach",
+  "theorem": "FatTree.Plain.K4.reach",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-c",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:385c1e2c0c8beb03ff8a3f6644b418b4bbdf26ee9bb5f40a3deb82e6565ceaec",
+  "start": "2026-12-09T15:48:21+00:00",
+  "end": "2026-12-09T16:29:40+00:00",
+  "wall_seconds": 2479,
+  "result_seconds": 2479,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 294,
+    "output_tokens": 162656,
+    "cache_creation_input_tokens": 395286,
+    "cache_read_input_tokens": 36753295
+  },
+  "tool_calls": 153,
+  "lake_build_calls": 62,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 154,
+    "duration_ms": 2477370,
+    "duration_api_ms": 1443663,
+    "total_cost_usd": 13.767242999999997,
+    "usage": {
+      "input_tokens": 294,
+      "cache_creation_input_tokens": 395286,
+      "cache_read_input_tokens": 36753295,
+      "output_tokens": 162656,
+      "output_tokens_details": {
+        "thinking_tokens": 88467
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 395286,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "`FatTree.Plain.K4.reach` is proved, and `./check.sh trial plain 4 Reach` passes: the audit, the comparator kernel check, and the checks that the proof uses a CB-graph and the solver. It took about 40 minutes, and a clean rebuild of the whole folder takes about a minute.\n\n**How the proof works.** The theorem is concluded from `SystemCBGraph.eventuallyStable`, applied to a CB-graph of the network (`Sol.cbGraph`).\n- **Invariant:** `KeepsBlockP` for the destination prefix, with interfaces stated on route attributes.\n  - At `edge0_0`, a router may hold its connected route and its own BGP route.\n  - Every other router holds only learned BGP routes (weight 0, local preference 100) whose AS path contains `edge0_0`'s AS, so `edge0_0` refuses them. The path is either a shortest path to that router (a regex on the rendering plus its length) or longer than one.\n- **Converged predicates**, two per router:\n  - `false`: the neighbors' addresses resolve in the router's main RIB.\n  - `true`: the router selects a shortest-path route for the destination and installs it in its main RIB.\n- **Roots and edges:** `false` is a root at every router, and `true` is a root at `edge0_0`. Each link along a shortest path is an edge `true \u2192 true`, which also needs the receiving router's own `false`. Connectivity is checked by `native_decide`.\n\n**What the solver proves:**\n- All 98 link conditions, through one `link_classes` run (about 45 s). They cover keeping the interfaces on every link, including `edge0_0`'s main-RIB export, and delivering a shortest path on every shortest-path link.\n- The selection condition, `Dominates (Intf v) (Sel v)` via `dominates_vc`: routes along a shortest path beat the others.\n- `edge0_0`'s redistribution of its connected route is handled by `route_vc_prepare` followed by `crush`. That goal seems to have been fully closed before `crush` ran, so the solver may not have been called there. It is an origination step, not a link condition.\n\n**Points for the hand review** (also in `NOTES.md`):\n- For routes with no BGP attributes (only `edge0_0`'s connected route), the BGP-export case uses the library lemma `triple_bgp_none` instead of the solver. The solver pipeline fails on that trivial branch with \"simp made no progress\". The main-RIB export of the same route does go through the solver.\n- `native_decide` checks structure only, but one check reads the base (connected and local) routes that come from the configurations: admin 0, forwarding, and only `edge0_0` has one for the destination prefix. I treated these as configuration literals; a strict reading of the rule might not.\n- The fact that an AS path contains `edge0_0`'s AS is kept inside an irreducible definition, `HasOrigin`. Left unfolded, it made the solver time out on the delivery conditions.\n- I added two small model lemmas the library lacks: `localBest` keeps a route for each prefix, and a router exports best paths it originated itself. They describe the model and play no part in the stability argument.\n\nEverything is in `experiments/fattree/runs/trial/`. `NOTES.md` describes the approach and lists the files, and each module has documentation.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 89
+}

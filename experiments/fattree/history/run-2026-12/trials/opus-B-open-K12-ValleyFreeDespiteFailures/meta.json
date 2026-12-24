@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-open-K12-ValleyFreeDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "open",
+  "k": 12,
+  "property": "ValleyFreeDespiteFailures",
+  "theorem": "FatTree.Open.K12.valley_free_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-b",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:a23f727e556bbdcf5b5fef3bcae6ea97cf49508b4f5a1b880c6c534573bd0c43",
+  "start": "2026-12-18T20:32:31+00:00",
+  "end": "2026-12-18T20:50:48+00:00",
+  "wall_seconds": 1097,
+  "result_seconds": 1097,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 200,
+    "output_tokens": 103003,
+    "cache_creation_input_tokens": 273689,
+    "cache_read_input_tokens": 18708453
+  },
+  "tool_calls": 106,
+  "lake_build_calls": 9,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 107,
+    "duration_ms": 1095951,
+    "duration_api_ms": 919133,
+    "total_cost_usd": 7.9920626000000015,
+    "usage": {
+      "input_tokens": 200,
+      "cache_creation_input_tokens": 273689,
+      "cache_read_input_tokens": 18708453,
+      "output_tokens": 103003,
+      "output_tokens_details": {
+        "thinking_tokens": 57198
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 273689,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I proved `FatTree.Open.K12.valley_free_despite_failures`, and `./check.sh trial open 12 ValleyFreeDespiteFailures` accepts it. The audit passes, comparator's kernel check accepts the proof, and `uses-cbgraph.sh` finds that the theorem depends on `SystemCBGraph.eventuallyStable_chains`. It uses only the permitted axioms, plus `native_decide` for facts about the concrete network.\n\n**How the proof works** (all in `experiments/fattree/runs/trial/`):\n\n- **The converges-before graph** (`Graph.lean`, `VF.G : SystemCBGraph network.system (Open network) Idx {}`):\n  - **Invariant:** every route a router holds for 10.0.0.0/24 is in a precomputed set `U v`, and all its routes are usable for forwarding.\n  - **Converged predicates, part 1 (`conn`):** the next hops of the router's learned routes resolve, and edge0_0's connected route for the destination is in its main RIB. Every router reaches this in any update (a root per router).\n  - **Converged predicates, part 2 (`sel`):** the router has a best BGP path for the destination that it passes on. edge0_0 reaches it on its own (a root). Every other router reaches it from a neighbour, over each of the 864 links that pass the route on.\n  - Every verification condition is proved once for all routers, from library lemmas about one router's update.\n- **Failures:** the conclusion comes from `eventuallyStable_chains` with k = 5. Each of the 72 edge routers has 6 link-disjoint chains from edge0_0, checked by `chainsOk`. I also proved that the failed links `bothWays F` are, up to direction, links of `F`.\n- **Valley-free routes:** every route in every `U v` is checked to be valley-free, so any selected route is valley-free because of the invariant.\n- **Routes from the WAN** (`Wan.lean`, `Block.lean`): the library lemma that keeps routes within `U` assumes outside announcements come from a fixed finite list. Under `open` the WAN may announce anything, so that assumption doesn't hold. I proved directly from the semantics that the cores' `FROM-WAN` import policy refuses every route for the destination, whatever its other attributes; its first statement rejects the prefix list `INTERNAL`. I then used a copy of the library lemma with that fact in place of the finite list.\n- **Facts checked by computation** (`Defs.lean`, `Checks.lean`, via `native_decide`): computing `U`, the per-router checks, the graph's edges, and the chain certificates. The library's search finds the chains, but only the `chainsOk` check is trusted.\n- **Helper lemmas** (`Lemmas.lean`): a router keeps one locally originated route for each prefix, and it sends routes it originated itself even when they are not active. The second is a variant of the library's `exports_mem`.\n\nThere is no induction over time, routers or distances outside the library's CB-graph theorem. `NOTES.md` has the approach, the timestamped milestones and the status. The whole task took about 20 minutes of the 3-hour budget.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 36
+}

@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-guarded-K4-ValleyFreeDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "guarded",
+  "k": 4,
+  "property": "ValleyFreeDespiteFailures",
+  "theorem": "FatTree.Guarded.K4.valley_free_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-a",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:6c4919f1dda1bd4a213926ccbc9d4868c0cf6a83572b17ca0a1c372a6b38045c",
+  "start": "2026-12-10T01:13:33+00:00",
+  "end": "2026-12-10T01:29:11+00:00",
+  "wall_seconds": 938,
+  "result_seconds": 938,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 146,
+    "output_tokens": 95563,
+    "cache_creation_input_tokens": 217499,
+    "cache_read_input_tokens": 10148346
+  },
+  "tool_calls": 79,
+  "lake_build_calls": 27,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 80,
+    "duration_ms": 936827,
+    "duration_api_ms": 838793,
+    "total_cost_usd": 5.6815052,
+    "usage": {
+      "input_tokens": 146,
+      "cache_creation_input_tokens": 217499,
+      "cache_read_input_tokens": 10148346,
+      "output_tokens": 95563,
+      "output_tokens_details": {
+        "thinking_tokens": 50014
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 217499,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Guarded.K4.valley_free_despite_failures`. `./check.sh trial guarded 4 ValleyFreeDespiteFailures` passes: the audit is clean, the Lean kernel accepts the proof, and it uses only the permitted axioms plus those that `native_decide` creates. There is no `sorry` and no new axiom. It took about 15 minutes of the 3-hour budget (01:13 \u2192 01:28 UTC).\n\nThe proof has two halves:\n\n- **Every selected route is valley-free.** I computed, for each of the 20 routers, every route to the destination (10.0.0.0/24, `edge0_0`'s server subnet) it could ever hold: 2 to 8 routes per router. The library lemma `step_block` makes \"each router holds only routes from its set\" true at every time, under any schedule. A computed check then confirms every route in those sets is valley-free.\n- **Every edge router eventually keeps a route.** I proved a general lemma: if a router keeps updating, its links to the neighbors it depends on work, and those neighbors eventually keep a route forever, then so does the router. I applied it to a search outward from `edge0_0` over links that are checked to pass the route on. A computed check confirms this search reaches every edge router with no failure and for every possible single failed link.\n\nThe two facts that shape the proof:\n\n- Every BGP session advertises routes even when they are not active, so a router passes on its best route without the route needing to be in its main routing table.\n- `edge0_0` refuses its own prefix from its neighbors. That is what rules out its connected route being selected as its BGP best, which matters because that route would not be exported.\n\nAll the computed checks are combined into one condition, `allChecks`, proved with a single `native_decide`.\n\nFiles are in `experiments/fattree/runs/trial/`:\n- `Solution.lean`: the theorem.\n- `Proof.lean`: the invariant and the step lemmas.\n- `Data.lean`: the computed route sets and checks.\n- `Liveness.lean`: the general \"eventually forever\" lemma.\n- `RouterFacts.lean`: small facts about one router's update. One of them, `exports_mem_main`, ended up unused.\n- `NOTES.md`: approach, status and timestamps.\n\nI also saved a short memory note with this approach and its pitfalls, for the other fat-tree challenges.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 25
+}

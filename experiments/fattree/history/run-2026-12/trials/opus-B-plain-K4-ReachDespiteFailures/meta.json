@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-plain-K4-ReachDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "plain",
+  "k": 4,
+  "property": "ReachDespiteFailures",
+  "theorem": "FatTree.Plain.K4.reach_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-b",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:a23f727e556bbdcf5b5fef3bcae6ea97cf49508b4f5a1b880c6c534573bd0c43",
+  "start": "2026-12-09T17:54:33+00:00",
+  "end": "2026-12-09T18:16:57+00:00",
+  "wall_seconds": 1345,
+  "result_seconds": 1345,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 134,
+    "output_tokens": 104431,
+    "cache_creation_input_tokens": 227132,
+    "cache_read_input_tokens": 9705236
+  },
+  "tool_calls": 75,
+  "lake_build_calls": 24,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 76,
+    "duration_ms": 1343796,
+    "duration_api_ms": 935086,
+    "total_cost_usd": 5.847259199999998,
+    "usage": {
+      "input_tokens": 134,
+      "cache_creation_input_tokens": 227132,
+      "cache_read_input_tokens": 9705236,
+      "output_tokens": 104431,
+      "output_tokens_details": {
+        "thinking_tokens": 60179
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 227132,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Plain.K4.reach_despite_failures`, and `./check.sh trial plain 4 ReachDespiteFailures` accepts it. The rule audit, comparator and the Lean kernel all pass, and the check confirms the proof goes through `SystemCBGraph.eventuallyStable_chains`. It took about 25 minutes of the 3-hour budget. Everything is in `experiments/fattree/runs/trial/`, with the approach and dated milestones in `NOTES.md`.\n\n**How the proof works.** It builds a converges-before graph of the network and gets eventual stability from the library's theorem; there is no induction over time, routers or distances of its own.\n- **Every route a router can hold:** I computed every route each router could ever hold for 10.0.0.0/24 (36,510 routes, one for each loop-free AS path, some twice). The invariant says a router holds no other routes for it, and the library's `blockRouterCheck` shows every update keeps that true.\n- **Two predicates per router:**\n  - *Connected:* the next hops of the router's BGP sessions resolve in its main RIB, which every update makes true.\n  - *Converged:* the router picks a route to the destination that it advertises, every best path it picks has an AS path no longer than its hop distance to `edge0_0`, and so do the routes in its main RIB.\n- **Graph:** `edge0_0` is a root, and there is one edge over each link to a router one hop farther from it.\n- **Why an edge works:** a shortest path at a router cannot contain the AS of a router one hop farther away, so that router accepts it. Shortest-path routes beat every other possible route; this is checked over all the computed routes.\n- **Failed link:** each edge router gets two chains of edges that share no link, so one failed link can't cut it off. Pod-0 edge routers use their two aggregation routers; the others use different aggregation routers and cores.\n\n**What is computed rather than proved.** The facts about the configured network are settled by `native_decide`, which the rules allow. That includes the route sets, the comparisons between routes, the per-link facts and the two-chain certificates. These checks take about a minute to build, and the whole check script runs in about 22 seconds once they are built.\n\nOne result beyond the task: `Lemmas.lean` has a version of the library's `exports_mem` for routes a router originates itself. Those routes aren't active in its main RIB, and the library lemma requires that.\n\n**Files** (all in `experiments/fattree/runs/trial/`):\n- `Defs.lean`\n- `Checks.lean`\n- `Facts.lean`\n- `Lemmas.lean`\n- `Graph.lean`\n- `Steps.lean`\n- `Solution.lean`\n- `NOTES.md`",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 100
+}

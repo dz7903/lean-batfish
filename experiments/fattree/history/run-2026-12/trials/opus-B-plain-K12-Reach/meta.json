@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-plain-K12-Reach",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "plain",
+  "k": 12,
+  "property": "Reach",
+  "theorem": "FatTree.Plain.K12.reach",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-b",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:a23f727e556bbdcf5b5fef3bcae6ea97cf49508b4f5a1b880c6c534573bd0c43",
+  "start": "2026-12-10T12:54:51+00:00",
+  "end": "2026-12-10T13:23:32+00:00",
+  "wall_seconds": 1720,
+  "result_seconds": 1720,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 232,
+    "output_tokens": 150370,
+    "cache_creation_input_tokens": 325221,
+    "cache_read_input_tokens": 24181067
+  },
+  "tool_calls": 121,
+  "lake_build_calls": 8,
+  "check_calls": 6,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 122,
+    "duration_ms": 1718635,
+    "duration_api_ms": 1287298,
+    "total_cost_usd": 10.446309399999999,
+    "usage": {
+      "input_tokens": 232,
+      "cache_creation_input_tokens": 325221,
+      "cache_read_input_tokens": 24181067,
+      "output_tokens": 150370,
+      "output_tokens_details": {
+        "thinking_tokens": 84846
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 325221,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Plain.K12.reach`, and `./check.sh trial plain 12 Reach` passes. The audit is clean, and the kernel accepts the proof using only `propext`, `Quot.sound`, `Classical.choice` and `native_decide` axioms. `uses-cbgraph.sh` finds `SystemCBGraph.eventuallyStable`. It took about 30 minutes of the 3-hour budget (12:54 to 13:23).\n\n**How the proof works** (all in `experiments/fattree/runs/trial/`):\n- **The graph.** The CB-graph `G` gives each router two predicates and concludes with `SystemCBGraph.eventuallyStable`. The proof has no induction of its own over time, routers or distances.\n  - `QConn`: a router's next hops resolve through its connected /31 routes, and `edge0_0` holds its connected route for 10.0.0.0/24. Every router has a CB-root for it.\n  - `QReach`: a router selects a BGP route for the destination, and every route it selects is no longer than its hop distance to `edge0_0`. There's a CB-root at `edge0_0`, and a CB-edge over each session from a neighbour one hop closer to `edge0_0`.\n- **The invariant.** Every route a router holds for the destination is either `edge0_0`'s own route or a learned eBGP route. A learned route has equal weight and local preference to all the others, and the AS numbers along its path fit the distances to `edge0_0`. Two things follow:\n  - A router never rejects its parent's route as a loop.\n  - Shorter AS paths always win the selection, via the library's `selectBgp_dominant`.\n- **Checked by computation.** `native_decide` checks facts about the configurations in a few seconds:\n  - every generated export policy accepts routes unchanged;\n  - no session has an import policy;\n  - the distances are consistent along every session;\n  - each router has connected routes for its sessions' next hops.\n  \n  It also checks that the CB-graph connects every router's `QReach`, by computing the closure.\n\n**Files:**\n- `Lemmas.lean`: general facts about export and import, what a router sends, and where its candidate routes come from.\n- `Facts.lean`: the distances and the computed checks.\n- `Graph.lean`: definitions of the invariant and path conditions.\n- `Main.lean`: the proofs of the invariant, the roots and the edges.\n- `Solution.lean`: the CB-graph and the theorem.\n- `NOTES.md`: the approach, the file layout and a timestamped log.\n\nI also saved a project memory about a pitfall: writing `network.routers[i]` against the concrete network makes Lean try to evaluate the whole network and time out.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 51
+}

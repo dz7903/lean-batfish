@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-plain-K12-ValleyFreeDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "plain",
+  "k": 12,
+  "property": "ValleyFreeDespiteFailures",
+  "theorem": "FatTree.Plain.K12.valley_free_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-a",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:6c4919f1dda1bd4a213926ccbc9d4868c0cf6a83572b17ca0a1c372a6b38045c",
+  "start": "2026-12-18T01:41:31+00:00",
+  "end": "2026-12-18T02:12:57+00:00",
+  "wall_seconds": 1886,
+  "result_seconds": 1886,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 268,
+    "output_tokens": 180835,
+    "cache_creation_input_tokens": 361186,
+    "cache_read_input_tokens": 31585835
+  },
+  "tool_calls": 142,
+  "lake_build_calls": 48,
+  "check_calls": 5,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 143,
+    "duration_ms": 1884928,
+    "duration_api_ms": 1561954,
+    "total_cost_usd": 12.824426999999996,
+    "usage": {
+      "input_tokens": 268,
+      "cache_creation_input_tokens": 361186,
+      "cache_read_input_tokens": 31585835,
+      "output_tokens": 180835,
+      "output_tokens_details": {
+        "thinking_tokens": 93431
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 361186,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Plain.K12.valley_free_despite_failures`. `./check.sh trial plain 12 ValleyFreeDespiteFailures` passes: the audit is clean with nothing flagged for review, and comparator plus the Lean kernel accept the proof (\"Your solution is okay!\"). There is no `sorry`; the only axioms are `propext`, `Quot.sound`, `Classical.choice` and the ones `native_decide` creates. It took about 31 minutes (01:41\u201302:12 UTC).\n\nEverything is in `experiments/fattree/runs/trial/`. The proof has four parts:\n\n- **What is checked by computation** (`Checks.lean`, `Walks.lean`): facts about the network, proved with `native_decide`:\n  - distances from `edge0_0` in the session graph, the tier sequence of shortest paths (valley-free at every edge router), and that AS numbers are unique;\n  - every session is eBGP, has the default \"accept everything\" export policy and no import policy, and the sender sends no communities;\n  - routers other than `edge0_0` never redistribute 10.0.0.0/24;\n  - the library's step check passes;\n  - every edge router has 6 chains of links from `edge0_0`, each one step farther away, that share no link.\n- **Safety, at every time and under any schedule** (`Step.lean`): every route for the destination a router selects has an AS path that is a walk in the session graph ending at `edge0_0` (empty at `edge0_0` itself), with no communities. Such a path has at least as many ASes as the router's distance. If it has exactly that many, it is a shortest path, and at an edge router that makes it valley-free.\n- **Progress** (`Live.lean`, `Origin.lean`): one update of `edge0_0` makes it select its own route. A router that updates after reading an up-to-date neighbor one step closer, which already selects only shortest-length routes, then also selects only routes of length equal to its distance: shortest routes beat longer ones on AS-path length.\n- **Runs** (`Dynamics.lean`, `Solution.lean`): at most 5 failed links cannot hit all 6 disjoint chains (a pigeonhole argument), so some chain works. Shortest-length selection spreads along it to each edge router, and one time bound covers all of them.\n\nTwo pieces the library didn't have, which I added:\n- `AttrFrame.lean` shows that a routing policy keeps a route's AS path, communities, next hop and received-from when it has no statement that writes them. It copies the library's lemma for the administrative distance.\n- `process_simple` (in `Lemmas.lean`) shows that Batfish's generated peer export policy accepts every route and leaves it unchanged.\n\n`NOTES.md` has the full write-up and timestamped milestones.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 62
+}

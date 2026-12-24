@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-plain-K20-Reach",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "plain",
+  "k": 20,
+  "property": "Reach",
+  "theorem": "FatTree.Plain.K20.reach",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-b",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:a23f727e556bbdcf5b5fef3bcae6ea97cf49508b4f5a1b880c6c534573bd0c43",
+  "start": "2026-12-19T07:24:00+00:00",
+  "end": "2026-12-19T07:45:20+00:00",
+  "wall_seconds": 1280,
+  "result_seconds": 1280,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 188,
+    "output_tokens": 125449,
+    "cache_creation_input_tokens": 302979,
+    "cache_read_input_tokens": 18700714
+  },
+  "tool_calls": 106,
+  "lake_build_calls": 46,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 107,
+    "duration_ms": 1279103,
+    "duration_api_ms": 1069236,
+    "total_cost_usd": 8.6737068,
+    "usage": {
+      "input_tokens": 188,
+      "cache_creation_input_tokens": 302979,
+      "cache_read_input_tokens": 18700714,
+      "output_tokens": 125449,
+      "output_tokens_details": {
+        "thinking_tokens": 63952
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 302979,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Plain.K20.reach`, and `./check.sh trial plain 20 Reach` passes. Comparator accepts the solution and `uses-cbgraph.sh` finds `SystemCBGraph.eventuallyStable`. There is no `sorry` and no axiom. `native_decide` is used only for checks computed on the concrete network. The work took about 20 minutes of the 3-hour budget.\n\n**How it's proved.** The proof builds one converges-before graph and takes the conclusion from `SystemCBGraph.eventuallyStable`. It never argues by induction over time, routers or distances. Each router has two predicates:\n- **`conn`**: its main RIB can resolve the addresses of all its BGP sessions. This always holds after one update, because the connected routes are never beaten.\n- **`reach`**: it selects a route for the destination, and every route it selects for it has an AS path no longer than its distance to `edge0_0`. The distances come from the AS numbering: 0 for `edge0_0`, 1 for `aggr0_*`, 2 for the other pod-0 edges and the cores, 3 and 4 for the aggregation and edge routers of the other pods.\n\nThe graph's starting points (CB-roots) are `conn` at every router and `reach` at `edge0_0`. Its links (CB-edges) are `u \u2192 v` over every session where `v` is one hop farther from `edge0_0` than `u`.\n\n**Invariant.** Every best route a router holds for the destination has an AS path that is a walk toward `edge0_0`: an AS at position *i* belongs to a router within size \u2212 i \u2212 1 hops of `edge0_0`. This is what makes the edges work. A short route at `u` can never contain the AS of a router farther away, so `v` never rejects it as a loop. BGP's shortest-path preference then makes `v`'s own selection short too.\n\n**Computed checks (`native_decide`).**\n- Every router passes `networkB`: no OSPF, IS-IS, static or generated routes, eBGP everywhere, the standard accept-all export policy, no import policy, consistent AS numbers and distances, and a connected route for each session.\n- `edge0_0` originates the destination.\n- Each router's `reach` has a chain of edges back to a starting point, found by `findChains` and checked by `chainsOk`.\n\n**Supporting lemmas.** The proof is generic over any network that passes the checks. Working on the concrete network directly made Lean hit recursion limits.\n- `Policy.lean`: the export policy accepts everything and changes nothing.\n- `Transfer.lean`: exact results of exporting and importing a route under `plain`.\n- `Cands.lean` and `Core.lean`: every candidate route for the destination is either `edge0_0`'s own or imported from a neighbor's best route.\n- `Step.lean`: the shape of the main RIB after an update.\n\n**Files** (all in `experiments/fattree/runs/trial/`):\n- `Solution.lean` (the theorem)\n- `Graph.lean`\n- `VCs.lean`\n- `Core.lean`\n- `Facts.lean`\n- `Defs.lean`\n- `Step.lean`\n- `Cands.lean`\n- `Transfer.lean`\n- `Policy.lean`\n- `NOTES.md` (approach, module guide and timestamps)",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 60
+}

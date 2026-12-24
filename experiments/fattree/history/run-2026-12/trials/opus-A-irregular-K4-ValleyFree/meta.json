@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-irregular-K4-ValleyFree",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "irregular",
+  "k": 4,
+  "property": "ValleyFree",
+  "theorem": "FatTree.Irregular.K4.valley_free",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-a",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:6c4919f1dda1bd4a213926ccbc9d4868c0cf6a83572b17ca0a1c372a6b38045c",
+  "start": "2026-12-10T10:54:58+00:00",
+  "end": "2026-12-10T11:09:33+00:00",
+  "wall_seconds": 875,
+  "result_seconds": 875,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 142,
+    "output_tokens": 87595,
+    "cache_creation_input_tokens": 227239,
+    "cache_read_input_tokens": 10894130
+  },
+  "tool_calls": 74,
+  "lake_build_calls": 32,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 75,
+    "duration_ms": 874306,
+    "duration_api_ms": 788861,
+    "total_cost_usd": 5.749205999999999,
+    "usage": {
+      "input_tokens": 142,
+      "cache_creation_input_tokens": 227239,
+      "cache_read_input_tokens": 10894130,
+      "output_tokens": 87595,
+      "output_tokens_details": {
+        "thinking_tokens": 48825
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 227239,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Irregular.K4.valley_free`, and `./check.sh trial irregular 4 ValleyFree` accepts it. The audit passes, and comparator reports \"Your solution is okay!\": it states the same theorem as the challenge and uses only the allowed axioms. The clock showed about 15 minutes from start to finish.\n\n**How the proof works** (files in `experiments/fattree/runs/trial/`):\n\n- **Safety, every selected route is valley-free.** `Defs.lean` computes, for each router, the full set of routes it could ever hold for 10.0.0.0/24, by iterating until the sets stop growing. The library's block lemmas (`step_block` with `run_invariant_adm`) then show no router ever holds a route outside its set. A check run with `native_decide` confirms every route in these sets climbs the tiers and then descends.\n- **Next hops resolve.** A second set of the same kind covers the /31 link subnets. It shows that after its first update, every router's main table can reach each neighbor's address.\n- **Liveness, every router eventually selects a route.** I proved a general lemma in `Theory.lean`: under a fair schedule, if the states a router reads eventually always meet some condition, and an update from such states gives a property Q, then the router eventually has Q forever. I applied it in layers, from `edge0_0` to the pod-0 aggregation routers, then to the cores and `edge0_1`, then the other aggregation routers, then the other edge routers. Each router has one neighbor one layer down, and every route that neighbor could select reaches it as a usable candidate. Every session advertises inactive routes, so the neighbor's choice doesn't need to be active in its own main table.\n- **The origin.** `edge0_0` turns its connected 10.0.0.0/24 route into a BGP route. A dominance argument shows the route it selects for the subnet is that BGP route, not the connected one, which matters because only BGP routes are sent on to neighbors.\n- **Files.** `Main.lean` holds the network-specific proof and the final theorem (`Sol.main`); `Solution.lean` states the challenge's theorem and applies it. `NOTES.md` records the approach, timestamps and status.\n\nThe proof relies on facts about this network computed with `native_decide`, which the rules allow. One link, `core1`\u2013`aggr1_0`, is absent in this network. The proof doesn't need it, because `aggr1_0` gets its route from `core0`.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 26
+}

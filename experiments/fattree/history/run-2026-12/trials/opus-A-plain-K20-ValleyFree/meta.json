@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-plain-K20-ValleyFree",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "plain",
+  "k": 20,
+  "property": "ValleyFree",
+  "theorem": "FatTree.Plain.K20.valley_free",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-a",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:6c4919f1dda1bd4a213926ccbc9d4868c0cf6a83572b17ca0a1c372a6b38045c",
+  "start": "2026-12-19T11:12:39+00:00",
+  "end": "2026-12-19T11:44:04+00:00",
+  "wall_seconds": 1885,
+  "result_seconds": 1885,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 308,
+    "output_tokens": 158021,
+    "cache_creation_input_tokens": 329174,
+    "cache_read_input_tokens": 33712967
+  },
+  "tool_calls": 156,
+  "lake_build_calls": 12,
+  "check_calls": 5,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 157,
+    "duration_ms": 1884133,
+    "duration_api_ms": 1370349,
+    "total_cost_usd": 12.537637400000001,
+    "usage": {
+      "input_tokens": 308,
+      "cache_creation_input_tokens": 329174,
+      "cache_read_input_tokens": 33712967,
+      "output_tokens": 158021,
+      "output_tokens_details": {
+        "thinking_tokens": 80543
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 329174,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Plain.K20.valley_free`. `./check.sh trial plain 20 ValleyFree` reports \"Your solution is okay!\": the audit passes and the Lean kernel accepts the proof. It contains no `sorry` and uses only the permitted axioms plus the ones `native_decide` adds.\n\n**How the proof works** (all files are in `experiments/fattree/runs/trial/`):\n- **Concrete facts** (`Facts.lean`): one true/false check over the 20-pod network, `allOk`, is proved by `native_decide`, together with the library's `stepCheck` (which says router updates never fail). `allOk` covers:\n  - the links and sessions, and that every AS number is distinct;\n  - the shape of every routing policy;\n  - the connected routes in each router's base table;\n  - the distances `D` from `edge0_0`, computed by repeated relaxation;\n  - a per-router table saying whether every shortest path to that router climbs, or climbs then descends.\n- **Policies** (`Policy.lean`): the export policy passes every route through unchanged. The redistribution policies never change the AS path or communities, and only `edge0_0` originates the destination. Both are shown by evaluating the policies symbolically with `simp`.\n- **Invariant** (`Step.lean`): at every time, each best route for 10.0.0.0/24 has an AS path that traces links back to `edge0_0`. It holds from the empty starting tables and survives every update.\n- **One update** (`Select.lean`, `Live.lean`): suppose a router reads a neighbor one step closer to `edge0_0` that selects only shortest routes, and its own main RIB already holds its connected routes, so next hops resolve. Then it selects at least one route, and only routes of length `D`. This rests on BGP preferring the shorter AS path when weight and local preference are equal. `edge0_0` always selects its own route with an empty path, because every route it could learn carries its own AS.\n- **Runs** (`Dyn.lean`): fairness means every router updates infinitely often and eventually reads fresh states. Induction on `D` then gives a time after which every router selects only shortest routes, for good.\n- **Valley-free** (`Walk.lean`): a shortest path to an edge router climbs and then descends, which follows from the per-router table checked in `allOk`.\n\nI added `attribute [local irreducible] FatTree.Plain.K20.network` in several files. Without it, Lean tries to unfold the huge network definition and runs out of recursion depth. The rules don't forbid this, and the audit accepted it.\n\n`NOTES.md` in the same folder records the approach and the timeline.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 105
+}

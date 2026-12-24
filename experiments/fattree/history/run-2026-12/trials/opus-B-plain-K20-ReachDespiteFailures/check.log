@@ -1,0 +1,626 @@
+audit: ok
+Building experiments.fattree.spec.plain.Challenges.K20.ReachDespiteFailures
+⚠ [297/298] Replayed experiments.fattree.spec.plain.Challenges.K20.ReachDespiteFailures
+warning: experiments/fattree/spec/plain/Challenges/K20/ReachDespiteFailures.lean:15:8: declaration uses `sorry`
+Build completed successfully (298 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FatTree.Plain.K20.reach_despite_failures, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from experiments.fattree.spec.plain.Challenges.K20.ReachDespiteFailures
+Building experiments.fattree.runs.trial.Solution
+⚠ [304/424] Replayed LeanBatfishLib.Lemmas.Policy.KeepsNetwork
+warning: LeanBatfishLib/Lemmas/Policy/KeepsNetwork.lean:17:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [312/424] Replayed LeanBatfishLib.Lemmas.Policy.Accept
+warning: LeanBatfishLib/Lemmas/Policy/Accept.lean:133:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [316/424] Replayed LeanBatfishLib.Lemmas.Routing.Transfer
+warning: LeanBatfishLib/Lemmas/Routing/Transfer.lean:18:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [324/424] Replayed LeanBatfishLib.Lemmas.Model.Confinement
+warning: LeanBatfishLib/Lemmas/Model/Confinement.lean:52:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [328/424] Replayed LeanBatfishLib.Lemmas.Model.Blocks
+warning: LeanBatfishLib/Lemmas/Model/Blocks.lean:25:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [330/424] Replayed LeanBatfishLib.Lemmas.Policy.NoFailure
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:23:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:248:34: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [apmOk] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:643:42: This simp argument is unused:
+  Bool.and_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [evalOk] at hc
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:648:34: This simp argument is unused:
+  Bool.and_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [evalOk, Array.all_eq_true'] at hc
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [334/424] Replayed LeanBatfishLib.Lemmas.Model.StepOk
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:21:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:80:15: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:99:42: This simp argument is unused:
+  reduceCtorEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.some.injEq] at hy
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:140:42: This simp argument is unused:
+  reduceCtorEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.some.injEq] at hy
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:606:13: This simp argument is unused:
+  Array.toList_empty
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Router.collect, pure, Except.pure, Except.ok.injEq] at hcol
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [340/424] Replayed LeanBatfishLib.Lemmas.Forwarding.Usable
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:21:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:106:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:138:42: This simp argument is unused:
+  reduceCtorEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.some.injEq] at hy
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:213:58: This simp argument is unused:
+  Fwd
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all +zetaDelta
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [344/424] Replayed LeanBatfishLib.Lemmas.Forwarding.Resolution
+warning: LeanBatfishLib/Lemmas/Forwarding/Resolution.lean:147:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Forwarding/Resolution.lean:155:32: This simp argument is unused:
+  bind_pure_comp
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.filterAuxM]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Forwarding/Resolution.lean:156:35: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ih, h, cond]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [350/424] Replayed LeanBatfishLib.Lemmas.Policy.Frames
+warning: LeanBatfishLib/Lemmas/Policy/Frames.lean:79:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Policy/Frames.lean:199:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [362/424] Replayed LeanBatfishLib.Lemmas.Routing.BgpRoutes
+warning: LeanBatfishLib/Lemmas/Routing/BgpRoutes.lean:134:20: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz, Except.bind, pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Routing/BgpRoutes.lean:134:26: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz, bind, pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [364/424] Replayed LeanBatfishLib.Lemmas.Routing.IsisDistances
+warning: LeanBatfishLib/Lemmas/Routing/IsisDistances.lean:249:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+✔ [399/424] Built LeanBatfishLib:c.o (71ms)
+✔ [400/424] Built LeanBatfishLib:shared (56ms)
+⚠ [401/424] Built experiments.fattree.runs.trial.AcceptAll (638ms)
+warning: experiments/fattree/runs/trial/AcceptAll.lean:34:68: This simp argument is unused:
+  List.toList_toArray
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [← Array.forIn_toList, List.forIn_cons, List.forIn_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:37:33: This simp argument is unused:
+  Policy.staticStatement
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, ReaderT.run, StateT.run, bind, ReaderT.bind, StateT.bind, Except.bind, read,
+    readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure, get, getThe,
+    MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:37:305: This simp argument is unused:
+  StateT.lift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:39:68: This simp argument is unused:
+  List.toList_toArray
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [← Array.forIn_toList, List.forIn_cons, List.forIn_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:8: This simp argument is unused:
+  Policy.lookupPolicy
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind, StateT.bind, Except.bind, read,
+    readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure, get, getThe,
+    MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:29: This simp argument is unused:
+  hq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind, StateT.bind,
+    Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure, get,
+    getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:57: This simp argument is unused:
+  ReaderT.run
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, StateT.run, bind, ReaderT.bind, StateT.bind,
+    Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure, get,
+    getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:70: This simp argument is unused:
+  StateT.run
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, bind, ReaderT.bind, StateT.bind,
+    Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure, get,
+    getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:128: This simp argument is unused:
+  read
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure,
+    get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:134: This simp argument is unused:
+  readThe
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure, get,
+    getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:143: This simp argument is unused:
+  MonadReaderOf.read
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure, get, getThe,
+    MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:163: This simp argument is unused:
+  ReaderT.read
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, pure, ReaderT.pure, StateT.pure, Except.pure, get,
+    getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:223: This simp argument is unused:
+  get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify,
+    modifyGet, MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:228: This simp argument is unused:
+  getThe
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify,
+    modifyGet, MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:236: This simp argument is unused:
+  MonadStateOf.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:254: This simp argument is unused:
+  StateT.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:266: This simp argument is unused:
+  liftM
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, monadLift, MonadLift.monadLift, StateT.lift, modify,
+    modifyGet, MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:273: This simp argument is unused:
+  monadLift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:284: This simp argument is unused:
+  MonadLift.monadLift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:305: This simp argument is unused:
+  StateT.lift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:318: This simp argument is unused:
+  modify
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift,
+    modifyGet, MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:326: This simp argument is unused:
+  modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:337: This simp argument is unused:
+  MonadStateOf.modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify,
+    modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:41:361: This simp argument is unused:
+  StateT.modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify,
+    modifyGet, MonadStateOf.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:43:68: This simp argument is unused:
+  List.toList_toArray
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [← Array.forIn_toList, List.forIn_cons, List.forIn_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:8: This simp argument is unused:
+  Policy.lookupPolicy
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind, StateT.bind, Except.bind, read,
+    readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure, get, getThe,
+    MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:29: This simp argument is unused:
+  hq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind, StateT.bind,
+    Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure, get,
+    getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:57: This simp argument is unused:
+  ReaderT.run
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, StateT.run, bind, ReaderT.bind, StateT.bind,
+    Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure, get,
+    getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:70: This simp argument is unused:
+  StateT.run
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, bind, ReaderT.bind, StateT.bind,
+    Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure, get,
+    getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:128: This simp argument is unused:
+  read
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure,
+    get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:134: This simp argument is unused:
+  readThe
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure, get,
+    getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:143: This simp argument is unused:
+  MonadReaderOf.read
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, ReaderT.read, pure, ReaderT.pure, StateT.pure, Except.pure, get, getThe,
+    MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:163: This simp argument is unused:
+  ReaderT.read
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, pure, ReaderT.pure, StateT.pure, Except.pure, get,
+    getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:223: This simp argument is unused:
+  get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify,
+    modifyGet, MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:228: This simp argument is unused:
+  getThe
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify,
+    modifyGet, MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:236: This simp argument is unused:
+  MonadStateOf.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:254: This simp argument is unused:
+  StateT.get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:266: This simp argument is unused:
+  liftM
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, monadLift, MonadLift.monadLift, StateT.lift, modify,
+    modifyGet, MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:273: This simp argument is unused:
+  monadLift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, MonadLift.monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:284: This simp argument is unused:
+  MonadLift.monadLift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, StateT.lift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:305: This simp argument is unused:
+  StateT.lift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:318: This simp argument is unused:
+  modify
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift,
+    modifyGet, MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:326: This simp argument is unused:
+  modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify,
+    MonadStateOf.modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:337: This simp argument is unused:
+  MonadStateOf.modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify,
+    modifyGet, StateT.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/AcceptAll.lean:45:361: This simp argument is unused:
+  StateT.modifyGet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Policy.lookupPolicy, hq, Policy.staticStatement, ReaderT.run, StateT.run, bind, ReaderT.bind,
+    StateT.bind, Except.bind, read, readThe, MonadReaderOf.read, ReaderT.read, pure, ReaderT.pure, StateT.pure,
+    Except.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift, StateT.lift, modify,
+    modifyGet, MonadStateOf.modifyGet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [403/424] Built experiments.fattree.runs.trial.Transfer (1.3s)
+⚠ [405/424] Built experiments.fattree.runs.trial.Exports (447ms)
+warning: experiments/fattree/runs/trial/Exports.lean:32:37: This simp argument is unused:
+  Bool.not_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hp, hexp, ite_true] at hpairs
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [407/424] Built experiments.fattree.runs.trial.Defs (953ms)
+✔ [409/424] Built experiments.fattree.runs.trial.Facts (2.1s)
+✔ [411/424] Built experiments.fattree.runs.trial.Step (1.2s)
+✔ [413/424] Built experiments.fattree.runs.trial.Origin (671ms)
+✔ [415/424] Built experiments.fattree.runs.trial.Cands (1.1s)
+✔ [417/424] Built experiments.fattree.runs.trial.VCs (868ms)
+⚠ [419/424] Built experiments.fattree.runs.trial.Edge (1.1s)
+warning: experiments/fattree/runs/trial/Edge.lean:31:6: This simp argument is unused:
+  show ¬ca.asPath.size < da.asPath.size by omega
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Bgp.prefCmp, hca, hda, hcw, hdw, hclp, hdlp, hc.proto, hd.proto, hcl', hdl', Bgp.cmpHigher,
+    Bgp.cmpLower, Bgp.aggregatePreference, hlt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Edge.lean:57:13: This simp argument is unused:
+  Fin.val_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only at hsize hgr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/Edge.lean:125:15: This simp argument is unused:
+  Fin.val_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [421/424] Built experiments.fattree.runs.trial.Graph (822ms)
+✔ [423/424] Built experiments.fattree.runs.trial.Solution (438s)
+Build completed successfully (424 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FatTree.Plain.K20.reach_despite_failures, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from experiments.fattree.runs.trial.Solution
+Running Lean default kernel on solution.
+Lean default kernel accepts the solution
+Your solution is okay!
+CBGRAPH-FOUND LeanBatfish.Theory.SystemCBGraph.eventuallyStable_chains
+through: [FatTree.Plain.K20.reach_despite_failures,
+ FatTreeRF.reach_of_checks,
+ LeanBatfish.Theory.SystemCBGraph.eventuallyStable_chains]
+the proof uses a CB-graph
+
+--- stderr ---
+[landrun:warn] 2026/12/19 08:43:22 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)
+[landrun:warn] 2026/12/19 08:43:23 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)
+[landrun:warn] 2026/12/19 08:43:26 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)
+[landrun:warn] 2026/12/19 08:50:56 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)

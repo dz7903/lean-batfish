@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-open-K20-ReachDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "open",
+  "k": 20,
+  "property": "ReachDespiteFailures",
+  "theorem": "FatTree.Open.K20.reach_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-a",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:6c4919f1dda1bd4a213926ccbc9d4868c0cf6a83572b17ca0a1c372a6b38045c",
+  "start": "2026-12-22T02:24:30+00:00",
+  "end": "2026-12-22T02:57:13+00:00",
+  "wall_seconds": 1963,
+  "result_seconds": 1963,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 268,
+    "output_tokens": 128515,
+    "cache_creation_input_tokens": 277141,
+    "cache_read_input_tokens": 23280149
+  },
+  "tool_calls": 136,
+  "lake_build_calls": 26,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 137,
+    "duration_ms": 1961855,
+    "duration_api_ms": 1290905,
+    "total_cost_usd": 9.4445298,
+    "usage": {
+      "input_tokens": 268,
+      "cache_creation_input_tokens": 277141,
+      "cache_read_input_tokens": 23280149,
+      "output_tokens": 128515,
+      "output_tokens_details": {
+        "thinking_tokens": 64881
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 277141,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Open.K20.reach_despite_failures`, and `./check.sh trial open 20 ReachDespiteFailures` passes (\"Your solution is okay!\"). The proof has no `sorry` and adds no axioms beyond the allowed ones plus those `native_decide` creates. I started at 02:24 UTC and it passed the check at 02:56. Everything is in `experiments/fattree/runs/trial/`, and `NOTES.md` there records the approach and timeline.\n\n**How the proof works**\n\n- **Every selected route comes from `edge0_0`.**\n  - For each router I compute a short list `U i` of every route for the destination (10.0.0.0/24) it could ever hold. It starts from `edge0_0`'s own routes and repeatedly applies export then import over every session; it stops changing after 5 rounds.\n  - I prove that at every time, each router holds only routes from its list. This uses a modified copy of the library's `step_block` (`BlockWan.lean`) that allows the WAN to announce anything.\n  - The WAN can't inject the destination: the cores' import policy from the WAN begins with \"if the prefix is in `INTERNAL`, refuse\". `Wan.lean` proves that such a policy refuses every route in `INTERNAL`, whatever else the route carries.\n  - Every route in the lists is checked by computation to end with `edge0_0`'s AS, which gives the second half of the requirement.\n- **Every edge router eventually always has a route.**\n  - Each link has an aggregation router at one end, and the index `i` of `aggr<p>_<i>` splits the links into 10 groups. With at most 9 failed links, at least one group has no failures.\n  - Within that group, a tree of working links reaches every edge router from `edge0_0`: `edge0_0 \u2192 aggr0_j \u2192 core<10j> \u2192 aggr<p>_j \u2192 edge<p>_x`, and `aggr0_j \u2192 edge0_x`.\n  - Going down the tree by induction, each router eventually always selects a route it passes on (`Reach.lean`, built on one-update lemmas in `Live.lean` and scheduling lemmas in `Sched.lean`). The step rests on three facts: the parent selects a route it exports, the child imports it, and the next hop resolves through a connected route.\n  - `Final.lean` puts these together for a generic network. `Solution.lean` applies it to `network` with 10 facts checked by `native_decide`; the whole solution builds in about 22 seconds.\n\n**Two things that might trip up later work**\n- `lake env lean` doesn't load the compiled libraries, so evaluating the model that way is extremely slow (minutes instead of seconds). Evaluate through `lake build` of a scratch module instead.\n- Writing `network.routers[i]` with `i : Fin network.size` in a statement makes Lean fail with a maximum-recursion error. That's why the lemmas are stated for a generic network and only applied to the concrete one at the end.\n\nI deleted the scratch module I used for evaluation, since the rules forbid `#eval` in the folder. Nothing outside the folder was changed.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 62
+}

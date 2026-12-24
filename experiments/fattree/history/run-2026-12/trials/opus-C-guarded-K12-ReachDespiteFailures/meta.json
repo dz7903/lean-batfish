@@ -1,0 +1,65 @@
+{
+  "id": "opus-C-guarded-K12-ReachDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "guarded",
+  "k": 12,
+  "property": "ReachDespiteFailures",
+  "theorem": "FatTree.Guarded.K12.reach_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-c",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:385c1e2c0c8beb03ff8a3f6644b418b4bbdf26ee9bb5f40a3deb82e6565ceaec",
+  "start": "2026-12-18T05:11:23+00:00",
+  "end": "2026-12-18T05:46:14+00:00",
+  "wall_seconds": 2091,
+  "result_seconds": 2091,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 306,
+    "output_tokens": 153894,
+    "cache_creation_input_tokens": 403399,
+    "cache_read_input_tokens": 39930819
+  },
+  "tool_calls": 157,
+  "lake_build_calls": 30,
+  "check_calls": 2,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 158,
+    "duration_ms": 2089604,
+    "duration_api_ms": 1373741,
+    "total_cost_usd": 14.292459800000001,
+    "usage": {
+      "input_tokens": 306,
+      "cache_creation_input_tokens": 403399,
+      "cache_read_input_tokens": 39930819,
+      "output_tokens": 153894,
+      "output_tokens_details": {
+        "thinking_tokens": 85606
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 403399,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Guarded.K12.reach_despite_failures`, and `./check.sh trial guarded 12 ReachDespiteFailures` passes every stage. It took about 35 minutes (05:11 to 05:45).\n\n**What the check reported:**\n- The audit found no forbidden constructs.\n- The comparator accepts the theorem as the challenge's statement and the kernel accepts the proof. The axioms are `propext`, `Quot.sound`, `Classical.choice`, `Crush.crushSorry` and the `native_decide` auxiliaries.\n- The theorem depends on `SystemCBGraph.eventuallyStable_chains`.\n- The proof uses the SMT solver.\n\n**How the proof works** (all files are in `experiments/fattree/runs/trial/`):\n- **Interfaces:** each router gets a role for the destination 10.0.0.0/24: `edge0_0`, pod-0 aggregation router, core, other-pod aggregation router, or other edge router. Each role has a predicate on route attributes: the community 65000:1 that marks a route sent down, the no-advertise/no-export communities, the AS path as a string or a regex, and a few BGP flags. The invariant is `KeepsBlockP` with these predicates, plus the library's \"routes are usable for forwarding\" invariant.\n- **Converged predicates:**\n  - `conn`: the router's neighbor addresses resolve in its main RIB.\n  - `orig`: `edge0_0`'s main RIB holds its connected route to the destination.\n  - `has`: the router selects a route to the destination that it advertises.\n- **Roots and edges:** `conn` is a root at every router; `orig` and `has` are roots at `edge0_0`. Edges carry `has` along the links of the valley-free paths: `edge0_0` to the pod-0 aggregation routers, then to the pod-0 edges and the cores, then down through the other pods.\n- **Solver conditions:**\n  - `link_classes` proves the conditions of all 1728 BGP links plus 6 of `edge0_0`'s links, in 24 classes, in about 10 seconds. Each link keeps routes within the receiver's interface; the links on the paths also deliver a route.\n  - `route_vc` proves that `edge0_0`'s origination of its connected route stays in its interface and produces a route.\n- **Failures:** a checked certificate gives every edge router 6 chains that share no link, so any 5 failed links leave at least one intact.\n\n**For the hand review:** `native_decide` decides only structural facts, with one judgement call. That call is that some checks look at the configured connected routes. They check that each neighbor's /31 subnet has one, and that `edge0_0`'s connected 10.0.0.0/24 is a non-BGP connected route. The library's own conditions are also checked by computation on these configured routes. Still, a strict reading of \"facts that mention no route\" could object, so I flagged it in `NOTES.md`. No condition about the routes a link carries is decided by computation.\n\nThe build prints harmless deprecation warnings (`if_pos`, `dite_cond_eq_true`). `NOTES.md` has the full design and timestamped log.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 62
+}

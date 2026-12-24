@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-irregular-K12-Reach",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "irregular",
+  "k": 12,
+  "property": "Reach",
+  "theorem": "FatTree.Irregular.K12.reach",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-b",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:a23f727e556bbdcf5b5fef3bcae6ea97cf49508b4f5a1b880c6c534573bd0c43",
+  "start": "2026-12-18T20:51:25+00:00",
+  "end": "2026-12-18T21:16:16+00:00",
+  "wall_seconds": 1491,
+  "result_seconds": 1491,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 168,
+    "output_tokens": 101133,
+    "cache_creation_input_tokens": 229835,
+    "cache_read_input_tokens": 12645967
+  },
+  "tool_calls": 87,
+  "lake_build_calls": 30,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 88,
+    "duration_ms": 1489587,
+    "duration_api_ms": 877986,
+    "total_cost_usd": 6.391205399999996,
+    "usage": {
+      "input_tokens": 168,
+      "cache_creation_input_tokens": 229835,
+      "cache_read_input_tokens": 12645967,
+      "output_tokens": 101133,
+      "output_tokens_details": {
+        "thinking_tokens": 61267
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 229835,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "`FatTree.Irregular.K12.reach` is proved. `./check.sh trial irregular 12 Reach` passes: \"Your solution is okay!\" and \"the proof uses a CB-graph\", by way of `SystemCBGraph.eventuallyStable`. It took about 25 minutes of the 3-hour budget, and the build has no warnings left.\n\n**How the proof works**\n\n- **Invariant.** For each router I computed a list `UD v` of every route for the destination it could ever hold. It is built by repeatedly applying origination and export/import over every BGP session until nothing new appears; this takes 6 rounds and gives 5,452 routes in total. The invariant is \"routes for the destination are among `UD v`\" (the library's `KeepsBlock`, kept by `step_block`) plus \"every route can be used for forwarding\" (`AllFwd`, kept by `step_fwd`). That router updates never fail comes from the library's `update_ok`.\n- **Converged predicates.**\n  - `conn`: the router's main RIB resolves the next hops of its BGP sessions and holds its own route for the destination. Every router has a CB-root for it.\n  - `dst`: the router selects a BGP route for the destination that it actually exports.\n- **Root at `edge0_0`.** It originates the route from its connected subnet. The library had nothing to rule out the connected route itself being selected as a BGP best path, so I show that BGP routes always beat it (`selectBgp_dominant`, with a computed comparison over the pairs in `UD`).\n- **847 CB-edges**, one for each link `u \u2192 v` where every BGP route in `UD u` is exported, imported at `v`, and has a next hop that `v` can resolve. At `v`, `bgpCandidates_mem` and `selectBgp_nonempty` give a selected route, and the main-RIB argument shows it is active.\n- **Connectivity.** `(v, dst)` is reached from the roots for every router within 8 rounds of the library's `closure`.\n\nAll the network-specific facts are gathered into one Boolean check, `allOk`, proved by `native_decide`. Everything else is proved by hand from the library lemmas, and eventual stability comes only from the CB-graph theorem, with no induction of my own.\n\nI added two small lemmas of my own:\n- `localBest_network`: the step that keeps one locally originated route per prefix keeps a route for every prefix it was given.\n- `exports_mem'`: a version of `exports_mem` that also covers a router's own originated route when it exports from its BGP RIB.\n\nBefore building the proof I checked that the claim could be true: although 17 core\u2013aggregation links are missing, every core still has a link to pod 0, which `edge0_0` is in. I computed the converged state once, and the first routers it printed all select a route for the destination. The CB-graph's connectivity check then confirms that all 180 routers reach it.\n\n**Files**, all in `experiments/fattree/runs/trial/`:\n- `Checks.lean`: the `UD` lists, the roots and edges, and the checks.\n- `Lemmas.lean`: the two new lemmas.\n- `Proof.lean`: the CB-graph, and the property derived from `allOk = true`.\n- `Solution.lean`: the `native_decide` check and `reach`.\n- `NOTES.md`: the approach, what is proved, and dated milestones.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 27
+}

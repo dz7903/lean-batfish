@@ -1,0 +1,65 @@
+{
+  "id": "opus-C-guarded-K40-ValleyFree",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "guarded",
+  "k": 40,
+  "property": "ValleyFree",
+  "theorem": "FatTree.Guarded.K40.valley_free",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-c",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:385c1e2c0c8beb03ff8a3f6644b418b4bbdf26ee9bb5f40a3deb82e6565ceaec",
+  "start": "2026-12-23T12:17:21+00:00",
+  "end": "2026-12-23T14:25:45+00:00",
+  "wall_seconds": 7704,
+  "result_seconds": 7704,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 442,
+    "output_tokens": 290885,
+    "cache_creation_input_tokens": 557020,
+    "cache_read_input_tokens": 77778397
+  },
+  "tool_calls": 225,
+  "lake_build_calls": 67,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 226,
+    "duration_ms": 7703015,
+    "duration_api_ms": 3145684,
+    "total_cost_usd": 25.710433200000008,
+    "usage": {
+      "input_tokens": 442,
+      "cache_creation_input_tokens": 557020,
+      "cache_read_input_tokens": 77778397,
+      "output_tokens": 290885,
+      "output_tokens_details": {
+        "thinking_tokens": 183243
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 557020,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "The proof of `FatTree.Guarded.K40.valley_free` is not finished, and `./check.sh trial guarded 40 ValleyFree` rejects it. One `sorry` remains, in `Sol.vf_iface` (`VfFinal.lean`). That lemma says a route in a router's interface is valley-free. It is proved for `edge0_0`, whose own route has an empty path. It is still open for aggregation routers, cores, and the other edge routers.\n\nEverything else is proved, in `experiments/fattree/runs/trial/`, and `lake build experiments.fattree.runs.trial.Solution` succeeds with that one `sorry` warning:\n\n- **Interfaces** (`Iface.lean`): one predicate per router role, on the route's protocol, its AS-path rendering (a regular expression per role) and its communities. They are used through `KeepsBlockP`, with no lists of routes.\n- **Link conditions** (`Table.lean`): all 64,020 link entries are proved by the solver with `link_classes`, in 52 classes and about 50 s. Every link keeps the receiver's interface. The links along which the destination spreads also deliver a route, with the right next hop and no error.\n- **Invariant** (`Inv.lean`): `BlockRouterP` holds for every router, so every update keeps the invariant. `edge0_0`'s origination of the destination is proved with `route_vc_prepare` and `crush` (`Redist.lean`).\n- **CB-graph** (`CB.lean`, `Graph.lean`): a `SystemCBGraph` with roots and edges, all of whose conditions are proved. Connectivity of every router comes from a chain certificate checked by `native_decide`. `Solution.lean` concludes with `SystemCBGraph.eventuallyStable`.\n- **Computed facts** (`Native.lean`, `Checks.lean`, `VfFinal.lean`): `native_decide` checks only facts about the topology, the configurations, and the tiers of the AS numbers. None of them mentions a learned route.\n\n**What blocks the last step:** the proof has to cut an AS-path rendering that matches a role's regular expression into its individual AS numbers. Neither solver can do this in reasonable time:\n- z3 and cvc5 both time out on it, even for a 4-AS path.\n- Given the exact total length, cvc5 proves that every AS takes 10 characters quickly for a 4-AS path, but times out after 120 s for the 10-AS edge paths, which do occur in this network.\n- Adding a length fact (`render.length + 1 = 11 * length`) to the interfaces would give the exact length directly. I tried it twice, and both times `link_classes` timed out on most delivery classes, so I reverted it.\n\nThe remaining route I see is to do the cutting in Lean, by unfolding `Regex.find` through the library's `find_iff_inRe`. That needs the interface regexes rewritten without `?`, which forces a full rebuild of about 15 minutes. I did not have time for it.\n\nI believe the theorem is true. Every possible route for the destination under `guarded` is valley-free, and every router gets one. `NOTES.md` records the approach, what is proved, the solver experiments, and pitfalls. The main pitfall: the kernel tries to evaluate `network` whenever a definitional check reaches it, so the proofs use equation lemmas instead.\n\n`Graph.lean` takes about 9 minutes to build, all of it in the `native_decide` that checks the chain certificate.",
+  "collected": true,
+  "accepted": false,
+  "check_exit_code": 1,
+  "check_seconds": 0
+}

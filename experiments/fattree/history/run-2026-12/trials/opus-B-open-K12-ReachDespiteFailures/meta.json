@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-open-K12-ReachDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "open",
+  "k": 12,
+  "property": "ReachDespiteFailures",
+  "theorem": "FatTree.Open.K12.reach_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-b",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:a23f727e556bbdcf5b5fef3bcae6ea97cf49508b4f5a1b880c6c534573bd0c43",
+  "start": "2026-12-18T12:11:44+00:00",
+  "end": "2026-12-18T12:33:20+00:00",
+  "wall_seconds": 1296,
+  "result_seconds": 1296,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 218,
+    "output_tokens": 114232,
+    "cache_creation_input_tokens": 288471,
+    "cache_read_input_tokens": 21217869
+  },
+  "tool_calls": 113,
+  "lake_build_calls": 19,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 114,
+    "duration_ms": 1294852,
+    "duration_api_ms": 984493,
+    "total_cost_usd": 8.836853800000002,
+    "usage": {
+      "input_tokens": 218,
+      "cache_creation_input_tokens": 288471,
+      "cache_read_input_tokens": 21217869,
+      "output_tokens": 114232,
+      "output_tokens_details": {
+        "thinking_tokens": 62151
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 288471,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I proved `FatTree.Open.K12.reach_despite_failures`, and `./check.sh trial open 12 ReachDespiteFailures` passes all three of its checks. The audit, comparator (\"Your solution is okay!\") and `uses-cbgraph.sh` all accept it, and the last one finds `SystemCBGraph.eventuallyStable_chains`. There is no `sorry`, and the only axioms are the standard ones plus those `native_decide` creates. It took about 25 minutes of the 3-hour budget.\n\n**How the proof works** (all files in `experiments/fattree/runs/trial/`):\n- **Finite set of routes for the destination** (`Data.lean`): I compute, for each router, every route for 10.0.0.0/24 it could ever hold. A library check run with `native_decide` confirms each update stays within that set. So \"every route held for the destination is in the set\" holds at all times, and every route in the set ends with edge0_0's AS (4200000200), which gives the `FromOrigin` half of the requirement.\n- **Announcements from the WAN** (`Wan.lean`): the library's policy analysis can't show that `FROM-WAN` rejects the destination, so I proved it directly. The policy's first clause denies anything in prefix list `INTERNAL`, which covers 10.0.0.0/24. As a result, the WAN's routes for the destination can be removed from a core's input without changing its update (`step_filter` in `Lemmas.lean`).\n- **CB-graph** (`Proof.lean`): it has three predicates per router:\n  - `conn`: the next hops of the router's BGP sessions resolve.\n  - `c0`: edge0_0 has its connected route for the destination in its main RIB.\n  - `has`: the router has a best path for the destination that it advertises.\n\n  The roots are `conn` at every router, and `c0` and `has` at edge0_0. There is an edge over each of the 864 BGP sessions on which everything the sender could hold is accepted by the receiver. Every root and edge condition is proved once for any network that passes a set of computed checks, then applied to the 12-pod fat tree.\n- **Link failures** (`Solution.lean`): every edge router gets 6 chains of the CB-graph that share no link. The library's chain search finds them and `native_decide` verifies them, so any 5 failed links leave at least one chain intact. The conclusion comes from `SystemCBGraph.eventuallyStable_chains` with k = 5; there is no separate induction over time, routers or distances.\n\n`NOTES.md` has the approach, the timestamped progress log and the final status. I also saved a memory note about an elaboration problem: writing `network.routers[v]` or comparing `(graph checks).edges` directly against the concrete model hits Lean's maximum recursion depth. The fix is to state definitions for a general network and plug in the fat tree only at the end.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 36
+}

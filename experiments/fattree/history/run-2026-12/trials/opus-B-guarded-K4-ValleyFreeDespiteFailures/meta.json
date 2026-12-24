@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-guarded-K4-ValleyFreeDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "guarded",
+  "k": 4,
+  "property": "ValleyFreeDespiteFailures",
+  "theorem": "FatTree.Guarded.K4.valley_free_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-b",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:a23f727e556bbdcf5b5fef3bcae6ea97cf49508b4f5a1b880c6c534573bd0c43",
+  "start": "2026-12-10T02:00:40+00:00",
+  "end": "2026-12-10T02:13:22+00:00",
+  "wall_seconds": 762,
+  "result_seconds": 762,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 106,
+    "output_tokens": 67789,
+    "cache_creation_input_tokens": 200417,
+    "cache_read_input_tokens": 7120648
+  },
+  "tool_calls": 57,
+  "lake_build_calls": 11,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 58,
+    "duration_ms": 761137,
+    "duration_api_ms": 667758,
+    "total_cost_usd": 4.383669600000001,
+    "usage": {
+      "input_tokens": 106,
+      "cache_creation_input_tokens": 200417,
+      "cache_read_input_tokens": 7120648,
+      "output_tokens": 67789,
+      "output_tokens_details": {
+        "thinking_tokens": 38179
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 200417,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Guarded.K4.valley_free_despite_failures`, and `./check.sh trial guarded 4 ValleyFreeDespiteFailures` passes. The audit is clean, the comparator accepts the proof using only the permitted axioms (plus those `native_decide` creates), and `uses-cbgraph.sh` finds `SystemCBGraph.eventuallyStable_chains` called directly from the theorem. It took about 12 minutes of the 3 hours (02:00\u201302:12 UTC).\n\n**How the proof works:** the conclusion comes from a converges-before graph of the network (`Trial.graph`), through `eventuallyStable_chains` with one failed link.\n- **Invariant:** at every time, each router holds only routes from a fixed, computed list for two sets of prefixes: the destination, and the point-to-point link prefixes. I compute each router's list as the closure of everything it could ever receive or originate. The library's `step_block` shows every update keeps this.\n- **Valley-free part:** every route a router selects for the destination is on its list. A computed check shows every route on every list is valley-free, so this part needs no convergence argument.\n- **Reachability part:** the graph has three kinds of converged predicates:\n  - *conn*: the next hops a router needs resolve. This holds after any update, at every router.\n  - *orig*: `edge0_0` has its connected route to its server subnet.\n  - *sel*: a router selects a route for the destination that it passes on. This starts at `edge0_0` and spreads over each BGP link that a computed check shows will carry the route.\n- **The failed link:** every edge router has two chains of links from `edge0_0` that share no link, so any one failed link leaves one intact. A search finds the chains and `native_decide` checks them.\n\n**Files in `experiments/fattree/runs/trial/`:**\n- `Defs.lean`: the route lists, link checks, roots, edges, targets, chain certificates, and the valley-free test.\n- `Lemmas.lean`: three general facts about one router's update that the library didn't have:\n  - `localBest` keeps a route for every network it is offered.\n  - An originated route reaches the BGP candidates.\n  - A variant of `exports_mem` for routes a router sends without their being active in its routing table. `edge0_0`'s own route needs this.\n- `Checks.lean`: the facts settled by `native_decide`.\n- `Proof.lean`: the invariant, the predicates, the per-router and per-link proofs, the graph and the assembly.\n- `Solution.lean`: states the challenge theorem and proves it with `Trial.main`.\n- `NOTES.md`: the approach and a timestamped log.\n\nI also saved a short note on this approach to my memory directory, in case it helps with the other policies or larger fat trees.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 29
+}

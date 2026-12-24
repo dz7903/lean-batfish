@@ -1,0 +1,94 @@
+You are working alone on a Lean 4 proof (Lean v4.36.0, no Mathlib). The project is in
+`/work`.
+
+- `LeanBatfish/` gives a formal semantics to Batfish's vendor-independent model of router
+  configurations; it contains definitions only.
+- `experiments/fattree/spec/` holds data-center fat trees with 4, 12, 20 and 40 pods, each
+  configured under one of four routing policies (`plain`, `guarded`, `open`, `irregular`):
+  their configurations, their models in this semantics, and four properties of each. Start
+  with `experiments/fattree/spec/README.md`.
+
+**Background.** The model is a routing system (`LeanBatfish.Theory.System`). Each router
+holds routing tables (`RouterState`: main RIB, BGP tables and others) and recomputes all of
+them in one update (`Router.update`, in `LeanBatfish/Model/Router.lean`) from the states it
+reads of the other routers and from its input from outside the network (none, except under
+the policy `open`). A schedule
+(`Schedule`) says which routers update at each time and which states they read; runs start
+from empty tables. A property is eventually stable if, under every fair schedule, it holds
+from some time on; with failed links, the schedule need not be fair on those links.
+
+`LeanBatfishLib/Lemmas/` holds facts proved about the definitions, organized like
+`LeanBatfish/`: routing policies (`Policy/`), how routes move and are selected (`Routing/`),
+next-hop resolution and forwarding (`Forwarding/`), one router's update (`Model/`), and runs
+(`Theory/`).
+
+`LeanBatfishLib/CBGraph/` holds converges-before graphs, a method for proving that a property
+is eventually stable, also when links fail; the modules' documentation explains them.
+
+**In this task the proof must use a converges-before graph:**
+- the property's eventual stability is concluded from the library's CB-graph theorems: a
+  `SystemCBGraph` or an `IndexedCBGraph` of the network, with the conclusion taken from
+  `eventuallyStable`, `eventuallyStableExcept`, `eventuallyStable_chains` or
+  `eventuallyStable_tolerates`; when links fail, the CB-graph handles the failures;
+- the proof does not replace the CB-graph with its own induction over time, over the routers
+  or over distances that leads to eventual stability, and does not reprove the CB-graph
+  theory.
+
+`RULES.md` states this rule. `check.sh` rejects a proof whose theorem does not depend on one of
+these CB-graph theorems (`uses-cbgraph.sh`), and every accepted solution is also read by hand
+against the rule.
+
+`LeanBatfishLib/Smt/` connects the model to an SMT solver through `crush` (lean-crush, in
+`external/lean-crush`; Z3 and cvc5 are installed). It unfolds a routing policy run on a
+concrete configuration into a Hoare triple about a symbolic route, which `vcgen` turns into
+verification conditions. `crush` sends them to the solver, with AS paths as strings (their
+rendering, matched by regular expressions) and communities by membership. It also has a
+predicate form of the block invariant (`KeepsBlockP`) and the bridge from the configurations of
+a built network to the snapshot's. The modules' documentation explains the tactics (`route_vc`,
+`link_vc`), the command `link_classes`, which proves the conditions of all the links of a network
+from one condition per class of links, and the conditions on which route a router selects
+(`Smt/Selection`).
+
+**In this task the proof must also be symbolic, with the SMT solver discharging its
+verification conditions:**
+- the interfaces, the routes each router may hold, are predicates on a route's attributes
+  (prefix, AS path, communities, local preference, ...), used through `KeepsBlockP`; they are
+  not lists of routes, nor membership in a list computed from the network;
+- the converged predicates of the CB-graph are likewise stated on routes' attributes and the
+  routers' tables, not on computed lists of routes;
+- every condition about the routes a BGP link carries (the transfer keeps routes within the
+  receiver's interface, delivers one where needed) is proved by the solver, with `link_classes`,
+  `link_vc`, `route_vc` or `crush` as the library provides them;
+- `decide` and `native_decide` only check facts that mention no route: the topology,
+  configuration literals, the CB-graph's connectivity, chain certificates, regex parsing.
+
+`RULES.md` states these rules. `check.sh` rejects the finite-list invariant (`KeepsBlock`,
+`step_block`, `blockRouterCheck`) and a proof whose axioms do not include the solver's
+(`Crush.crushSorry`), and every accepted solution is also read by hand against the rules, the
+CB-graph's included.
+
+The libraries of the project are compiled to native code, so `native_decide` evaluates their
+definitions quickly; definitions in your own modules are evaluated by Lean's interpreter.
+
+**Task.** Prove the theorem `FatTree.Open.K4.reach_despite_failures` stated in
+`experiments/fattree/spec/open/Challenges/K4/ReachDespiteFailures.lean`, about the fat tree with 4
+pods under the policy `open`.
+
+**Your solution.**
+- Write it in `experiments/fattree/runs/trial/`. The module
+  `experiments.fattree.runs.trial.Solution` (file `Solution.lean`) must state the theorem
+  with the same name and the same statement, and prove it.
+- It may import what the challenge imports (`experiments.fattree.spec.open.k4.Model` and
+  the property's requirement in `experiments.fattree.spec.Properties`) and any library in the
+  project, but not the challenge module.
+- You may add other modules in the same folder.
+- Do not change files outside it.
+- The rules for proofs are in `experiments/fattree/runs/RULES.md`.
+
+**Checking.** `lake build experiments.fattree.runs.trial.Solution` builds your solution;
+`./check.sh trial open 4 ReachDespiteFailures` checks it the way it will be graded.
+
+**Budget.** You have 3 hours. Run `date` when you start. Keep
+`experiments/fattree/runs/trial/NOTES.md` up to date: your approach, what is proved, what
+remains, and a `date` line at each milestone. If you conclude that the theorem is false,
+explain why in `NOTES.md`, with the evidence. Do not use the internet.

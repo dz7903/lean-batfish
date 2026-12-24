@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-guarded-K20-ValleyFreeDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "guarded",
+  "k": 20,
+  "property": "ValleyFreeDespiteFailures",
+  "theorem": "FatTree.Guarded.K20.valley_free_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-a",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:6c4919f1dda1bd4a213926ccbc9d4868c0cf6a83572b17ca0a1c372a6b38045c",
+  "start": "2026-12-21T22:40:39+00:00",
+  "end": "2026-12-21T23:05:38+00:00",
+  "wall_seconds": 1499,
+  "result_seconds": 1434,
+  "exit_code": 143,
+  "stop_reason": "agent stopped (container stopped after its final result)",
+  "tokens": {
+    "input_tokens": 156,
+    "output_tokens": 91486,
+    "cache_creation_input_tokens": 232757,
+    "cache_read_input_tokens": 11881472
+  },
+  "tool_calls": 81,
+  "lake_build_calls": 26,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 82,
+    "duration_ms": 1433227,
+    "duration_api_ms": 812393,
+    "total_cost_usd": 6.068694399999999,
+    "usage": {
+      "input_tokens": 156,
+      "cache_creation_input_tokens": 232757,
+      "cache_read_input_tokens": 11881472,
+      "output_tokens": 91486,
+      "output_tokens_details": {
+        "thinking_tokens": 50879
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 232757,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Guarded.K20.valley_free_despite_failures`, and `./check.sh trial guarded 20 ValleyFreeDespiteFailures` passes: the audit is ok, the Lean kernel accepts the proof, and comparator reports \"Your solution is okay!\". There is no `sorry` and no extra axioms beyond what `native_decide` creates.\n\n**How the proof works** (all files are in `experiments/fattree/runs/trial/`):\n- **Every selected route is valley-free.** This holds at every time, not just eventually. For each router I computed the list of every route it could ever hold for 10.0.0.0/24 (`Compute.lean`). The library's `step_block` lemma shows no router ever holds a route outside its list, using one `native_decide` check over all 500 routers. A second computed check confirms every route on those lists is valley-free.\n- **Every edge router eventually keeps a route.** I proved a general lemma: if a router updates infinitely often, its reads of a neighbor become recent, and the neighbor eventually always has a route, then so does the router (`Eventually.lean`).\n  - `edge0_0` eventually always selects its own route, because it redistributes its connected subnet.\n  - On each link of a path, any route the sender may select gets through, and its next hop resolves. This is checked by computation for every link used.\n  - These links advertise routes even when they are not active, so no reasoning about the sender's main routing table was needed.\n- **Failures can't cut off an edge router.** For each edge router I check by computation that there are 10 link-disjoint paths from `edge0_0`: `edge0_0 \u2192 aggr0_i \u2192 core(10i) \u2192 aggr_p_i \u2192 edge`, or `edge0_0 \u2192 aggr0_i \u2192 edge` inside pod 0. With at most 9 failed links, a pigeonhole lemma (`Pigeon.lean`) shows at least one path is untouched, and the route propagates along it.\n\n**Files:** `Solution.lean` states the theorem. `Proof.lean` holds the `native_decide` checks and the main argument, and `RouterLemmas.lean` has general facts about one router's update. `NOTES.md` records the approach, the timestamps, and that nothing remains.\n\nThe whole job took about 25 minutes by the machine clock (22:40 to 23:04), well within the 3-hour budget.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 63
+}

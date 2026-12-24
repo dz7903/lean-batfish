@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-irregular-K20-ReachDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "irregular",
+  "k": 20,
+  "property": "ReachDespiteFailures",
+  "theorem": "FatTree.Irregular.K20.reach_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ft-group-b",
+  "cpus": "6",
+  "memory": "20g",
+  "image_id": "sha256:a23f727e556bbdcf5b5fef3bcae6ea97cf49508b4f5a1b880c6c534573bd0c43",
+  "start": "2026-12-22T11:18:03+00:00",
+  "end": "2026-12-22T11:44:21+00:00",
+  "wall_seconds": 1578,
+  "result_seconds": 1578,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 148,
+    "output_tokens": 77923,
+    "cache_creation_input_tokens": 206860,
+    "cache_read_input_tokens": 10116727
+  },
+  "tool_calls": 81,
+  "lake_build_calls": 7,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 82,
+    "duration_ms": 1577018,
+    "duration_api_ms": 692385,
+    "total_cost_usd": 5.237277400000001,
+    "usage": {
+      "input_tokens": 148,
+      "cache_creation_input_tokens": 206860,
+      "cache_read_input_tokens": 10116727,
+      "output_tokens": 77923,
+      "output_tokens_details": {
+        "thinking_tokens": 42221
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 206860,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Irregular.K20.reach_despite_failures`, and `./check.sh trial irregular 20 ReachDespiteFailures` passes. The audit is ok, the kernel accepts the solution, and the CB-graph check finds `SystemCBGraph.eventuallyStable_chains`. There is no `sorry` and no extra axioms; the only extra trust is the axioms the two `native_decide` calls create.\n\n**How the proof works.** It uses a converges-before graph with two predicates per router:\n- **Invariant:** each router only holds routes for 10.0.0.0/24 from a precomputed list `U`, and all of its routes can be used for forwarding. Lean code I wrote computes `U` by repeating the routes' propagation until nothing new appears. That code isn't trusted; the library's own check (`blockRouterCheck`) confirms the result.\n- **`conn`** (every router can reach this on its own): its main routing table has a forwarding route for each of its connected prefixes, so next hops learned from neighbours resolve.\n- **`has`**: the router selects a route for 10.0.0.0/24 that it actually sends on. `edge0_0` (router 300) reaches it on its own once its connected route is in its routing table. Other routers reach it over a session whenever the sender's possible routes are all exported, imported, and resolvable.\n\nThe proof doesn't reason about time steps or distances itself. Eventual stability comes from the library theorem `eventuallyStable_chains` with 9 failures. All 200 edge routers have 10 routes back to `edge0_0` that share no link. The library's search found them (it isn't trusted), and its checker `chainsOk` verifies them.\n\n**Files** (in `experiments/fattree/runs/trial/`):\n- `Lemmas.lean`: two small facts the library lacked. One says a best route is sent if it is active or originated locally. The other says local origination keeps a route for each prefix.\n- `Graph.lean`: the CB-graph for any network that passes the checks, with every verification condition proved.\n- `Generic.lean`: `reach_of_checks`, which derives the requirement from the CB-graph given one combined true/false check.\n- `Closure.lean`: computes `U`.\n- `Solution.lean`: the 20-pod instance, with two `native_decide` calls. The solution builds in about 35 seconds.\n- `NOTES.md`: the approach and timestamped progress.\n\nI also checked the same construction end to end on the 4-pod `irregular` network. Because `Graph.lean` and `Generic.lean` work for any network, the other policies and sizes should only need a new instance file like `Solution.lean`. I haven't tried them.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 68
+}
