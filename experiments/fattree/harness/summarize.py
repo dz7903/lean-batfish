@@ -40,11 +40,14 @@ def tool_seconds(tid: str) -> int | None:
             e = json.loads(line)
         except json.JSONDecodeError:
             continue
-        content = e.get("message", {}).get("content")
+        message = e.get("message")   # some entries (a denied command) carry a text message
+        content = message.get("content") if isinstance(message, dict) else None
         if not isinstance(content, list) or "timestamp" not in e:
             continue
         at = datetime.fromisoformat(e["timestamp"].replace("Z", "+00:00"))
         for c in content:
+            if not isinstance(c, dict):
+                continue
             if c.get("type") == "tool_use":
                 calls[c["id"]] = at
             elif c.get("type") == "tool_result" and c.get("tool_use_id") in calls:
