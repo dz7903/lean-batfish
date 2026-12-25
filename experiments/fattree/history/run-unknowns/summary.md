@@ -1,0 +1,3 @@
+| # | Trial | Model | Group | Policy | k | Property | Start | Wall time | Model time | Tool time | Stop | Outcome | Review | Check time | Turns | Tool calls | `lake build` | Output tokens | Input + cache write | Cache read | Cost |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `lists-opus-C-tenants-K20-AllDestinations` | claude-opus-5-5 | C | tenants | 20 | AllDestinations | 2026-12-25T20:06:37+00:00 | 1:09:29 | 0:36:48 | 0:31:39 | agent stopped (container stopped after its final result) | not accepted |  |  | 167 | 166 | 48 | 221,788 | 443,001 | 45,727,306 | $17.12 |
