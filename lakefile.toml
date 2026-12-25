@@ -47,87 +47,22 @@ roots = []
 globs = ["networks.+"]
 
 
-# The fat-tree experiment (`experiments/fattree/`). None of its libraries is a default target:
-# the challenges leave their proofs as `sorry`, and the models take minutes to build.
-
-# The fat trees' vocabulary and properties and the checks of the computed reference proofs,
-# compiled to shared libraries like the libraries above, so that `native_decide` runs the
-# checks as native code.
+# The experiment (`experiments/fattree/`). None of its libraries is a default target: the
+# challenges leave their proofs as `sorry`, and the models take minutes to build.
 [[lean_lib]]
-name = "FatTreeCompiled"
+name = "FatTreeSpec"
 roots = []
-globs = ["experiments.fattree.spec.Spec", "experiments.fattree.spec.Properties.+",
-  "experiments.fattree.reference.Reach.+"]
+globs = ["experiments.fattree.spec.Spec", "experiments.fattree.spec.Properties.+"]
 precompileModules = true
 
-# The models, the challenges, the validation and the computed reference proofs.
 [[lean_lib]]
 name = "experiments"
 roots = []
-globs = ["experiments.fattree.spec.plain.Challenges.K4.+",
-  "experiments.fattree.spec.plain.Challenges.K12.+",
-  "experiments.fattree.spec.plain.Challenges.K20.+", "experiments.fattree.spec.plain.k4.+",
-  "experiments.fattree.spec.plain.k12.+", "experiments.fattree.spec.plain.k20.+",
-  "experiments.fattree.spec.guarded.Challenges.K4.+",
-  "experiments.fattree.spec.guarded.Challenges.K12.+",
-  "experiments.fattree.spec.guarded.Challenges.K20.+",
-  "experiments.fattree.spec.guarded.k4.+", "experiments.fattree.spec.guarded.k12.+",
-  "experiments.fattree.spec.guarded.k20.+",
-  "experiments.fattree.spec.open.Challenges.+", "experiments.fattree.spec.open.k4.+",
-  "experiments.fattree.spec.open.k12.+", "experiments.fattree.spec.open.k20.+",
-  "experiments.fattree.spec.irregular.Challenges.+", "experiments.fattree.spec.irregular.k4.+",
-  "experiments.fattree.spec.irregular.k12.+", "experiments.fattree.spec.irregular.k20.+",
-  "experiments.fattree.validation.+",
-  "experiments.fattree.reference.K4.+", "experiments.fattree.reference.K12.+",
-  "experiments.fattree.reference.K20.+"]
+globs = ["experiments.fattree.spec.exits.k4.+", "experiments.fattree.spec.exits.k20.+",
+  "experiments.fattree.spec.exits.Challenges.K4.+", "experiments.fattree.spec.exits.Challenges.K20.+"]
 
-# The 40-pod models (policies `guarded` and `plain`), their challenges, the computed reference
-# proof (`guarded`),
-# with 4 GB thread stacks (Lean v4.36.0 overflows the default ones; build with
-# `ulimit -s 4194304`). Unpack the models' inputs first, for each policy:
-# `tar -xJf experiments/fattree/spec/<policy>/k40/export/inputs.tar.xz -C experiments/fattree/spec/<policy>/k40/export`.
 [[lean_lib]]
 name = "FatTree40"
 roots = []
-globs = ["experiments.fattree.spec.guarded.k40.+", "experiments.fattree.spec.plain.k40.+",
-  "experiments.fattree.spec.guarded.Challenges.K40.+",
-  "experiments.fattree.spec.plain.Challenges.K40.+", "experiments.fattree.reference.K40.+"]
-moreLeanArgs = ["--tstack=4194304"]
-
-# Samples the settings of the properties with the dynamics
-# (`experiments/fattree/validation/Main.lean`).
-[[lean_exe]]
-name = "fattree-validate"
-root = "experiments.fattree.validation.Main"
-
-# The symbolic reference proofs (`experiments/fattree/reference-c/`): the generic part,
-# compiled to shared libraries for `native_decide`, and the proofs for each fat tree. (Lake's
-# globs cannot name the folder `reference-c`, so these libraries list it in `roots`.)
-[[lean_lib]]
-name = "FatTreeReferenceC"
-roots = ["experiments.fattree.«reference-c».Lemmas", "experiments.fattree.«reference-c».Proof",
-  "experiments.fattree.«reference-c».Table"]
-precompileModules = true
-
-[[lean_lib]]
-name = "FatTreeReferenceCProofs"
-roots = ["experiments.fattree.«reference-c».plain.K4",
-  "experiments.fattree.«reference-c».plain.K12",
-  "experiments.fattree.«reference-c».plain.K20",
-  "experiments.fattree.«reference-c».guarded.K4",
-  "experiments.fattree.«reference-c».guarded.K12",
-  "experiments.fattree.«reference-c».guarded.K20",
-  "experiments.fattree.«reference-c».open.K4",
-  "experiments.fattree.«reference-c».open.K12",
-  "experiments.fattree.«reference-c».open.K20",
-  "experiments.fattree.«reference-c».irregular.K4",
-  "experiments.fattree.«reference-c».irregular.K12",
-  "experiments.fattree.«reference-c».irregular.K20"]
-
-# The symbolic reference proofs at 40 pods (`guarded` and `plain`), with the 4 GB thread stacks
-# of the 40-pod models (build with `ulimit -s 4194304`).
-[[lean_lib]]
-name = "FatTreeReferenceCProofs40"
-roots = ["experiments.fattree.«reference-c».plain.K40",
-  "experiments.fattree.«reference-c».guarded.K40"]
+globs = ["experiments.fattree.spec.exits.k40.+", "experiments.fattree.spec.exits.Challenges.K40.+"]
 moreLeanArgs = ["--tstack=4194304"]

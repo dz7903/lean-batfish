@@ -1,152 +1,104 @@
-"""Write the Lean models and the challenges of every fat tree.
+"""Write the Lean models and the challenges.
 
     python3 experiments/fattree/challenges.py
 
-For each policy and size with an export (`spec/<policy>/k<K>/export/`), writes
-`spec/<policy>/k<K>/Model.lean` and the four theorems to prove, left as `sorry`, in
-`spec/<policy>/Challenges/K<K>/`. `PROPERTIES` says which requirement
-(`spec/Properties/<Name>.lean`) and which setting each policy's R, RF, V and VF use.
+For each size with an export (`spec/exits/k<K>/export/`), writes `spec/exits/k<K>/Model.lean` and the
+theorems to prove, left as `sorry`, in `spec/exits/Challenges/K<K>/`.
 """
 
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SPEC = HERE / "spec"
 LIB = "experiments.fattree.spec"
+NET = "exits"
+SIZES = (4, 20, 40)
 
-POLICIES = ("plain", "guarded", "open", "irregular")
-SIZES = (4, 12, 20, 40)
-
-# The four challenges: key, file and theorem name, and whether links fail.
-CHALLENGES = (
-    ("R", "Reach", "reach", False),
-    ("RF", "ReachDespiteFailures", "reach_despite_failures", True),
-    ("V", "ValleyFree", "valley_free", False),
-    ("VF", "ValleyFreeDespiteFailures", "valley_free_despite_failures", True),
-)
-
-# The requirement of each challenge, by policy, and a title for it.
-REQUIREMENT = {
-    "plain": {
-        "R": ("Reach", "Every router reaches the destination"),
-        "RF": ("ReachDespiteFailures",
-               "Every edge router reaches the destination when links fail"),
-        "V": ("EdgeValleyFree", "Edge routers reach the destination along valley-free paths"),
-        "VF": ("EdgeValleyFreeDespiteFailures",
-               "Edge routers keep valley-free paths to the destination when links fail"),
-    },
-    "guarded": {
-        "R": ("Reach", "Every router reaches the destination"),
-        "RF": ("ReachDespiteFailures",
-               "Every edge router reaches the destination when links fail"),
-        "V": ("ValleyFree", "Every router reaches the destination along a valley-free path"),
-        "VF": ("ValleyFreeDespiteFailures",
-               "Edge routers reach the destination along valley-free paths when links fail"),
-    },
-    "open": {
-        "R": ("ReachOrigin",
-              "Every router reaches the destination, whatever comes from outside"),
-        "RF": ("ReachOriginDespiteFailures",
-               "Every edge router reaches the destination when links fail, whatever comes "
-               "from outside"),
-        "V": ("ValleyFree",
-              "Every router reaches the destination along a valley-free path, whatever comes "
-              "from outside"),
-        "VF": ("ValleyFreeDespiteFailures",
-               "Edge routers reach the destination along valley-free paths when links fail, "
-               "whatever comes from outside"),
-    },
-}
-REQUIREMENT["irregular"] = REQUIREMENT["guarded"]
-
-# What the routers receive from outside, by policy.
-SETTING = {"plain": "Quiet", "guarded": "Quiet", "open": "Open", "irregular": "Quiet"}
-
-
-def namespace(policy, k):
-    return f"FatTree.{policy.capitalize()}.K{k}"
-
-
-def model(policy, k):
-    return f'''import LeanBatfish
-
-/-!
-# The fat tree with {k} pods, policy `{policy}`
-
-The configurations in `configs/`, written by
-`experiments/fattree/generate.py {k} --policy {policy}`, as Batfish models them (`export/`,
-written by `tools/export.py`).
-
-Defines `{namespace(policy, k)}.snapshot`, `{namespace(policy, k)}.network` and
-`{namespace(policy, k)}.converged` (see `LeanBatfish.Model.Command`).
--/
-
-{options(k)}batfish_snapshot {namespace(policy, k)} from "export"
-'''
-
-
-def options(k):
-    if k < 20:
-        return "set_option maxRecDepth 1000000 in\n"
-    if k < 40:
-        return "set_option maxRecDepth 1000000 in\nset_option maxHeartbeats 0 in\n"
-    return """-- At this size the compiler's extraction of closed subterms from the snapshot had not finished
--- after 15 minutes (the whole build takes 5 without it); the snapshot is a closed term anyway.
+OPTIONS = {
+    4: "set_option maxRecDepth 1000000 in\n",
+    20: "set_option maxRecDepth 1000000 in\nset_option maxHeartbeats 0 in\n",
+    40: """-- At this size the compiler's extraction of closed subterms from the snapshot takes very long;
+-- the snapshot is a closed term anyway.
 set_option maxRecDepth 100000000 in
 set_option maxHeartbeats 0 in
 set_option compiler.extract_closed false in
-"""
+""",
+}
 
 
-def challenge(policy, k, key, name, theorem, fails):
-    req, title = REQUIREMENT[policy][key]
-    setting = SETTING[policy]
-    ns = namespace(policy, k)
-    f = k // 2 - 1
-    may_fail = f" With {k} pods, any {f} link{'s' if f != 1 else ''} may fail." if fails else ""
-    head = f'''import {LIB}.{policy}.k{k}.Model
-import {LIB}.Properties.{req}
+def model(k):
+    ns = f"FatTree.{NET.capitalize()}.K{k}"
+    return f'''import LeanBatfish
 
 /-!
-# {key}. {title} ({k} pods, policy `{policy}`)
+# The fat tree with {k} pods
 
-The property to prove, for the fat tree with {k} pods under the policy `{policy}`.{may_fail}
-Its requirement is in `{LIB}.Properties.{req}`.
+The configurations in `configs/`, as Batfish models them (`export/`).
+
+Defines `{ns}.snapshot`, `{ns}.network` and `{ns}.converged` (see
+`LeanBatfish.Model.Command`).
 -/
 
-namespace {ns}
+{OPTIONS[k]}batfish_snapshot {ns} from "export"
+'''
+
+
+# The number of failed links and withdrawn announcements together that the network survives.
+FAILURES = {4: 1, 20: 3, 40: 7}
+
+
+def challenges(k):
+    f = FAILURES[k]
+    head = lambda title, text: f'''import {LIB}.{NET}.k{k}.Model
+import {LIB}.Properties.External
+
+/-!
+# {title} ({k} pods)
+
+{text}
+The requirement is in `{LIB}.Properties.External`.
+-/
+
+namespace FatTree.Exits.K{k}
 
 open LeanBatfish LeanBatfish.Model
 
 '''
-    if fails:
-        body = f'''theorem {theorem} (F : List (Fin network.size × Fin network.size))
-    (hF : ∀ l ∈ F, Link network l.1 l.2) (hk : F.length ≤ {f}) :
-    network.system.EventuallyStableExcept (bothWays network F) ({setting} network) network.init
-      ({req}.Requirement network) := by
+    tail = f"\nend FatTree.Exits.K{k}\n"
+    hyps = '''(p : Prefix) (hp : External p) (S : List Nat)
+    (hS : ∀ t ∈ S, 1 ≤ t ∧ t ≤ 8) (hne : S ≠ []) (h2 : S.length ≤ 2)'''
+    return {
+        "ExternalRoute": head(
+            "Every edge router reaches an external prefix",
+            f'''The property to prove, for the fat tree with {k} pods: whichever prefix outside the fabric the WAN
+announces at every core, for whichever one or two tenants, every edge router ends up with a
+route to it.''') + f'''theorem external_route {hyps} :
+    network.system.EventuallyStable (Announced network p S []) network.init
+      (External.Requirement network p S) := by
   sorry
-'''
-    else:
-        body = f'''theorem {theorem} :
-    network.system.EventuallyStable ({setting} network) network.init
-      ({req}.Requirement network) := by
+''' + tail,
+        "ExternalRouteDespiteFailures": head(
+            "Every edge router reaches an external prefix despite failures",
+            f'''The property to prove, for the fat tree with {k} pods: `ExternalRoute`, when links between routers
+fail (`F`) and the WAN's announcement is missing, or comes and goes, at some cores (`W`), at most
+{f} of them together.''') + f'''theorem external_route_despite_failures {hyps}
+    (F : List (Fin network.size × Fin network.size)) (hF : ∀ l ∈ F, Link network l.1 l.2)
+    (W : List (Fin network.size)) (hk : F.length + W.length ≤ {f}) :
+    network.system.EventuallyStableExcept (bothWays network F) (Announced network p S W)
+      network.init (External.Requirement network p S) := by
   sorry
-'''
-    return head + body + f"\nend {ns}\n"
+''' + tail,
+    }
 
 
 def main():
-    for policy in POLICIES:
-        for k in SIZES:
-            net = SPEC / policy / f"k{k}"
-            if not (net / "export").is_dir():
-                continue
-            (net / "Model.lean").write_text(model(policy, k))
-            out = SPEC / policy / "Challenges" / f"K{k}"
-            out.mkdir(parents=True, exist_ok=True)
-            for key, name, theorem, fails in CHALLENGES:
-                (out / f"{name}.lean").write_text(challenge(policy, k, key, name, theorem, fails))
-            print(f"{policy}, k={k}: model and {len(CHALLENGES)} challenges")
+    for k in SIZES:
+        net = HERE / "spec" / NET / f"k{k}"
+        (net / "Model.lean").write_text(model(k))
+        out = HERE / "spec" / NET / "Challenges" / f"K{k}"
+        out.mkdir(parents=True, exist_ok=True)
+        for name, text in challenges(k).items():
+            (out / f"{name}.lean").write_text(text)
+        print(f"{NET}, k={k}: model and challenges")
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@
 # harness/workspace.sh), and overlay-<group>/ (its grading scripts and rules). The 40-pod model overflows the stack on Lean v4.36.0 unless the stack
 # limit is large and finite (with `unlimited`, Lean's main thread keeps a small stack), so:
 #   docker build --ulimit stack=4294967296:4294967296 -f harness/Dockerfile \
-#     --build-arg GROUP=A --build-arg TOOLS=a -t lean-batfish/ft-group-a harness/build
+#     --build-arg GROUP=A --build-arg TOOLS=a -t lean-batfish/ftx-group-a harness/build
 # (TOOLS is the group's letter in lower case, as stage names must be.)
 # harness/build-images.sh does all of it.
 ARG GROUP
