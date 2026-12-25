@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """Run the trials one at a time.
 
-The design: group (A, B, C) × policy (plain, guarded, open, irregular) × property (R, RF, V,
-VF) × size (4, 12, 20; also 40 under `guarded` and `plain`), smallest size first, then policy by policy,
-the order of the groups in each cell drawn once with a fixed seed. A cell at a larger size is
+The design: group (A, B, C) × property (AllDestinations: D)
+× size (4, 20, 40) of the network `tenants`, smallest size first, the order of the groups in each
+cell drawn once with a fixed seed. A cell at a larger size is
 skipped when every group run failed it at the smaller size of the same policy. Trials that
 already have `results/<id>/meta.json` are skipped, so the script can be restarted. A trial
 stopped by the account's usage limit is set aside in `results/aborted/` and run again once the
 limit resets.
 
-    run_all.py [--groups A,B,C] [--policies plain,open] [--properties R,RF] [--sizes 4,12]
+    run_all.py [--groups A,B,C] [--properties D] [--sizes 4,20]
                [--models opus] [--hours T] [--tokens K] [--prefix P] [--dry-run]
 
-`--groups`, `--policies`, `--properties` (short names R, RF, V, VF) and `--sizes` keep only the
+`--groups`, `--properties` (short names) and `--sizes` keep only the
 given ones, in the design's order. `--prefix` goes before the trial ids (for a pilot or a repetition:
 `--prefix pilot-`, `--prefix run2-`).
 """
@@ -32,9 +32,8 @@ from prompt import GROUPS, POLICIES, SIZES  # noqa: E402
 from run_trial import (EXP, STOP_WEEKLY, UsageLimit, WeeklyStop, now, require_credentials,  # noqa: E402
                        run, trial_id, weekly_exhausted, weekly_utilization)
 
-PROPERTIES = ["Reach", "ReachDespiteFailures", "ValleyFree", "ValleyFreeDespiteFailures"]
-SHORT = {"R": "Reach", "RF": "ReachDespiteFailures", "V": "ValleyFree",
-         "VF": "ValleyFreeDespiteFailures"}
+PROPERTIES = ["AllDestinations"]
+SHORT = {"D": "AllDestinations"}
 SEED = 20261130
 
 
@@ -97,7 +96,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--groups", default="A,B,C")
     ap.add_argument("--policies", default=",".join(POLICIES))
-    ap.add_argument("--properties", default="R,RF,V,VF")
+    ap.add_argument("--properties", default="D")
     ap.add_argument("--sizes", default=",".join(map(str, SIZES)))
     ap.add_argument("--models", default="opus")
     ap.add_argument("--hours", type=float, default=3)

@@ -1,0 +1,18 @@
+{
+ "snapshot": "experiments/fattree/spec/tenants/k20",
+ "source": "experiments/fattree/spec/tenants/k20",
+ "batfish": {
+  "Batfish": "0.36.0",
+  "api_version": "0.0.0",
+  "source_commit": "9a3e1fe15831416435ec3488d9ad84175e2eb8b6"
+ },
+ "answers": {
+  "initIssues": "SUCCESS",
+  "viModel": "SUCCESS",
+  "layer3Edges": "SUCCESS",
+  "ospfEdges": "SUCCESS",
+  "bgpEdges": "SUCCESS",
+  "bgpSessionStatus": "SUCCESS"
+ },
+ "errors": {}
+}

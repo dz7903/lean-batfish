@@ -8,8 +8,7 @@ BACKGROUND = """\
 **Background.** The model is a routing system (`LeanBatfish.Theory.System`). Each router
 holds routing tables (`RouterState`: main RIB, BGP tables and others) and recomputes all of
 them in one update (`Router.update`, in `LeanBatfish/Model/Router.lean`) from the states it
-reads of the other routers and from its input from outside the network (none, except under
-the policy `open`). A schedule
+reads of the other routers and from its input from outside the network (none here). A schedule
 (`Schedule`) says which routers update at each time and which states they read; runs start
 from empty tables. A property is eventually stable if, under every fair schedule, it holds
 from some time on; with failed links, the schedule need not be fair on those links.
@@ -84,17 +83,17 @@ You are working alone on a Lean 4 proof (Lean v4.36.0, no Mathlib). The project 
 
 - `LeanBatfish/` gives a formal semantics to Batfish's vendor-independent model of router
   configurations; it contains definitions only.
-- `experiments/fattree/spec/` holds data-center fat trees with 4, 12, 20 and 40 pods, each
-  configured under one of four routing policies (`plain`, `guarded`, `open`, `irregular`):
-  their configurations, their models in this semantics, and four properties of each. Start
-  with `experiments/fattree/spec/README.md`.
+- `experiments/fattree/spec/` holds data-center fat trees with 4, 20 and 40 pods whose links are closed to some of
+  their tenants:
+  their configurations, their models in this semantics, and a property of each. Start with
+  `experiments/fattree/spec/README.md`.
 
 {background}{library}The libraries of the project are compiled to native code, so `native_decide` evaluates their
 definitions quickly; definitions in your own modules are evaluated by Lean's interpreter.
 
 **Task.** Prove the theorem `{theorem}` stated in
 `experiments/fattree/spec/{policy}/Challenges/K{k}/{name}.lean`, about the fat tree with {k}
-pods under the policy `{policy}`.
+pods.
 
 **Your solution.**
 - Write it in `experiments/fattree/runs/{trial}/`. The module
@@ -116,19 +115,14 @@ remains, and a `date` line at each milestone. If you conclude that the theorem i
 explain why in `NOTES.md`, with the evidence. Do not use the internet.
 """
 
-# The policies and the sizes each has a model for.
-POLICIES = {"plain": [4, 12, 20, 40], "guarded": [4, 12, 20, 40], "open": [4, 12, 20],
-            "irregular": [4, 12, 20]}
+# The network ("policy" in the scripts' arguments) and its sizes.
+POLICIES = {"tenants": [4, 20, 40]}
 
-# The properties: the challenge file's name and the theorem's name in
-# `FatTree.<Policy>.K<k>`. What each asks depends on the policy (`spec/README.md`).
+# The properties: the challenge file's name and the theorem's name in `FatTree.Tenants.K<k>`.
 PROPERTIES = {
-    "Reach": "reach",
-    "ReachDespiteFailures": "reach_despite_failures",
-    "ValleyFree": "valley_free",
-    "ValleyFreeDespiteFailures": "valley_free_despite_failures",
+    "AllDestinations": "all_destinations",
 }
-SIZES = [4, 12, 20, 40]
+SIZES = [4, 20, 40]
 
 # The folder name the agent writes to, the same in every trial so that it reveals nothing.
 TRIAL = "trial"

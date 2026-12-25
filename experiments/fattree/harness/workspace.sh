@@ -50,15 +50,24 @@ if [ "$group" != C ]; then
  "fixedToolchain": false}
 EOT
 fi
-# The 40-pod models' inputs (policies `guarded` and `plain`) are tracked compressed (hundreds
-# of MB otherwise); unpack them, checked against the tracked checksums.
+# The inputs of the 20- and 40-pod models are tracked compressed; unpack them, checked against
+# the tracked checksums.
 sum=$(command -v sha256sum || echo "shasum -a 256")
-for policy in guarded plain; do
-  k40=$out/experiments/fattree/spec/$policy/k40/export
-  tar -xJf "$k40/inputs.tar.xz" -C "$k40"
-  rm "$k40/inputs.tar.xz"
-  (cd "$k40" && $sum -c SHA256SUMS) || { echo "the 40-pod export of $policy differs from SHA256SUMS"; exit 1; }
+for packed in "$out"/experiments/fattree/spec/tenants/k*/export/inputs.tar.xz; do
+  dir=$(dirname "$packed")
+  tar -xJf "$packed" -C "$dir"
+  rm "$packed"
+  (cd "$dir" && $sum -c SHA256SUMS) || { echo "the export in $dir differs from SHA256SUMS"; exit 1; }
 done
+# Of Batfish's answers only the model's inputs stay: the others (tracked at 4 pods) are its own
+# simulation, which would show the links the routes use.
+find "$out/experiments/fattree/spec" -path '*/export/*' -type f \
+  \( -name bgpRib.json -o -name routes.json -o -name fibs.json -o -name bgpSessionStatus.json \
+     -o -name initIssues.json \) -delete
+# Neither the generator nor comments in the configurations reach an agent.
+leaks=$( { grep -rlE '^!.' "$out"/experiments/fattree/spec/*/k*/configs || true
+  find "$out" \( -name generate.py -o -name challenges.py -o -name history -o -name bgpRib.json \) -print; } )
+if [ -n "$leaks" ]; then echo "the workspace leaks:"; echo "$leaks" | head; exit 1; fi
 
 if [ "$group" = A ]; then
   rm "$out/LeanBatfish/Theory/Protocol.lean" "$out/LeanBatfish/Theory/SystemProtocol.lean"
@@ -103,29 +112,20 @@ roots = []
 globs = ["experiments.fattree.spec.Spec", "experiments.fattree.spec.Properties.+"]
 precompileModules = true
 
-# The models and the challenges of every policy, and the solutions.
+# The models, the challenges and the solutions.
 [[lean_lib]]
 name = "experiments"
 roots = []
-globs = ["experiments.fattree.spec.plain.k4.+", "experiments.fattree.spec.plain.k12.+",
-  "experiments.fattree.spec.plain.k20.+", "experiments.fattree.spec.plain.Challenges.K4.+",
-  "experiments.fattree.spec.plain.Challenges.K12.+", "experiments.fattree.spec.plain.Challenges.K20.+",
-  "experiments.fattree.spec.guarded.k4.+", "experiments.fattree.spec.guarded.k12.+",
-  "experiments.fattree.spec.guarded.k20.+", "experiments.fattree.spec.guarded.Challenges.K4.+",
-  "experiments.fattree.spec.guarded.Challenges.K12.+", "experiments.fattree.spec.guarded.Challenges.K20.+",
-  "experiments.fattree.spec.open.k4.+", "experiments.fattree.spec.open.k12.+",
-  "experiments.fattree.spec.open.k20.+", "experiments.fattree.spec.open.Challenges.+",
-  "experiments.fattree.spec.irregular.k4.+", "experiments.fattree.spec.irregular.k12.+",
-  "experiments.fattree.spec.irregular.k20.+", "experiments.fattree.spec.irregular.Challenges.+",
+globs = ["experiments.fattree.spec.tenants.k4.+", "experiments.fattree.spec.tenants.k20.+",
+  "experiments.fattree.spec.tenants.Challenges.K4.+", "experiments.fattree.spec.tenants.Challenges.K20.+",
   "experiments.fattree.runs.+"]
 
-# The 40-pod models (policies `guarded` and `plain`) and their challenges, with 4 GB thread
-# stacks (Lean v4.36.0 overflows the default ones).
+# The 40-pod model and its challenges, with 4 GB thread stacks (Lean v4.36.0 overflows the
+# default ones).
 [[lean_lib]]
 name = "FatTree40"
 roots = []
-globs = ["experiments.fattree.spec.guarded.k40.+", "experiments.fattree.spec.guarded.Challenges.K40.+",
-  "experiments.fattree.spec.plain.k40.+", "experiments.fattree.spec.plain.Challenges.K40.+"]
+globs = ["experiments.fattree.spec.tenants.k40.+", "experiments.fattree.spec.tenants.Challenges.K40.+"]
 moreLeanArgs = ["--tstack=4194304"]
 EOT
 # The grading scripts and the rules go to an overlay, harness/build/overlay-<group>/, which the

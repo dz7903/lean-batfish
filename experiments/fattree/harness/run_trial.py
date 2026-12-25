@@ -34,8 +34,8 @@ from prompt import POLICIES, PROPERTIES, SIZES, TRIAL, prompt, theorem  # noqa: 
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
 MODELS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "haiku": "claude-haiku-5-5"}
-IMAGES = {"A": "lean-batfish/ft-group-a", "B": "lean-batfish/ft-group-b",
-          "C": "lean-batfish/ft-group-c"}
+IMAGES = {"A": "lean-batfish/ftd-group-a", "B": "lean-batfish/ftd-group-b",
+          "C": "lean-batfish/ftd-group-c"}
 # The credentials Claude Code may use; those set in the environment are passed on.
 CREDENTIALS = ["CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"]
 CPUS = os.environ.get("FT_CPUS", "6")
@@ -306,6 +306,14 @@ def run(model: str, group: str, policy: str, k: int, name: str, hours: float, to
     meta["tokens"] = usage.totals()
     if usage.result and usage.result.get("usage"):
         meta["tokens"] = {k: usage.result["usage"].get(k, 0) for k in meta["tokens"]}
+    # The result's `usage` can cover only the session's last turn; `modelUsage` totals the session.
+    model_usage = (usage.result or {}).get("modelUsage") or {}
+    if model_usage:
+        names = {"input_tokens": "inputTokens", "output_tokens": "outputTokens",
+                 "cache_creation_input_tokens": "cacheCreationInputTokens",
+                 "cache_read_input_tokens": "cacheReadInputTokens"}
+        meta["tokens"] = {t: sum(m.get(v, 0) or 0 for m in model_usage.values())
+                          for t, v in names.items()}
     meta["tool_calls"] = usage.tool_calls
     meta["lake_build_calls"] = usage.lake_builds
     meta["check_calls"] = usage.check_calls

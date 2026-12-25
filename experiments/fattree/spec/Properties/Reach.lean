@@ -1,23 +1,23 @@
 import experiments.fattree.spec.Spec
 
 /-!
-# R. Every router reaches the destination
+# Every edge router reaches the destination
 
-**Purpose.** In a data center every router must be able to reach every server subnet. This
-property asks it of one subnet, the destination: `edge0_0`'s server subnet 10.0.0.0/24.
+**Purpose.** Servers behind different edge routers talk to each other, so every edge router
+must have a route to every server subnet. The requirement is about one destination `d`; the
+challenges ask it of the server subnets of all the edge routers.
 
-**Setting.** The fat tree as configured. What the routers receive from outside is the
-challenge's: nothing (`Quiet`), or under the policy `open` anything (`Open`).
+**Setting.** The fat tree as configured; the routers receive nothing from outside (`Quiet`).
 
-**Requirement (eventually, forever).** Every router selects a BGP route for the destination.
+**Requirement (eventually, forever).** Every edge router selects a BGP route for `d`.
 -/
 
 namespace FatTree.Reach
 
 open LeanBatfish LeanBatfish.Model
 
-/-- The requirement on the states of the routers of network `N`. -/
-def Requirement (N : Network) (X : Fin N.size → RouterState) : Prop :=
-  ∀ i, ∃ r, Selects (X i) r
+/-- The requirement on the states of the routers of network `N`, for the destination `d`. -/
+def Requirement (N : Network) (d : Prefix) (X : Fin N.size → RouterState) : Prop :=
+  ∀ i, IsEdge N i → ∃ r, Selects (X i) d r
 
 end FatTree.Reach
