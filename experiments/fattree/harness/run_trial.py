@@ -34,8 +34,8 @@ from prompt import POLICIES, PROPERTIES, SIZES, TRIAL, prompt, theorem  # noqa: 
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
 MODELS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "haiku": "claude-haiku-5-5"}
-IMAGES = {"A": "lean-batfish/ftd-group-a", "B": "lean-batfish/ftd-group-b",
-          "C": "lean-batfish/ftd-group-c"}
+IMAGES = {"A": "lean-batfish/ftl-group-a", "B": "lean-batfish/ftl-group-b",
+          "C": "lean-batfish/ftl-group-c"}
 # The credentials Claude Code may use; those set in the environment are passed on.
 CREDENTIALS = ["CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"]
 CPUS = os.environ.get("FT_CPUS", "6")

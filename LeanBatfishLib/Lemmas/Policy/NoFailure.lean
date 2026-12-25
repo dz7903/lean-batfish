@@ -157,7 +157,7 @@ def csmOk (c : Configuration) : Nat → CommunitySetMatchExpr → Bool
       match c.communitySetMatchExprs.find? name with
       | some e => csmOk c f e
       | none => false
-    | .acl _ => false
+    | .acl lines => lines.all fun l => csmOk c f l.2
 
 /-- An AS-path match expression that cannot fail. -/
 def apmOk (c : Configuration) : Nat → AsPathMatchExpr → Bool
@@ -216,6 +216,18 @@ theorem community_ok (c : Configuration) : ∀ f,
         | none => rw [hs] at h; cases h
         | some cs => exact ok_pure _
 
+theorem ok_list_forIn {α β : Type} {xs : List α} {f : α → β → EvalM (ForInStep β)}
+    (h : ∀ x ∈ xs, ∀ b, Ok (f x b)) : ∀ init, Ok (forIn xs init f) := by
+  induction xs with
+  | nil => intro init; exact ⟨init, rfl⟩
+  | cons x xs ih =>
+    intro init
+    rw [List.forIn_cons]
+    refine ok_bind (h x (by simp) init) fun step _ => ?_
+    cases step with
+    | done b => exact ok_pure _
+    | yield b => exact ih (fun y hy => h y (by simp [hy])) b
+
 theorem csm_ok (c : Configuration) : ∀ f e (ctx : CommunityContext) s, ctx.config = c →
     csmOk c f e = true → Ok (CommunitySetMatchExpr.eval ctx f e s) := by
   intro f
@@ -233,10 +245,17 @@ theorem csm_ok (c : Configuration) : ∀ f e (ctx : CommunityContext) s, ctx.con
       | exact ok_bind (ih _ ctx s hc h) fun _ _ => ok_pure _
       | exact regexFind_ok h _
       | skip
-    rw [hc]
-    split at h
-    · rename_i e' he'; rw [he']; exact ih e' ctx s hc h
-    · cases h
+    · rw [hc]
+      split at h
+      · rename_i e' he'; rw [he']; exact ih e' ctx s hc h
+      · cases h
+    · rename_i lines
+      simp only [Array.all_eq_true'] at h
+      refine ok_bind ?_ fun r _ => by split <;> exact ok_pure _
+      rw [← Array.forIn_toList]
+      refine ok_list_forIn (fun x hx b => ?_) _
+      exact ok_bind (ih x.2 ctx s hc (h x (Array.mem_toList_iff.mp hx))) fun _ _ => by
+        split <;> exact ok_pure _
 
 theorem apm_ok (c : Configuration) : ∀ f e p, apmOk c f e = true →
     Ok (AsPathMatchExpr.eval c f e p) := by
@@ -256,18 +275,6 @@ theorem apm_ok (c : Configuration) : ∀ f e p, apmOk c f e = true →
 
 /-- An AS-path access list whose regexes all parse. -/
 def aplOk (l : AsPathAccessList) : Bool := l.lines.all fun line => regexOk line.regex
-
-theorem ok_list_forIn {α β : Type} {xs : List α} {f : α → β → EvalM (ForInStep β)}
-    (h : ∀ x ∈ xs, ∀ b, Ok (f x b)) : ∀ init, Ok (forIn xs init f) := by
-  induction xs with
-  | nil => intro init; exact ⟨init, rfl⟩
-  | cons x xs ih =>
-    intro init
-    rw [List.forIn_cons]
-    refine ok_bind (h x (by simp) init) fun step _ => ?_
-    cases step with
-    | done b => exact ok_pure _
-    | yield b => exact ih (fun y hy => h y (by simp [hy])) b
 
 theorem permits_ok {l : AsPathAccessList} (h : aplOk l = true) (p : AsPath) :
     Ok (l.permits p) := by

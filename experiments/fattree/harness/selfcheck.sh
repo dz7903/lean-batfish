@@ -18,7 +18,7 @@ log=$here/build/selfcheck.log
 mkdir -p "$here/build"
 : > "$log"
 status=0
-image() { echo "lean-batfish/ftd-group-$(echo "$1" | tr ABC abc)"; }
+image() { echo "lean-batfish/ftl-group-$(echo "$1" | tr ABC abc)"; }
 has() { [[ " ${groups[*]} " == *" $1 "* ]]; }
 say() { echo "$*" | tee -a "$log"; }
 # Every check succeeds only on positive evidence (a message in the output), so that a check

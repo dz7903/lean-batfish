@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the groups' images (lean-batfish/ftd-group-a, -b, -c) and the proxy's from the committed
+# Build the groups' images (lean-batfish/ftl-group-a, -b, -c) and the proxy's from the committed
 # repository: assemble every workspace and overlay first (workspace.sh), then build the images
 # (Dockerfile), in parallel, since they share the build context harness/build/. Logs in
 # harness/build/image-<group>.log. A group's image takes one to two hours the first time (the
@@ -17,7 +17,7 @@ done
 pids=()
 for g in "${groups[@]}"; do
   lower=$(echo "$g" | tr ABC abc)
-  tag=lean-batfish/ftd-group-$lower
+  tag=lean-batfish/ftl-group-$lower
   docker build --ulimit stack=4294967296:4294967296 --progress=plain -f "$here/Dockerfile" \
     --build-arg GROUP="$g" --build-arg TOOLS="$lower" -t "$tag" "$here/build" \
     > "$here/build/image-$g.log" 2>&1 &
@@ -26,7 +26,7 @@ done
 status=0
 for i in "${!groups[@]}"; do
   g=${groups[$i]}
-  tag=lean-batfish/ftd-group-$(echo "$g" | tr ABC abc)
+  tag=lean-batfish/ftl-group-$(echo "$g" | tr ABC abc)
   if wait "${pids[$i]}"; then
     echo "built $tag"
   else

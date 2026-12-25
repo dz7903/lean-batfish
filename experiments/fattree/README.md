@@ -1,3 +1,45 @@
+# Rerun of group C with community lists of several entries supported
+
+This branch reruns the two trials that group C failed in the experiment "every destination at
+once" (branch `experiment-fattree-all-destinations`), at 20 and 40 pods, with a gap of the library
+closed. Everything else is that experiment's, described below: networks, theorems, rules, prompt,
+budget, model. The first results stay on that branch.
+
+**The gap.** Batfish turns a Cisco `ip community-list` with several entries into a
+`CommunitySetMatchExpr.acl`. The generator's style `block` writes such lists; that the library did
+not handle them was not known when the networks were designed. Two parts of the library refused them:
+
+* `Policy.csmOk`, and through it `Network.stepCheck` and `update_ok` ("updates never fail"):
+  false for the network. This met every group; A and B copied and extended the library's proof.
+* `Staged.rSetMatch`, the resolver behind `link_classes`: 575 of 8,000 sessions unsupported at 20
+  pods, 4,616 of 64,000 at 40 (counted by the agents). This met group C only, whose rules require
+  the solver for every link.
+
+**The change** (`LeanBatfishLib`, nothing else): `rSetLines` resolves the lines of such a list to a
+test of the residual language, proved by `setLines_sound`; `csmOk` accepts a list whose lines
+cannot fail, proved in `csm_ok`. Both use only the standard axioms.
+
+**Checked before the trials**: every session resolves (64 of 64 at 4 pods, 8,000 of 8,000 at 20);
+`stepCheck` is true at both sizes; `link_classes` proves the link tables of the accepted 4-pod
+solution of group C with its two hand-made exceptions removed, and the invariant of the failed
+40-pod trial on 1,200 sessions of the 20-pod network whose receiver has such a list.
+
+**Not changed**: the failed 40-pod trial named another obstacle, that the condition of a class
+cannot say that a path avoids the receiver's AS unless the label says who the receiver is. The
+accepted 4-pod solution got around it by turning the abstraction of identifiers off. So the rerun
+may still fail.
+
+**Reading the results**: group C now has a check that A and B had to prove again themselves
+(`stepCheck`), so its times are not directly comparable with theirs at these sizes; whether it
+proves the theorem is.
+
+```sh
+harness/build-images.sh C && GROUPS_=C harness/selfcheck.sh
+FT_MEMORY=40g harness/launch.sh --groups C --sizes 20,40 --prefix lists- --no-skip --after ftd-trials
+```
+
+---
+
 # Every destination at once
 
 One theorem for all the server subnets of a fat tree. In the earlier experiments the destination
