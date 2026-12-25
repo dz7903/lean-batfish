@@ -82,6 +82,7 @@ def main() -> None:
     pilot = "--pilot" in sys.argv[1:]
     metas = [json.loads(p.read_text()) for p in (EXP / "results").glob("*/meta.json")]
     metas = [m for m in metas if m["id"].startswith("pilot-") == pilot]
+    metas = [m for m in metas if "moved_to" not in m]  # placeholders of trials run elsewhere
     metas.sort(key=lambda m: m["start"])
     print("| # | Trial | Model | Group | Policy | k | Property | Start | Wall time | Model time | Tool time | Stop"
           " | Outcome | Review | Check time | Turns | Tool calls | `lake build` | Output tokens"

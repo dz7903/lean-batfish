@@ -143,6 +143,17 @@ def rCommMatch (c : Configuration) : Nat → CommunityMatchExpr → Option Commu
       | none => none
     | _ => none
 
+/-- The first-match lines of a community-set access list (a community list with several
+entries), with `f` resolving a line's expression: a line that matches decides by its action,
+otherwise the rest does, and a set that no line matches is refused. -/
+def rSetLines (f : CommunitySetMatchExpr → Option CTest) :
+    List (LineAction × CommunitySetMatchExpr) → Option CTest
+  | [] => some .ff
+  | (action, e) :: rest =>
+    match f e, rSetLines f rest with
+    | some t, some r => some (if action == .permit then .or t r else .and (.not t) r)
+    | _, _ => none
+
 def rSetMatch (c : Configuration) : Nat → CommunitySetMatchExpr → Option CTest
   | 0, _ => none
   | fuel + 1, e =>
@@ -153,6 +164,7 @@ def rSetMatch (c : Configuration) : Nat → CommunitySetMatchExpr → Option CTe
       match c.communitySetMatchExprs.find? name with
       | some e => rSetMatch c fuel e
       | none => none
+    | .acl lines => rSetLines (rSetMatch c fuel) lines.toList
     | _ => none
 
 def rSetExpr (c : Configuration) : Nat → CommunitySetExpr → Option CSet

@@ -1,3 +1,29 @@
+# Group C on external routes, with community lists of several entries supported
+
+This branch runs group C's trials of the experiment "unknown routes from outside" (branch
+`experiment-fattree-external-routes`) at 20 and 40 pods with a gap of the library closed.
+Everything else is that experiment's, described below: networks, theorems, rules, prompt, budget,
+model. One of the four trials had run with the old library and failed (`ExternalRoute` at 20 pods;
+its result stays on that branch); the other three had not started and run only here.
+
+**The gap.** The library refused community lists of several entries, in the check that updates never
+fail (`Policy.csmOk`, `Network.stepCheck`; all groups) and in the resolver behind `link_classes`
+(`Staged.rSetMatch`; group C only). The branch `experiment-fattree-community-lists` describes it, the
+change to `LeanBatfishLib` (the same commit, 1c5aef20) and its proof. The failed trial named the
+gap for two of its three obstacles; the third was the solver's memory (40 GB) and time on the
+links down, which this change does not address.
+
+**Reading the results**: group C now has a check that A and B had to prove again themselves
+(`stepCheck`), so its times are not directly comparable with theirs at these sizes; whether it
+proves the theorem is.
+
+```sh
+harness/build-images.sh C && GROUPS_=C harness/selfcheck.sh
+FT_MEMORY=40g harness/launch.sh --groups C --sizes 20,40 --prefix lists- --no-skip --after ftl-trials
+```
+
+---
+
 # Unknown routes from outside
 
 Theorems about a prefix the network has never heard of. In the policy `open` of the earlier run the

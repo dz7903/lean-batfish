@@ -253,6 +253,34 @@ theorem commMatch_sound {c : Configuration} : ∀ (fuel : Nat) (m : CommunityMat
       | some e => simp only [hf] at h ⊢; exact commMatch_sound fuel e d h input x
     | _ => cases h
 
+/-- The loop over an access list's lines computes the test `rSetLines` leaves. -/
+theorem setLines_sound {f : CommunitySetMatchExpr → EvalM Bool}
+    {g : CommunitySetMatchExpr → Option CTest} {s : CommunitySet}
+    (hfg : ∀ e t, g e = some t → f e = .ok (t.holds s)) :
+    ∀ (lines : List (LineAction × CommunitySetMatchExpr)) (t : CTest),
+      rSetLines g lines = some t →
+      (do for (action, e) in lines do
+            if ← f e then return action == .permit
+          return false : EvalM Bool) = .ok (t.holds s)
+  | [], t, h => by cases h; rfl
+  | (action, e) :: rest, t, h => by
+    simp only [rSetLines] at h
+    cases he : g e with
+    | none => simp [he] at h
+    | some te =>
+      cases hr : rSetLines g rest with
+      | none => simp [he, hr] at h
+      | some tr =>
+        simp only [he, hr, Option.some.injEq] at h
+        have ih := setLines_sound hfg rest tr hr
+        subst h
+        simp only [List.forIn_cons, hfg e te he, bind, Except.bind] at ih ⊢
+        cases hb : te.holds s
+        · simp only [Bool.false_eq_true, ite_false]
+          refine ih.trans ?_
+          cases action <;> simp [CTest.holds, hb]
+        · cases action <;> simp [CTest.holds, hb] <;> rfl
+
 theorem setMatch_sound {c : Configuration} : ∀ (fuel : Nat) (m : CommunitySetMatchExpr) (t : CTest),
     rSetMatch c fuel m = some t → ∀ (input s : CommunitySet),
       m.eval ⟨c, input⟩ fuel s = .ok (t.holds s)
@@ -279,6 +307,10 @@ theorem setMatch_sound {c : Configuration} : ∀ (fuel : Nat) (m : CommunitySetM
       cases hf : c.communitySetMatchExprs.find? name with
       | none => simp [hf] at h
       | some e => simp only [hf] at h ⊢; exact setMatch_sound fuel e t h input s
+    | acl lines =>
+      simp only [rSetMatch] at h
+      rw [CommunitySetMatchExpr.eval, ← Array.forIn_toList]
+      exact setLines_sound (fun e t he => setMatch_sound fuel e t he input s) _ t h
     | _ => cases h
 
 theorem regexFind_ok {re : String} {r : Regex} (h : Regex.parse re = .ok r) (s : String) :

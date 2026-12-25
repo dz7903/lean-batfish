@@ -22,6 +22,7 @@ import datetime as dt
 import json
 import random
 import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -92,6 +93,14 @@ def wait_for_reset(message: str) -> None:
     time.sleep(max(60.0, (until - t).total_seconds()))
 
 
+def wait_for_unit(unit: str) -> None:
+    """Sleep until the user service `unit` has ended (an ended transient unit is `inactive`)."""
+    print(f"[{now()}] waiting for the service {unit} to end", flush=True)
+    while subprocess.run(["systemctl", "--user", "is-active", "--quiet", unit]).returncode == 0:
+        time.sleep(60)
+    print(f"[{now()}] the service {unit} has ended", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--groups", default="A,B,C")
@@ -102,6 +111,9 @@ def main() -> None:
     ap.add_argument("--hours", type=float, default=3)
     ap.add_argument("--tokens", type=int, default=40_000_000)
     ap.add_argument("--prefix", default="")
+    ap.add_argument("--no-skip", action="store_true",
+                    help="run a size even if the groups failed the size below")
+    ap.add_argument("--after", default="", help="start once this user service has ended")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     groups = a.groups.split(",")
@@ -118,12 +130,14 @@ def main() -> None:
               if t[2] in policies and t[3] in sizes and t[4] in keep]
     if not a.dry_run:
         require_credentials()
+        if a.after:
+            wait_for_unit(a.after)
     for model, group, policy, k, name in trials:
         tid = trial_id(model, group, policy, k, name, a.prefix)
         if meta(tid) is not None:
             print(f"skip {tid}: already ran", flush=True)
             continue
-        if failed_below(model, policy, k, name, a.prefix, groups):
+        if not a.no_skip and failed_below(model, policy, k, name, a.prefix, groups):
             print(f"skip {tid}: the groups failed {name} at the smaller size", flush=True)
             continue
         if a.dry_run:
