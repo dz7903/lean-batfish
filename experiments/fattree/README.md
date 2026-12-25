@@ -13,6 +13,9 @@ change to `LeanBatfishLib` (the same commit, 1c5aef20) and its proof. The failed
 gap for two of its three obstacles; the third was the solver's memory (40 GB) and time on the
 links down, which this change does not address.
 
+**Checked before the trials**, in the image: every session resolves (64 of 64 at 4 pods, 8,000 of
+8,000 at 20) and `stepCheck` is true at both sizes. Not checked at 40 pods.
+
 **Reading the results**: group C now has a check that A and B had to prove again themselves
 (`stepCheck`), so its times are not directly comparable with theirs at these sizes; whether it
 proves the theorem is.
