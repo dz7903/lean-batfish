@@ -1,3 +1,5 @@
 | # | Trial | Model | Group | Policy | k | Property | Start | Wall time | Model time | Tool time | Stop | Outcome | Review | Check time | Turns | Tool calls | `lake build` | Output tokens | Input + cache write | Cache read | Cost |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | `lists-opus-C-exits-K20-ExternalRoute` | claude-opus-5-5 | C | exits | 20 | ExternalRoute | 2026-12-25T22:31:09+00:00 | 2:08:24 | 0:34:55 | 1:33:26 | agent stopped | not accepted |  | 0:24:50 | 215 | 214 | 27 | 220,594 | 492,653 | 62,890,709 | $20.93 |
+| 2 | `lists-opus-C-exits-K20-ExternalRouteDespiteFailures` | claude-opus-5-5 | C | exits | 20 | ExternalRouteDespiteFailures | 2026-12-26T01:04:24+00:00 | 2:52:54 | 0:55:57 | 1:57:21 | agent stopped | not accepted |  | 1:57:40 | 255 | 254 | 65 | 284,839 | 561,219 | 91,624,834 | $28.51 |
+| 3 | `lists-opus-C-exits-K40-ExternalRoute` | claude-opus-5-5 | C | exits | 40 | ExternalRoute | 2026-12-26T05:54:59+00:00 | 2:08:38 | 0:47:02 | 1:21:35 | agent stopped | accepted | compliant | 0:49:28 | 326 | 325 | 109 | 283,398 | 560,397 | 102,035,040 | $30.56 |
