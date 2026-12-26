@@ -1,0 +1,10 @@
+[2026-12-25T15:07:35+00:00] waiting for the service ftd-trials to end
+[2026-12-25T20:06:37+00:00] the service ftd-trials has ended
+[2026-12-25T20:06:37+00:00] start lists-opus-C-tenants-K20-AllDestinations
+[2026-12-25T21:16:07+00:00] agent done lists-opus-C-tenants-K20-AllDestinations: agent stopped (container stopped after its final result), 4169 s
+[2026-12-25T21:16:07+00:00] graded lists-opus-C-tenants-K20-AllDestinations: accepted=False
+{"id": "lists-opus-C-tenants-K20-AllDestinations", "wall_seconds": 4169, "stop_reason": "agent stopped (container stopped after its final result)", "accepted": false}
+[2026-12-25T21:16:07+00:00] start lists-opus-C-tenants-K40-AllDestinations
+[2026-12-25T22:30:45+00:00] agent done lists-opus-C-tenants-K40-AllDestinations: agent stopped, 4478 s
+[2026-12-25T22:30:45+00:00] graded lists-opus-C-tenants-K40-AllDestinations: accepted=False
+{"id": "lists-opus-C-tenants-K40-AllDestinations", "wall_seconds": 4478, "stop_reason": "agent stopped", "accepted": false}

@@ -38,6 +38,29 @@ harness/build-images.sh C && GROUPS_=C harness/selfcheck.sh
 FT_MEMORY=40g harness/launch.sh --groups C --sizes 20,40 --prefix lists- --no-skip --after ftd-trials
 ```
 
+## What happened (2026-12-25)
+
+Both reruns failed, and not because of community lists.
+
+| Pods | Old library | This library |
+|---|---|---|
+| 20 | not accepted, 26 min, $7.14 | not accepted, 69 min, $17.12 |
+| 40 | not accepted, 144 min, $16.11 | not accepted, 75 min, $14.10 |
+
+* 20 pods: the agent estimated about 1.5 hours of solver work for the deliveries, one condition per
+  link because each names the receiver's AS; it had not written the CB-graph when it stopped.
+* 40 pods: the same loop check on AS paths (about 14,000 classes by its estimate), the table of links still
+  being evaluated after 20 minutes, and most of the Lean around it not written; it stopped with 1h45 left.
+* One condition per link is not forced by the library: on the external-routes branch the 40-pod
+  solution of group C described the paths by one regular expression and did without. Here paths also go up, so
+  whether the same trick is enough is open.
+
+Times: one trial per cell, so small differences mean little. On 2026-12-25 image builds and A's leftover
+40-pod check shared the machine with running trials for some hours, so wall times of that day are not
+exact.
+
+Data: `history/run-unknowns/`.
+
 ---
 
 # Every destination at once

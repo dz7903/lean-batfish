@@ -1,0 +1,64 @@
+{
+  "id": "lists-opus-C-tenants-K20-AllDestinations",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "tenants",
+  "k": 20,
+  "property": "AllDestinations",
+  "theorem": "FatTree.Tenants.K20.all_destinations",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ftl-group-c",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:0efc112945f3dd667de021d5570f7a82f87cd0e63dd82f34037f6b71721e1194",
+  "start": "2026-12-25T20:06:37+00:00",
+  "end": "2026-12-25T21:16:07+00:00",
+  "wall_seconds": 4169,
+  "result_seconds": 4107,
+  "exit_code": 143,
+  "stop_reason": "agent stopped (container stopped after its final result)",
+  "tokens": {
+    "input_tokens": 324,
+    "output_tokens": 221788,
+    "cache_creation_input_tokens": 442677,
+    "cache_read_input_tokens": 45727306
+  },
+  "tool_calls": 166,
+  "lake_build_calls": 48,
+  "check_calls": 2,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 167,
+    "duration_ms": 4106060,
+    "duration_api_ms": 2208242,
+    "total_cost_usd": 17.1239332,
+    "usage": {
+      "input_tokens": 324,
+      "cache_creation_input_tokens": 442677,
+      "cache_read_input_tokens": 45727306,
+      "output_tokens": 221788,
+      "output_tokens_details": {
+        "thinking_tokens": 148936
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 442677,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I didn't prove `FatTree.Tenants.K20.all_destinations`, and there is no `Solution.lean`, so `./check.sh trial tenants 20 AllDestinations` will fail. I stopped at 21:15 of the 3 hours. By then I had confirmed that the remaining solver work alone would take more than the time left, before the CB-graph itself could even be written.\n\n**The theorem is very likely true.** A throwaway simulation of the configurations (not part of the proof) gives every edge router a route for each of the 200 destinations. Some aggregation and core routers get none because of closed links. A cheaper approach that only uses links closed to no tenant fails for 130 destinations, so the proof has to track tenants.\n\n**What is in `experiments/fattree/runs/trial/`** (`./audit.sh` passes):\n- **Interfaces** (`Defs.lean`, `PathFacts.lean`): predicates on route attributes that don't depend on the destination. What a prefix says about tenants and ownership goes through predicates the solver treats as opaque. So one set of link conditions covers all 200 destinations.\n- **Link tables** (`Tables.lean`, data generated from the configurations in `Data.lean`): one table says each link keeps routes within the receiver's interface, the other says each link delivers a route.\n- **Solver-checked conditions** (`KeepVc0`\u2013`KeepVc15.lean`): chunks 0\u20133 of the interface table are proved with `link_classes`, about 3 minutes per 640 links. Chunks 4\u201315 were still building in the background when I stopped, so they are not checked.\n- **Invariant** (`Invariant.lean`): this compiles with no `sorry`. It proves that every router update keeps the invariant, for any destination, taking the solver's conditions as a hypothesis structure `VCs`.\n\n**What remains:**\n- **Delivery conditions:** 47 of 50 sample checks passed. The 3 failures were links closed to the sending edge router's own tenants; those are now filtered out but not re-run. Each of the 8,000 links needs its own check, which is about 1.5 hours of wall time.\n- **Origination:** the link conditions for edge routers' own connected routes, and 200 per-edge origination proofs. My one trial of the latter still timed out.\n- **The CB-graph itself:** not written. The planned predicates, edges and connectivity check are laid out in `NOTES.md`.\n\n`NOTES.md` also has the timeline and the evidence for these points.",
+  "collected": true,
+  "accepted": false,
+  "check_exit_code": "no Solution.lean"
+}
