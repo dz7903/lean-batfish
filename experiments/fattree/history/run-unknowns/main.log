@@ -1,0 +1,63 @@
+[2026-12-25T07:22:33+00:00] start opus-B-exits-K4-ExternalRoute
+[2026-12-25T08:21:25+00:00] agent done opus-B-exits-K4-ExternalRoute: agent stopped, 3532 s
+[2026-12-25T08:22:25+00:00] graded opus-B-exits-K4-ExternalRoute: accepted=True
+{"id": "opus-B-exits-K4-ExternalRoute", "wall_seconds": 3532, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T08:22:25+00:00] start opus-C-exits-K4-ExternalRoute
+[2026-12-25T09:05:33+00:00] agent done opus-C-exits-K4-ExternalRoute: agent stopped, 2587 s
+[2026-12-25T09:07:38+00:00] graded opus-C-exits-K4-ExternalRoute: accepted=True
+{"id": "opus-C-exits-K4-ExternalRoute", "wall_seconds": 2587, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T09:07:38+00:00] start opus-A-exits-K4-ExternalRoute
+[2026-12-25T09:56:26+00:00] agent done opus-A-exits-K4-ExternalRoute: agent stopped, 2927 s
+[2026-12-25T09:57:26+00:00] graded opus-A-exits-K4-ExternalRoute: accepted=True
+{"id": "opus-A-exits-K4-ExternalRoute", "wall_seconds": 2927, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T09:57:27+00:00] start opus-A-exits-K4-ExternalRouteDespiteFailures
+[2026-12-25T11:00:24+00:00] agent done opus-A-exits-K4-ExternalRouteDespiteFailures: agent stopped, 3777 s
+[2026-12-25T11:01:12+00:00] graded opus-A-exits-K4-ExternalRouteDespiteFailures: accepted=True
+{"id": "opus-A-exits-K4-ExternalRouteDespiteFailures", "wall_seconds": 3777, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T11:01:13+00:00] start opus-C-exits-K4-ExternalRouteDespiteFailures
+[2026-12-25T12:16:43+00:00] agent done opus-C-exits-K4-ExternalRouteDespiteFailures: agent stopped, 4530 s
+[2026-12-25T12:20:07+00:00] graded opus-C-exits-K4-ExternalRouteDespiteFailures: accepted=True
+{"id": "opus-C-exits-K4-ExternalRouteDespiteFailures", "wall_seconds": 4530, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T12:20:08+00:00] start opus-B-exits-K4-ExternalRouteDespiteFailures
+[2026-12-25T13:03:23+00:00] agent done opus-B-exits-K4-ExternalRouteDespiteFailures: agent stopped, 2595 s
+[2026-12-25T13:04:28+00:00] graded opus-B-exits-K4-ExternalRouteDespiteFailures: accepted=True
+{"id": "opus-B-exits-K4-ExternalRouteDespiteFailures", "wall_seconds": 2595, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T13:04:29+00:00] start opus-C-exits-K20-ExternalRoute
+[2026-12-25T15:43:21+00:00] agent done opus-C-exits-K20-ExternalRoute: agent stopped, 9532 s
+[2026-12-25T15:43:22+00:00] graded opus-C-exits-K20-ExternalRoute: accepted=False
+{"id": "opus-C-exits-K20-ExternalRoute", "wall_seconds": 9532, "stop_reason": "agent stopped", "accepted": false}
+[2026-12-25T15:43:22+00:00] start opus-A-exits-K20-ExternalRoute
+[2026-12-25T16:34:13+00:00] agent done opus-A-exits-K20-ExternalRoute: agent stopped, 3051 s
+[2026-12-25T16:35:33+00:00] graded opus-A-exits-K20-ExternalRoute: accepted=True
+{"id": "opus-A-exits-K20-ExternalRoute", "wall_seconds": 3051, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T16:35:33+00:00] start opus-B-exits-K20-ExternalRoute
+[2026-12-25T17:22:09+00:00] agent done opus-B-exits-K20-ExternalRoute: agent stopped, 2795 s
+[2026-12-25T17:23:38+00:00] graded opus-B-exits-K20-ExternalRoute: accepted=True
+{"id": "opus-B-exits-K20-ExternalRoute", "wall_seconds": 2795, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T17:23:39+00:00] start opus-B-exits-K20-ExternalRouteDespiteFailures
+[2026-12-25T19:01:52+00:00] agent done opus-B-exits-K20-ExternalRouteDespiteFailures: agent stopped, 5893 s
+[2026-12-25T19:06:30+00:00] graded opus-B-exits-K20-ExternalRouteDespiteFailures: accepted=True
+{"id": "opus-B-exits-K20-ExternalRouteDespiteFailures", "wall_seconds": 5893, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T19:06:31+00:00] start opus-A-exits-K20-ExternalRouteDespiteFailures
+[2026-12-25T19:57:33+00:00] agent done opus-A-exits-K20-ExternalRouteDespiteFailures: agent stopped, 3062 s
+[2026-12-25T19:58:53+00:00] graded opus-A-exits-K20-ExternalRouteDespiteFailures: accepted=True
+{"id": "opus-A-exits-K20-ExternalRouteDespiteFailures", "wall_seconds": 3062, "stop_reason": "agent stopped", "accepted": true}
+skip opus-C-exits-K20-ExternalRouteDespiteFailures: already ran
+skip opus-C-exits-K40-ExternalRoute: already ran
+[2026-12-25T19:58:54+00:00] start opus-A-exits-K40-ExternalRoute
+[2026-12-25T20:49:26+00:00] agent done opus-A-exits-K40-ExternalRoute: agent stopped, 3032 s
+[2026-12-25T20:52:47+00:00] graded opus-A-exits-K40-ExternalRoute: accepted=True
+{"id": "opus-A-exits-K40-ExternalRoute", "wall_seconds": 3032, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T20:52:48+00:00] start opus-B-exits-K40-ExternalRoute
+[2026-12-25T21:53:07+00:00] agent done opus-B-exits-K40-ExternalRoute: agent stopped, 3619 s
+[2026-12-25T21:56:43+00:00] graded opus-B-exits-K40-ExternalRoute: accepted=True
+{"id": "opus-B-exits-K40-ExternalRoute", "wall_seconds": 3619, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T21:56:43+00:00] start opus-B-exits-K40-ExternalRouteDespiteFailures
+[2026-12-25T23:31:35+00:00] agent done opus-B-exits-K40-ExternalRouteDespiteFailures: agent stopped, 5691 s
+[2026-12-25T23:39:24+00:00] graded opus-B-exits-K40-ExternalRouteDespiteFailures: accepted=True
+{"id": "opus-B-exits-K40-ExternalRouteDespiteFailures", "wall_seconds": 5691, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T23:39:25+00:00] start opus-A-exits-K40-ExternalRouteDespiteFailures
+[2026-12-26T00:51:56+00:00] agent done opus-A-exits-K40-ExternalRouteDespiteFailures: agent stopped, 4351 s
+[2026-12-26T01:05:34+00:00] graded opus-A-exits-K40-ExternalRouteDespiteFailures: accepted=True
+{"id": "opus-A-exits-K40-ExternalRouteDespiteFailures", "wall_seconds": 4351, "stop_reason": "agent stopped", "accepted": true}
+skip opus-C-exits-K40-ExternalRouteDespiteFailures: already ran

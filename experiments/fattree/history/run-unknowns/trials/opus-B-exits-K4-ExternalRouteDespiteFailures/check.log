@@ -1,0 +1,528 @@
+To read by hand in experiments/fattree/runs/trial/Comms.lean:
+9:elab "qsort_private% " id:ident : term => do
+audit: ok
+Building experiments.fattree.spec.exits.Challenges.K4.ExternalRouteDespiteFailures
+⚠ [276/277] Replayed experiments.fattree.spec.exits.Challenges.K4.ExternalRouteDespiteFailures
+warning: experiments/fattree/spec/exits/Challenges/K4/ExternalRouteDespiteFailures.lean:17:8: declaration uses `sorry`
+Build completed successfully (277 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FatTree.Exits.K4.external_route_despite_failures, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from experiments.fattree.spec.exits.Challenges.K4.ExternalRouteDespiteFailures
+Building experiments.fattree.runs.trial.Solution
+⚠ [304/401] Replayed LeanBatfishLib.Lemmas.Policy.KeepsNetwork
+warning: LeanBatfishLib/Lemmas/Policy/KeepsNetwork.lean:17:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [312/401] Replayed LeanBatfishLib.Lemmas.Policy.Accept
+warning: LeanBatfishLib/Lemmas/Policy/Accept.lean:133:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [316/401] Replayed LeanBatfishLib.Lemmas.Routing.Transfer
+warning: LeanBatfishLib/Lemmas/Routing/Transfer.lean:18:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [324/401] Replayed LeanBatfishLib.Lemmas.Model.Confinement
+warning: LeanBatfishLib/Lemmas/Model/Confinement.lean:52:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [328/401] Replayed LeanBatfishLib.Lemmas.Model.Blocks
+warning: LeanBatfishLib/Lemmas/Model/Blocks.lean:25:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [330/401] Replayed LeanBatfishLib.Lemmas.Policy.NoFailure
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:23:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:248:34: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [apmOk] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:643:42: This simp argument is unused:
+  Bool.and_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [evalOk] at hc
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Policy/NoFailure.lean:648:34: This simp argument is unused:
+  Bool.and_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [evalOk, Array.all_eq_true'] at hc
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [334/401] Replayed LeanBatfishLib.Lemmas.Model.StepOk
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:21:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:80:15: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:99:42: This simp argument is unused:
+  reduceCtorEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.some.injEq] at hy
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:140:42: This simp argument is unused:
+  reduceCtorEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.some.injEq] at hy
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Model/StepOk.lean:606:13: This simp argument is unused:
+  Array.toList_empty
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Router.collect, pure, Except.pure, Except.ok.injEq] at hcol
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [340/401] Replayed LeanBatfishLib.Lemmas.Forwarding.Usable
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:21:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:106:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:138:42: This simp argument is unused:
+  reduceCtorEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Option.some.injEq] at hy
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Forwarding/Usable.lean:213:58: This simp argument is unused:
+  Fwd
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all +zetaDelta
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [344/401] Replayed LeanBatfishLib.Lemmas.Forwarding.Resolution
+warning: LeanBatfishLib/Lemmas/Forwarding/Resolution.lean:147:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Forwarding/Resolution.lean:155:32: This simp argument is unused:
+  bind_pure_comp
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.filterAuxM]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Forwarding/Resolution.lean:156:35: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ih, h, cond]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [350/401] Replayed LeanBatfishLib.Lemmas.Policy.Frames
+warning: LeanBatfishLib/Lemmas/Policy/Frames.lean:79:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: LeanBatfishLib/Lemmas/Policy/Frames.lean:199:11: `mvcgen.warning` has been deprecated: this option has no effect
+⚠ [362/401] Replayed LeanBatfishLib.Lemmas.Routing.BgpRoutes
+warning: LeanBatfishLib/Lemmas/Routing/BgpRoutes.lean:134:20: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz, Except.bind, pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LeanBatfishLib/Lemmas/Routing/BgpRoutes.lean:134:26: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz, bind, pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [364/401] Replayed LeanBatfishLib.Lemmas.Routing.IsisDistances
+warning: LeanBatfishLib/Lemmas/Routing/IsisDistances.lean:249:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+✔ [378/401] Built LeanBatfishLib:c.o (75ms)
+✔ [379/401] Built LeanBatfishLib:shared (54ms)
+⚠ [380/401] Built experiments.fattree.runs.trial.PolicyEval (3.7s)
+warning: experiments/fattree/runs/trial/PolicyEval.lean:177:65: This simp argument is unused:
+  ReaderT.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, ReaderT.bind, StateT.bind, Except.bind, pure, StateT.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:177:79: This simp argument is unused:
+  StateT.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, ReaderT.bind, StateT.bind, Except.bind, pure, ReaderT.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:183:97: This simp argument is unused:
+  StateT.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, hr', ReaderT.pure, Except.pure, ReaderT.bind, StateT.bind, Except.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:183:110: This simp argument is unused:
+  Except.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, hr', ReaderT.pure, StateT.pure, ReaderT.bind, StateT.bind, Except.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:183:123: This simp argument is unused:
+  ReaderT.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, hr', ReaderT.pure, StateT.pure, Except.pure, StateT.bind, Except.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:183:137: This simp argument is unused:
+  StateT.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, hr', ReaderT.pure, StateT.pure, Except.pure, ReaderT.bind, Except.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:183:150: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, hr', ReaderT.pure, StateT.pure, Except.pure, ReaderT.bind, StateT.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:189:182: This simp argument is unused:
+  ReaderT.read
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, ReaderT.bind, StateT.bind, Except.bind, pure, ReaderT.pure, StateT.pure, Except.pure, get, getThe,
+    MonadStateOf.get, StateT.get, liftM, monadLift, MonadLift.monadLift]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:199:65: This simp argument is unused:
+  ReaderT.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, ReaderT.bind, StateT.bind, Except.bind, pure, StateT.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:199:79: This simp argument is unused:
+  StateT.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, ReaderT.bind, StateT.bind, Except.bind, pure, ReaderT.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:205:99: This simp argument is unused:
+  StateT.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, hr', ReaderT.pure, Except.pure, ReaderT.bind, StateT.bind, Except.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:205:112: This simp argument is unused:
+  Except.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, hr', ReaderT.pure, StateT.pure, ReaderT.bind, StateT.bind, Except.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:205:125: This simp argument is unused:
+  ReaderT.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, hr', ReaderT.pure, StateT.pure, Except.pure, StateT.bind, Except.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:205:139: This simp argument is unused:
+  StateT.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, hr', ReaderT.pure, StateT.pure, Except.pure, ReaderT.bind, Except.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:205:152: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, hr', ReaderT.pure, StateT.pure, Except.pure, ReaderT.bind, StateT.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:219:65: This simp argument is unused:
+  ReaderT.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, ReaderT.bind, StateT.bind, Except.bind, pure, StateT.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:219:79: This simp argument is unused:
+  StateT.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [bind, ReaderT.bind, StateT.bind, Except.bind, pure, ReaderT.pure, Except.pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:225:71: This simp argument is unused:
+  StateT.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, ReaderT.pure, Except.pure, ReaderT.bind, StateT.bind, Except.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:225:84: This simp argument is unused:
+  Except.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, ReaderT.pure, StateT.pure, ReaderT.bind, StateT.bind, Except.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:225:97: This simp argument is unused:
+  ReaderT.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, ReaderT.pure, StateT.pure, Except.pure, StateT.bind, Except.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:225:111: This simp argument is unused:
+  StateT.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, ReaderT.pure, StateT.pure, Except.pure, ReaderT.bind, Except.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:225:124: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hr, ReaderT.pure, StateT.pure, Except.pure, ReaderT.bind, StateT.bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:301:37: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: experiments/fattree/runs/trial/PolicyEval.lean:301:47: This simp argument is unused:
+  Bool.and_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [communityContext, readCommunities, huo, hr, h1, h2, liftEval, bind, ReaderT.bind, StateT.bind,
+    pure, ReaderT.pure, StateT.pure, read, readThe, MonadReaderOf.read, ReaderT.read, get, getThe, MonadStateOf.get,
+    StateT.get, monadLift, MonadLift.monadLift, liftM, StateT.lift, Except.bind, Except.pure, Bool.false_eq_true,
+    if_false, Bool.false_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:338:30: This simp argument is unused:
+  hg.hkind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [writeBgp, write, OutputKind.hasBgpAttributes, hg.hwti]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:339:60: This simp argument is unused:
+  ReaderT.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, ReaderT.bind, StateT.bind, Except.bind, pure, StateT.pure, Except.pure, read, readThe,
+    MonadReaderOf.read, ReaderT.read, modify, modifyGet, MonadStateOf.modifyGet, StateT.modifyGet, monadLift,
+    MonadLift.monadLift, liftM, hg.hkind, hg.hwti]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:341:54: This simp argument is unused:
+  liftM
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bind, ReaderT.bind, StateT.bind, Except.bind, pure, ReaderT.pure, StateT.pure, Except.pure, read,
+    readThe, MonadReaderOf.read, ReaderT.read, modify, modifyGet, MonadStateOf.modifyGet, StateT.modifyGet, monadLift,
+    MonadLift.monadLift, hg.hkind, hg.hwti]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:346:15: This simp argument is unused:
+  bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [write, ReaderT.bind, StateT.bind, Except.bind, pure, ReaderT.pure, StateT.pure, Except.pure, modify,
+    modifyGet, MonadStateOf.modifyGet, StateT.modifyGet, monadLift, MonadLift.monadLift, liftM, hg.hwti]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:346:21: This simp argument is unused:
+  ReaderT.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [write, bind, StateT.bind, Except.bind, pure, ReaderT.pure, StateT.pure, Except.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet, monadLift, MonadLift.monadLift, liftM, hg.hwti]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:346:35: This simp argument is unused:
+  StateT.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [write, bind, ReaderT.bind, Except.bind, pure, ReaderT.pure, StateT.pure, Except.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet, monadLift, MonadLift.monadLift, liftM, hg.hwti]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:346:48: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [write, bind, ReaderT.bind, StateT.bind, pure, ReaderT.pure, StateT.pure, Except.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet, monadLift, MonadLift.monadLift, liftM, hg.hwti]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:346:67: This simp argument is unused:
+  ReaderT.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [write, bind, ReaderT.bind, StateT.bind, Except.bind, pure, StateT.pure, Except.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet, monadLift, MonadLift.monadLift, liftM, hg.hwti]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:346:81: This simp argument is unused:
+  StateT.pure
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [write, bind, ReaderT.bind, StateT.bind, Except.bind, pure, ReaderT.pure, Except.pure, modify, modifyGet,
+    MonadStateOf.modifyGet, StateT.modifyGet, monadLift, MonadLift.monadLift, liftM, hg.hwti]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:347:97: This simp argument is unused:
+  liftM
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [write, bind, ReaderT.bind, StateT.bind, Except.bind, pure, ReaderT.pure, StateT.pure, Except.pure,
+    modify, modifyGet, MonadStateOf.modifyGet, StateT.modifyGet, monadLift, MonadLift.monadLift, hg.hwti]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:405:27: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: experiments/fattree/runs/trial/PolicyEval.lean:408:47: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: experiments/fattree/runs/trial/PolicyEval.lean:434:27: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: experiments/fattree/runs/trial/PolicyEval.lean:438:53: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: experiments/fattree/runs/trial/PolicyEval.lean:438:63: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: experiments/fattree/runs/trial/PolicyEval.lean:442:53: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: experiments/fattree/runs/trial/PolicyEval.lean:508:27: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: experiments/fattree/runs/trial/PolicyEval.lean:511:47: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: experiments/fattree/runs/trial/PolicyEval.lean:571:29: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: experiments/fattree/runs/trial/PolicyEval.lean:575:55: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: experiments/fattree/runs/trial/PolicyEval.lean:581:55: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: experiments/fattree/runs/trial/PolicyEval.lean:581:81: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: experiments/fattree/runs/trial/PolicyEval.lean:417:24: This simp argument is unused:
+  List.toList_toArray
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [pCall]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:534:66: This simp argument is unused:
+  Array.mapM
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cse_union, communityContext, readCommunities, hg.huo, hg.hrfi, hg.hkind, OutputKind.hasBgpAttributes,
+    liftEval, bind, ReaderT.bind, StateT.bind, Except.bind, pure, ReaderT.pure, StateT.pure, Except.pure,
+    writeBgp_good hg, edited, applyAll, Edit.apply, addComms, read, readThe, MonadReaderOf.read, ReaderT.read,
+    monadLift, MonadLift.monadLift, liftM, StateT.lift, get, getThe, MonadStateOf.get, StateT.get]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: experiments/fattree/runs/trial/PolicyEval.lean:557:26: This simp argument is unused:
+  List.toList_toArray
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [pEval] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [382/401] Built experiments.fattree.runs.trial.Comms (1.3s)
+warning: experiments/fattree/runs/trial/Comms.lean:134:8: This simp argument is unused:
+  Array.contains_iff_mem
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [384/401] Built experiments.fattree.runs.trial.Defs (1.5s)
+⚠ [386/401] Built experiments.fattree.runs.trial.Transfer (1.4s)
+warning: experiments/fattree/runs/trial/Transfer.lean:155:59: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+warning: experiments/fattree/runs/trial/Transfer.lean:155:85: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: experiments/fattree/runs/trial/Transfer.lean:254:59: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+✔ [388/401] Built experiments.fattree.runs.trial.Checks (1.7s)
+✔ [390/401] Built experiments.fattree.runs.trial.Inv (1.6s)
+⚠ [392/401] Built experiments.fattree.runs.trial.InvUpdate (3.6s)
+warning: experiments/fattree/runs/trial/InvUpdate.lean:121:17: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: experiments/fattree/runs/trial/InvUpdate.lean:143:23: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: experiments/fattree/runs/trial/InvUpdate.lean:221:17: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+⚠ [394/401] Built experiments.fattree.runs.trial.StepOk (2.3s)
+warning: experiments/fattree/runs/trial/StepOk.lean:17:11: `mvcgen.warning` has been deprecated: this option has no effect
+warning: experiments/fattree/runs/trial/StepOk.lean:126:27: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: experiments/fattree/runs/trial/StepOk.lean:141:2: syntax 'Lean.Parser.Tactic.mvcgen' has been deprecated: use `vcgen` instead
+
+Note: This linter can be disabled with `set_option linter.deprecated.syntax false`
+⚠ [396/401] Built experiments.fattree.runs.trial.Live (5.6s)
+warning: experiments/fattree/runs/trial/Live.lean:169:17: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: experiments/fattree/runs/trial/Live.lean:241:21: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+warning: experiments/fattree/runs/trial/Live.lean:261:21: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+✔ [398/401] Built experiments.fattree.runs.trial.Graph (1.7s)
+✔ [400/401] Built experiments.fattree.runs.trial.Solution (13s)
+Build completed successfully (401 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FatTree.Exits.K4.external_route_despite_failures, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from experiments.fattree.runs.trial.Solution
+Running Lean default kernel on solution.
+Lean default kernel accepts the solution
+Your solution is okay!
+CBGRAPH-FOUND LeanBatfish.Theory.SystemCBGraph.eventuallyStable_chains
+through: [FatTree.Exits.K4.external_route_despite_failures, LeanBatfish.Theory.SystemCBGraph.eventuallyStable_chains]
+the proof uses a CB-graph
+
+--- stderr ---
+[landrun:warn] 2026/12/25 13:03:24 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)
+[landrun:warn] 2026/12/25 13:03:24 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)
+[landrun:warn] 2026/12/25 13:03:27 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)
+[landrun:warn] 2026/12/25 13:04:05 kernel supports Landlock ABI v4, so these default restrictions are not enforced: device ioctl (ABI v5), pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10), abstract UNIX socket and signal scoping (ABI v6)

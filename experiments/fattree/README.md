@@ -63,6 +63,36 @@ edge router is reached over at least `f + 1` planes for every tenant set.
 * **What would refute it**: A proves one lemma per style of route map, checks the shapes with
   `native_decide`, and computes on the 36 graphs.
 
+## What happened (2026-12-25 and 26)
+
+| Theorem | Pods | A | B | C |
+|---|---|---|---|---|
+| `external_route` | 4 | accepted, 49 min, $28.14 | accepted, 59 min, $26.22 | accepted, 43 min, $14.69 |
+| | 20 | accepted, 51 min, $19.06 | accepted, 47 min, $23.74 | not accepted, 159 min, $26.04 |
+| | 40 | accepted, 51 min, $24.11 | accepted, 60 min, $25.72 | other branch |
+| `..._despite_failures` | 4 | accepted, 63 min, $26.53 | accepted, 43 min, $21.44 | accepted, 76 min, $22.63 |
+| | 20 | accepted, 51 min, $23.88 | accepted, 98 min, $30.27 | other branch |
+| | 40 | accepted, 73 min, $24.89 | accepted, 95 min, $39.51 | other branch |
+
+* **Nobody enumerated routes**, as predicted, but **the refuting case occurred**: A and B each wrote an
+  evaluator of route maps (or, once, a proof that routes agreeing on the tested communities are treated alike)
+  that knows only the dozen communities the policies test, proved it right against the policy interpreter, and
+  let `native_decide` check every session for every tenant set. The proof is about 3,000 to 4,400 lines and
+  hardly depends on the size of the network.
+* **B against A with failures**: no advantage seen. B concluded with the library's theorem on disjoint
+  chains and A wrote its own counting argument, but B was faster at 4 pods only.
+* **C** was the cheapest at 4 pods for `external_route`. At 20 pods with this library it failed: two of three obstacles
+  were community lists of several entries (a gap of the library), the third the solver's memory and time.
+  Its other three trials at 20 and 40 pods were moved, before they started, to the branch
+  `experiment-fattree-external-routes-community-lists`, where the gap is closed.
+* The same gap made `Network.stepCheck` false, so A and B had to redo the proof that updates never fail.
+
+Times: one trial per cell, so small differences mean little. On 2026-12-25 image builds and A's leftover
+40-pod check shared the machine with running trials for some hours, so wall times of that day are not
+exact.
+
+Data: `history/run-unknowns/`.
+
 ## Groups, budget, grading
 
 As in the fat-tree run of December 2026 (`history/run-2026-12/`): group A has the specification and

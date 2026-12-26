@@ -1,0 +1,9 @@
+FORBIDDEN in experiments/fattree/runs/trial/Inv.lean:
+21:theorem tables_inv : ∀ l ∈ tInv.links, tInv.Vc l := sorry
+22:theorem tables_ten : ∀ t, 1 ≤ t → t ≤ 8 → ∀ l ∈ (tTen t).links, (tTen t).Vc l := sorry
+28:      FitsOptP (blk p) (PI S r.index) (Bgp.importRoute r.config s x) := sorry
+FORBIDDEN in experiments/fattree/runs/trial/Solution.lean:
+104:  sorry
+112:  sorry
+
+--- stderr ---

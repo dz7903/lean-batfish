@@ -1,0 +1,16 @@
+import experiments.fattree.spec.exits.k4.Model
+import experiments.fattree.spec.Spec
+open LeanBatfish LeanBatfish.Model FatTree
+def N := FatTree.Exits.K4.network
+def p0 : Prefix := .make (.ofOctets 8 8 8 0) ⟨24, by decide⟩
+def inp (S : List Nat) : Fin N.size → Input := fun i =>
+  (N.routers[i].externalPeers.map fun e => (e.1, announcement e.1 p0 #[{ asns := #[64500] }] ⟨(S.map tenantTag).toArray⟩ 0 .igp))
+def check (S : List Nat) : List (String × Nat × Bool) :=
+  let X := N.converge (inp S) 200
+  (List.range N.size).map fun i =>
+    let st := X.getD i {}
+    let rs := st.bgpBest.filter (·.network == p0)
+    (N.routers[i]!.config.hostname, rs.size, rs.all fun r => (communitiesOf r).contains externalTag && (List.range 8).all fun t => (communitiesOf r).contains (tenantTag (t+1)) == S.contains (t+1))
+#eval check [7]
+#eval check [2,7]
+#eval ((List.range 8).flatMap fun a => (List.range 8).map fun b => let S := [a+1,b+1]; (S, (check S).all fun x => x.2.1 == 1 && x.2.2))
