@@ -1,0 +1,40 @@
+import experiments.fattree.spec.tenants.k40.Model
+import experiments.fattree.runs.trial.Compute
+open LeanBatfish LeanBatfish.Model
+namespace FatTree.Tenants.K40
+open FatTree.Trial
+#eval show IO Unit from do
+  let d := serverSubnet 3 5
+  let block := blockOf d
+  let o := (network.routers.findIdx? (·.config.hostname == "edge3_5")).get!
+  let r := network.routers[o]!
+  let U0 : Array (Array Route) := network.routers.map fun _ => #[]
+  let g1 := gain network block U0 r
+  let g2 := gain network block (U0.set! o g1) r
+  let start := (g2.filter (·.isBgpRoute))[0]!
+  let l := r.bgpLinks[0]!
+  let k := network.routers[l.sender]!
+  -- export from edge to aggr (accepted), then from aggr back down
+  let t0 ← IO.monoNanosNow
+  let mut n := 0
+  for _ in [0:10000] do
+    match Bgp.exportRoute r.config l.session.reverse.reverse start with
+    | .ok (some _) => n := n + 1
+    | _ => pure ()
+  let t1 ← IO.monoNanosNow
+  IO.println s!"export up: {n} in {(t1-t0)/10000} ns each"
+  let y := match Bgp.exportRoute r.config l.session start with | .ok (some y) => y | _ => start
+  let t0 ← IO.monoNanosNow
+  for _ in [0:10000] do
+    match Bgp.importRoute k.config l.session.reverse y with
+    | .ok (some _) => n := n + 1
+    | _ => pure ()
+  let t1 ← IO.monoNanosNow
+  IO.println s!"import: {n} in {(t1-t0)/10000} ns each"
+  let t0 ← IO.monoNanosNow
+  let mut c := 0
+  for _ in [0:100000] do
+    if start == y then c := c + 1
+  let t1 ← IO.monoNanosNow
+  IO.println s!"eq: {(t1-t0)/100000} ns each"
+end FatTree.Tenants.K40

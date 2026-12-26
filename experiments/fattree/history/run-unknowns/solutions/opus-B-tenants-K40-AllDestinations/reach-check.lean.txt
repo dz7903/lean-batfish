@@ -1,0 +1,54 @@
+import experiments.fattree.spec.tenants.k40.Model
+import experiments.fattree.runs.trial.Compute
+open LeanBatfish LeanBatfish.Model
+namespace FatTree.Tenants.K40
+open FatTree.Trial
+
+def outLinks : Array (Array (Nat × BgpLink)) := Id.run do
+  let mut out : Array (Array (Nat × BgpLink)) := Array.replicate network.size #[]
+  for r in network.routers do
+    for l in r.bgpLinks do
+      out := out.modify l.sender (·.push (r.index, l))
+  return out
+
+/-- One representative route per router, by BFS from the origin. -/
+def reach (p x : Nat) : Array (Option Route) := Id.run do
+  let d := serverSubnet p x
+  let block := blockOf d
+  let o := (network.routers.findIdx? (·.config.hostname == s!"edge{p}_{x}")).get!
+  let r := network.routers[o]!
+  let U0 : Array (Array Route) := network.routers.map fun _ => #[]
+  let g1 := gain network block U0 r
+  let g2 := gain network block (U0.set! o g1) r
+  let start := (g2.filter (·.isBgpRoute))[0]!
+  let mut got : Array (Option Route) := Array.replicate network.size none
+  got := got.set! o (some start)
+  let mut frontier := #[o]
+  for _ in [0:8] do
+    let mut next := #[]
+    for u in frontier do
+      let k := network.routers[u]!
+      let xr := got[u]!.get!
+      for (v, l) in outLinks[u]! do
+        if got[v]!.isNone then
+          match Bgp.exportRoute k.config l.session.reverse xr with
+          | .ok (some y) =>
+            match Bgp.importRoute network.routers[v]!.config l.session y with
+            | .ok (some z) => got := got.set! v (some z); next := next.push v
+            | _ => pure ()
+          | _ => pure ()
+    frontier := next
+  return got
+
+#eval show IO Unit from do
+  let edges := (List.range network.size).filter fun i => network.routers[i]!.config.hostname.startsWith "edge"
+  IO.FS.withFile "/tmp/scratch/reach" .write fun h => h.putStrLn s!"edges {edges.length}"
+  for p in [0:40] do
+    for x in [0:20] do
+      let t0 ← IO.monoMsNow
+      let hv := reach p x
+      let missing := edges.filter fun i => hv[i]!.isNone
+      let t1 ← IO.monoMsNow
+      IO.FS.withFile "/tmp/scratch/reach" .append fun h =>
+        h.putStrLn s!"{p} {x} missing {missing.length} {(missing.take 5).map fun i => network.routers[i]!.config.hostname} ms {t1-t0}"
+end FatTree.Tenants.K40

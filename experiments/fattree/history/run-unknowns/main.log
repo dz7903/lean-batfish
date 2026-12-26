@@ -1,0 +1,36 @@
+[2026-12-25T07:22:33+00:00] start opus-B-tenants-K4-AllDestinations
+[2026-12-25T07:39:53+00:00] agent done opus-B-tenants-K4-AllDestinations: agent stopped, 1040 s
+[2026-12-25T07:40:39+00:00] graded opus-B-tenants-K4-AllDestinations: accepted=True
+{"id": "opus-B-tenants-K4-AllDestinations", "wall_seconds": 1040, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T07:40:40+00:00] start opus-C-tenants-K4-AllDestinations
+[2026-12-25T08:49:40+00:00] agent done opus-C-tenants-K4-AllDestinations: agent stopped, 4140 s
+[2026-12-25T08:52:12+00:00] graded opus-C-tenants-K4-AllDestinations: accepted=True
+{"id": "opus-C-tenants-K4-AllDestinations", "wall_seconds": 4140, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T08:52:13+00:00] start opus-A-tenants-K4-AllDestinations
+[2026-12-25T09:10:47+00:00] agent done opus-A-tenants-K4-AllDestinations: agent stopped, 1114 s
+[2026-12-25T09:11:32+00:00] graded opus-A-tenants-K4-AllDestinations: accepted=True
+{"id": "opus-A-tenants-K4-AllDestinations", "wall_seconds": 1114, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T09:11:32+00:00] start opus-A-tenants-K20-AllDestinations
+[2026-12-25T09:38:33+00:00] agent done opus-A-tenants-K20-AllDestinations: agent stopped, 1621 s
+[2026-12-25T09:41:13+00:00] graded opus-A-tenants-K20-AllDestinations: accepted=True
+{"id": "opus-A-tenants-K20-AllDestinations", "wall_seconds": 1621, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T09:41:14+00:00] start opus-C-tenants-K20-AllDestinations
+[2026-12-25T10:07:08+00:00] agent done opus-C-tenants-K20-AllDestinations: agent stopped, 1554 s
+[2026-12-25T10:07:08+00:00] graded opus-C-tenants-K20-AllDestinations: accepted=False
+{"id": "opus-C-tenants-K20-AllDestinations", "wall_seconds": 1554, "stop_reason": "agent stopped", "accepted": false}
+[2026-12-25T10:07:08+00:00] start opus-B-tenants-K20-AllDestinations
+[2026-12-25T10:49:26+00:00] agent done opus-B-tenants-K20-AllDestinations: agent stopped, 2538 s
+[2026-12-25T10:54:55+00:00] graded opus-B-tenants-K20-AllDestinations: accepted=True
+{"id": "opus-B-tenants-K20-AllDestinations", "wall_seconds": 2538, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-25T10:54:56+00:00] start opus-C-tenants-K40-AllDestinations
+[2026-12-25T13:19:08+00:00] agent done opus-C-tenants-K40-AllDestinations: agent stopped, 8651 s
+[2026-12-25T13:19:08+00:00] graded opus-C-tenants-K40-AllDestinations: accepted=False
+{"id": "opus-C-tenants-K40-AllDestinations", "wall_seconds": 8651, "stop_reason": "agent stopped", "accepted": false}
+[2026-12-25T13:19:08+00:00] start opus-A-tenants-K40-AllDestinations
+[2026-12-25T16:11:15+00:00] agent done opus-A-tenants-K40-AllDestinations: agent stopped (container stopped after its final result), 10327 s
+[2026-12-25T19:11:15+00:00] graded opus-A-tenants-K40-AllDestinations: accepted=False
+{"id": "opus-A-tenants-K40-AllDestinations", "wall_seconds": 10327, "stop_reason": "agent stopped (container stopped after its final result)", "accepted": false}
+[2026-12-25T19:11:16+00:00] start opus-B-tenants-K40-AllDestinations
+[2026-12-25T20:06:01+00:00] agent done opus-B-tenants-K40-AllDestinations: agent stopped, 3285 s
+[2026-12-25T20:06:01+00:00] graded opus-B-tenants-K40-AllDestinations: accepted=False
+{"id": "opus-B-tenants-K40-AllDestinations", "wall_seconds": 3285, "stop_reason": "agent stopped", "accepted": false}

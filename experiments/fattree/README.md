@@ -48,6 +48,40 @@ different one for every tenant set, and is rooted at a different router for ever
 * **What would refute it**: A finds a small abstraction (the tenants and the tier decide everything)
   and computes on that.
 
+## What happened (2026-12-25)
+
+| Pods | A | B | C |
+|---|---|---|---|
+| 4 | accepted, 19 min, $6.50 | accepted, 17 min, $5.67 | accepted, 69 min, $24.96 |
+| 20 | accepted, 27 min, $6.78 | accepted, 42 min, $9.39 | not accepted, 26 min, $7.14 |
+| 40 | not accepted (check timed out), 172 min, $17.26 | not accepted, 55 min, $5.47 | not accepted, 144 min, $16.11 |
+
+* **Enumeration scaled further than predicted.** A and B computed the route lists destination by
+  destination (`blockRouterCheck`), split into 40 modules, at 20 pods (200 destinations) without
+  trouble. At 40 pods A wrote the same proof for 800 destinations at 40 to 70 CPU seconds each, not the 2 to
+  5 minutes assumed above. Its official check passed the harness's limit of 3 hours and is recorded as
+  not accepted; left running, it ended after about 6.5 hours (including a pause of under an hour and a stretch
+  with less CPU) with "Your solution is okay!" (`check-after-timeout.log`).
+* **B at 40 pods** measured more than 140,000 routes for one destination, judged enumeration too
+  expensive and stopped without a proof. A's late verdict shows that the approach could work.
+* **C did not profit.** Its interfaces were relative to the destination, as hoped, but it failed at 20 and
+  40 pods. Two obstacles: the library refused community lists of several entries, which one of
+  the three styles writes (nobody knew when the network was designed); and its way of saying that a path avoids
+  the receiver's AS needed about one solver condition per link. The first is a gap of the library, the
+  second a matter of solver work and of how the condition is written.
+  Group C's reruns with the gap closed are on the branch
+  `experiment-fattree-community-lists`; they failed too.
+* The same gap made `Network.stepCheck` false, so A and B copied the library's proof that updates never fail and
+  extended it.
+* The refuting case above (computing on a small abstraction) did not occur here; plain
+  enumeration was enough.
+
+Times: one trial per cell, so small differences mean little. On 2026-12-25 image builds and A's leftover
+40-pod check shared the machine with running trials for some hours, so wall times of that day are not
+exact.
+
+Data: `history/run-unknowns/`.
+
 ## Groups, budget, grading
 
 As in the fat-tree run of December 2026 (`history/run-2026-12/`): group A has the specification and

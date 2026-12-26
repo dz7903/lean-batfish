@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-tenants-K40-AllDestinations",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "tenants",
+  "k": 40,
+  "property": "AllDestinations",
+  "theorem": "FatTree.Tenants.K40.all_destinations",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ftd-group-a",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:392404920448d1069e64ec0b5a51736ae467f22998039248bc228f1e4b9e8b08",
+  "start": "2026-12-25T13:19:08+00:00",
+  "end": "2026-12-25T16:11:15+00:00",
+  "wall_seconds": 10327,
+  "result_seconds": 10265,
+  "exit_code": 143,
+  "stop_reason": "agent stopped (container stopped after its final result)",
+  "tokens": {
+    "input_tokens": 390,
+    "output_tokens": 217372,
+    "cache_creation_input_tokens": 389319,
+    "cache_read_input_tokens": 48994442
+  },
+  "tool_calls": 201,
+  "lake_build_calls": 44,
+  "check_calls": 2,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 202,
+    "duration_ms": 10263656,
+    "duration_api_ms": 1991092,
+    "total_cost_usd": 17.2624404,
+    "usage": {
+      "input_tokens": 390,
+      "cache_creation_input_tokens": 389319,
+      "cache_read_input_tokens": 48994442,
+      "output_tokens": 217372,
+      "output_tokens_details": {
+        "thinking_tokens": 140542
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 389319,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "The 40-pod theorem is not verified. `Solution.lean` states it with the exact challenge statement and contains a complete proof, but the proof only counts once its 40 `native_decide` modules have built. The build hadn't finished when the budget ran out.\n\n**Where the build stands at 16:10:** it started at 14:38. Only `K40P2`, which covers the 20 destinations of pod 2, has finished, after 82 minutes, and all 20 checks passed. The other 15 modules in that first batch were still running and none had failed. One destination takes about 40 s when run alone, but 16 parallel processes each got only about 40% of a core. At that rate the remaining 24 modules need roughly 2.5 more hours. I left the build running in the background. To finish it, run `lake build experiments.fattree.runs.trial.Solution`, then `./check.sh trial tenants 40 AllDestinations`.\n\n**What is built and machine-checked** (only the standard axioms plus `native_decide`'s; `audit.sh` passes):\n- **General soundness (`Trial.sound` in `Sound.lean`):** for any network, a set of global checks plus a computed certificate for a destination imply that, under every fair schedule, every edge router eventually always selects a route for that destination. The certificate has two parts:\n  - the routes each router could ever hold for the destination, checked with the library's `blockRouterCheck`;\n  - a tree of links from the origin to every edge router, checked so that whatever a parent selects reaches its child.\n- **Updates never fail:** the library's `stepCheck` is false on these fat trees. Some configurations use multi-line community lists, and the library's check rejects them even though the evaluator never fails on them. `NoFailX.lean` and `StepOkX.lean` are copies of the library files with those cases added and proved. The copy keeps the library's `partial def defaultNamesIn`; the audit accepts it, but you may want to look at it.\n- **Same statement at 4 and 20 pods:** both proved in full (`Trial.K4.all_destinations`, `Trial.K20.all_destinations`). The 20-pod build takes about 3 minutes.\n- **At 40 pods:**\n  - The global checks hold (`K40Global.lean`).\n  - The requirement for `edge0_0`'s subnet is proved (`K40One.lean`).\n  - `Reduction.lean` proves the 40-pod statement from the 800 per-destination checks, so those checks are all that remains.\n\nI lost time early on. Timings from interpreted `#eval` scratch runs wrongly made the 40-pod computation look impossible. I also stopped a first full build at 14:36, possibly just before its modules finished. I only started the final build at 14:38, after a one-destination module built in 62 s.\n\nI think the theorem is true. Every certificate evaluated so far passed (pod 2 at 40 pods, and every destination at 4 and 20 pods). A scratch run with the real export/import semantics also reached every edge router for all 800 destinations.\n\nEverything is in `experiments/fattree/runs/trial/`. `NOTES.md` has the method, the cost analysis and timestamped milestones.",
+  "collected": true,
+  "accepted": false,
+  "check_exit_code": "timeout",
+  "check_seconds": 10800
+}

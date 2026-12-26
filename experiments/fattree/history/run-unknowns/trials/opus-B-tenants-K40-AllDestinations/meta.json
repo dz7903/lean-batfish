@@ -1,0 +1,64 @@
+{
+  "id": "opus-B-tenants-K40-AllDestinations",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "tenants",
+  "k": 40,
+  "property": "AllDestinations",
+  "theorem": "FatTree.Tenants.K40.all_destinations",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ftd-group-b",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:d72783a9b68d4ba87903052c37828da8fef0342c8bddc53c17e6c1bb9090d07c",
+  "start": "2026-12-25T19:11:16+00:00",
+  "end": "2026-12-25T20:06:00+00:00",
+  "wall_seconds": 3285,
+  "result_seconds": 3285,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 142,
+    "output_tokens": 93740,
+    "cache_creation_input_tokens": 219194,
+    "cache_read_input_tokens": 9200884
+  },
+  "tool_calls": 74,
+  "lake_build_calls": 2,
+  "check_calls": 1,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 75,
+    "duration_ms": 3283551,
+    "duration_api_ms": 1010184,
+    "total_cost_usd": 5.469096800000001,
+    "usage": {
+      "input_tokens": 142,
+      "cache_creation_input_tokens": 219194,
+      "cache_read_input_tokens": 9200884,
+      "output_tokens": 93740,
+      "output_tokens_details": {
+        "thinking_tokens": 71759
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 219194,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I did not prove `FatTree.Tenants.K40.all_destinations`. There is no `Solution.lean`, so `./check.sh trial tenants 40 AllDestinations` will fail. I stopped at about 20:05 (start 19:11) because the remaining work was far beyond the budget; the details are below.\n\n**The theorem looks true.** I ran a reachability search on the 40-pod model itself, using its own export and import functions, for all 800 destinations. Every edge router got a route to every server subnet. This is evidence from computation, not a proof.\n\n**Why the CB-graph proof doesn't fit:**\n- **The library's invariant blows up.** The library supports one kind of invariant: an explicit list of every route each router may ever hold for the destination (`KeepsBlock` / `step_block`). I computed these lists for one destination: more than 140k routes, up to 250 at a single edge router. Routes differ by their path and by extra tags added along the way.\n- **Evaluation is slow.** One export takes about 92 \u00b5s and one import about 53 \u00b5s, even though both are compiled library code. The checks on those lists would need billions of policy evaluations over 800 destinations. Narrowing the explicit lists to some routers doesn't help, because the library's step lemma needs the lists for every neighbor.\n- **A symbolic proof needs lemmas the library lacks.** The scalable route is an invariant on route communities and paths, router by router. That needs several missing pieces:\n  - analyses of route-map policies on communities: what they may accept, what they must accept, and what they write;\n  - lemmas on the export and import steps for arbitrary routes;\n  - a version of `step_block` that takes a predicate instead of a list.\n\n  I estimated these at several hours of work, well past the time left.\n\nEverything is written up in `experiments/fattree/runs/trial/NOTES.md`, with a timeline, the measurements, the CB-graph design for both approaches and the exact list of missing pieces. The folder passes `audit.sh`. I also saved a memory note so a later attempt doesn't retry the explicit lists.\n\nFiles are in `experiments/fattree/runs/trial/`:\n- `NOTES.md`\n- `Compute.lean`: computes the route lists (it builds)\n- `reach-check.lean.txt`: the reachability check; kept as `.txt` because it uses `#eval`, which the rules forbid in Lean files there\n- `reach-results.txt`: its output for all 800 destinations\n- `bench.lean.txt`: the timing script",
+  "collected": true,
+  "accepted": false,
+  "check_exit_code": "no Solution.lean"
+}
