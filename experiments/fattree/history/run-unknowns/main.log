@@ -1,0 +1,18 @@
+[2026-12-25T20:16:08+00:00] waiting for the service ftl-trials to end
+[2026-12-25T22:31:09+00:00] the service ftl-trials has ended
+[2026-12-25T22:31:09+00:00] start lists-opus-C-exits-K20-ExternalRoute
+[2026-12-26T00:39:33+00:00] agent done lists-opus-C-exits-K20-ExternalRoute: agent stopped, 7704 s
+[2026-12-26T01:04:23+00:00] graded lists-opus-C-exits-K20-ExternalRoute: accepted=False
+{"id": "lists-opus-C-exits-K20-ExternalRoute", "wall_seconds": 7704, "stop_reason": "agent stopped", "accepted": false}
+[2026-12-26T01:04:24+00:00] start lists-opus-C-exits-K20-ExternalRouteDespiteFailures
+[2026-12-26T03:57:19+00:00] agent done lists-opus-C-exits-K20-ExternalRouteDespiteFailures: agent stopped, 10374 s
+[2026-12-26T05:54:58+00:00] graded lists-opus-C-exits-K20-ExternalRouteDespiteFailures: accepted=False
+{"id": "lists-opus-C-exits-K20-ExternalRouteDespiteFailures", "wall_seconds": 10374, "stop_reason": "agent stopped", "accepted": false}
+[2026-12-26T05:54:59+00:00] start lists-opus-C-exits-K40-ExternalRoute
+[2026-12-26T08:03:37+00:00] agent done lists-opus-C-exits-K40-ExternalRoute: agent stopped, 7718 s
+[2026-12-26T08:53:05+00:00] graded lists-opus-C-exits-K40-ExternalRoute: accepted=True
+{"id": "lists-opus-C-exits-K40-ExternalRoute", "wall_seconds": 7718, "stop_reason": "agent stopped", "accepted": true}
+[2026-12-26T08:53:05+00:00] start lists-opus-C-exits-K40-ExternalRouteDespiteFailures
+[2026-12-26T11:33:32+00:00] agent done lists-opus-C-exits-K40-ExternalRouteDespiteFailures: agent stopped, 9626 s
+[2026-12-26T11:33:32+00:00] graded lists-opus-C-exits-K40-ExternalRouteDespiteFailures: accepted=False
+{"id": "lists-opus-C-exits-K40-ExternalRouteDespiteFailures", "wall_seconds": 9626, "stop_reason": "agent stopped", "accepted": false}

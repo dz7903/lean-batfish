@@ -25,6 +25,35 @@ harness/build-images.sh C && GROUPS_=C harness/selfcheck.sh
 FT_MEMORY=40g harness/launch.sh --groups C --sizes 20,40 --prefix lists- --no-skip --after ftl-trials
 ```
 
+## What happened (2026-12-25 and 26)
+
+| Theorem | Pods | Official result | Time, cost |
+|---|---|---|---|
+| `external_route` | 20 | not accepted; the same check passed with the solver modules built one at a time | 128 min, $20.93 |
+| | 40 | **accepted** | 129 min, $30.56 |
+| `..._despite_failures` | 20 | not accepted | 173 min, $28.51 |
+| | 40 | not accepted | 160 min, $24.50 |
+
+None of the three failures comes from community lists.
+
+* `external_route`, 20 pods: a complete proof. The official check builds the modules in parallel, and
+  under that load the solver timed out on 12 conditions. An extra check of the same solution, one solver
+  module at a time, passed (`check-extra-sequential.log`). The recorded result stays "not accepted".
+* `external_route`, 40 pods: the AS paths are described by a regular language on their rendering ("no
+  AS of the fabric"), so the receivers' loop checks need no condition of their own per link (90 hard links
+  aside). So an obstacle named by several earlier trials is a matter of the method.
+* With failures, 20 pods: out of time. Every solver table passed in the official check (one took 7,041 s),
+  but the last file, which the agent never compiled, has errors.
+* With failures, 40 pods: everything proved, links and failures included, except two lemmas on what a core
+  imports from the WAN (the AS path as a regular expression; the prefix list against `External`). The agent
+  stopped with about 20 minutes left. The accepted 40-pod solution proves both facts.
+
+Times: one trial per cell, so small differences mean little. On 2026-12-25 image builds and A's leftover
+40-pod check shared the machine with running trials for some hours, so wall times of that day are not
+exact.
+
+Data: `history/run-unknowns/`.
+
 ---
 
 # Unknown routes from outside

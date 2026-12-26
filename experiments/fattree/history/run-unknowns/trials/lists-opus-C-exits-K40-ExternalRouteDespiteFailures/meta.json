@@ -1,0 +1,65 @@
+{
+  "id": "lists-opus-C-exits-K40-ExternalRouteDespiteFailures",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "exits",
+  "k": 40,
+  "property": "ExternalRouteDespiteFailures",
+  "theorem": "FatTree.Exits.K40.external_route_despite_failures",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ftxl-group-c",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:35aca78b6ea22231acdb82545d789f6be4b2db19c31c3fac9c7f0322cf6110a4",
+  "start": "2026-12-26T08:53:05+00:00",
+  "end": "2026-12-26T11:33:31+00:00",
+  "wall_seconds": 9626,
+  "result_seconds": 9626,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 524,
+    "output_tokens": 231304,
+    "cache_creation_input_tokens": 471812,
+    "cache_read_input_tokens": 80502520
+  },
+  "tool_calls": 264,
+  "lake_build_calls": 56,
+  "check_calls": 6,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 265,
+    "duration_ms": 9624630,
+    "duration_api_ms": 3067638,
+    "total_cost_usd": 24.503176000000007,
+    "usage": {
+      "input_tokens": 524,
+      "cache_creation_input_tokens": 471812,
+      "cache_read_input_tokens": 80502520,
+      "output_tokens": 231304,
+      "output_tokens_details": {
+        "thinking_tokens": 136015
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 471812,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I couldn't finish the theorem in the 3 hours. `Solution.lean` builds, but two lemmas are still `sorry`, so `./check.sh` rejects it at the audit step.\n\n**What is proved.** The proof takes the theorem from `SystemCBGraph.eventuallyStableExcept`, as the rules require (`uses-cbgraph.sh` accepts it), and the link conditions are discharged by the solver (`uses-solver.sh` finds `Crush.crushSorry`).\n- **Connectivity despite failures** (`Graph.lean`, `Cb.lean`): for every tenant set and every edge router, a certificate gives 8 chains core \u2192 aggregation \u2192 edge with no link in common and distinct cores. With at most 7 failed links plus missing announcements, one chain survives. The certificates are checked by `native_decide`.\n- **The requirement** follows from the invariant plus \"every edge router has selected a route\".\n- **The invariant is kept by every update** (`Step.lean`). The per-route invariant is `KeepsBlockP` with predicates on communities and AS-path regexes. The link conditions come from `link_classes` tables covering all 64,000 sessions: 16 per-tenant \"keep\" labels, an \"up\" table and a \"deliver\" table.\n- **The roots and edges of the CB-graph** (`Has.lean`, `Root.lean`, `Edge.lean`).\n\n**What is not proved.** Both remaining lemmas are about a core importing its WAN neighbour's announcement:\n- `wan_import_fits`: what a core imports for the prefix fits its interface.\n- `wan_accepts`: an announcement in good order is accepted.\n\nTwo pieces are missing for these:\n- **AS-path regex:** I need a lemma that, when every AS number is below 4200000000 (what `InOrder` gives), the rendered AS path has no match for `42` followed by 8 digits.\n- **FABRIC prefix list:** the FROM-WAN filter's prefix-list test on the unknown prefix has to be connected to `External p`, which uses a different containment function.\n\nI found nothing suggesting the theorem is false.\n\n**Rebuilding.** The container has a 43 GB memory limit even though `free` reports 251 GB. A clean `lake build` of `Solution` runs the solver tables in parallel and some get killed (exit 137). Build the `VcKeep*`, `VcUp*` and `VcDeliver*` modules two at a time first, then `Solution`; I had to split the up and deliver tables into 8 parts each for this reason.\n\n**Two other things to know:**\n- **Labels by probing:** the tenants each link is closed to were found offline by probing links with test routes. They are written into `Incoming.lean` as a literal and serve only as labels: the solver proves every condition stated with them. A grader might still question the probing.\n- **Group labels for delivery:** the \"deliver\" conditions only went through after splitting them by receiver group. With all 800 aggregation-router AS numbers in one class, the import loop check timed out in both z3 and cvc5.\n\n`NOTES.md` has the per-file design, the timeline, these findings and the plan for the two lemmas. Everything is in `experiments/fattree/runs/trial/`. I also saved two memory notes on the pitfalls and the open gaps.",
+  "collected": true,
+  "accepted": false,
+  "check_exit_code": 1,
+  "check_seconds": 1
+}

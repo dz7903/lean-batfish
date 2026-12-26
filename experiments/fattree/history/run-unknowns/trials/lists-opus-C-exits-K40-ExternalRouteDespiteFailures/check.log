@@ -1,0 +1,7 @@
+FORBIDDEN in experiments/fattree/runs/trial/Solution.lean:
+21:  sorry
+27:  sorry
+To read by hand in experiments/fattree/runs/trial/Graph.lean:
+11:scoped notation "n" => FatTree.Exits.K40.network.size
+
+--- stderr ---
