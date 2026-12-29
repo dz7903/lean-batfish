@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Check a solution the way it is graded: the audit of RULES.md, then `comparator`, which
 # compares the solution's theorem with the challenge's and checks the proof in the kernel.
-# Usage: ./check.sh <trial> <policy> <k> <Name>      e.g. ./check.sh trial paths 4 ExternalRoute
+# Usage: ./check.sh <trial> <policy> <k> <Name>      e.g. ./check.sh trial regions 4 ExternalRoute
 set -euo pipefail
 cd "$(dirname "$0")"
 trial=$1
@@ -26,7 +26,7 @@ cat > "$cfg" <<EOF
 {
   "challenge_module": "experiments.fattree.spec.$policy.Challenges.K$k.$name",
   "solution_module": "experiments.fattree.runs.$trial.Solution",
-  "theorem_names": ["FatTree.$Policy.K$k.$thm"],
+  "theorem_names": ["Company.$Policy.K$k.$thm"],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
   "permit_native_decide": true
 }

@@ -3,17 +3,17 @@ import LeanBatfish
 /-!
 # Vocabulary of the properties
 
-The properties in this folder are about the routing systems of fat trees with 4 and 20 pods
-(`README.md` describes them). The network with 4 pods is `FatTree.Paths.K4.network`, defined in
-`paths/k4/Model.lean`, and likewise for the others. Every network starts from empty tables
+The property in this folder is about the routing systems of a company's networks with 4 and 12 regions
+(`README.md` describes them). The network with 4 regions is `Company.Regions.K4.network`, defined in
+`regions/k4/Model.lean`, and likewise for the other. Every network starts from empty tables
 (`network.init`). The definitions here are stated for any network `N`, and the challenges
 instantiate them with one of the networks.
 
-A fat tree has three tiers of routers, named by their hostnames: edge (top-of-rack) routers
-`edge<p>_<x>`, aggregation routers `aggr<p>_<i>` and cores `core<c>`. Links go between
+A network has four tiers of routers, named by their hostnames: internet gateways `gw<i>`, and in each region `r`
+hubs `hub<r>_<i>`, distribution routers `dist<r>_<i>` and branch routers `br<r>_<i>`. Links go between
 adjacent tiers only. Every router runs eBGP, each in its own AS, with one session per link.
 
-Every core also has a BGP neighbor outside the network, a WAN router. The properties are about a
+Every gateway also has a BGP neighbor outside the network, a WAN router. The property is about a
 prefix that these neighbors announce. The prefix, the AS paths, and everything else in the
 announcements are unknown, but for the class the AS paths are in (`Announced`), and the
 announcements may change at every update.
@@ -23,7 +23,7 @@ and whatever the routers receive from outside within the setting, there is a tim
 the requirement holds forever.
 -/
 
-namespace FatTree
+namespace Company
 
 open LeanBatfish LeanBatfish.Model
 
@@ -35,22 +35,22 @@ variable (N : Network)
 /-- The hostname of router `i`. -/
 def hostOf (i : Fin N.size) : String := N.routers[i].config.hostname
 
-/-- The tier of a router, by its hostname: 0 for edge routers, 1 for aggregation routers and
-2 for cores. -/
+/-- The tier of a router, by its hostname: 0 for branch routers, 1 for distribution routers, 2 for hubs and
+3 for gateways. -/
 def tier (host : String) : Option Nat :=
-  if host.startsWith "edge" then some 0
-  else if host.startsWith "aggr" then some 1
-  else if host.startsWith "core" then some 2
+  if host.startsWith "br" then some 0
+  else if host.startsWith "dist" then some 1
+  else if host.startsWith "hub" then some 2
+  else if host.startsWith "gw" then some 3
   else none
 
-/-- Router `i` is an edge (top-of-rack) router. -/
-def IsEdge (i : Fin N.size) : Prop := tier (hostOf N i) = some 0
+/-- Router `i` is a branch router. -/
+def IsBranch (i : Fin N.size) : Prop := tier (hostOf N i) = some 0
 
-/-- Router `i` is a core. -/
-def IsCore (i : Fin N.size) : Prop := tier (hostOf N i) = some 2
+/-- Router `i` is a gateway. -/
+def IsGateway (i : Fin N.size) : Prop := tier (hostOf N i) = some 3
 
-/-- Routers `i` and `j` are linked: `i` has a BGP session with `j`. Every link of the fabric
-carries one session. -/
+/-- Routers `i` and `j` are linked: `i` has a BGP session with `j`. Every link carries one session. -/
 def Link (i j : Fin N.size) : Prop := ∃ l ∈ N.routers[i].bgpLinks, l.sender = j.val
 
 end
@@ -71,30 +71,26 @@ def communitiesOf (r : Route) : CommunitySet := (r.bgp.map (·.communities)).get
 /-- The regular expression of class `t` of AS paths, on Batfish's rendering of the path (the ASes in
 decimal, separated by spaces: `AsPath.render`):
 
-1. originated by a customer of region A (ASes 64600 to 64649);
-2. originated by a customer of region B (ASes 64700 to 64799);
-3. through one of the transit providers 3356 and 1299;
-4. through the provider 6461;
-5. through the research network 11537, which is not the origin;
-6. through the scrubbing service: 65301, then 65302;
-7. originated by an AS connected to the partner 65200;
-8. through 65400, prepended. -/
+1. learned from one of the providers 174 and 3257 next to the WAN's AS, 64500;
+2. short: at most two ASes after the WAN's;
+3. originated by an AS whose number has six digits or more;
+4. through 2914 and 6939, one after the other, in either order;
+5. originated by one of the ASes 64512 to 64767;
+6. through 7018, which is not the origin. -/
 def classRegex : Nat → String
-  | 1 => " 646[0-4][0-9]$"
-  | 2 => " 647[0-9][0-9]$"
-  | 3 => " (3356|1299)( |$)"
-  | 4 => " 6461( |$)"
-  | 5 => " 11537 "
-  | 6 => " 65301 65302( |$)"
-  | 7 => " 65200 [0-9]+$"
-  | _ => " 65400 65400( |$)"
+  | 1 => "(^| )64500 (174|3257)( |$)"
+  | 2 => "(^| )64500( [0-9]+)?( [0-9]+)?$"
+  | 3 => " [0-9][0-9][0-9][0-9][0-9][0-9]+$"
+  | 4 => " (2914 6939|6939 2914)( |$)"
+  | 5 => " (6451[2-9]|645[2-9][0-9]|646[0-9][0-9]|647[0-5][0-9]|6476[0-7])$"
+  | _ => " 7018 [0-9]"
 
 /-- The AS path of route `r` is in class `t`: the class's regular expression finds a match in its
 rendering. -/
 def InClass (t : Nat) (r : Route) : Prop := regexFind (classRegex t) r.asPath.render = .ok true
 
-/-- Of the 8 classes, the AS path of route `r` is in class `t` and in no other. -/
-def OfClass (t : Nat) (r : Route) : Prop := ∀ u, 1 ≤ u → u ≤ 8 → (InClass u r ↔ u = t)
+/-- Of the 6 classes, the AS path of route `r` is in class `t` and in no other. -/
+def OfClass (t : Nat) (r : Route) : Prop := ∀ u, 1 ≤ u → u ≤ 6 → (InClass u r ↔ u = t)
 
 /-! ## What the routers receive from outside -/
 
@@ -107,17 +103,17 @@ def announcement (peer : Ip) (network : Prefix) (asPath : AsPath) (communities :
     bgp := some { asPath, communities, originType := origin, originatorIp := peer
                   receivedFrom := .ip peer } }
 
-/-- The address blocks the fabric uses: server subnets, loopbacks, links and WAN links. -/
-def fabricBlocks : List Prefix :=
+/-- The address blocks the network uses: offices, loopbacks, links and WAN links. -/
+def ownBlocks : List Prefix :=
   [.make (.ofOctets 10 0 0 0) ⟨8, by decide⟩, .make (.ofOctets 172 16 0 0) ⟨12, by decide⟩,
    .make (.ofOctets 100 64 0 0) ⟨10, by decide⟩, .make (.ofOctets 198 18 0 0) ⟨15, by decide⟩]
 
-/-- Prefix `p` is not one of the fabric's own: no block of the fabric contains it. -/
-def External (p : Prefix) : Prop := ∀ q ∈ fabricBlocks, q.containsPrefix p = false
+/-- Prefix `p` is not one of the network's own: no block of the network contains it. -/
+def External (p : Prefix) : Prop := ∀ q ∈ ownBlocks, q.containsPrefix p = false
 
 /-- An announcement of class `t` that a neighbor may make in good order: its AS path is a sequence of
-ASes that starts with the WAN's own, 64500, with no AS of the fabric (they all are 4200000000 or
-more), and is in class `t` only; and it carries none of the fabric's own marks (`downTag`,
+ASes that starts with the WAN's own, 64500, with no AS of the network (they all are 4200000000 or
+more), and is in class `t` only; and it carries none of the network's own marks (`downTag`,
 `externalTag`) and neither `NO_EXPORT` nor `NO_ADVERTISE`. Anything else about it is free: the ASes on
 its path and their number, its other communities, its MED and its origin type. -/
 def InOrder (t : Nat) (r : Route) : Prop :=
@@ -129,23 +125,23 @@ def InOrder (t : Nat) (r : Route) : Prop :=
   (communitiesOf r).contains Bgp.noAdvertise = false
 
 /-- **The setting.** What router `i` receives from outside at an update, when the WAN announces the
-prefix `p` with AS paths of class `t` at every core:
+prefix `p` with AS paths of class `t` at every gateway:
 
 * anything a neighbor can announce (`announcement`), for any prefix;
 * every announcement of `p` is in order and of class `t` (`InOrder`);
-* a core receives an announcement of `p` from its WAN neighbor.
+* a gateway receives an announcement of `p` from its WAN neighbor.
 
-The announcements may differ at every update and from core to core. A router takes only the
+The announcements may differ at every update and from gateway to gateway. A router takes only the
 announcements of the neighbors it has a session with (`externalPeers`). -/
 def Announced (N : Network) (p : Prefix) (t : Nat) (i : Fin N.size) (x : Input) : Prop :=
   (∀ a ∈ x, ∃ network asPath communities med origin,
     a.2 = announcement a.1 network asPath communities med origin) ∧
   (∀ a ∈ x, a.2.network = p → InOrder t a.2) ∧
-  (IsCore N i → ∃ a ∈ x, a.2.network = p ∧ ∃ e ∈ N.routers[i].externalPeers, e.1 = a.1)
+  (IsGateway N i → ∃ a ∈ x, a.2.network = p ∧ ∃ e ∈ N.routers[i].externalPeers, e.1 = a.1)
 
 /-! ## The routes -/
 
 /-- A router in state `x` selected `r` as a best BGP route for the prefix `d`. -/
 def Selects (x : RouterState) (d : Prefix) (r : Route) : Prop := r ∈ x.bgpBest ∧ r.network = d
 
-end FatTree
+end Company

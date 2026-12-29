@@ -88,8 +88,8 @@ You are working alone on a Lean 4 proof (Lean v4.36.0, no Mathlib). The project 
 
 - `LeanBatfish/` gives a formal semantics to Batfish's vendor-independent model of router
   configurations; it contains definitions only.
-- `experiments/fattree/spec/` holds data-center fat trees whose cores have BGP neighbors outside the network
-  and whose links are closed to some classes of AS paths:
+- `experiments/fattree/spec/` holds the networks of a company whose internet gateways have BGP neighbors outside
+  the network and whose links are closed to some classes of AS paths:
   their configurations, their models in this semantics, and a property of each. Start with
   `experiments/fattree/spec/README.md`.
 
@@ -97,8 +97,8 @@ You are working alone on a Lean 4 proof (Lean v4.36.0, no Mathlib). The project 
 definitions quickly; definitions in your own modules are evaluated by Lean's interpreter.
 
 **Task.** Prove the theorem `{theorem}` stated in
-`experiments/fattree/spec/{policy}/Challenges/K{k}/{name}.lean`, about the fat tree with {k}
-pods.
+`experiments/fattree/spec/{policy}/Challenges/K{k}/{name}.lean`, about the network with {k}
+regions.
 
 **Your solution.**
 - Write it in `experiments/fattree/runs/{trial}/`. The module
@@ -121,20 +121,20 @@ explain why in `NOTES.md`, with the evidence. Do not use the internet.
 """
 
 # The network ("policy" in the scripts' arguments) and its sizes.
-POLICIES = {"paths": [4, 20]}
+POLICIES = {"regions": [4, 12]}
 
-# The properties: the challenge file's name and the theorem's name in `FatTree.Paths.K<k>`.
+# The properties: the challenge file's name and the theorem's name in `Company.Regions.K<k>`.
 PROPERTIES = {
     "ExternalRoute": "external_route",
 }
-SIZES = [4, 20]
+SIZES = [4, 12]
 
 # The folder name the agent writes to, the same in every trial so that it reveals nothing.
 TRIAL = "trial"
 
 
 def theorem(policy: str, k: int, name: str) -> str:
-    return f"FatTree.{policy.capitalize()}.K{k}.{PROPERTIES[name]}"
+    return f"Company.{policy.capitalize()}.K{k}.{PROPERTIES[name]}"
 
 
 def prompt(group: str, policy: str, k: int, name: str, hours: float) -> str:

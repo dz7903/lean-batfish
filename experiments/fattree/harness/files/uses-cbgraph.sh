@@ -43,7 +43,7 @@ def descend (env : Environment) (n : Name) : Bool :=
 
 #eval show CommandElabM Unit from do
   let env ← getEnv
-  let root := \`FatTree.$Policy.K$k.$thm
+  let root := \`Company.$Policy.K$k.$thm
   for t in cbTargets do
     unless env.contains t do
       logError m!"the library has no {t}"

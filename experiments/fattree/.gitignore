@@ -1,12 +1,12 @@
 # The large inputs of the 20- and 40-pod models are tracked compressed (`pack.sh`).
-spec/*/k20/export/viModel.json
-spec/*/k20/export/layer3Edges.json
-spec/*/k20/export/bgpEdges.json
-spec/*/k20/export/bgpSessionStatus.json
-spec/*/k40/export/viModel.json
-spec/*/k40/export/layer3Edges.json
-spec/*/k40/export/bgpEdges.json
-spec/*/k40/export/bgpSessionStatus.json
+spec/*/k12/export/viModel.json
+spec/*/k12/export/layer3Edges.json
+spec/*/k12/export/bgpEdges.json
+spec/*/k12/export/bgpSessionStatus.json
+spec/*/k12b/export/viModel.json
+spec/*/k12b/export/layer3Edges.json
+spec/*/k12b/export/bgpEdges.json
+spec/*/k12b/export/bgpSessionStatus.json
 
 # The harness's build context (workspaces, reference solutions, self-check log), and the
 # trials' data: transcripts and grading in `results/`, the agents' solutions in `runs/`.

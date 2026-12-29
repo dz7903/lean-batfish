@@ -1,41 +1,29 @@
-"""Generate the Cisco IOS configurations of fat trees whose links are closed to some classes of
+"""Generate the Cisco IOS configurations of a company network whose links are closed to some classes of
 AS paths.
 
-    python3 experiments/fattree/generate.py 4 20
-    python3 experiments/fattree/generate.py --facts 4 20
+    python3 experiments/fattree/generate.py 4 12
+    python3 experiments/fattree/generate.py --facts 4 12
+    python3 experiments/fattree/generate.py --check
 
-writes `spec/paths/k<K>/configs/<host>.cfg`, one file per router. `--facts` prints what the
-assignment implies (never given to an agent). `--check` compares the ways of writing each class
-on random paths.
+writes `spec/regions/k<K>/configs/<host>.cfg`, one file per router. `--facts` prints what the assignment
+implies (never given to an agent). `--check` compares the ways of writing each class on random paths, and the
+exported regular expressions with the ones written here.
 
-**Topology.** Al-Fares et al.'s fat tree: `(k/2)^2` cores `core<c>`, and in each pod `p < k` the
-aggregation routers `aggr<p>_<i>` and the edge routers `edge<p>_<x>`, `i, x < k/2`. Every
-aggregation router of a pod is linked to every edge router of the pod; core `c` is linked to
-the aggregation router `c / (k/2)` of every pod. eBGP only, every router in its own AS, one
-session per link. Every core has a BGP neighbor outside the network (a WAN router, AS 64500).
+**Topology.** `k` regions behind internet gateways (`gw<i>`: 4 for 4 regions, 8 for 12). A region `r` has
+2 hubs `hub<r>_<i>`, 3 distribution routers `dist<r>_<i>` and 4 branch routers `br<r>_<i>`. Links are drawn at
+random between adjacent tiers: a hub has 3 gateways; a distribution router both hubs of its region and, one time
+in two, a hub of the next region; a branch router 2 or 3 of its region's distribution routers. eBGP only, every
+router in its own AS, one session per link. Every gateway has a BGP neighbor outside the network (AS 64500).
 
-**Classes.** What the WAN announces is classed by its AS path (`CLASSES`): who originated it, and
-through whom it came. A link may be *closed* to one or two classes (its zone): a route of one of
-them does not cross it, in either direction. So which links a route may use depends on its AS
-path.
-
-**Generations of configurations.** The same intent is written in four ways, and every router
-has one of them at random (`STYLES`): `deny` (the receiver refuses the closed classes, one clause
-each), `block` (the receiver refuses one AS-path list), `allow` (the receiver accepts one AS-path
-list, whose first lines deny), `sender` (the router does not send what the link is closed to; its
-receivers do not check again). Every router also has its own way of writing each class
-(`CLASSES[t]`): the ways agree on the paths that occur in the fabric (single ASes, the first of the
-WAN's being 64500, after at most three ASes of the fabric).
-
-Routes that have gone down a link carry `65000:1` and never go up again; what comes from the WAN
-carries `65003:1`.
-
-The configurations have no comments.
+**Classes, generations, marks**: as in the fat trees of the branch `experiment-fattree-as-paths`, but with other
+classes (`CLASSES`) and other regular expressions. The network is a test on which nothing was tuned: the
+library was frozen before it was generated.
 """
 
 import argparse
-import itertools
+import json
 import random
+import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -43,151 +31,120 @@ HERE = Path(__file__).resolve().parent
 DOWN = "65000:1"
 EXTERNAL = "65003:1"
 WAN_AS = 64500
-FABRIC_AS = "_42[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_"
-# The classes of AS paths, each in the ways the routers write it: a way is the lines (action,
-# regex) of an access list. The specification (`spec/Spec.lean`) has its own way, `SPEC`.
+INTERNAL_AS = "_42[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_"
+P = "permit"
 CLASSES = {
-    1: [[("permit", "_646[0-4][0-9]$")],
-        [("permit", "_(6460[0-9]|6461[0-9]|6462[0-9]|6463[0-9]|6464[0-9])$")],
-        [("permit", "^[0-9 ]* 646[0-4][0-9]$")],
-        [("deny", "_646[5-9][0-9]$"), ("permit", "_646[0-9][0-9]$")]],
-    2: [[("permit", "_647[0-9][0-9]$")],
-        [("permit", "_647[0-4][0-9]$"), ("permit", "_647[5-9][0-9]$")],
-        [("permit", "64500 ([0-9]+ )*647[0-9][0-9]$")],
-        [("permit", "[^0-9]647[0-9][0-9]$")]],
-    3: [[("permit", "_(3356|1299)_")],
-        [("permit", "_3356_"), ("permit", "_1299_")],
-        [("permit", "_3356( |$)"), ("permit", "_1299( [0-9 ]*)?$")],
-        [("permit", "[^0-9](3356|1299)_")]],
-    4: [[("permit", "_6461_")],
-        [("permit", "_6461( |$)")],
-        [("permit", "^[0-9 ]* 6461( [0-9 ]*)?$")],
-        [("permit", "_6461 [0-9]"), ("permit", "_6461$")]],
-    5: [[("permit", "_11537_[0-9]+_")],
-        [("permit", "[^0-9]11537 [1-9]")],
-        [("permit", "_11537 .")],
-        [("permit", "^[0-9 ]* 11537( [0-9]+)+$")]],
-    6: [[("permit", "_65301_65302_")],
-        [("permit", "_65301 65302( |$)")],
-        [("permit", "_65301_65302_[0-9]"), ("permit", "_65301_65302$")],
-        [("permit", "_65301 65302( [0-9]+)*$")]],
-    7: [[("permit", "_65200_[0-9]+$")],
-        [("permit", "_65200 [0-9]*$")],
-        [("permit", "^[0-9 ]* 65200 [1-9][0-9]*$")],
-        [("permit", "_65200 ([0-9]|[1-9][0-9]+)$")]],
-    8: [[("permit", "_65400_65400_")],
-        [("permit", "_65400 65400( |$)")],
-        [("permit", "_65400( 65400)+( [0-9]+)*$")],
-        [("permit", "( 65400)+ 65400_")]],
+    1: [[(P, "_64500_(174|3257)_")],
+        [(P, "_64500_174_"), (P, "_64500_3257_")],
+        [(P, "_64500 (174|3257)( [0-9 ]*)?$")]],
+    2: [[(P, "_64500( [0-9]+)?( [0-9]+)?$")],
+        [(P, "_64500$"), (P, "_64500_[0-9]+$"), (P, "_64500_[0-9]+_[0-9]+$")],
+        [(P, "_64500(| [0-9]+| [0-9]+ [0-9]+)$")]],
+    3: [[(P, "_[0-9][0-9][0-9][0-9][0-9][0-9]+$")],
+        [(P, "_[1-9][0-9]*[0-9][0-9][0-9][0-9][0-9]$")],
+        [("deny", "_[0-9]$"), ("deny", "_[0-9][0-9]$"), ("deny", "_[0-9][0-9][0-9]$"),
+         ("deny", "_[0-9][0-9][0-9][0-9]$"), ("deny", "_[0-9][0-9][0-9][0-9][0-9]$"), (P, "_[0-9]+$")]],
+    4: [[(P, "_2914_6939_"), (P, "_6939_2914_")],
+        [(P, "_(2914 6939|6939 2914)_")],
+        [(P, "[^0-9](2914 6939|6939 2914)( |$)")]],
+    5: [[(P, "_(6451[2-9]|645[2-9][0-9]|646[0-9][0-9]|647[0-5][0-9]|6476[0-7])$")],
+        [("deny", "_6450[0-9]$"), ("deny", "_6451[01]$"), ("deny", "_6476[89]$"), ("deny", "_647[7-9][0-9]$"),
+         (P, "_64[5-7][0-9][0-9]$")],
+        [(P, "_6451[2-9]$"), (P, "_64(5[2-9]|6[0-9])[0-9]$"), (P, "_647([0-5][0-9]|6[0-7])$")]],
+    6: [[(P, "_7018_[0-9]+_")],
+        [(P, "_7018 .")],
+        [(P, "_7018( [0-9]+)+$")]],
 }
-SPEC = {1: " 646[0-4][0-9]$", 2: " 647[0-9][0-9]$", 3: " (3356|1299)( |$)", 4: " 6461( |$)",
-        5: " 11537 ", 6: " 65301 65302( |$)", 7: " 65200 [0-9]+$", 8: " 65400 65400( |$)"}
-TENANTS = len(CLASSES)
+SPEC = {1: "(^| )64500 (174|3257)( |$)", 2: "(^| )64500( [0-9]+)?( [0-9]+)?$",
+        3: " [0-9][0-9][0-9][0-9][0-9][0-9]+$", 4: " (2914 6939|6939 2914)( |$)",
+        5: " (6451[2-9]|645[2-9][0-9]|646[0-9][0-9]|647[0-5][0-9]|6476[0-7])$", 6: " 7018 [0-9]"}
 STYLES = ("deny", "block", "allow", "sender")
-# Every link is in a zone: closed to one class at 4 pods, to one or two at the others. For every
-# class, every edge router is reachable from the cores over so many planes of its pod's
-# aggregation routers. No link is open to every class, so no proof can keep to such links.
-ZONES = 8
-ZONE_SIZES = {4: (1,), 20: (1, 2), 40: (1, 2)}
-PLANES = {4: 1, 20: 4, 40: 8}
-
-
-def asn(role, p=0, i=0):
-    if role == "core":
-        return 4200100000 + i
-    return 4200000000 + 1000 * p + (100 if role == "aggr" else 200) + i
-
-
-def topology(k):
-    """The routers, in the order that numbers their loopbacks, and the links, in the order that
-    numbers their addresses: (upper router, lower router)."""
-    h = k // 2
-    hosts = [f"core{c}" for c in range(h * h)]
-    for p in range(k):
-        hosts += [f"aggr{p}_{i}" for i in range(h)] + [f"edge{p}_{x}" for x in range(h)]
-    links = [(f"core{c}", f"aggr{p}_{i}") for p in range(k) for i in range(h)
-             for c in range(i * h, (i + 1) * h)]
-    links += [(f"aggr{p}_{i}", f"edge{p}_{x}") for p in range(k) for i in range(h)
-              for x in range(h)]
-    return hosts, links
+TIERS = ("gw", "hub", "dist", "br")
+GATEWAYS = {4: 4, 12: 8}
 
 
 def role(host):
-    if host.startswith("core"):
-        return ("core", None, int(host[4:]))
-    p, i = host[4:].split("_")
-    return (host[:4], int(p), int(i))
+    """(tier, region, index); gateways have no region."""
+    m = re.fullmatch(r"gw(\d+)", host)
+    if m:
+        return ("gw", None, int(m[1]))
+    m = re.fullmatch(r"(hub|dist|br)(\d+)_(\d+)", host)
+    return (m[1], int(m[2]), int(m[3]))
 
 
-TAG_SETS = [frozenset(s) for n in (1,) for s in itertools.combinations(range(1, TENANTS + 1), n)]
+def level(host):
+    return TIERS.index(role(host)[0])
+
+
+def asn(host):
+    tier, r, i = role(host)
+    return 4200100000 + i if tier == "gw" else 4200000000 + 1000 * r + 100 * TIERS.index(tier) + i
+
+
+def topology(k, rng):
+    """The routers, and the links (upper router, lower router)."""
+    gws = [f"gw{i}" for i in range(GATEWAYS[k])]
+    hosts, links = list(gws), []
+    for r in range(k):
+        hubs = [f"hub{r}_{i}" for i in range(2)]
+        dists = [f"dist{r}_{i}" for i in range(3)]
+        brs = [f"br{r}_{i}" for i in range(4)]
+        hosts += hubs + dists + brs
+        for h in hubs:
+            links += [(g, h) for g in sorted(rng.sample(gws, 3), key=gws.index)]
+        for d in dists:
+            links += [(h, d) for h in hubs]
+            if rng.random() < 0.5:
+                links.append((f"hub{(r + 1) % k}_{rng.randrange(2)}", d))
+        for b in brs:
+            links += [(d, b) for d in sorted(rng.sample(dists, rng.choice((2, 3))))]
+    return hosts, links
 
 
 class Assignment:
-    """The classes each link is closed to and each router's
-    style, drawn at random. Links are then moved to other zones, one at a time and at random, until what
-    the experiments' theorems say holds (`missing`)."""
+    """The class each link is closed to and each router's style, drawn at random. Links are then moved to other
+    classes, one at a time, until every branch router is reachable from a gateway for every class."""
 
-    def __init__(self, network, k):
-        self.network, self.k, self.h = network, k, k // 2
-        rng = random.Random(f"{network}-{k}-1")
-        self.hosts, self.links = topology(k)
+    def __init__(self, k):
+        self.k = k
+        rng = random.Random(f"regions-{k}-1")
+        self.hosts, self.links = topology(k, rng)
         self.style = {h: rng.choice(STYLES) for h in self.hosts}
         # A generation writes each class in one way.
-        self.way = {h: {t: (STYLES.index(self.style[h]) + t) % 4 for t in CLASSES}
-                    for h in self.hosts}
-        zones = [sorted({t} | set(rng.sample(sorted(CLASSES), rng.choice(ZONE_SIZES[k]) - 1)))
-                 for t in range(1, ZONES + 1)]
-        self.closed = {l: rng.choice(zones) for l in self.links}
-        self.reopened = 0
-        while True:
-            bad = self.missing()
-            if not bad:
-                break
-            # Move a link to another zone for some of the failures of this round.
-            for tags, candidates in rng.sample(bad, max(1, len(bad) // 4)):
-                closed = [l for l in candidates if tags & set(self.closed[l])]
-                if closed:
-                    self.closed[rng.choice(closed)] = rng.choice(zones)
-                    self.reopened += 1
+        self.way = {h: {t: (STYLES.index(self.style[h]) + t) % 3 for t in CLASSES} for h in self.hosts}
+        self.closed = {l: [rng.randrange(1, len(CLASSES) + 1)] for l in self.links}
+        self.moves = 0
+        while bad := self.missing():
+            t, lost = rng.choice(bad)
+            stuck = [l for l in self.links if l[1] == lost and self.closed[l] == [t]] or \
+                    [l for l in self.links if l[1] == lost]
+            self.closed[rng.choice(stuck)] = [rng.randrange(1, len(CLASSES) + 1)]
+            self.moves += 1
 
-    def open(self, link, tags):
-        return not tags & set(self.closed[link])
-
-    def planes(self, tags):
-        """For each edge router, the planes `i` over which routes with `tags` reach it from the
-        cores: some core of the plane and the pod's aggregation router `i`, by open links."""
-        h = self.h
-        out = {}
-        for p in range(self.k):
-            up = [any(self.open((f"core{c}", f"aggr{p}_{i}"), tags)
-                      for c in range(i * h, (i + 1) * h)) for i in range(h)]
-            for x in range(h):
-                out[f"edge{p}_{x}"] = [i for i in range(h) if up[i]
-                                       and self.open((f"aggr{p}_{i}", f"edge{p}_{x}"), tags)]
-        return out
+    def reached(self, t):
+        """The routers that a route of class `t` reaches from the gateways, going down."""
+        have = {h for h in self.hosts if h.startswith("gw")}
+        for _ in TIERS:
+            have |= {b for a, b in self.links if a in have and t not in self.closed[a, b]}
+        return have
 
     def missing(self):
-        """What does not hold yet: pairs of a tag set and the links one of which to reopen."""
-        k, h, bad = self.k, self.h, []
-        for tags in TAG_SETS:
-            for e, planes in self.planes(tags).items():
-                if len(planes) < PLANES[k]:
-                    _, p, x = role(e)
-                    bad.append((tags, [l for i in range(h) if i not in planes for l in
-                                       [(f"aggr{p}_{i}", e), (f"core{i * h}", f"aggr{p}_{i}")]]))
-        return bad
+        out = []
+        for t in CLASSES:
+            have = self.reached(t)
+            out += [(t, h) for h in self.hosts if h not in have]
+        return out
 
 
-def addresses(k):
-    """Loopbacks in 172.16.0.0/16, server subnets 10.<pod>.<x>.0/24, links /31s from
-    100.64.0.0/16, WAN links /31s from 198.18.0.0/16."""
-    hosts, links = topology(k)
-    loopback = {h: f"172.16.{n >> 8}.{n & 255}" for n, h in enumerate(hosts)}
-    iface = {h: [] for h in hosts}
-    for n, (a, b) in enumerate(links):
-        ipa, ipb = (f"100.64.{m >> 8}.{m & 255}" for m in (2 * n, 2 * n + 1))
-        iface[a].append((ipa, b, ipb))
-        iface[b].append((ipb, a, ipa))
+def addresses(a):
+    """Loopbacks in 172.16.0.0/16, branch subnets 10.<region>.<i>.0/24, links /31s from 100.64.0.0/16, WAN
+    links /31s from 198.18.0.0/16."""
+    loopback = {h: f"172.16.{n >> 8}.{n & 255}" for n, h in enumerate(a.hosts)}
+    iface = {h: [] for h in a.hosts}
+    for n, (x, y) in enumerate(a.links):
+        ipx, ipy = (f"100.64.{m >> 8}.{m & 255}" for m in (2 * n, 2 * n + 1))
+        iface[x].append((ipx, y, ipy))
+        iface[y].append((ipy, x, ipx))
     return loopback, iface
 
 
@@ -198,25 +155,24 @@ def wan_addresses(c):
 def config(host, a, loopback, iface):
     tier, p, idx = role(host)
     style = a.style[host]
-    wan = tier == "core"
+    wan = tier == "gw"
     out = ["!", "version 15.2", "!", f"hostname {host}", "!",
            "interface Loopback0", f" ip address {loopback[host]} 255.255.255.255", "!"]
     for n, (ip, nbr, _) in enumerate(iface[host]):
         out += [f"interface GigabitEthernet0/{n}", f" description to {nbr}",
                 f" ip address {ip} 255.255.255.254", " no shutdown", "!"]
-    if tier == "edge":
-        out += ["interface GigabitEthernet1/0", " description servers",
+    if tier == "br":
+        out += ["interface GigabitEthernet1/0", " description office",
                 f" ip address 10.{p}.{idx}.1 255.255.255.0", " no shutdown", "!"]
     if wan:
         out += ["interface GigabitEthernet2/0", " description to the WAN",
                 f" ip address {wan_addresses(idx)[0]} 255.255.255.254", " no shutdown", "!"]
-    out += [f"router bgp {asn(tier, p or 0, idx)}", f" bgp router-id {loopback[host]}",
+    out += [f"router bgp {asn(host)}", f" bgp router-id {loopback[host]}",
             " bgp log-neighbor-changes", f" network {loopback[host]} mask 255.255.255.255"]
-    if tier == "edge":
+    if tier == "br":
         out.append(f" network 10.{p}.{idx}.0 mask 255.255.255.0")
     for ip, nbr, nip in iface[host]:
-        ntier, np_, nidx = role(nbr)
-        out += [f" neighbor {nip} remote-as {asn(ntier, np_ or 0, nidx)}",
+        out += [f" neighbor {nip} remote-as {asn(nbr)}",
                 f" neighbor {nip} description {nbr}", f" neighbor {nip} send-community",
                 f" neighbor {nip} route-map FROM-{nbr.upper()} in",
                 f" neighbor {nip} route-map TO-{nbr.upper()} out"]
@@ -263,10 +219,10 @@ def config(host, a, loopback, iface):
         maps.append("!")
 
     for _, nbr, _ in iface[host]:
-        ntier, N = role(nbr)[0], nbr.upper()
+        N = nbr.upper()
         link = (host, nbr) if (host, nbr) in a.closed else (nbr, host)
         closed = a.closed[link]
-        up = tier == "edge" or (tier == "aggr" and ntier == "core")      # sending goes up
+        up = level(nbr) < level(host)                                  # sending goes up
         # What is sent.
         clauses = [("deny", ["match community DOWN"])] if up else []
         if style == "sender":
@@ -288,32 +244,31 @@ def config(host, a, loopback, iface):
             clauses += [("deny", [f"match as-path CLASS-{t}"]) for t in check]
         else:
             clauses += [("deny", [f"match as-path CLASS-{t}"]) for t in check]
-        if tier == "aggr":
-            pref = {"deny": (200, 100), "block": (150, 120), "allow": (180, 100),
-                    "sender": (200, 100)}[style]
-            sets = [f"set local-preference {pref[0] if ntier == 'edge' else pref[1]}"]
-        else:
-            sets = []
+        sets = []
+        if tier in ("hub", "dist"):
+            # From below first; from above, the own region's hubs before the next region's.
+            near = 120 if role(nbr)[1] in (None, p) else 90
+            sets = [f"set local-preference {near if up else 200}"]
         if style == "block":
-            sets.append("set metric 10")
+            sets.append("set metric 20")
         if style == "sender":
-            sets.append(f"set community 65010:{p if p is not None else 100} additive")
+            sets.append(f"set community 65020:{p if p is not None else 100} additive")
         route_map(f"FROM-{N}", clauses + [("permit", match + sets)])
 
     if wan:
         out += [f"ip community-list standard INTERNAL permit {DOWN}",
                 f"ip community-list standard INTERNAL permit {EXTERNAL}",
                 f"ip community-list standard EXTERNAL permit {EXTERNAL}"]
-        as_path_list("FABRIC-AS", [("permit", FABRIC_AS)])
+        as_path_list("INTERNAL-AS", [("permit", INTERNAL_AS)])
         if style == "sender":
             as_path_list("KNOWN", accepting(CLASSES))
-        out += ["ip prefix-list FABRIC seq 5 permit 10.0.0.0/8 le 32",
-                "ip prefix-list FABRIC seq 10 permit 172.16.0.0/12 le 32",
-                "ip prefix-list FABRIC seq 15 permit 100.64.0.0/10 le 32",
-                "ip prefix-list FABRIC seq 20 permit 198.18.0.0/15 le 32"]
-        prefixes = ("deny", ["match ip address prefix-list FABRIC"])
+        out += ["ip prefix-list OWN seq 5 permit 10.0.0.0/8 le 32",
+                "ip prefix-list OWN seq 10 permit 172.16.0.0/12 le 32",
+                "ip prefix-list OWN seq 15 permit 100.64.0.0/10 le 32",
+                "ip prefix-list OWN seq 20 permit 198.18.0.0/15 le 32"]
+        prefixes = ("deny", ["match ip address prefix-list OWN"])
         internal = ("deny", ["match community INTERNAL"])
-        fabric = ("deny", ["match as-path FABRIC-AS"])
+        fabric = ("deny", ["match as-path INTERNAL-AS"])
         mark = f"set community {EXTERNAL} additive"
         route_map("FROM-WAN", {
             "deny": [prefixes, internal, fabric, ("permit", ["set local-preference 80", mark])],
@@ -328,39 +283,39 @@ def config(host, a, loopback, iface):
 
 
 def facts(a):
-    n = sum(1 for z in a.closed.values() if z)
-    print(f"{a.network}, k={a.k}: {len(a.hosts)} routers, {len(a.links)} links, {n} closed to "
-          f"some tenant, {a.reopened} moves")
-    least = min(len(v) for s in TAG_SETS for v in a.planes(s).values())
-    print(f"  fewest planes from the cores to an edge router, over all tag sets: {least}")
+    print(f"k={a.k}: {len(a.hosts)} routers, {len(a.links)} links, {a.moves} moves")
+    for t in CLASSES:
+        print(f"  class {t}: {sum(1 for z in a.closed.values() if t in z)} links closed")
 
 
 def check():
-    """The ways of writing a class agree on random paths of the fabric."""
-    import re
-    rng = random.Random(1)
-    java = lambda r: re.compile(r.replace("_", "(?:,|\\{|\\}|^|$| )"))
-    ways = {t: [[(act, java(r)) for act, r in w] for w in ws] for t, ws in CLASSES.items()}
+    """The ways of writing a class agree on random paths of the network, and Batfish read them as written."""
+    rng = random.Random(2)
+    java = lambda r: r.replace("_", "(,|\\{|\\}|^|$| )")
+    ways = {t: [[(act, re.compile(java(r))) for act, r in w] for w in ws] for t, ws in CLASSES.items()}
     spec = {t: re.compile(r) for t, r in SPEC.items()}
-    special = [64600, 64649, 64650, 64700, 64799, 64800, 3356, 13356, 33561, 1299, 6461, 11537,
-               65301, 65302, 65200, 65400, 646, 647, 64500, 1, 7, 42, 4199999999, 4100000000]
+    special = [174, 1174, 3257, 2914, 6939, 7018, 17018, 64500, 164500, 64511, 64512, 64599, 64700, 64767, 64768,
+               99999, 100000, 394000, 4199999999, 1, 12, 123, 1234, 645, 6451, 42, 4200]
     seen = dict.fromkeys(CLASSES, 0)
-    for _ in range(200000):
-        fabric = [asn("aggr", 3, 1), asn("core", 0, 77), asn("edge", 3, 0)][:rng.randrange(4)]
-        path = fabric + [WAN_AS] + [rng.choice(special) for _ in range(rng.randrange(6))]
+    only = dict.fromkeys(CLASSES, 0)
+    for _ in range(300000):
+        inside = [4200003201, 4200003101, 4200100003][3 - rng.randrange(4):]
+        path = inside + [WAN_AS] + [rng.choice(special) for _ in range(rng.randrange(6))]
         text = " ".join(map(str, path))
+        have = []
         for t in CLASSES:
             want = bool(spec[t].search(text))
             seen[t] += want
+            if want:
+                have.append(t)
             for i, w in enumerate(ways[t]):
-                got = next((act == "permit" for act, r in w if r.search(text)), False)
+                got = next((act == P for act, r in w if r.search(text)), False)
                 assert got == want, (t, i, text)
-    print("the ways agree; paths in each class:", seen)
-    # Batfish reads the regexes as they are written here (it drops spaces at their ends).
-    import json
-    want = {r.replace("_", "(,|\\{|\\}|^|$| )") for ws in CLASSES.values() for w in ws for _, r in w}
-    want |= {r.replace("_", "(,|\\{|\\}|^|$| )") for r in (FABRIC_AS, ".*")}
-    for f in HERE.glob("spec/paths/k*/export/viModel.json"):
+        if len(have) == 1:
+            only[have[0]] += 1
+    print("the ways agree; paths in each class:", seen, "and in it alone:", only)
+    want = {java(r) for ws in CLASSES.values() for w in ws for _, r in w} | {java(INTERNAL_AS), ".*"}
+    for f in HERE.glob("spec/regions/k*/export/viModel.json"):
         got = {json.loads(m) for m in re.findall(r'"regex": ("(?:[^"\\\\]|\\\\.)*")', f.read_text())}
         assert got <= want, (f, got - want)
         print(f"{f.relative_to(HERE)}: {len(got)} regexes, all as written")
@@ -375,15 +330,15 @@ def main():
     if args.check:
         check()
     for k in args.k:
-        a = Assignment("paths", k)
+        a = Assignment(k)
         facts(a)
         if args.facts:
             continue
-        out = HERE / "spec" / "paths" / f"k{k}" / "configs"
+        out = HERE / "spec" / "regions" / f"k{k}" / "configs"
         out.mkdir(parents=True, exist_ok=True)
         for f in out.glob("*.cfg"):
             f.unlink()
-        loopback, iface = addresses(k)
+        loopback, iface = addresses(a)
         for host in a.hosts:
             (out / f"{host}.cfg").write_text(config(host, a, loopback, iface))
 

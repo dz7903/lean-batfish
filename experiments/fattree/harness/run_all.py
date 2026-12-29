@@ -2,7 +2,7 @@
 """Run the trials one at a time.
 
 The design: group (A, B, C) × property (ExternalRoute: X)
-× size (4, 20) of the network `paths`, smallest size first, the order of the groups in each
+× size (4, 12) of the network `paths`, smallest size first, the order of the groups in each
 cell drawn once with a fixed seed. A cell at a larger size is
 skipped when every group run failed it at the smaller size of the same policy. Trials that
 already have `results/<id>/meta.json` are skipped, so the script can be restarted. A trial

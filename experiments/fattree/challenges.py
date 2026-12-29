@@ -2,20 +2,20 @@
 
     python3 experiments/fattree/challenges.py
 
-For each size with an export (`spec/paths/k<K>/export/`), writes `spec/paths/k<K>/Model.lean` and the
-theorems to prove, left as `sorry`, in `spec/paths/Challenges/K<K>/`.
+For each size with an export (`spec/regions/k<K>/export/`), writes `spec/regions/k<K>/Model.lean` and the
+theorems to prove, left as `sorry`, in `spec/regions/Challenges/K<K>/`.
 """
 
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIB = "experiments.fattree.spec"
-NET = "paths"
-SIZES = (4, 20)
+NET = "regions"
+SIZES = (4, 12)
 
 OPTIONS = {
     4: "set_option maxRecDepth 1000000 in\n",
-    20: "set_option maxRecDepth 1000000 in\nset_option maxHeartbeats 0 in\n",
+    12: "set_option maxRecDepth 1000000 in\nset_option maxHeartbeats 0 in\n",
     40: """-- At this size the compiler's extraction of closed subterms from the snapshot takes very long;
 -- the snapshot is a closed term anyway.
 set_option maxRecDepth 100000000 in
@@ -26,11 +26,11 @@ set_option compiler.extract_closed false in
 
 
 def model(k):
-    ns = f"FatTree.{NET.capitalize()}.K{k}"
+    ns = f"Company.{NET.capitalize()}.K{k}"
     return f'''import LeanBatfish
 
 /-!
-# The fat tree with {k} pods
+# The network with {k} regions
 
 The configurations in `configs/`, as Batfish models them (`export/`).
 
@@ -47,24 +47,24 @@ def challenges(k):
 import {LIB}.Properties.External
 
 /-!
-# Every edge router reaches an external prefix ({k} pods)
+# Every branch router reaches an external prefix ({k} regions)
 
-The property to prove, for the fat tree with {k} pods: whichever prefix outside the fabric the WAN
-announces at every core, over whichever AS paths of one class, every edge router ends up with a
+The property to prove, for the network with {k} regions: whichever prefix outside it the WAN
+announces at every gateway, over whichever AS paths of one class, every branch router ends up with a
 route to it.
 The requirement is in `{LIB}.Properties.External`.
 -/
 
-namespace FatTree.Paths.K{k}
+namespace Company.Regions.K{k}
 
 open LeanBatfish LeanBatfish.Model
 
-theorem external_route (p : Prefix) (hp : External p) (t : Nat) (h1 : 1 ≤ t) (h8 : t ≤ 8) :
+theorem external_route (p : Prefix) (hp : External p) (t : Nat) (h1 : 1 ≤ t) (h8 : t ≤ 6) :
     network.system.EventuallyStable (Announced network p t) network.init
       (External.Requirement network p t) := by
   sorry
 
-end FatTree.Paths.K{k}
+end Company.Regions.K{k}
 '''}
 
 
