@@ -906,26 +906,32 @@ def elabLinkClasses : CommandElab := fun stx => do
       unless index.contains c do
         index := index.insert c distinct.size
         distinct := distinct.push c
-    let checksName := declName ++ `checks
     let checkTy := mkForall `u .default (Lean.mkConst ``Unit) (Lean.mkConst ``Bool)
     let fns := distinct.map fun c => mkLambda `u .default (Lean.mkConst ``Unit) c
-    let checksList := fns.foldr (mkApp3 (Lean.mkConst ``List.cons [Level.zero]) checkTy) (mkApp (Lean.mkConst ``List.nil [Level.zero]) checkTy)
-    liftTermElabM do addAndCompile <| .defnDecl {
-      name := checksName, levelParams := [], type := mkApp (Lean.mkConst ``List [Level.zero]) checkTy, value := checksList
-      hints := .abbrev, safety := .safe }
-    let okName := mkIdent (`_root_ ++ declName ++ `checks_ok)
-    elabCommand (← `(theorem $okName : LeanBatfish.Staged.allHold $(mkIdent checksName) = true := by native_decide))
+    -- In lists of 64: the kernel walks along a list to a check, for each one.
+    let chunk := 64
+    for k in [0:(fns.size + chunk - 1) / chunk] do
+      let checksName := declName ++ Name.mkSimple s!"checks{k}"
+      let part := fns.extract (k * chunk) ((k + 1) * chunk)
+      let checksList := part.foldr (mkApp3 (Lean.mkConst ``List.cons [Level.zero]) checkTy)
+        (mkApp (Lean.mkConst ``List.nil [Level.zero]) checkTy)
+      liftTermElabM do addAndCompile <| .defnDecl {
+        name := checksName, levelParams := [], type := mkApp (Lean.mkConst ``List [Level.zero]) checkTy
+        value := checksList, hints := .abbrev, safety := .safe }
+      let okName := mkIdent (`_root_ ++ declName ++ Name.mkSimple s!"checks{k}_ok")
+      elabCommand (← `(theorem $okName : LeanBatfish.Staged.allHold $(mkIdent checksName) = true := by native_decide))
     liftCoreM do
       for (n, c) in allChecks do
         let i := index[c]!
         let hc := mkApp2 (Lean.mkConst ``Eq.refl [Level.one]) (mkApp (Lean.mkConst ``Option [Level.zero]) checkTy)
           (mkApp2 (Lean.mkConst ``Option.some [Level.zero]) checkTy fns[i]!)
         let pf := mkAppN (Lean.mkConst ``holds_of_allHold)
-          #[Lean.mkConst checksName, Lean.mkConst (declName ++ `checks_ok), mkNatLit i, fns[i]!, hc]
+          #[Lean.mkConst (declName ++ Name.mkSimple s!"checks{i / chunk}"),
+            Lean.mkConst (declName ++ Name.mkSimple s!"checks{i / chunk}_ok"), mkNatLit (i % chunk), fns[i]!, hc]
         addDecl <| .thmDecl { name := n, levelParams := [], value := pf
                               type := mkApp3 (Lean.mkConst ``Eq [Level.one]) (Lean.mkConst ``Bool) c (Lean.mkConst ``Bool.true) }
     let t ← IO.monoMsNow
-    liftCoreM do trace[smt.classes] "{distinct.size} checks about strings decided in {t - t4} ms"
+    liftCoreM do trace[smt.classes] "{distinct.size} checks about strings ({t - t4} ms, and their evaluation in the background)"
   liftCoreM do
     for (n, ty, pf) in proved do addDecl <| .thmDecl { name := n, levelParams := [], type := ty, value := pf }
   let t5 ← IO.monoMsNow
