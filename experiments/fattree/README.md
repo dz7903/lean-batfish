@@ -72,6 +72,16 @@ then succeeds, the advantage of C is one of cost, not of what can be proved in t
   an AS path when a condition is false. The 14 conditions on which the agent was stuck take seconds, and the wrong
   ones are reported as wrong. Trials with the prefix `v2-` have it.
 
+## What we expect at 20 pods (written on 2026-12-29, before the trials)
+
+500 routers, 4,000 links that go down or up, 64,800 conditions. C and A, both told to use the whole budget. The library
+is the version with `Smt/Strings`; it was made faster on this very network (a reference proof, never given to an agent,
+builds in 28 minutes on the 6 processors that a trial has), so C's result here is not independent of that work.
+
+* **C** can succeed, but one build of its table takes a sixth of the budget: it must find its mistakes on parts of the table.
+* **A** has the same proof to find as at 4 pods, where it took 76 minutes; its checks are computations that grow with the
+  number of links. If it succeeds, size is no obstacle to A either.
+
 ## Groups, budget, grading
 
 As in the earlier runs: group A has the specification and the lemmas; B also the CB-graph theory, which its
