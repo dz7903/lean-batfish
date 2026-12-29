@@ -937,17 +937,18 @@ def elabLinkClasses : CommandElab := fun stx => do
   let t5 ← IO.monoMsNow
   liftCoreM do
     trace[smt.classes] "{okIds.size} classes proved in {t5 - t3} ms (conditions {t4 - t3} ms)"
+  -- The list of the classes and the proof about it are as deep as there are classes.
   let classesId := mkIdent (declName ++ `classes)
   let allOkId := mkIdent (declName ++ `classesOk)
-  elabCommand (← `(def $(mkIdent (`_root_ ++ declName ++ `classes)) := [$classIds,*]))
-  elabCommand (← `(theorem $(mkIdent (`_root_ ++ declName ++ `classesOk)) :
+  elabCommand (← `(set_option maxRecDepth 1000000 in def $(mkIdent (`_root_ ++ declName ++ `classes)) := [$classIds,*]))
+  elabCommand (← `(set_option maxRecDepth 1000000 in theorem $(mkIdent (`_root_ ++ declName ++ `classesOk)) :
       LeanBatfish.Staged.ClassesOk $tbl $classesId :=
     ⟨$okIds,*, trivial⟩))
   if smt.classes.check.get (← getOptions) then
-    elabCommand (← `(theorem $(⟨name⟩):ident : ∀ l ∈ ($tbl).links, ($tbl).Vc l :=
+    elabCommand (← `(set_option maxRecDepth 1000000 in theorem $(⟨name⟩):ident : ∀ l ∈ ($tbl).links, ($tbl).Vc l :=
       LeanBatfish.Staged.LinkTable.vc_of_classes $tbl $classesId $allOkId (by native_decide)))
   else
-    elabCommand (← `(theorem $(⟨name⟩):ident
+    elabCommand (← `(set_option maxRecDepth 1000000 in theorem $(⟨name⟩):ident
         (h : LeanBatfish.Staged.LinkTable.covered $tbl $classesId = true) :
         ∀ l ∈ ($tbl).links, ($tbl).Vc l :=
       LeanBatfish.Staged.LinkTable.vc_of_classes $tbl $classesId $allOkId h))
