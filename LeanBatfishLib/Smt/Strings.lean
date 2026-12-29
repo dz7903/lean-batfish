@@ -338,6 +338,20 @@ partial def atomsOf (e : Expr) (acc : Array Expr) : Array Expr :=
     | _ => acc
 end
 
+/-- The string terms a proposition is about, whole. -/
+partial def termsOf (e : Expr) (acc : Array Expr) : Array Expr :=
+  let add (t : Expr) (acc : Array Expr) := if (isStrLit t).isSome || acc.contains t then acc else acc.push t
+  if e.isAppOfArity ``Regex.find 2 then add e.appArg! acc
+  else if e.isAppOfArity ``InRe 2 then add e.appFn!.appArg! acc
+  else if e.isAppOfArity ``Eq 3 && (e.getArg! 0).isConstOf ``String then add (e.getArg! 2) (add (e.getArg! 1) acc)
+  else if e.isAppOfArity ``ite 5 then termsOf (e.getArg! 4) (termsOf (e.getArg! 3) (termsOf (e.getArg! 1) acc))
+  else if e.isAppOfArity ``Decidable.decide 2 then termsOf (e.getArg! 0) acc
+  else match e with
+    | .app f a => termsOf a (termsOf f acc)
+    | .forallE _ d b _ => termsOf b (termsOf d acc)
+    | .mdata _ e => termsOf e acc
+    | _ => acc
+
 /-- A condition that is not about strings: settled by a hypothesis or by computation. -/
 def leaf (e : Expr) : M Compiled := do
   let holds (h : Expr) : M Compiled := return { cre := .all, term := mkConst ``Cre.all, proof := h }
@@ -576,7 +590,17 @@ def collect : M Unit := do
         modify fun s => { s with facts := s.facts.push {
           k with proof := mkApp4 (mkConst ``Iff.mp) ty (mkApp2 (mkConst ``Cre.lang) k.term (mkApp (mkConst ``String.toList) x)) k.proof h
                  pieces := [.var i], str := x, shape } }
-      else termFact ty h
+      else match termsOf ty #[] with
+        | #[t] =>
+          -- Of several variables, but of one term: what it says of the term.
+          let pieces ← piecesOf t
+          modify fun s => { s with hyps := hyps.filter (·.2 != h) }
+          let k ← compileFor t ty
+          modify fun s => { s with hyps }
+          modify fun s => { s with facts := s.facts.push {
+            k with proof := mkApp4 (mkConst ``Iff.mp) ty (mkApp2 (mkConst ``Cre.lang) k.term (mkApp (mkConst ``String.toList) t)) k.proof h
+                   pieces, str := t, shape := false } }
+        | _ => termFact ty h
     catch e =>
       modify fun s => { s with hyps }
       trace[smt.strings] "not used: {ty}\n{e.toMessageData}"
@@ -681,21 +705,11 @@ def goalPart (ty : Expr) : M Outcome := do
     match ← follows [.var i] x k.cre k.term with
     | .proved pf => return .proved (← mkAppM ``Iff.mpr #[k.proof, pf])
     | r => return r
-  if let some (r, t, b) := findFact? ty then
-    let (_, cre, ok) ← regexValue r
-    unless ok do throwError "strings: a regex that is not covered: {r}"
+  if let #[t] := termsOf ty #[] then
     let ps ← piecesOf t
-    let term := mkApp (mkConst ``findCre) r
-    let hr ← check (mkApp (mkConst ``regexOk) r)
-    let hp ← plainProof t
-    match ← (if b then follows ps t cre term else follows ps t (Cre.mkComp cre) (mkApp (mkConst ``Cre.mkComp) term)) with
-    | .proved pf =>
-      return .proved (← mkAppOptM (if b then ``findOk_of_lang else ``findOk_false_of_lang) #[r, t, hr, hp, pf])
-    | r => return r
-  if let some (t, r) ← inRe? ty then
-    let some re ← evalRe r | throwError "strings: not a closed regex: {r}"
-    match ← follows (← piecesOf t) t (Cre.ofRe re) (mkApp (mkConst ``Cre.ofRe) r) with
-    | .proved pf => return .proved (← mkExpectedTypeHint (← mkAppOptM ``inRe_of_lang #[r, t, pf]) ty)
+    let k ← compileFor t ty
+    match ← follows ps t k.cre k.term with
+    | .proved pf => return .proved (← mkAppM ``Iff.mpr #[k.proof, pf])
     | r => return r
   throwError "strings: not about strings: {ty}"
 
