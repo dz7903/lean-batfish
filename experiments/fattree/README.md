@@ -47,7 +47,8 @@ The trials `persist-` were told to use their whole budget (`FT_PERSIST=1`), thos
 | `persist-opus-B` | **accepted** | 82 min | $31.17 | 4,581 |
 | `persist-opus-C` | **accepted** | 86 min | $6.13 | 532 |
 | `normal-opus-A` | failed: 4 `sorry`; stopped by choice | 46 min | $7.64 | 716 |
-| `normal-opus-C` | running | | | |
+| `normal-opus-C` | not accepted, **cut off by the harness** (see below) | 22 min | $3.16 | 4,307 |
+| `normal2-opus-C` | running | | | |
 
 * **The hope that three theories exhaust A's budget is refuted.** A built all three (an evaluator of route maps, an automaton
   checker for regular expressions, a decision procedure for prefix lists) with 49 minutes left.
@@ -59,6 +60,12 @@ The trials `persist-` were told to use their whole budget (`FT_PERSIST=1`), thos
 * **A with the normal prompt gave up**, after a quarter of its time. What it left open is the passage of one route through the
   route maps: "several more days of work", in its words, for an analysis of policies that holds for every route and facts
   about regular expressions on arbitrary paths. The persistent A did all of its proof in 131 minutes.
+
+* **The harness cut off `normal-opus-C`.** The agent ended its turn to wait for its build, and the harness took that for its
+  final answer. The official check of what was there: all 48 cases of the links' conditions passed, and the last file, which the agent had
+  not been able to compile yet, has an error of one line (a tactic, `exacts`, that needs Mathlib). It counts as not
+  accepted and was not repaired. How to count it was decided before the check ended: if it failed, a rerun with the harness
+  fixed (`normal2-`). No other trial of the three networks ended this way.
 
 **Planned next (written before they ran):** A and C with the normal prompt (`FT_PERSIST=0`, trials with the prefix `normal-`). On the other two
 networks A gave up in all three such trials, and C never did. The same is expected here.

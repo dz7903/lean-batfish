@@ -44,8 +44,10 @@ PROXY_IMAGE = "lean-batfish/ft-proxy"
 NETWORK = "ft-internal"
 PROXY = "ft-proxy"
 TOOLS = "Bash,Read,Edit,Write,Glob,Grep"
-# Seconds a container may stay up after the agent's final result before it is stopped.
-IDLE = 60
+# Seconds a container may stay up after the agent ended its turn before it is stopped. Claude Code calls the agent again
+# when a command it left in the background ends, such as a build of its solution: a turn's end is final only if nothing
+# follows. (60 s until 2026-12-29, when it cut off a trial that waited for its build.)
+IDLE = 3000
 ENV = {
     "HTTPS_PROXY": f"http://{PROXY}:8888",
     "HTTP_PROXY": f"http://{PROXY}:8888",
@@ -115,6 +117,7 @@ class Usage:
 
     def add(self, event: dict) -> None:
         if event.get("type") == "assistant":
+            self.result_time = None  # the agent goes on after a turn that had ended
             msg = event.get("message", {})
             if msg.get("id") and msg.get("usage"):
                 self.messages[msg["id"]] = msg["usage"]
