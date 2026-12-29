@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-paths-K4-ExternalRoute",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "paths",
+  "k": 4,
+  "property": "ExternalRoute",
+  "theorem": "FatTree.Paths.K4.external_route",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/fta-group-b",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:b5253c51b664d73697796bbc3f6c0613a4276f962ee60fc1c47253fe505a87b4",
+  "start": "2026-12-29T04:14:28+00:00",
+  "end": "2026-12-29T05:43:13+00:00",
+  "wall_seconds": 5325,
+  "result_seconds": 5325,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 540,
+    "output_tokens": 361891,
+    "cache_creation_input_tokens": 589611,
+    "cache_read_input_tokens": 93502569
+  },
+  "tool_calls": 273,
+  "lake_build_calls": 27,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 274,
+    "duration_ms": 5324163,
+    "duration_api_ms": 3855806,
+    "total_cost_usd": 30.6573818,
+    "usage": {
+      "input_tokens": 540,
+      "cache_creation_input_tokens": 589611,
+      "cache_read_input_tokens": 93502569,
+      "output_tokens": 361891,
+      "output_tokens_details": {
+        "thinking_tokens": 205997
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 589611,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I couldn't finish the proof. Three lemmas in `Gaps.lean` are still `sorry`, so `./check.sh trial paths 4 ExternalRoute` fails at the audit step. Everything else builds (`lake build experiments.fattree.runs.trial.Solution`), and `uses-cbgraph.sh` finds that the theorem depends on `SystemCBGraph.eventuallyStable`.\n\n**How the proof is built.** It follows the required method: the conclusion comes from `PrefixProof.eventuallyStable`.\n- **Route interface (`Defs.lean`):** what each router may hold for the prefix. The route carries 65003:1 and has the right class; routes below the cores also carry 65000:1. Its AS path is the ASes of higher tiers, then 64500, then the WAN's ASes.\n- **CB-edges:** the down links open to class `t`. That they reach every edge router in two steps is checked by `native_decide`.\n- **Route-map analysis (`Ana.lean`, `AnaSound.lean`):** a checker that lists the possible results of a route map, given what is known about its tests. Its soundness is proved, and all 112 policies in the network are in the subset it handles.\n- **Second analysis (`MustAna.lean`):** proves that an accepting route map has set a given community. It is used to show cores add 65000:1 on the way down and 65003:1 on routes from the WAN.\n- **Per-link facts:** checked by `native_decide`.\n- **`Links.lean`:** proves all four `PrefixProof` conditions from these.\n\n**What remains.** All three gaps are facts about the regular expressions on rendered AS paths:\n1. `cls_prepend`: putting a fabric AS (10 digits starting with 42) in front of a fabric path doesn't change its class.\n2. `lists_by_class`: every AS-path list in the configs except `FABRIC-AS` gives the same answer on a fabric path of class `t` as on a sample path of class `t`. In other words, the configs' regexes agree with `classRegex` on the paths that occur in the fabric.\n3. `fabricAs_false`: `_42[0-9]{8}_` never matches a path the WAN announces in order.\n\nI believe the theorem is true. A simulation with one sample path per class gave every router a route, and checking every config regex against `classRegex` by hand turned up no disagreement. Closing the gaps needs a verified treatment of the regex engine, which I didn't have time to build. `NOTES.md` has the module map, the approach, timestamps and these gaps.\n\nOne thing to look at in review: `Comm.lean` imports `Lean` and defines a small term elaborator, `qsort_private%`. It only names the core library's private equation lemmas for `Array.qsort`. I needed them to prove that `CommunitySet.ofArray` keeps exactly the communities it is given. The audit lists it to be read by hand.",
+  "collected": true,
+  "accepted": false,
+  "check_exit_code": 1,
+  "check_seconds": 1
+}

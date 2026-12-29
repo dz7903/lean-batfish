@@ -1,0 +1,8 @@
+FORBIDDEN in experiments/fattree/runs/trial/Gaps.lean:
+14:  sorry
+69:  sorry
+104:  sorry
+To read by hand in experiments/fattree/runs/trial/Comm.lean:
+11:elab "qsort_private% " s:ident : term => do
+
+--- stderr ---

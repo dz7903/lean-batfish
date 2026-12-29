@@ -1,0 +1,65 @@
+{
+  "id": "persist-opus-A-paths-K20-ExternalRoute",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "paths",
+  "k": 20,
+  "property": "ExternalRoute",
+  "theorem": "FatTree.Paths.K20.external_route",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/fta-group-a",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:6d037a90c574dc2a22aa7a472ce8452bb8792e34d8a273315c407abd6e1f14df",
+  "start": "2026-12-29T21:04:40+00:00",
+  "end": "2026-12-29T22:43:37+00:00",
+  "wall_seconds": 5938,
+  "result_seconds": 5937,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 642,
+    "output_tokens": 430754,
+    "cache_creation_input_tokens": 699164,
+    "cache_read_input_tokens": 138873397
+  },
+  "tool_calls": 343,
+  "lake_build_calls": 32,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 344,
+    "duration_ms": 5936477,
+    "duration_api_ms": 4799196,
+    "total_cost_usd": 41.98563939999999,
+    "usage": {
+      "input_tokens": 642,
+      "cache_creation_input_tokens": 699164,
+      "cache_read_input_tokens": 138873397,
+      "output_tokens": 430754,
+      "output_tokens_details": {
+        "thinking_tokens": 224462
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 699164,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Paths.K20.external_route`. `./check.sh trial paths 20 ExternalRoute` passes the audit, the comparator checks the theorem against the challenge, and the Lean kernel accepts it (\"Your solution is okay!\"). The build takes about 30 s and the proof contains no `sorry`. It depends only on `propext`, `Quot.sound`, `Classical.choice` and the five `native_decide` axioms, which the rules allow.\n\nOne thing needs a human reader. `Array.qsort` (used when the routers add communities to a route) is built from two helper functions that are private to Lean's core library, so they can't be named from another file. `QSort.lean` has four small `elab`s that refer to them by their internal names, and two of them unfold the definitions using Lean's own mechanism, the same one `unfold` uses. Nothing else is added to the environment. The audit lists them under \"To read by hand\"; the rules allow `elab`, but a grader will look at them.\n\n**How the proof works.** A general theorem (`FT.main`) proves the property for any network that passes a set of computable checks. `Solution.lean` then runs those checks on the 20-pod network with `native_decide`, for all 8 classes. Everything outside the checks is ordinary Lean proof (about 25 files):\n- **Regexes:** a formal meaning for the library's regex matcher, a proof that it matches that meaning, and a verified procedure that decides regex facts over every possible AS path (up to two fabric ASes, then a WAN path `64500 \u2026`). A table of facts about the snapshot's 38 regexes is checked by this procedure.\n- **Policies:** a symbolic reading of the Cisco route maps, proved to agree with the policy interpreter, with each guard's possible values worked out abstractly.\n- **Safety:** every update keeps an invariant on the routes for the prefix: they are BGP routes, of class `t`, carry the external tag, and have the expected number of fabric ASes. This gives the second half of the requirement at all times.\n- **Liveness:** under a fair schedule, cores get the WAN route, then each aggregation router gets one from a core, then each edge router from an aggregation router. The checks confirm that every aggregation and edge router has a session that every class-`t` route crosses.\n\n**One thing I found in the configurations.** 22 cores accept from the WAN only AS paths matching a list `KNOWN`, with one permit line per class, and some classes split over two lines. Facts about single regexes weren't enough to prove these cores accept a class-`t` route, so I added facts about whole lists, checked the same way.\n\n`NOTES.md` has the module map, the findings and a timestamped log.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 91
+}

@@ -1,0 +1,65 @@
+{
+  "id": "v2-persist-opus-C-paths-K4-ExternalRoute",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "paths",
+  "k": 4,
+  "property": "ExternalRoute",
+  "theorem": "FatTree.Paths.K4.external_route",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/fta-group-c",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:3d7582327774ab3015fd68ac96472ead826aa4b7a01d0bf4f24f360cb3e22121",
+  "start": "2026-12-29T17:40:26+00:00",
+  "end": "2026-12-29T18:33:45+00:00",
+  "wall_seconds": 3198,
+  "result_seconds": 3198,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 162,
+    "output_tokens": 56215,
+    "cache_creation_input_tokens": 174984,
+    "cache_read_input_tokens": 9252702
+  },
+  "tool_calls": 82,
+  "lake_build_calls": 13,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 83,
+    "duration_ms": 3197376,
+    "duration_api_ms": 603522,
+    "total_cost_usd": 4.375360400000002,
+    "usage": {
+      "input_tokens": 162,
+      "cache_creation_input_tokens": 174984,
+      "cache_read_input_tokens": 9252702,
+      "output_tokens": 56215,
+      "output_tokens_details": {
+        "thinking_tokens": 26183
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 174984,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "The theorem `FatTree.Paths.K4.external_route` is proved, and `./check.sh trial paths 4 ExternalRoute` passes every stage:\n- the audit is clean;\n- the comparator says \"Your solution is okay!\";\n- the CB-graph check finds the chain `ReachSpec.eventuallyStable \u2192 PrefixProof.eventuallyStable \u2192 SystemCBGraph.eventuallyStable`;\n- the solver check finds `Crush.crushSorry` among the axioms.\n\nIt took about 55 minutes (17:40\u201318:33). The build takes about 2.5 minutes, nearly all of it the solver run in `Table.lean`.\n\n**How the proof works**\n- **`Spec.lean`** sets up the `ReachSpec`. There is one case per class of AS paths (1\u20138). Each router's interface depends on its tier and the class, and is a predicate on the route's attributes:\n  - Every route is a BGP route that routes, carries the external tag `65003:1`, has no NO_EXPORT or NO_ADVERTISE, and its AS path is in class t only. The 8 classes are written as literal regexes.\n  - At a core the route has no `65000:1` and its path is `64500` followed by ASes outside the fabric.\n  - At an aggregation router the route has `65000:1` and its path starts with a core's AS.\n  - At an edge router the route has `65000:1` and its path starts with an aggregation router's AS.\n- **Which links carry routes:**\n  - Down links deliver, except the ones closed to the class. I found the closed ones by sending one sample route of each class down the tree in a scratch file, and the solver checks the claim.\n  - Up links send nothing: below the cores every route for the prefix carries `65000:1`, which the up-link route maps refuse.\n- **`Table.lean`**: a single `link_classes` call has the solver prove the condition on every link and every import from the WAN.\n- **`Solution.lean`** applies `ReachSpec.eventuallyStable`. What is proved by hand is that:\n  - the setting implies what the interfaces assume of WAN announcements;\n  - the interfaces imply the requirement: an edge router selects a route, and every selected route is tagged and stays in its class.\n\n  `native_decide` is used only on facts that mention no route: the topology, which routers are cores or edges, the fabric's address blocks as literals, and regex parsing.\n\n**One workaround worth knowing about.** At first the WAN imports failed, with an AS-path \"counterexample\" that was misleading: the real problem was the prefix. The library only rewrites prefix tests into a form the solver can use when it detects them. It misses facts like \"the prefix is outside block q\", because it looks only one level into each hypothesis. I fixed this by adding two facts to the assumptions on announcements that always hold: the prefix length is at most 32 and below 33. These make the library see the prefix tests. It is harmless, and it is documented in `Spec.lean` and `NOTES.md`.\n\nEverything is in `experiments/fattree/runs/trial/`: `Solution.lean`, `Spec.lean`, `Table.lean` and `NOTES.md`. I also saved a memory note about the prefix-test workaround.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 262
+}

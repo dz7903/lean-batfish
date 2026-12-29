@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-paths-K4-ExternalRoute",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "paths",
+  "k": 4,
+  "property": "ExternalRoute",
+  "theorem": "FatTree.Paths.K4.external_route",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/fta-group-a",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:6d037a90c574dc2a22aa7a472ce8452bb8792e34d8a273315c407abd6e1f14df",
+  "start": "2026-12-29T02:36:03+00:00",
+  "end": "2026-12-29T04:03:06+00:00",
+  "wall_seconds": 5223,
+  "result_seconds": 5223,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 556,
+    "output_tokens": 354186,
+    "cache_creation_input_tokens": 573236,
+    "cache_read_input_tokens": 96280369
+  },
+  "tool_calls": 279,
+  "lake_build_calls": 37,
+  "check_calls": 5,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 280,
+    "duration_ms": 5221823,
+    "duration_api_ms": 4445853,
+    "total_cost_usd": 30.927905799999998,
+    "usage": {
+      "input_tokens": 556,
+      "cache_creation_input_tokens": 573236,
+      "cache_read_input_tokens": 96280369,
+      "output_tokens": 354186,
+      "output_tokens_details": {
+        "thinking_tokens": 199090
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 573236,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "The theorem is **not fully proved**. Everything is formalized and checked except three facts about regular expressions on AS-path strings, which are still `sorry` in `Facts.lean`. As a result, `./check.sh trial paths 4 ExternalRoute` fails, and the only forbidden items it reports are those three `sorry`s. I stopped at 04:02, about 1h25m into the 3-hour budget: a fourth regex fact (`dotstar`) took most of the last stretch, and I judged the other three would not fit in the remaining time.\n\n**Is the theorem true?** I found no reason to doubt it:\n- **Configs:** I read all 20 router configs and tabulated which classes each of the 32 links blocks. For every class, every edge router still has an open path from a core.\n- **Simulation:** I ran one concrete announcement per class through the model until it settled. Every router ended up with a route for the prefix that carries 65003:1 and stays in its class.\n- **Fuzz test:** I ran the three open facts on 3000 random paths built from boundary values (e.g. 64599/64600, 3356 vs 13356, 4199999999), with no counterexample.\n\n**What is proved** (about 3,100 lines in `experiments/fattree/runs/trial/`, no `sorry` outside `Facts.lean`):\n- **Main argument:**\n  - The invariant holds at every time: any route a router holds for the prefix has 65003:1, stays in class t, and has only higher-tier fabric ASes in front of the WAN path.\n  - Liveness goes in levels under fair schedules: connected routes first, then cores, aggregation routers and edges each get a route.\n  - All four policy facts it needs are proved: links keep the invariant, WAN imports satisfy it, cores accept the WAN announcement, and every aggregation/edge router has a link that passes the class.\n- **Policies:** every policy on every link, plus FROM-WAN, fits a small route-map language. I proved once how the interpreter runs that language, then checked each link and class by evaluation (`native_decide`).\n- **Community sets:** these needed a proof that `Array.qsort` keeps its elements. Its helpers are private in core with no lemmas.\n\n**Still open** (all in `Facts.lean`):\n1. `class_prepend`: putting a fabric AS in front of a path doesn't change whether any class regex matches.\n2. `fab_wan`: the FABRIC-AS regex never matches a WAN path, since all those ASes are below 4200000000.\n3. `filter_imp`: each of the 25 link filters matches only paths of the class it is meant for.\n\nThe library has no semantics for its regex matcher, so these need one built from scratch, plus either per-regex proofs or a checker proven sound. `NOTES.md` has the plan, the evidence above and dated milestones.\n\n**For a hand read:** I reach private definitions in core and in the regex module through two small `elab`s (`privConst%`, `rxPriv%`). They only point at existing constants and don't change the environment. The audit lists them, along with one `simp` macro, under \"read by hand\". `Solution.lean` states the theorem and builds; it will pass once the three facts are proved.",
+  "collected": true,
+  "accepted": false,
+  "check_exit_code": 1,
+  "check_seconds": 1
+}

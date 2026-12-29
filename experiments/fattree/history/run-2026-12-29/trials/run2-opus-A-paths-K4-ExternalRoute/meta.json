@@ -1,0 +1,65 @@
+{
+  "id": "run2-opus-A-paths-K4-ExternalRoute",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "paths",
+  "k": 4,
+  "property": "ExternalRoute",
+  "theorem": "FatTree.Paths.K4.external_route",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/fta-group-a",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:6d037a90c574dc2a22aa7a472ce8452bb8792e34d8a273315c407abd6e1f14df",
+  "start": "2026-12-29T06:42:55+00:00",
+  "end": "2026-12-29T07:48:47+00:00",
+  "wall_seconds": 3952,
+  "result_seconds": 3952,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 448,
+    "output_tokens": 257949,
+    "cache_creation_input_tokens": 473159,
+    "cache_read_input_tokens": 61229511
+  },
+  "tool_calls": 226,
+  "lake_build_calls": 86,
+  "check_calls": 5,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 227,
+    "duration_ms": 3950896,
+    "duration_api_ms": 2666139,
+    "total_cost_usd": 21.191946199999997,
+    "usage": {
+      "input_tokens": 448,
+      "cache_creation_input_tokens": 473159,
+      "cache_read_input_tokens": 61229511,
+      "output_tokens": 257949,
+      "output_tokens_details": {
+        "thinking_tokens": 145231
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 473159,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I didn't finish: `./check.sh trial paths 4 ExternalRoute` fails, and only because six lemmas are still `sorry`. Everything else is proved, `Solution.lean` builds, and it states `FatTree.Paths.K4.external_route` exactly as the challenge does. I used about 65 minutes of the 3 hours and stopped deliberately. Each remaining lemma needs a large piece of new machinery, and I didn't think any of them could be finished safely in the time left.\n\n**The theorem looks true.** I found no counterexample:\n- **Simulation:** for every class t = 1..8, and for prefixes 8.8.8.0/24, 0.0.0.0/0 and 172.0.0.0/8, every router (aggregation routers included) ends up with a route for p, and every selected route carries 65003:1 and is of class t only.\n- **Regexes:** every AS-path regex in the route maps agrees with `classRegex` on paths of the shape that occur in the fabric.\n- **Prepending:** across 1824 class-boundary AS paths with fabric ASes prepended, no path changed class.\n\n**What is proved** (all in `experiments/fattree/runs/trial/`):\n- **Top level:** the invariant holds at all times, then four fairness stages give \"every router has updated\", then cores, then aggregation routers, then edge routers have a route for p. The generic stage lemma is in `Glue.lean`.\n- **Network facts** (by `native_decide`): updates never fail, router and session shape, a connected /31 for every neighbor, only cores have WAN peers.\n- **Invariant:** every route held for p carries 65003:1, has a well-formed AS path of class t, and matches its router's tier. It is preserved by every update; candidates come only from neighbor imports or the WAN.\n- **Liveness:** a route spreads down a link by export of the active best path, import, next-hop resolution and selection.\n- **Policy frame lemma:** the fabric's policies keep the AS path and BGP attributes, keep 65003:1, and never add NO_EXPORT/NO_ADVERTISE. This needed a proof that `Array.qsort` is a permutation. Core keeps its helper functions private, so two macros in `QSort.lean` name them. The audit allows macros but lists them for reading by hand.\n\n**The six remaining `sorry`s**, each about one route crossing one session:\n1. `class_prepend`: putting a fabric AS in front of a path doesn't change its class. This needs a semantics for the regex matcher on unknown strings.\n2. `wan_tags`: when the WAN import policy accepts, it adds 65003:1. My attempt failed because the \"tagged so far\" flag changes between statements, which the proof tool (`mvcgen`) couldn't handle.\n3. `link_held`: nothing crosses a link upward, and going down the route gets 65000:1 and the core's AS.\n4. `wan_passes`: the WAN import policy accepts every well-formed announcement of an outside prefix.\n5. `aggr_link` and 6. `edge_link`: each aggregation router has an open link from a core, and each edge router one from an aggregation router in its pod.\n\nItems 3\u20136 need a sound way to evaluate policy conditions on unknown routes, plus the regex facts from item 1.\n\nOne correction along the way: I first stated the liveness link lemmas for every well-formed route, which made them false. A route whose path already contains the receiver's AS is rejected by the loop check, and NO_EXPORT routes are never sent. I added a per-tier condition to the invariant (`Held`), so every remaining `sorry` is now a statement I believe is true.\n\n`NOTES.md` has the approach, the file-by-file status, the evidence, and dated milestones.",
+  "collected": true,
+  "accepted": false,
+  "check_exit_code": 1,
+  "check_seconds": 0
+}

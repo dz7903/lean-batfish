@@ -1,0 +1,65 @@
+{
+  "id": "opus-C-paths-K4-ExternalRoute",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "paths",
+  "k": 4,
+  "property": "ExternalRoute",
+  "theorem": "FatTree.Paths.K4.external_route",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/fta-group-c",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:b0b7c56acb31bb6df8d589a2f4c9a6213b63636c3244adf84f4ff2d814d6a4c9",
+  "start": "2026-12-29T05:43:14+00:00",
+  "end": "2026-12-29T06:36:31+00:00",
+  "wall_seconds": 3197,
+  "result_seconds": 3197,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 170,
+    "output_tokens": 56785,
+    "cache_creation_input_tokens": 161147,
+    "cache_read_input_tokens": 8900783
+  },
+  "tool_calls": 85,
+  "lake_build_calls": 12,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 86,
+    "duration_ms": 3195426,
+    "duration_api_ms": 651905,
+    "total_cost_usd": 4.205712600000001,
+    "usage": {
+      "input_tokens": 170,
+      "cache_creation_input_tokens": 161147,
+      "cache_read_input_tokens": 8900783,
+      "output_tokens": 56785,
+      "output_tokens_details": {
+        "thinking_tokens": 24385
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 161147,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `FatTree.Paths.K4.external_route`, and `./check.sh trial paths 4 ExternalRoute` accepts it. The audit, the comparator's kernel check, the CB-graph check and the solver check all pass. It took about 55 minutes (05:43 to 06:36).\n\n**How the proof works** (all files are in `experiments/fattree/runs/trial/`):\n- **The conclusion** comes from `ReachSpec.eventuallyStable`. The checker traces it through `PrefixProof.eventuallyStable` to `SystemCBGraph.eventuallyStable`, so stability comes from the library's CB-graph.\n- **The interfaces** (`Spec.lean`) are one predicate per tier (core, aggregation, edge) and class `t`. Each says what a route's attributes must be:\n  - it is a BGP route carrying `65003:1`, plus `65000:1` below the cores, and neither `NO_EXPORT` nor `NO_ADVERTISE`;\n  - its AS path has a fixed shape per tier: fabric ASes for the tiers above, then `64500`, then ASes below 4200000000;\n  - its path is in class `t` and no other, using the 8 regexes of `classRegex`.\n- **What the WAN sends** (`M`) is stated the same way, plus a condition that the prefix-list `FABRIC` does not permit the prefix.\n- **Which links deliver:** a fixed table per class of the downward links open to that class. I filled it in by evaluating sample routes in a scratch file outside the folder. The rules allow computing this claim any way, and the solver checks it.\n- **Solver conditions:** every link and WAN-import condition is proved by `link_classes`, one module per class (`Links1`\u2013`Links8`). Each takes about 4\u20135 minutes, and they build in parallel. `Links.lean` joins them; the empty part for class 0 (`Links0`) is shown empty by `native_decide`.\n- **Closed checks** (`Facts.lean`): `native_decide` only checks things that mention no route: the network's structure, that the edges are reachable from the cores in 2 hops, the base routes, the `FABRIC` lines, tiers by hostname, and regex parsing. Two lemmas are proved by hand: one turns the class regexes into `OfClass`, the other turns the inputs from outside the network into `M`.\n\n**Two traps that cost time, both recorded in `NOTES.md`:**\n- **Communities must match the form the policy code uses.** Writing `downTag` as `UInt32.ofNat (...)` makes the solver treat it as a different value from the literal `4259840001` in the policies. The fix is to write the literal, except that `Bgp.noExport` and `Bgp.noAdvertise` must stay as named constants. When the forms don't match, the solver times out instead of reporting a counterexample.\n- **The `FABRIC` prefix list has to be written out as a literal** in `M`, not looked up from the configuration.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 367
+}

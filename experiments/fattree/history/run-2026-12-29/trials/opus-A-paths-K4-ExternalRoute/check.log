@@ -1,0 +1,12 @@
+FORBIDDEN in experiments/fattree/runs/trial/Facts.lean:
+22:  sorry
+30:  sorry
+56:  sorry
+To read by hand in experiments/fattree/runs/trial/RM.lean:
+9:macro "mono_simp" : tactic => `(tactic| simp only [bind, ReaderT.bind, StateT.bind, Except.bind,
+To read by hand in experiments/fattree/runs/trial/QSort.lean:
+8:elab "privConst% " id:ident : term => do
+To read by hand in experiments/fattree/runs/trial/RegexBasics.lean:
+11:elab "rxPriv% " id:ident : term => do
+
+--- stderr ---

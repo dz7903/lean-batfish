@@ -1,0 +1,17 @@
+FORBIDDEN in experiments/fattree/runs/trial/Class.lean:
+13:  sorry
+To read by hand in experiments/fattree/runs/trial/QSort.lean:
+9:macro "qsortSort" : term => `(@$(mkIdent (Name.mkStr (Name.mkStr (Name.mkStr
+12:macro "qsortSortEq" : term => return mkIdent (Name.mkStr (Name.mkStr (Name.mkStr (Name.mkStr
+16:macro "qpartitionLoop" : term => `(@$(mkIdent (Name.mkStr (Name.mkStr (Name.mkStr
+19:macro "qpartitionLoopEq" : term => return mkIdent (Name.mkStr (Name.mkStr (Name.mkStr (Name.mkStr
+FORBIDDEN in experiments/fattree/runs/trial/LinkGood.lean:
+131:  sorry
+FORBIDDEN in experiments/fattree/runs/trial/Live.lean:
+25:  sorry
+31:  sorry
+37:  sorry
+FORBIDDEN in experiments/fattree/runs/trial/Links.lean:
+43:  sorry
+
+--- stderr ---
