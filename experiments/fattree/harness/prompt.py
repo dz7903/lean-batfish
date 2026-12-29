@@ -60,7 +60,9 @@ router, it makes one table of conditions on every link and every import from out
 the tactics (`route_vc`,
 `link_vc`), the command `link_classes`, which proves the conditions of all the links of a network
 from one condition per class of links, and the conditions on which route a router selects
-(`Smt/Selection`).
+(`Smt/Selection`). `Smt/Strings` decides facts about regular expressions on AS paths without the
+solver; when one does not hold, `link_classes` and `strings` show an AS path that is a
+counterexample.
 
 **In this task the proof must also be symbolic, with the SMT solver discharging its
 verification conditions:**
@@ -71,7 +73,9 @@ verification conditions:**
   routers' tables, not on computed lists of routes;
 - every condition about the routes a BGP link carries (the transfer keeps routes within the
   receiver's interface, delivers one where needed) is proved by the solver, with `link_classes`,
-  `link_vc`, `route_vc` or `crush` as the library provides them;
+  `link_vc`, `route_vc` or `crush` as the library provides them (what a condition says about
+  regular expressions on AS paths may be decided by the library's `strings`, as `link_classes`
+  does by itself);
 - `decide` and `native_decide` only check facts that mention no route: the topology,
   configuration literals, the CB-graph's connectivity, chain certificates, regex parsing.
 

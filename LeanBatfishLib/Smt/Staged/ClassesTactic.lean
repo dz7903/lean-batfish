@@ -1,6 +1,7 @@
 import LeanBatfishLib.Smt.Staged.Classes
 import LeanBatfishLib.Smt.Staged.Tactic
 import LeanBatfishLib.Smt.RegularTactic
+import LeanBatfishLib.Smt.Strings
 
 /-!
 # The command `link_classes`
@@ -26,7 +27,12 @@ What it does:
    (`name.ok<i>`), with the SMT solver: it unfolds `table` and `defs` in the precondition and
    the postcondition (do not unfold the regexes of your interfaces: the solver reads them from
    their constants), unfolds the residual, and states what is known of the numbers on their
-   decimal strings (`ids_as_strings`). The classes are proved in parallel.
+   decimal strings (`ids_as_strings`). What the condition says about strings (regexes on AS paths) is
+   decided by the procedure for regular languages (`LeanBatfishLib.Smt.Strings`), the rest by the solver.
+   The classes are proved in parallel.
+   A condition that does not hold because of an AS path is reported with that path, a **counterexample**: it
+   satisfies the precondition (the sender's interface) and not the postcondition. Then the interface lacks a
+   fact that excludes the path, or the postcondition asks too much; no time limit helps.
 4. It concludes with `LinkTable.vc_of_classes`, whose check that every link is an instance of a
    class is one `native_decide`. With the option `smt.classes.check` off, the theorem takes
    that check as a hypothesis instead (`table.covered name.classes = true`), so that a proof can
@@ -53,6 +59,12 @@ register_option smt.classes.check : Bool := {
   descr := "`link_classes` checks that every link is of a class by `native_decide`; when off, \
     the theorem takes the check as a hypothesis (`table.covered name.classes = true`), to be \
     decided together with the proof's other checks, so that the network is evaluated once"
+}
+
+register_option smt.classes.strings : Bool := {
+  defValue := true
+  descr := "`link_classes`: decide what the conditions say about strings by the procedure for regular \
+    languages (`LeanBatfishLib.Smt.Strings`) before asking the solvers"
 }
 
 register_option smt.classes.split : Bool := {
@@ -275,10 +287,27 @@ elab "solve_parts" : tactic => do
     catch _ => s.restore; return false
   let others := (← getGoals).tail
   let mut left : List MVarId := []
+  let main ← getMainGoal
+  if smt.classes.strings.get (← getOptions) then
+    -- A branch that the AS path makes impossible, first: a solver that is not told of the strings would search
+    -- in vain for as long as it may.
+    unless (← instantiateMVars (← main.getType)).consumeMData.isAppOf ``True do
+      let absurd ← main.withContext do mkFreshExprSyntheticOpaqueMVar (Lean.mkConst ``False)
+      setGoals [absurd.mvarId!]
+      match ← LeanBatfish.Smt.Strings.decide with
+      | .proved cs =>
+        main.withContext do main.assign (← mkFalseElim (← main.getType) absurd)
+        setGoals (cs ++ others)
+        return
+      | _ => setGoals [main]
   for g in ← andParts (← getMainGoal) do
     setGoals [g]
     if ← attempt (do evalTactic (← `(tactic|
       with_reducible (first | exact True.intro | assumption | rfl)))) then continue
+    -- A closed condition is computed.
+    if !(← instantiateMVars (← g.getType)).hasFVar then
+      setGoals [g]
+      if ← attempt (do evalTactic (← `(tactic| decide))) then continue
     let about ← g.withContext do
       return LeanBatfish.Smt.mentionsStrings (← instantiateMVars (← g.getType))
     unless about do
@@ -287,8 +316,31 @@ elab "solve_parts" : tactic => do
         LeanBatfish.Smt.smt.solve.portfolio.set (_root_.crush.timeout.set o 3) false
       if ← attempt (withOptions light do evalTactic (← `(tactic| (clear_strings; solve_vc)))) then continue
     left := left ++ [g]
-  setGoals (← joinGoals left)
-  unless left.isEmpty do
+  -- What is about strings, or impossible because of them: decided without a solver if possible. The checks
+  -- this relies on are left as goals.
+  let mut checks : List MVarId := []
+  let mut hard : List MVarId := []
+  for g in left do
+    setGoals [g]
+    unless smt.classes.strings.get (← getOptions) do
+      hard := hard ++ [g]
+      continue
+    match ← LeanBatfish.Smt.Strings.decide with
+    | .proved cs => checks := checks ++ cs
+    | .unknown why _ =>
+      trace[smt.strings] "not decided: {why}"
+      hard := hard ++ [g]
+    | .refuted why =>
+      -- It is not for what is said about strings that this holds. A contradiction elsewhere?
+      let light (o : Options) : Options := LeanBatfish.Smt.smt.solve.portfolio.set (_root_.crush.timeout.set o 3) false
+      let g' ← g.withContext do mkFreshExprSyntheticOpaqueMVar (Lean.mkConst ``False)
+      setGoals [g'.mvarId!]
+      if ← attempt (withOptions light do evalTactic (← `(tactic| (clear_strings; solve_vc)))) then
+        g.withContext do g.assign (← mkFalseElim (← g.getType) g')
+      else throwError "the condition does not hold: a fact is missing from the interface, or the postcondition \
+        asks too much.\n{why}\nThe condition:\n{g}"
+  setGoals (← joinGoals hard)
+  unless hard.isEmpty do
     let g ← getMainGoal
     try evalTactic (← `(tactic| solve_vc))
     catch e =>
@@ -296,7 +348,7 @@ elab "solve_parts" : tactic => do
       -- definition is still folded.
       throwError "{e.toMessageData}\nThe condition the solvers did not decide (if it does not hold, no time limit \
         helps: look for a fact that the interface lacks, or a definition that is not unfolded):\n{g}"
-  setGoals others
+  setGoals (checks ++ others)
 
 /-- Prove the verification condition of a class, `LinkClass.Ok table cls`. `T` and `side` are
 the class's residual and condition as functions of its identifiers, `as` and `is` the numbers
@@ -497,6 +549,26 @@ def gatherClasses (links : Array Resolved) : Array ClassAcc :=
                          nats := #[], ips := #[], members := #[member] })
   classes.map fun c => c.ofMembers c.members
 
+/-- The conjunction of the checks `lo` to `hi`, as a balanced tree. -/
+partial def conjTree (cs : Array Expr) (lo hi : Nat) : Expr :=
+  if hi ≤ lo then Lean.mkConst ``Bool.true
+  else if hi = lo + 1 then cs[lo]!
+  else
+    let mid := (lo + hi) / 2
+    mkApp2 (Lean.mkConst ``and) (conjTree cs lo mid) (conjTree cs mid hi)
+
+theorem and_left_true {a b : Bool} (h : (a && b) = true) : a = true := (Bool.and_eq_true_iff.mp h).1
+theorem and_right_true {a b : Bool} (h : (a && b) = true) : b = true := (Bool.and_eq_true_iff.mp h).2
+
+/-- The proof of check `i` from that of the conjunction. -/
+partial def conjProof (cs : Array Expr) (lo hi i : Nat) (h : Expr) : MetaM Expr := do
+  if hi ≤ lo + 1 then return h
+  let mid := (lo + hi) / 2
+  let a := conjTree cs lo mid
+  let b := conjTree cs mid hi
+  if i < mid then conjProof cs lo mid i (mkApp3 (Lean.mkConst ``and_left_true) a b h)
+  else conjProof cs mid hi i (mkApp3 (Lean.mkConst ``and_right_true) a b h)
+
 @[command_elab linkClassesCmd]
 def elabLinkClasses : CommandElab := fun stx => do
   let name := stx[1]
@@ -527,6 +599,8 @@ def elabLinkClasses : CommandElab := fun stx => do
   let mut failed := false
   let mut classIds : Array Term := #[]
   let mut okIds : Array Term := #[]
+  let mut proved : Array (Name × Expr × Expr) := #[]
+  let mut allChecks : Array (Name × Expr) := #[]
   -- The regexes of the classes, each a constant `name.re<k>`.
   let mut regexes : Array Regex := #[]
   while !pending.isEmpty do
@@ -651,21 +725,33 @@ def elabLinkClasses : CommandElab := fun stx => do
    -- is elaborated as a theorem of its own waits for the theorems before it whenever it loads a
    -- solver lowering, so that the classes would be proved one after the other.
    let prove (job : Name × Term × Syntax × ClassAcc × Term × Term) :
-       CoreM (Except MessageData (Expr × Expr × Array Declaration) × MessageLog) := do
+       CoreM (Except MessageData (Expr × Expr × Array Declaration × Array (Name × Expr)) × MessageLog) := do
      Core.resetMessageLog
      let env0 ← getEnv
      -- A class that can be split is not worth the solvers' longer limits.
      let quick (o : Options) : Options :=
        if split && job.2.2.2.1.varies then LeanBatfish.Smt.smt.solve.long.set o 0 else o
      let r ← withOptions quick <| try
-         let (ty, pf) ← (Term.TermElabM.run' (ctx := { declName? := some job.1 }) do
+         let (ty, pf, checks) ← (Term.TermElabM.run' (ctx := { declName? := some job.1 }) do
            let ty ← instantiateMVars (← Term.elabType job.2.1)
            let mvar ← mkFreshExprSyntheticOpaqueMVar ty
            let gs ← Term.withoutErrToSorry <|
              Tactic.run mvar.mvarId! (Tactic.withoutRecover (Tactic.evalTactic job.2.2.1))
-           unless gs.isEmpty do
-             throwError "{job.1}: unsolved goals {gs}"
-           return (ty, ← instantiateMVars mvar)).run'
+           -- The checks of the string procedure become theorems, proved together later.
+           let mut checks : Array (Name × Expr) := #[]
+           for g in gs do
+             let gty ← instantiateMVars (← g.getType)
+             let some (_, c, rhs) := gty.eq? | throwError "{job.1}: unsolved goals {gs}"
+             unless rhs.isConstOf ``Bool.true && !c.hasFVar && !c.hasExprMVar do
+               throwError "{job.1}: unsolved goals {gs}"
+             let n ← match checks.find? (·.2 == c) with
+               | some (n, _) => pure n
+               | none =>
+                 let n := job.1 ++ Name.mkSimple s!"check{checks.size}"
+                 checks := checks.push (n, c)
+                 pure n
+             g.assign (Lean.mkConst n)
+           return (ty, ← instantiateMVars mvar, checks)).run'
          -- The auxiliary declarations the proof made (`simp`'s lemmas), which this
          -- environment has and the command's does not: they go back with the proof.
          let env ← getEnv
@@ -675,7 +761,7 @@ def elabLinkClasses : CommandElab := fun stx => do
          while !todo.isEmpty do
            let n := todo.head!
            todo := todo.tail!
-           if seen.contains n || env0.contains n then continue
+           if seen.contains n || env0.contains n || checks.any (·.1 == n) then continue
            seen := seen.insert n
            let info? ← try some <$> getConstInfo n catch _ => pure none
            match info? with
@@ -693,7 +779,7 @@ def elabLinkClasses : CommandElab := fun stx => do
                                            isUnsafe := a.isUnsafe })
              todo := a.type.getUsedConstants.toList ++ todo
            | _ => throwError "{job.1}: the proof uses {n}, which cannot be carried over"
-         pure (.ok (ty, pf, aux.reverse))
+         pure (.ok (ty, pf, aux.reverse, checks))
        catch e => pure (.error e.toMessageData)
      return (r, ← Core.getMessageLog)
    -- Each job gets name generators of its own, so that auxiliary declarations do not clash.
@@ -705,11 +791,13 @@ def elabLinkClasses : CommandElab := fun stx => do
      | .ok (r, msgs) =>
        modify fun st => { st with messages := st.messages ++ msgs }
        match r with
-       | .ok (ty, pf, aux) =>
+       | .ok (ty, pf, aux, checks) =>
          liftCoreM do
            for d in aux do
              unless d.getNames.all (← getEnv).contains do addDecl d
-           addDecl <| .thmDecl { name := job.1, levelParams := [], type := ty, value := pf }
+         -- Added once the checks are proved.
+         proved := proved.push (job.1, ty, pf)
+         allChecks := allChecks ++ checks
          classIds := classIds.push job.2.2.2.2.1
          okIds := okIds.push job.2.2.2.2.2
        | .error e =>
@@ -725,6 +813,27 @@ def elabLinkClasses : CommandElab := fun stx => do
        failed := true
   if failed then
     throwError "link_classes: the verification conditions of some classes are not proved"
+  -- The checks of all the classes, by one evaluation, and then the classes' theorems.
+  unless allChecks.isEmpty do
+    let distinct := (allChecks.foldl (init := (({} : Std.HashSet Expr), (#[] : Array Expr))) fun (seen, out) (_, c) =>
+      if seen.contains c then (seen, out) else (seen.insert c, out.push c)).2
+    let checksName := declName ++ `checks
+    liftTermElabM do addAndCompile <| .defnDecl {
+      name := checksName, levelParams := [], type := Lean.mkConst ``Bool, value := conjTree distinct 0 distinct.size
+      hints := .opaque, safety := .safe }
+    let okName := mkIdent (`_root_ ++ declName ++ `checks_ok)
+    elabCommand (← `(theorem $okName : $(mkIdent checksName) = true := by native_decide))
+    let index : Std.HashMap Expr Nat := (distinct.zipIdx).foldl (fun m (c, i) => m.insert c i) {}
+    liftTermElabM do
+      -- The definition is the conjunction, by computation.
+      let all ← mkExpectedTypeHint (Lean.mkConst (declName ++ `checks_ok))
+        (← mkEq (conjTree distinct 0 distinct.size) (Lean.mkConst ``Bool.true))
+      for (n, c) in allChecks do
+        let pf ← conjProof distinct 0 distinct.size index[c]! all
+        addDecl <| .thmDecl { name := n, levelParams := [], type := ← mkEq c (Lean.mkConst ``Bool.true), value := pf }
+    trace[smt.classes] "{distinct.size} checks about strings"
+  liftCoreM do
+    for (n, ty, pf) in proved do addDecl <| .thmDecl { name := n, levelParams := [], type := ty, value := pf }
   let t5 ← IO.monoMsNow
   liftCoreM do
     trace[smt.classes] "{okIds.size} classes proved in {t5 - t3} ms"
