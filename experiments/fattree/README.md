@@ -59,6 +59,7 @@ then succeeds, the advantage of C is one of cost, not of what can be proved in t
 | `opus-B` | no | | failed: 3 `sorry`, the same facts | 89 min | $30.66 | 2,929 |
 | `opus-C` | no | `5adffd0d` | **accepted** | 53 min | $4.21 | 470 |
 | `run2-opus-C` | no | `f2a78375` | **accepted** | 174 min | $10.29 | 490 |
+| `v2-persist-opus-C` | yes | `f45ddfab` | **accepted** | 53 min | $4.38 | 274 |
 
 * **The prediction "A cannot do it" is wrong.** Told to use its whole budget, A wrote a verified automaton checker for
   the regular expressions and an evaluator of the route maps, and finished with more than half of its time left. Without
