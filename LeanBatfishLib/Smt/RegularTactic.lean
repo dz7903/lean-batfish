@@ -460,15 +460,19 @@ macro "regular" : tactic => `(tactic| (
   try subst_written
   regular_core))
 
+/-- The proposition is about strings: regexes, rendered AS paths, loop checks. -/
+def mentionsStrings (e : Expr) : Bool :=
+  (e.find? fun t =>
+    t.isConstOf ``Regex.find || t.isConstOf ``Plain || t.isConstOf ``InRe ||
+      t.isConstOf ``LeanBatfish.AsPath.render || t.isConstOf ``LeanBatfish.Bgp.AsPath.containsAs).isSome
+
 /-- Remove the hypotheses about strings and regexes. -/
 elab "clear_strings" : tactic => withMainContext do
   let mut g ← getMainGoal
   for d in (← getLCtx).decls.toArray.reverse.filterMap id do
     if d.isImplementationDetail then continue
     let ty ← instantiateMVars d.type
-    let about := (ty.find? fun t =>
-      t.isAppOf ``Regex.find || t.isAppOf ``Plain || t.isAppOf ``LeanBatfish.AsPath.render ||
-        t.isAppOf ``LeanBatfish.Bgp.AsPath.containsAs).isSome
+    let about := mentionsStrings ty
     if about then
       if let some g' ← observing? (g.clear d.fvarId) then g := g'
   replaceMainGoal [g]

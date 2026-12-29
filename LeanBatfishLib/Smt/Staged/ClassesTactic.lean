@@ -240,6 +240,57 @@ macro_rules
       try simp only [$(l1 ++ l2),*, LeanBatfish.Smt.reduceClosed] at *
       $[$gens:tactic]*))
 
+/-- The conjuncts of a goal, each a goal. -/
+partial def andParts (g : MVarId) : MetaM (List MVarId) := g.withContext do
+  let t := (← instantiateMVars (← g.getType)).consumeMData
+  if t.isAppOfArity ``And 2 then
+    return (← (← g.apply (mkConst ``And.intro)).mapM andParts).flatten
+  else return [g]
+
+/-- One goal for the conjunction of several goals in the same context. -/
+def joinGoals (gs : List MVarId) : MetaM (List MVarId) := do
+  match gs with
+  | [] | [_] => return gs
+  | g :: _ => g.withContext do
+    let tys ← gs.mapM fun g => do instantiateMVars (← g.getType)
+    let conj := tys.dropLast.foldr mkAnd tys.getLast!
+    let m ← mkFreshExprSyntheticOpaqueMVar conj
+    let mut pf := m
+    for g in gs.dropLast do
+      g.assign (← mkAppM ``And.left #[pf])
+      pf ← mkAppM ``And.right #[pf]
+    gs.getLast!.assign pf
+    return [m.mvarId!]
+
+open Lean.Elab.Tactic in
+/-- Close a prepared goal in parts. The conjuncts of the target that are not about strings go first, one by
+one: by a hypothesis if possible, else by the solver without the hypotheses about strings (regular
+expressions on AS paths), which cost the solvers much time. What is left, the conjuncts about strings and
+those that need them, as where the AS path shows a branch to be impossible, goes to the solvers together,
+with every hypothesis. -/
+elab "solve_parts" : tactic => do
+  let attempt (x : TacticM Unit) : TacticM Bool := do
+    let s ← saveState
+    try x; return (← getUnsolvedGoals).isEmpty
+    catch _ => s.restore; return false
+  let others := (← getGoals).tail
+  let mut left : List MVarId := []
+  for g in ← andParts (← getMainGoal) do
+    setGoals [g]
+    if ← attempt (do evalTactic (← `(tactic|
+      with_reducible (first | exact True.intro | assumption | rfl)))) then continue
+    let about ← g.withContext do
+      return LeanBatfish.Smt.mentionsStrings (← instantiateMVars (← g.getType))
+    unless about do
+      setGoals [g]
+      let light (o : Options) : Options :=
+        LeanBatfish.Smt.smt.solve.portfolio.set (_root_.crush.timeout.set o 3) false
+      if ← attempt (withOptions light do evalTactic (← `(tactic| (clear_strings; solve_vc)))) then continue
+    left := left ++ [g]
+  setGoals (← joinGoals left)
+  unless left.isEmpty do evalTactic (← `(tactic| solve_vc))
+  setGoals others
+
 /-- Prove the verification condition of a class, `LinkClass.Ok table cls`. `T` and `side` are
 the class's residual and condition as functions of its identifiers, `as` and `is` the numbers
 and addresses among them (variables to introduce, with their positions in `Ids`), and `ip` the
@@ -257,7 +308,7 @@ macro_rules
   | `(tactic| class_vc $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$[$cs $cj],*] [$ls,*] from $ip) =>
     `(tactic| (
     class_vc_prepare $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$[$cs $cj],*] [$ls,*] from $ip
-    all_goals solve_vc))
+    all_goals solve_parts))
 
 /-- `class_vc` without trusting the solver for strings: `regular` decides the facts about
 regexes, and what is left, which mentions no string, is closed by `decide`, `simp` or
@@ -268,7 +319,7 @@ macro_rules
     class_vc_prepare $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$[$cs $cj],*] [$ls,*] from $ip
     all_goals regular
     all_goals clear_strings
-    all_goals first | decide | (simp; done) | solve_vc))
+    all_goals first | decide | (simp; done) | solve_parts))
 
 /-- `class_vc` without the solver: the goals it would send to it. -/
 macro_rules
