@@ -38,11 +38,23 @@ register_option smt.solve.slots : Nat := {
 
 /-- The number of processors this process may use: the container's quota, or those of the machine. -/
 def processors : BaseIO Nat := do
-  let quota : IO (Option Nat) := do
+  let atLeast (q p : Nat) : Option Nat := if p = 0 then none else some ((q + p - 1) / p)
+  -- cgroup v2 has the quota and the period in one file, v1 in two (the quota is -1 without a limit).
+  let v2 : IO (Option Nat) := do
     let s ← IO.FS.readFile "/sys/fs/cgroup/cpu.max"
     match (s.trimAscii.toString.splitOn " ").map String.toNat? with
-    | [some q, some p] => return if p = 0 then none else some ((q + p - 1) / p)
+    | [some q, some p] => return atLeast q p
     | _ => return none
+  let v1 : IO (Option Nat) := do
+    let number (f : String) : IO (Option Nat) := do
+      return (← IO.FS.readFile s!"/sys/fs/cgroup/cpu/cpu.cfs_{f}_us").trimAscii.toString.toNat?
+    match ← number "quota", ← number "period" with
+    | some q, some p => return atLeast q p
+    | _, _ => return none
+  let quota : IO (Option Nat) := do
+    match ← v2.toBaseIO with
+    | .ok q => return q
+    | .error _ => v1
   let count : IO Nat := do
     let s ← IO.FS.readFile "/proc/cpuinfo"
     return ((s.splitOn "\n").filter (·.startsWith "processor")).length

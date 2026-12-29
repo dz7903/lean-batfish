@@ -42,3 +42,8 @@ harness/build-images.sh && harness/selfcheck.sh
 FT_MEMORY=40g harness/launch.sh --sizes 4
 harness/summarize.py
 ```
+
+## Later trials
+
+The first trials (prefix none) ran with the library frozen at `f2a78375`. Trials with the prefix `v2-` run with a later
+version, improved on the other networks (`experiment-fattree-as-paths`, `experiment-policies`) and not on this one.

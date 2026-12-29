@@ -29,7 +29,7 @@ if command -v systemd-run > /dev/null && systemctl --user show-environment > /de
     if [ -n "${!v:-}" ]; then printf '%s=%s\n' "$v" "${!v}" >> "$envfile"; fi
   done
   systemd-run --user --unit=ftg-trials --collect --quiet --same-dir \
-    --setenv=PATH="$PATH" --setenv=FT_CPUS="${FT_CPUS:-6}" --setenv=FT_MEMORY="${FT_MEMORY:-20g}" --setenv=FT_STOP_WEEKLY="${FT_STOP_WEEKLY:-0}" --property=EnvironmentFile="$envfile" \
+    --setenv=PATH="$PATH" --setenv=FT_CPUS="${FT_CPUS:-6}" --setenv=FT_MEMORY="${FT_MEMORY:-20g}" --setenv=FT_STOP_WEEKLY="${FT_STOP_WEEKLY:-0}" --setenv=FT_PERSIST="${FT_PERSIST:-0}" --property=EnvironmentFile="$envfile" \
     --property=StandardOutput=append:"$log" --property=StandardError=append:"$log" \
     "$(command -v python3)" -B "$here/run_all.py" "$@"
   echo "started as the user service ftg-trials; progress in $log"

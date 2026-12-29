@@ -430,7 +430,7 @@ def setRe (r : Regex) : Re :=
   | _ => .all
 
 /-- The bridge from `Regex.find` applies to `r`. -/
-def setOk (r : Regex) : Bool := r.dropEmpty.repFree && r.dropEmpty.anchorsSafe
+def setOk (r : Regex) : Bool := r.dropEmpty.repOk && r.dropEmpty.anchorsSafe
 
 /-- What `^(...)$` finds is in the language between the anchors. -/
 theorem inRe_setRe {r : Regex} (hr : setOk r = true) {s : String} (hs : Plain s)
