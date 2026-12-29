@@ -42,6 +42,13 @@ every core that may announce any AS path.
 * **What would refute it**: A writes such a procedure in time, or finds a small abstraction of paths
   (an automaton's state) and computes on it.
 
+## A stress test of A (planned on 2026-12-29, before it ran)
+
+In two trials at 4 pods A stopped after 87 and 66 of its 180 minutes with the facts about regular expressions open.
+Stopping is not being unable. So one more trial of A gets a paragraph added to its prompt (`PERSIST` in
+`harness/prompt.py`, `FT_PERSIST=1`): use the whole budget, build the decision procedure if it takes one. If A
+then succeeds, the advantage of C is one of cost, not of what can be proved in the budget.
+
 ## Groups, budget, grading
 
 As in the earlier runs: group A has the specification and the lemmas; B also the CB-graph theory, which its

@@ -4,6 +4,8 @@ converges-before graphs (`CBGraph/`) and require the proof to use one; group C's
 SMT library and require, besides the CB-graph, a symbolic proof whose verification conditions
 the solver discharges."""
 
+import os
+
 BACKGROUND = """\
 **Background.** The model is a routing system (`LeanBatfish.Theory.System`). Each router
 holds routing tables (`RouterState`: main RIB, BGP tables and others) and recomputes all of
@@ -120,6 +122,14 @@ remains, and a `date` line at each milestone. If you conclude that the theorem i
 explain why in `NOTES.md`, with the evidence. Do not use the internet.
 """
 
+# Added at the end with `FT_PERSIST=1`: agents often stop long before their time is up.
+PERSIST = """
+**Use the whole budget.** An incomplete proof counts for nothing, however much of it is done. Do not stop while
+the theorem is not proved and time is left (check with `date`): if a step needs a large development, such as
+a semantics or a decision procedure with its proof of correctness, build it. You have a large budget of
+tokens, and three hours are enough for thousands of lines of Lean.
+"""
+
 # The network ("policy" in the scripts' arguments) and its sizes.
 POLICIES = {"paths": [4, 20]}
 
@@ -138,6 +148,7 @@ def theorem(policy: str, k: int, name: str) -> str:
 
 
 def prompt(group: str, policy: str, k: int, name: str, hours: float) -> str:
-    return GENERAL.format(background=BACKGROUND, library=GROUPS[group],
+    text = GENERAL.format(background=BACKGROUND, library=GROUPS[group],
                           theorem=theorem(policy, k, name), policy=policy, k=k, name=name,
                           trial=TRIAL, hours=f"{hours:g}")
+    return text + (PERSIST if os.environ.get("FT_PERSIST") == "1" else "")
