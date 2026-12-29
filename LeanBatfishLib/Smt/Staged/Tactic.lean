@@ -204,7 +204,7 @@ macro_rules
     dsimp only [LinkRes.vcOf, LinkRes.vc, LinkRes.vcMain, LinkRes.vcExport, preVc, LinkRes.vcImport, Tree.vcAcc,
       Tree.vc, Cond.holds, Act.apply, CSet.eval, CTest.holds, PTest.holds]
     simp only [$ls,*, staged_vc, transfer_simp, ↓reduceIte, LeanBatfish.Smt.reduceClosed,
-      LeanBatfish.Smt.reduceClosedExtra, LeanBatfish.Smt.AsPath.render_nil,
+      LeanBatfish.Smt.reduceClosedExtra, LeanBatfish.Smt.closedCommunity, LeanBatfish.Smt.AsPath.render_nil,
       LeanBatfish.Smt.map_literal, List.map_cons, List.map_nil, LeanBatfish.Smt.prepend_literal, *]
     -- One goal per branch of the residual, its tests as hypotheses.
     all_goals split_vc
@@ -212,7 +212,7 @@ macro_rules
     -- Branches where nothing gets through, under a postcondition about what does.
     all_goals try (intro z hz; cases hz; done)
     all_goals try simp only [$ls,*, transfer_simp, ↓reduceIte, LeanBatfish.Smt.reduceClosed,
-      LeanBatfish.Smt.reduceClosedExtra, Option.some.injEq, reduceCtorEq, forall_eq', forall_eq,
+      LeanBatfish.Smt.reduceClosedExtra, LeanBatfish.Smt.closedCommunity, Option.some.injEq, reduceCtorEq, forall_eq', forall_eq,
       false_implies, implies_true, exists_eq_left', exists_false, true_and, and_true, and_false,
       false_and, not_true_eq_false, not_false_eq_true, LeanBatfish.Smt.AsPath.render_nil,
       LeanBatfish.Smt.map_literal, List.map_cons, List.map_nil, LeanBatfish.Smt.prepend_literal,

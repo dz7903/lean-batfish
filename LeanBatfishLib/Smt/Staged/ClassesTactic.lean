@@ -353,7 +353,7 @@ macro_rules
       false_and, and_false, exists_false, true_and, and_true, ↓reduceIte,
       Bool.false_eq_true] at hpre hat hnet ⊢
     -- Closed facts of the user's definitions, such as `decide (0 ≠ 2)`.
-    all_goals try simp only [ne_eq, Nat.reduceEqDiff, OfNat.ofNat_ne_zero, OfNat.zero_ne_ofNat,
+    all_goals try simp only [LeanBatfish.Smt.closedCommunity, ne_eq, Nat.reduceEqDiff,
       Nat.reduceDiv, Nat.reduceMod, Nat.reduceBEq, Nat.reduceLT, Nat.reduceLeDiff, Nat.reduceAdd, Nat.reduceMul,
       beq_self_eq_true, not_false_eq_true, not_true_eq_false, decide_true, decide_false, Bool.decide_eq_true,
       reduceCtorEq, ↓reduceIte, false_implies, implies_true, true_and, and_true] at hpre hnet

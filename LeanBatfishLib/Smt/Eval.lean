@@ -84,4 +84,15 @@ simproc_decl reduceClosed (_) := fun e => do
   let some v ← evalToLiteral' e | return .continue
   return .done { expr := v }
 
+/-- Write the community of a membership test as a literal, in one form, when it is a closed term
+(`Bgp.noExport`, a definition of the specification such as `tag 7`): the residuals of the policies name
+communities by their literals, and a test under another name would be another fact to `simp` and to the
+solver. -/
+simproc_decl closedCommunity (LeanBatfish.CommunitySet.contains _ _) := fun e => do
+  let c := e.appArg!
+  if c.hasFVar || c.hasMVar || c.hasLooseBVars then return .continue
+  let some v ← evalToLiteral' c | return .continue
+  if v == c then return .continue
+  return .visit { expr := mkApp e.appFn! v }
+
 end LeanBatfish.Smt
