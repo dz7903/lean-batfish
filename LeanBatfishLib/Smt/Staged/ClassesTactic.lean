@@ -31,9 +31,10 @@ What it does:
    decimal strings (`ids_as_strings`). What the condition says about strings (regexes on AS paths) is
    decided by the procedure for regular languages (`LeanBatfishLib.Smt.Strings`), the rest by the solver.
    The classes are proved in parallel.
-   A condition that does not hold because of an AS path is reported with that path, a **counterexample**: it
-   satisfies the precondition (the sender's interface) and not the postcondition. Then the interface lacks a
-   fact that excludes the path, or the postcondition asks too much; no time limit helps.
+   A condition whose part about the AS path does not hold is reported with a path, a **counterexample**: all that is
+   known of the path is true of it, and what is asked is not. Then the interface lacks a fact that excludes the path,
+   or the postcondition asks too much, unless the other hypotheses (prefix, communities) contradict each other and the
+   solver did not find it.
 4. It concludes with `LinkTable.vc_of_classes`, whose check that every link is an instance of a
    class is one `native_decide`. With the option `smt.classes.check` off, the theorem takes
    that check as a hypothesis instead (`table.covered name.classes = true`), so that a proof can
@@ -319,6 +320,20 @@ partial def byValues (g : MVarId) (fuel : Nat := 400) : TacticM Bool := do
       let g ← subst g h
       byValues g (fuel - 1)
 
+/-- The proposition tests a prefix against a closed list or block, or bounds its length. -/
+def aboutPrefix (e : Expr) : Bool :=
+  !(LeanBatfish.Smt.prefixTestsIn e).isEmpty || (e.find? fun t => t.isAppOf ``LeanBatfish.Prefix.len).isSome
+
+/-- Forget the hypotheses that are not about prefixes. -/
+def onlyPrefix (g : MVarId) : MetaM MVarId := g.withContext do
+  let mut g := g
+  for d in (← getLCtx).decls.toArray.reverse.filterMap id do
+    if d.isImplementationDetail then continue
+    let ty ← instantiateMVars d.type
+    if (← isProp ty) && !aboutPrefix ty then
+      if let some g' ← observing? (g.clear d.fvarId) then g := g'
+  return g
+
 open Lean.Elab.Tactic in
 /-- The solver, for a short time, on what is not about strings; prefixes in bits where they are tested in two ways. -/
 def lightSolve (g : MVarId) : TacticM Bool := do
@@ -327,9 +342,20 @@ def lightSolve (g : MVarId) : TacticM Bool := do
   let attempt (x : TacticM Unit) : TacticM Bool := do
     let s ← saveState
     try x; return (← getUnsolvedGoals).isEmpty
-    catch _ => s.restore; return false
+    catch e =>
+      let why ← e.toMessageData.toString
+      s.restore
+      trace[smt.strings] "without the strings, not decided: {why}"
+      return false
   setGoals [g]
   if ← testsPrefix g then
+    -- With the facts about the prefix alone, first: others, of no use here, can cost the solver all its time.
+    let ty ← instantiateMVars (← g.getType)
+    if ty.isConstOf ``False || aboutPrefix ty then
+      if ← attempt (withOptions light do
+          setGoals [← onlyPrefix g]
+          evalTactic (← `(tactic| (prefix_bits; all_goals solve_vc)))) then return true
+      setGoals [g]
     attempt (withOptions light do evalTactic (← `(tactic| (clear_strings; prefix_bits; all_goals solve_vc))))
   else
     attempt (withOptions light do evalTactic (← `(tactic| (clear_strings; solve_vc))))
@@ -396,12 +422,25 @@ elab "solve_parts" : tactic => do
     | .refuted why =>
       -- It is not for what is said about strings that this holds. A contradiction elsewhere?
       let g' ← g.withContext do mkFreshExprSyntheticOpaqueMVar (Lean.mkConst ``False)
-      if ← (if answer.isSome then pure false else lightSolve g'.mvarId!) then
+      -- With its usual time: what is said about strings has no part in it.
+      let s0 ← saveState
+      let other ← try
+          if !answer.isSome then
+            if ← lightSolve g'.mvarId! then pure true else throwError "not decided"
+          else
+            setGoals [g'.mvarId!]
+            if ← testsPrefix g'.mvarId! then
+              evalTactic (← `(tactic| (clear_strings; prefix_bits; all_goals solve_vc)))
+            else evalTactic (← `(tactic| (clear_strings; solve_vc)))
+            pure (← getUnsolvedGoals).isEmpty
+        catch _ => s0.restore; pure false
+      if other then
         g.withContext do g.assign (← mkFalseElim (← g.getType) g')
-      else if answer.isSome then throwError "the condition does not hold, as far as the AS path is concerned: a fact is \
-        missing from the interface that would make this branch impossible.\n{why}\nThe condition:\n{g}"
-      else throwError "the condition does not hold: a fact is missing from the interface, or the postcondition \
-        asks too much.\n{why}\nThe condition:\n{g}"
+      else throwError "the condition is not proved. {if answer.isSome then
+          m!"This branch is impossible only if a hypothesis says so. For all that is known of the AS path it is possible, and \
+            the solver found no contradiction among the other hypotheses"
+        else m!"What it says of the AS path does not follow, and the solver found no contradiction among the other \
+            hypotheses"}. Most often a fact is missing from the interface.\n{why}\nThe condition:\n{g}"
   setGoals (← joinGoals hard)
   unless hard.isEmpty do
     let g ← getMainGoal
@@ -834,6 +873,8 @@ def elabLinkClasses : CommandElab := fun stx => do
            | _ => throwError "{job.1}: the proof uses {n}, which cannot be carried over"
          pure (.ok (ty, pf, aux.reverse, checks))
        catch e => pure (.error e.toMessageData)
+     -- Traces are otherwise lost with the job.
+     addTraceAsMessages
      -- The messages as text: in their other form they keep the job's environment.
      let msgs ← (← Core.getMessageLog).toArray.mapM fun m => do
        return { m with data := toMessageData (← m.data.toString) }
