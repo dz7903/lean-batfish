@@ -95,4 +95,13 @@ simproc_decl closedCommunity (LeanBatfish.CommunitySet.contains _ _) := fun e =>
   if v == c then return .continue
   return .visit { expr := mkApp e.appFn! v }
 
+/-- The same for the prefix list of a test (`RouteFilterList.permits`): a list that a specification or an
+interface names is written out, as it is in the residuals of the policies. -/
+simproc_decl closedFilter (LeanBatfish.RouteFilterList.permits _ _) := fun e => do
+  let l := e.appFn!.appArg!
+  if l.hasFVar || l.hasMVar || l.hasLooseBVars then return .continue
+  let some v ← evalToLiteral' l | return .continue
+  if v == l then return .continue
+  return .visit { expr := mkApp (mkApp e.appFn!.appFn! v) e.appArg! }
+
 end LeanBatfish.Smt

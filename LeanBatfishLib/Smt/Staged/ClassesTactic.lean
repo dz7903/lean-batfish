@@ -288,7 +288,14 @@ elab "solve_parts" : tactic => do
       if ← attempt (withOptions light do evalTactic (← `(tactic| (clear_strings; solve_vc)))) then continue
     left := left ++ [g]
   setGoals (← joinGoals left)
-  unless left.isEmpty do evalTactic (← `(tactic| solve_vc))
+  unless left.isEmpty do
+    let g ← getMainGoal
+    try evalTactic (← `(tactic| solve_vc))
+    catch e =>
+      -- What was asked says more than how long the solvers took: often a hypothesis is missing, or a
+      -- definition is still folded.
+      throwError "{e.toMessageData}\nThe condition the solvers did not decide (if it does not hold, no time limit \
+        helps: look for a fact that the interface lacks, or a definition that is not unfolded):\n{g}"
   setGoals others
 
 /-- Prove the verification condition of a class, `LinkClass.Ok table cls`. `T` and `side` are
@@ -349,11 +356,18 @@ macro_rules
       or_false] at hside
     try split_ands_at_hyps
     route_cases r
-    all_goals simp only [$ls,*, Option.some.injEq, forall_eq', exists_eq_left', reduceCtorEq,
+    -- The accessors of a route are unfolded too, so that an interface may use them.
+    all_goals try simp only [$ls,*, LeanBatfish.Route.isBgpRoute, LeanBatfish.Route.asPath,
+      LeanBatfish.Route.communities, LeanBatfish.Route.localPreference, LeanBatfish.Route.nextHopIp?,
+      Option.map_some, Option.map_none, Option.getD_some, Option.getD_none, Option.isSome_some,
+      Option.isSome_none, Bool.not_false, Bool.not_true, Bool.and_true, Bool.true_and, Bool.and_false,
+      Bool.false_and, Bool.and_eq_true, Bool.not_eq_true',
+      Option.some.injEq, forall_eq', exists_eq_left', reduceCtorEq,
       false_and, and_false, exists_false, true_and, and_true, ↓reduceIte,
       Bool.false_eq_true] at hpre hat hnet ⊢
+    all_goals try contradiction
     -- Closed facts of the user's definitions, such as `decide (0 ≠ 2)`.
-    all_goals try simp only [LeanBatfish.Smt.closedCommunity, ne_eq, Nat.reduceEqDiff,
+    all_goals try simp only [LeanBatfish.Smt.closedCommunity, LeanBatfish.Smt.closedFilter, ne_eq, Nat.reduceEqDiff,
       Nat.reduceDiv, Nat.reduceMod, Nat.reduceBEq, Nat.reduceLT, Nat.reduceLeDiff, Nat.reduceAdd, Nat.reduceMul,
       beq_self_eq_true, not_false_eq_true, not_true_eq_false, decide_true, decide_false, Bool.decide_eq_true,
       reduceCtorEq, ↓reduceIte, false_implies, implies_true, true_and, and_true] at hpre hnet
