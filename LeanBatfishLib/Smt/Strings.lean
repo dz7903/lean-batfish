@@ -328,6 +328,9 @@ partial def atomsOf (e : Expr) (acc : Array Expr) : Array Expr :=
   else if e.isAppOfArity ``InRe 2 then atomsOfStr e.appFn!.appArg! acc
   else if e.isAppOfArity ``Eq 3 && (e.getArg! 0).isConstOf ``String then
     atomsOfStr (e.getArg! 2) (atomsOfStr (e.getArg! 1) acc)
+  -- Not the instances, which may mention the terms in another form.
+  else if e.isAppOfArity ``ite 5 then atomsOf (e.getArg! 4) (atomsOf (e.getArg! 3) (atomsOf (e.getArg! 1) acc))
+  else if e.isAppOfArity ``Decidable.decide 2 then atomsOf (e.getArg! 0) acc
   else match e with
     | .app f a => atomsOf a (atomsOf f acc)
     | .forallE _ d b _ => atomsOf b (atomsOf d acc)
