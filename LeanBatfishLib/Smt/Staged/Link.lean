@@ -366,13 +366,20 @@ def LinkRes.vcMain (L : LinkRes) (r : Route) (Q : Option Route → Prop) (E : St
   L.exp.vcAcc r (mainBase L.main r)
     (fun o => L.vcImport (postExportI L.post none o) Q E) (Q none) E
 
+/-- The verification condition of the sender's export of route `r`. -/
+def LinkRes.vcExport (L : LinkRes) (r : Route) (Q : Option Route → Prop) (E : String → Prop) : Prop :=
+  preVc L.pre r (Q none) fun pre =>
+    L.exp.vcAcc r pre (fun o => Q (some (postExportI L.post r.nextHopIp? o))) (Q none) E
+
 /-- What a condition of a link table is about: a route the sender holds in its BGP RIB
-(`link`), a route it exports directly from its main RIB (`mainRib`), or a route that a neighbor
-outside the network announces, of which only the receiver's import is known (`external`). -/
+(`link`), a route it exports directly from its main RIB (`mainRib`), a route that a neighbor
+outside the network announces, of which only the receiver's import is known (`external`), or the sender's
+export alone (`export`), for links that send nothing. -/
 inductive Hop where
   | link
   | mainRib
   | external
+  | export
   deriving DecidableEq, Inhabited, Repr, Hashable, ToExpr
 
 /-- The verification condition of a link's residual, by kind. -/
@@ -380,12 +387,17 @@ def LinkRes.vcOf : Hop → LinkRes → Route → (Option Route → Prop) → (St
   | .link, L => L.vc
   | .mainRib, L => L.vcMain
   | .external, L => L.vcImport
+  | .export, L => L.vcExport
 
-/-- The residual of a hop. An external one has the receiver's import only. -/
+/-- The residual of a hop. An external one has the receiver's import only, an export the sender's part
+only. -/
 def resolveHop : Hop → Option Prefix → Configuration → Configuration → Bgp.Session → LinkRes
   | .external, net, _, cv, s =>
     { resolveLink net cv cv s with
       pre := default, main := default, exp := .ret false, post := default }
+  | .export, net, cu, cv, s =>
+    { resolveLink net cu cv s with
+      imp := { (default : ImportInfo) with remoteIp := s.remoteIp }, impPolicy := none }
   | _, net, cu, cv, s => resolveLink net cu cv s
 
 /-! ## Soundness -/
@@ -568,6 +580,37 @@ theorem link_sound (net : Option Prefix) (cu cv : Configuration) (s : Bgp.Sessio
           simp only [Holds, ↓reduceIte] at h'
           exact import_sound net cu cv s (postExportI (.of s.reverse) r.nextHopIp? out) Q E
             (fun p hp => (hnet.trans (hn p hp) : out.network = p)) h'
+
+/-- The verification condition of an export gives what the sender sends. -/
+theorem export_sound (net : Option Prefix) (cu cv : Configuration) (s : Bgp.Session) (r : Route)
+    (Q : Option Route → Prop) (E : String → Prop) (hn : ∀ p, net = some p → r.network = p)
+    (h : (resolveHop .export net cu cv s).vcExport r Q E) :
+    Holds (exportRoute cu s.reverse r) Q E := by
+  rw [exportRoute_eq]
+  rw [LinkRes.vcExport, preVc_iff] at h
+  change (match preExportI (.of s.reverse) r with
+    | none => Q none
+    | some pre =>
+      Tree.vcAcc (match cu.routingPolicies.find? s.reverse.localEnd.af.exportPolicy with
+          | some p => resolvePolicy (exportCtx net cu s.reverse) p
+          | none => .fail s!"undefined BGP export policy {s.reverse.localEnd.af.exportPolicy}")
+        r pre (fun o => Q (some (postExportI (.of s.reverse) r.nextHopIp? o))) (Q none) E) at h
+  cases hpre : preExportI (.of s.reverse) r with
+  | none => simp only [hpre] at h; exact h
+  | some pre =>
+    simp only [hpre] at h ⊢
+    cases hp : cu.routingPolicies.find? s.reverse.localEnd.af.exportPolicy with
+    | none => simp only [hp] at h; exact h
+    | some policy =>
+      simp only [hp] at h ⊢
+      have := process_vc (ci := exportCtx net cu s.reverse) hn h
+      revert this
+      change Holds (process (policyContext cu s.reverse .out r) policy pre)
+        (fun o => if o.accepted then Q (some (postExportI (.of s.reverse) r.nextHopIp? o.output))
+          else Q none) E → _
+      cases process (policyContext cu s.reverse .out r) policy pre with
+      | error m => exact id
+      | ok o => rcases o with ⟨acc, out⟩; cases acc <;> exact id
 
 /-- A triple about a computation follows from what it computes. -/
 theorem triple_of_match {α : Type} {x : EvalM α} {Q : α → Prop} {E : String → Prop}

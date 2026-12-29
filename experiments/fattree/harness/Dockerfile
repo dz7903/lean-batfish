@@ -67,6 +67,9 @@ FROM common AS tools-b
 FROM common AS tools-c
 COPY --from=solvers /out/z3 /out/cvc5 /opt/tools/
 RUN z3 --version && cvc5 --version | head -1
+# The locks by which `solve_vc` limits the solvers that run at a time: the grading sandbox may read them, but
+# not make them.
+RUN mkdir -p /tmp/lean-smt-slots && touch $(seq -f /tmp/lean-smt-slots/%g 0 63)
 
 FROM tools-${TOOLS} AS prebuilt
 ARG GROUP

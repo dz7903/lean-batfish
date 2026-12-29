@@ -59,7 +59,8 @@ precompileModules = true
 name = "experiments"
 roots = []
 globs = ["experiments.fattree.spec.paths.k4.+", "experiments.fattree.spec.paths.k20.+",
-  "experiments.fattree.spec.paths.Challenges.K4.+", "experiments.fattree.spec.paths.Challenges.K20.+"]
+  "experiments.fattree.spec.paths.Challenges.K4.+", "experiments.fattree.spec.paths.Challenges.K20.+",
+  "experiments.fattree.runs.+"]
 
 [[lean_lib]]
 name = "FatTree40"

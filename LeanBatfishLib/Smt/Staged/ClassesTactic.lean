@@ -62,6 +62,12 @@ register_option smt.classes.split : Bool := {
     error"
 }
 
+register_option smt.classes.min : Nat := {
+  defValue := 4
+  descr := "`link_classes`: a class of fewer links than this whose identifiers vary is not proved as one, \
+    but link by link, with literal identifiers, which the solver decides faster"
+}
+
 register_option smt.classes.checked : Bool := {
   defValue := false
   descr := "`link_classes` proves each class without trusting the solver for strings: the facts \
@@ -129,6 +135,7 @@ regexes: constants, so that the terms of a proof do not carry the regexes writte
 structure Abs where
   nat : Nat → Option Expr
   ip : Ip → Option Expr
+  comm : Community → Option Expr := fun _ => none
   re : Regex → Expr := fun r => toExpr r
 
 namespace Abs
@@ -154,7 +161,18 @@ def natArr (a : Abs) (xs : Array Nat) : Expr :=
     (mkApp (Lean.mkConst ``List.nil [Level.zero]) nat)
   mkApp2 (Lean.mkConst ``List.toArray [Level.zero]) nat l
 
+def cset (a : Abs) : CSet → Expr
+  | .lit cs =>
+    let comm := Lean.mkConst ``Community
+    let l := cs.foldr (fun x acc => mkApp3 (Lean.mkConst ``List.cons [Level.zero]) comm
+      ((a.comm x).getD (toExpr x)) acc) (mkApp (Lean.mkConst ``List.nil [Level.zero]) comm)
+    mkApp (Lean.mkConst ``CSet.lit) (mkApp2 (Lean.mkConst ``List.toArray [Level.zero]) comm l)
+  | .cons x y => mkApp2 (Lean.mkConst ``CSet.cons) (a.cset x) (a.cset y)
+  | .union p => mkApp (Lean.mkConst ``CSet.union) (a.cset p)
+  | s => toExpr s
+
 def act (a : Abs) : Act → Expr
+  | .setComm b cs => mkApp2 (Lean.mkConst ``Act.setComm) (toExpr b) (a.cset cs)
   | .prepend asns => mkApp (Lean.mkConst ``Act.prepend) (a.natArr asns)
   | .setNextHop (.ip i) =>
     mkApp (Lean.mkConst ``Act.setNextHop) (mkApp (Lean.mkConst ``NextHop.ip) (a.ipE i))
@@ -227,51 +245,67 @@ the class's residual and condition as functions of its identifiers, `as` and `is
 and addresses among them (variables to introduce, with their positions in `Ids`), and `ip` the
 address the receiver hears the sender from. `ls` unfolds the table, the label and the user's
 definitions in the precondition and the postcondition. -/
-syntax "class_vc_prepare " ident ident ident " [" (ident num),* "]" " [" (ident num),* "]"
+syntax "class_vc_prepare " ident ident ident " [" (ident num),* "]" " [" (ident num),* "]" " [" (ident num),* "]"
   " [" Lean.Parser.Tactic.simpLemma,* "]" " from " term : tactic
-syntax "class_vc " ident ident ident " [" (ident num),* "]" " [" (ident num),* "]"
+syntax "class_vc " ident ident ident " [" (ident num),* "]" " [" (ident num),* "]" " [" (ident num),* "]"
   " [" Lean.Parser.Tactic.simpLemma,* "]" " from " term : tactic
 
-syntax "class_vc_checked " ident ident ident " [" (ident num),* "]" " [" (ident num),* "]"
+syntax "class_vc_checked " ident ident ident " [" (ident num),* "]" " [" (ident num),* "]" " [" (ident num),* "]"
   " [" Lean.Parser.Tactic.simpLemma,* "]" " from " term : tactic
 
 macro_rules
-  | `(tactic| class_vc $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$ls,*] from $ip) =>
+  | `(tactic| class_vc $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$[$cs $cj],*] [$ls,*] from $ip) =>
     `(tactic| (
-    class_vc_prepare $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$ls,*] from $ip
+    class_vc_prepare $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$[$cs $cj],*] [$ls,*] from $ip
     all_goals solve_vc))
 
 /-- `class_vc` without trusting the solver for strings: `regular` decides the facts about
 regexes, and what is left, which mentions no string, is closed by `decide`, `simp` or
 `crush`. -/
 macro_rules
-  | `(tactic| class_vc_checked $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$ls,*] from $ip) =>
+  | `(tactic| class_vc_checked $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$[$cs $cj],*] [$ls,*] from $ip) =>
     `(tactic| (
-    class_vc_prepare $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$ls,*] from $ip
+    class_vc_prepare $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$[$cs $cj],*] [$ls,*] from $ip
     all_goals regular
     all_goals clear_strings
     all_goals first | decide | (simp; done) | solve_vc))
 
 /-- `class_vc` without the solver: the goals it would send to it. -/
 macro_rules
-  | `(tactic| class_vc_prepare $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$ls,*] from $ip) =>
+  | `(tactic| class_vc_prepare $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$[$cs $cj],*] [$ls,*] from $ip) => do
     let as : Array Ident := as.map (⟨·.raw⟩)
     let is : Array Ident := is.map (⟨·.raw⟩)
     let aj : Array NumLit := aj.map (⟨·.raw⟩)
     let ij : Array NumLit := ij.map (⟨·.raw⟩)
+    let cs : Array Ident := cs.map (⟨·.raw⟩)
+    let cj : Array NumLit := cj.map (⟨·.raw⟩)
+    -- One tactic, not three splices: consecutive empty splices drop what follows them.
+    let mut gens ← `(tactic| skip)
+    for a in as, j in aj do
+      gens ← `(tactic| ($gens; generalize ρ.nats.getD $j 0 = $a:ident at hside hat ⊢))
+    for i in is, j in ij do
+      gens ← `(tactic| ($gens; generalize ρ.ips.getD $j LeanBatfish.Ip.zero = $i:ident at hside hat ⊢))
+    for c in cs, j in cj do
+      let c0 ← `(LeanBatfish.Community.standard 0)
+      gens ← `(tactic| ($gens; generalize ρ.comms.getD $j $c0 = $c:ident at hside hat ⊢))
     `(tactic| (
     intro ρ hside r hnet hpre hat
     dsimp only [$cls:ident] at hside hpre hat ⊢
-    $[generalize ρ.nats.getD $aj 0 = $as:ident at hside hat ⊢]*
-    $[generalize ρ.ips.getD $ij LeanBatfish.Ip.zero = $is:ident at hside hat ⊢]*
+    $gens:tactic
     clear ρ
-    rw [show ($T $as* $is*).imp.remoteIp = $ip from rfl] at hat ⊢
-    try simp only [$side:ident, Bool.and_eq_true] at hside
+    rw [show ($T $as* $is* $cs*).imp.remoteIp = $ip from rfl] at hat ⊢
+    try simp only [$side:ident, Bool.and_eq_true, decide_eq_true_eq, List.mem_cons, List.not_mem_nil,
+      or_false] at hside
     try split_ands_at_hyps
     route_cases r
     all_goals simp only [$ls,*, Option.some.injEq, forall_eq', exists_eq_left', reduceCtorEq,
       false_and, and_false, exists_false, true_and, and_true, ↓reduceIte,
       Bool.false_eq_true] at hpre hat hnet ⊢
+    -- Closed facts of the user's definitions, such as `decide (0 ≠ 2)`.
+    all_goals try simp only [ne_eq, Nat.reduceEqDiff, OfNat.ofNat_ne_zero, OfNat.zero_ne_ofNat,
+      Nat.reduceDiv, Nat.reduceMod, Nat.reduceBEq, Nat.reduceLT, Nat.reduceLeDiff, Nat.reduceAdd, Nat.reduceMul,
+      beq_self_eq_true, not_false_eq_true, not_true_eq_false, decide_true, decide_false, Bool.decide_eq_true,
+      reduceCtorEq, ↓reduceIte, false_implies, implies_true, true_and, and_true] at hpre hnet
     all_goals split_ands_at_hyps
     all_goals subst_written
     all_goals fold_post hQ
@@ -293,28 +327,69 @@ structure ClassAcc where
   members : Array (LinkRes × Ids × Nat × Nat)
   nats : Array (Array Nat)
   ips : Array (Array Ip)
+  comms : Array (Array Community) := #[]
   count : Nat := 1
   /-- The sender and the receiver of the class's first link. -/
   first : Nat × Nat := (0, 0)
   deriving Inhabited
 
+/-- A link with its residual, the residual's identifiers and its skeleton. -/
+structure Resolved where
+  label : Expr
+  hop : Hop
+  res : LinkRes
+  ids : Ids
+  skel : LinkRes
+  sender : Nat
+  receiver : Nat
+  deriving Inhabited
+
+/-- The residuals of the links of a table. Links that differ only in their label follow each other in
+the usual tables: they share one residual, computed once. -/
+def LinkTable.resolved {κ : Type} [ToExpr κ] (t : LinkTable κ) (abstractIds : Bool) : Array Resolved :=
+  -- The skeletons need the communities that the policies ask for, of all the links.
+  let raw := (t.links.foldl (init := ((#[] : Array Resolved), (none : Option (Bgp.Session × Resolved)))) fun (out, last) l =>
+    let fresh : Unit → Resolved := fun _ =>
+      let L := resolveHop l.hop t.net (t.cfg l.sender) (t.cfg l.receiver) l.session
+      let ρ := if abstractIds then L.ids else {}
+      { label := toExpr l.label, hop := l.hop, res := L, ids := ρ, skel := L
+        sender := l.sender, receiver := l.receiver }
+    let r := match last with
+      | some (s, r) =>
+        if r.sender == l.sender && r.receiver == l.receiver && r.hop == l.hop &&
+            s.localIp == l.session.localIp && s.remoteIp == l.session.remoteIp then
+          { r with label := toExpr l.label }
+        else fresh ()
+      | none => fresh ()
+    (out.push r, some (l.session, r))).1
+  let same (a b : Resolved) : Bool := a.sender == b.sender && a.receiver == b.receiver && a.hop == b.hop &&
+    a.res.imp.remoteIp == b.res.imp.remoteIp && a.res.post.localIp == b.res.post.localIp
+  let marks := (raw.foldl (init := ((#[] : Array Community), (none : Option Resolved)))
+    fun (acc, last) r => (if last.any (same r) then acc else
+      match r.res.impPolicy with
+      | some t => t.asked (r.res.exp.asked acc)
+      | none => r.res.exp.asked acc, some r)).1
+  (raw.foldl (init := ((#[] : Array Resolved), (none : Option Resolved))) fun (out, last) r =>
+    let skel := match last with
+      | some p => if same r p then p.skel else r.res.skeleton r.ids marks
+      | none => r.res.skeleton r.ids marks
+    let r := { r with skel }
+    (out.push r, some r)).1
+
 syntax (name := linkClassesCmd) "link_classes " ident " : " ident
   (" unfolding " "[" Lean.Parser.Tactic.simpLemma,* "]")? : command
 
-unsafe def evalLinks (tbl : Ident) : TermElabM (Array (Expr × Hop × LinkRes × Nat × Nat)) := do
-  let tyStx ← `(Array (Lean.Expr × LeanBatfish.Staged.Hop × LeanBatfish.Staged.LinkRes × Nat × Nat))
+unsafe def evalLinks (tbl : Ident) (abstractIds : Bool) : TermElabM (Array Resolved) := do
+  let tyStx ← `(Array LeanBatfish.Staged.Resolved)
   let ty ← elabType tyStx
-  let stx ← `(($tbl).links.toArray.map fun l =>
-    (Lean.toExpr l.label, l.hop,
-      LeanBatfish.Staged.resolveHop l.hop ($tbl).net (($tbl).cfg l.sender) (($tbl).cfg l.receiver)
-        l.session, l.sender, l.receiver))
-  let e ← elabTermEnsuringType stx ty
+  let ab : Term ← if abstractIds then `(true) else `(false)
+  let e ← elabTermEnsuringType (← `(LeanBatfish.Staged.LinkTable.resolved $tbl $ab)) ty
   synthesizeSyntheticMVarsNoPostponing
   let e ← instantiateMVars e
-  evalExpr (Array (Expr × Hop × LinkRes × Nat × Nat)) ty e
+  evalExpr (Array Resolved) ty e
 
 @[implemented_by evalLinks]
-opaque evalLinks' (tbl : Ident) : TermElabM (Array (Expr × Hop × LinkRes × Nat × Nat))
+opaque evalLinks' (tbl : Ident) (abstractIds : Bool) : TermElabM (Array Resolved)
 
 /-- The class of links with the same label, kind and skeleton: what each identifier's values are,
 each once, and as representative the first link. -/
@@ -328,10 +403,12 @@ def ClassAcc.ofMembers (c : ClassAcc) (members : Array (LinkRes × Ids × Nat ×
         ((members.map (·.2.1.nats[j]!)).qsort (· < ·)).toList.eraseDups.toArray
       ips := (Array.range ids.ips.size).map fun j =>
         ((members.map (·.2.1.ips[j]!.bits.toNat)).qsort (· < ·)).toList.eraseDups.toArray.map
-          fun b => ⟨b.toUInt32⟩ }
+          fun b => ⟨b.toUInt32⟩
+      comms := (Array.range ids.comms.size).map fun j =>
+        (members.map (·.2.1.comms[j]!)).toList.eraseDups.toArray }
 
 /-- Some identifier differs among the links of the class. -/
-def ClassAcc.varies (c : ClassAcc) : Bool := c.nats.any (·.size > 1) || c.ips.any (·.size > 1)
+def ClassAcc.varies (c : ClassAcc) : Bool := c.nats.any (·.size > 1) || c.ips.any (·.size > 1) || c.comms.any (·.size > 1)
 
 /-- The two halves of a class. -/
 def ClassAcc.halves (c : ClassAcc) : Array ClassAcc :=
@@ -340,22 +417,19 @@ def ClassAcc.halves (c : ClassAcc) : Array ClassAcc :=
 
 /-- The classes of the links: by label, kind and skeleton, in order of first appearance. The
 classes of a label are searched from the last one a link of that label fell in. -/
-def gatherClasses (abstractIds : Bool) (links : Array (Expr × Hop × LinkRes × Nat × Nat)) :
-    Array ClassAcc :=
+def gatherClasses (links : Array Resolved) : Array ClassAcc :=
   let (_, classes) := links.foldl
     (init := (({} : Std.HashMap (Expr × Hop) (Array Nat)), (#[] : Array ClassAcc)))
-    fun (index, classes) (label, hop, L, sender, receiver) =>
-      let ρ := if abstractIds then L.ids else {}
-      let skel := L.skeleton ρ
-      let cands := index.getD (label, hop) #[]
-      match cands.find? fun i => classes[i]!.skel == skel with
+    fun (index, classes) l =>
+      let cands := index.getD (l.label, l.hop) #[]
+      let member := (l.res, l.ids, l.sender, l.receiver)
+      match cands.find? fun i => classes[i]!.skel == l.skel with
       | some i =>
-        (index, classes.modify i fun c => { c with
-          members := c.members.push (L, ρ, sender, receiver) })
+        (index, classes.modify i fun c => { c with members := c.members.push member })
       | none =>
-        (index.insert (label, hop) (cands.push classes.size),
-          classes.push { label, hop, rep := L, ids := ρ, skel, nats := #[], ips := #[]
-                         members := #[(L, ρ, sender, receiver)] })
+        (index.insert (l.label, l.hop) (cands.push classes.size),
+          classes.push { label := l.label, hop := l.hop, rep := l.res, ids := l.ids, skel := l.skel
+                         nats := #[], ips := #[], members := #[member] })
   classes.map fun c => c.ofMembers c.members
 
 @[command_elab linkClassesCmd]
@@ -371,16 +445,19 @@ def elabLinkClasses : CommandElab := fun stx => do
   let split := smt.classes.split.get (← getOptions)
   let gathered ← liftTermElabM do
     let t0 ← IO.monoMsNow
-    let links ← evalLinks' tbl
+    let links ← evalLinks' tbl abstractIds
     let t1 ← IO.monoMsNow
-    let classes := gatherClasses abstractIds links
+    let classes := gatherClasses links
     let t2 ← IO.monoMsNow
     trace[smt.classes] "{links.size} links in {classes.size} classes \
       (residuals {t1 - t0} ms, classes {t2 - t1} ms)"
     return classes
   let t3 ← IO.monoMsNow
   -- The classes still to prove; those the solver does not decide come back in halves.
-  let mut pending := gathered
+  let least := smt.classes.min.get (← getOptions)
+  let singles (c : ClassAcc) : Array ClassAcc :=
+    if split && c.varies && c.count < least then c.members.map fun m => c.ofMembers #[m] else #[c]
+  let mut pending := gathered.flatMap singles
   let mut next := 0
   let mut failed := false
   let mut classIds : Array Term := #[]
@@ -398,19 +475,22 @@ def elabLinkClasses : CommandElab := fun stx => do
     let tblE ← elabTerm tbl none
     let tblTy ← whnf (← inferType tblE)
     let κ := tblTy.appArg!
-    let mut out : Array (ClassAcc × Array Nat × Array Nat) := #[]
+    let mut out : Array (ClassAcc × Array Nat × Array Nat × Array Nat) := #[]
     let mut regexes := regexes0
     let reName (k : Nat) : Name := sub "re" k
     for c in current, i in [start:start + current.size] do
       let natIdx := (List.range c.nats.size).toArray.filter fun j => c.nats[j]!.size > 1
       let ipIdx := (List.range c.ips.size).toArray.filter fun j => c.ips[j]!.size > 1
-      trace[smt.classes] "class {i}: label {c.label}, {match c.hop with | .link => "" | .mainRib => "main-RIB, " | .external => "external, "}\
+      let commIdx := (List.range c.comms.size).toArray.filter fun j => c.comms[j]!.size > 1
+      trace[smt.classes] "class {i}: label {c.label}, {match c.hop with | .link => "" | .mainRib => "main-RIB, " | .external => "external, " | .export => "export, "}\
         {c.count} links (the first from router {c.first.1} to router {c.first.2}), \
-        {natIdx.size} numbers and {ipIdx.size} addresses vary"
+        {natIdx.size} numbers, {ipIdx.size} addresses and {commIdx.size} communities vary"
       let natDecls := natIdx.map fun j =>
         (Name.mkSimple s!"a{j}", fun (_ : Array Expr) => (pure (Lean.mkConst ``Nat) : TermElabM Expr))
       let ipDecls := ipIdx.map fun j =>
         (Name.mkSimple s!"i{j}", fun (_ : Array Expr) => (pure (Lean.mkConst ``Ip) : TermElabM Expr))
+      let commDecls := commIdx.map fun j =>
+        (Name.mkSimple s!"c{j}", fun (_ : Array Expr) => (pure (Lean.mkConst ``Community) : TermElabM Expr))
       let sideRes := natIdx.map fun j => setRegex (c.nats[j]!.toList.map toString)
       let mut used := c.rep.exp.regexes sideRes
       if let some t := c.rep.impPolicy then used := t.regexes used
@@ -425,22 +505,27 @@ def elabLinkClasses : CommandElab := fun stx => do
         | some k => Lean.mkConst (reName k)
         | none => toExpr r
       let (tVal, tTy, sVal, sTy) ← withLocalDeclsD natDecls fun as =>
-        withLocalDeclsD ipDecls fun is => do
+        withLocalDeclsD ipDecls fun is => withLocalDeclsD commDecls fun cs => do
           let abs : Abs := {
             nat := fun n => (c.ids.nats.idxOf? n).bind fun j => (natIdx.idxOf? j).map (as[·]!)
             ip := fun x => (c.ids.ips.idxOf? x).bind fun j => (ipIdx.idxOf? j).map (is[·]!)
+            comm := fun x => (c.ids.comms.idxOf? x).bind fun j => (commIdx.idxOf? j).map (cs[·]!)
             re := reE }
           let body := abs.linkRes c.rep
-          let tVal ← mkLambdaFVars (as ++ is) body
-          let tTy ← mkForallFVars (as ++ is) (Lean.mkConst ``LinkRes)
-          -- Each number, in decimal, is one of its values in the class.
+          let tVal ← mkLambdaFVars (as ++ is ++ cs) body
+          let tTy ← mkForallFVars (as ++ is ++ cs) (Lean.mkConst ``LinkRes)
+          -- Each number, in decimal, and each community is one of its values in the class.
           let mut side := Lean.mkConst ``Bool.true
+          for x in cs.reverse, j in commIdx.reverse do
+            let test ← mkDecide (← mkAppM ``Membership.mem #[toExpr c.comms[j]!.toList, x])
+            if side.isConstOf ``Bool.true then side := test
+            else side ← mkAppM ``and #[test, side]
           for a in as.reverse, re in sideRes.reverse do
             let test ← mkAppM ``Regex.find #[reE re, ← mkAppM ``toString #[a]]
             if side.isConstOf ``Bool.true then side := test
             else side ← mkAppM ``and #[test, side]
-          let sVal ← mkLambdaFVars as side
-          let sTy ← mkForallFVars as (Lean.mkConst ``Bool)
+          let sVal ← mkLambdaFVars (as ++ cs) side
+          let sTy ← mkForallFVars (as ++ cs) (Lean.mkConst ``Bool)
           return (tVal, tTy, sVal, sTy)
       check tVal
       for (n, ty, val) in [(sub "T" i, tTy, tVal), (sub "side" i, sTy, sVal),
@@ -449,13 +534,13 @@ def elabLinkClasses : CommandElab := fun stx => do
           name := n, levelParams := [], type := ty, value := val, hints := .regular 0
           safety := .safe }
         enableRealizationsForConst n
-      out := out.push (c, natIdx, ipIdx)
+      out := out.push (c, natIdx, ipIdx, commIdx)
     return (out, regexes)
    regexes := regexes1
    -- Each class, and the proof of its verification condition as a job.
    let rho := mkIdent `ρ
    let mut jobs : Array (Name × Term × Syntax × ClassAcc × Term × Term) := #[]
-   for (c, natIdx, ipIdx) in classes, i in [start:start + classes.size] do
+   for (c, natIdx, ipIdx, commIdx) in classes, i in [start:start + classes.size] do
      let tId := mkIdent (sub "T" i)
      let sideId := mkIdent (sub "side" i)
      let labelId := mkIdent (sub "label" i)
@@ -465,18 +550,22 @@ def elabLinkClasses : CommandElab := fun stx => do
      let is := ipIdx.map fun j => mkIdent (Name.mkSimple s!"i{j}")
      let aj := natIdx.map fun j => Syntax.mkNumLit (toString j)
      let ij := ipIdx.map fun j => Syntax.mkNumLit (toString j)
+     let cs := commIdx.map fun j => mkIdent (Name.mkSimple s!"c{j}")
+     let cj := commIdx.map fun j => Syntax.mkNumLit (toString j)
      -- `getD`, not `[j]!`: a class is also compared with links that have fewer identifiers
      -- (`LinkTable.covers`), and must not panic on them.
      let natArgs ← natIdx.mapM fun j => `(($rho).nats.getD $(quote j) 0)
      let ipArgs ← ipIdx.mapM fun j => `(($rho).ips.getD $(quote j) LeanBatfish.Ip.zero)
+     let commArgs ← commIdx.mapM fun j => `(($rho).comms.getD $(quote j) (LeanBatfish.Community.standard 0))
      let mainStx : Term := match c.hop with
        | .link => mkIdent ``Hop.link
        | .mainRib => mkIdent ``Hop.mainRib
        | .external => mkIdent ``Hop.external
+       | .export => mkIdent ``Hop.export
      elabCommand (← `(def $(mkIdent (`_root_ ++ sub "class" i)) :=
        LeanBatfish.Staged.LinkClass.mk $labelId $mainStx
-       (fun $rho => $(Syntax.mkApp tId (natArgs ++ ipArgs)))
-       (fun $rho => $(Syntax.mkApp sideId natArgs))))
+       (fun $rho => $(Syntax.mkApp tId (natArgs ++ ipArgs ++ commArgs)))
+       (fun $rho => $(Syntax.mkApp sideId (natArgs ++ commArgs)))))
      -- The address the receiver hears the sender from: a variable, or the class's own.
      let remote := c.rep.imp.remoteIp
      let ipTerm : Term ← match (c.ids.ips.idxOf? remote).bind fun j => ipIdx.idxOf? j with
@@ -487,10 +576,10 @@ def elabLinkClasses : CommandElab := fun stx => do
          ← `(Lean.Parser.Tactic.simpLemma| $labelId:ident)] ++ userLemmas
      let ty ← `(LeanBatfish.Staged.LinkClass.Ok $tbl $classId)
      let tac ← if checked then `(tactic|
-         class_vc_checked $classId $sideId $tId [$[$as $aj],*] [$[$is $ij],*] [$lemmas,*]
+         class_vc_checked $classId $sideId $tId [$[$as $aj],*] [$[$is $ij],*] [$[$cs $cj],*] [$lemmas,*]
            from $ipTerm)
        else `(tactic|
-         class_vc $classId $sideId $tId [$[$as $aj],*] [$[$is $ij],*] [$lemmas,*] from $ipTerm)
+         class_vc $classId $sideId $tId [$[$as $aj],*] [$[$is $ij],*] [$[$cs $cj],*] [$lemmas,*] from $ipTerm)
      liftCoreM do trace[smt.classes] "class {i} is proved by: {tac}"
      jobs := jobs.push (sub "ok" i, ty, tac, c, classId, okId)
    -- The classes are proved in parallel, each from the environment as it is now: a proof that
@@ -562,7 +651,7 @@ def elabLinkClasses : CommandElab := fun stx => do
          let c := job.2.2.2.1
          if split && c.varies then
            liftCoreM do trace[smt.classes] "{job.1} is not decided for its {c.count} links together: split"
-           pending := pending ++ c.halves
+           pending := pending ++ c.halves.flatMap singles
          else
            logError m!"{job.1} (router {c.first.1} to router {c.first.2}): {e}"
            failed := true

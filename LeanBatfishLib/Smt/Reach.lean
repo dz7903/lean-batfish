@@ -20,7 +20,9 @@ all of them with one `link_classes`. The user gives a `ReachSpec`:
 * `delivers`: the links that must deliver every route in the sender's interface, in each case.
   Which links these are is a claim that the solver checks: compute it in any way, for example from
   the configurations;
-* `roots`: the routers that must accept every announcement that satisfies `M`.
+* `roots`: the routers that must accept every announcement that satisfies `M`;
+* `silent` (optional): the links over which nothing in the sender's interface is sent, such as those going
+  up in a fat tree for routes that came down. They cost the solver very little.
 
 `ReachSpec.table` is then a table with one condition per link and case: a route in the sender's
 interface becomes, over the link, a route in the receiver's, and if the link delivers, it does become
@@ -32,7 +34,8 @@ def spec : ReachSpec Itf Case := { snapshot := snapshot, ... }
 def table : LinkTable (ReachLabel Itf Case) := spec.table network
 theorem net_ok : spec.netOk network = true := by native_decide
 theorem reach_ok : spec.reachOk network 2 target = true := by native_decide
-link_classes table_ok : table unfolding [spec, ReachSpec.table, reachPre, reachPreAt, reachPost, reachErr, ...]
+link_classes table_ok : table unfolding [spec, ReachSpec.table, reachPre, reachPreAt, reachPost,
+  reachErr, AllOf, ...]
 
 theorem net_eq : network = Network.ofSnapshot spec.snapshot := by with_unfolding_all rfl
 theorem main ... := ReachSpec.eventuallyStable net_eq net_ok table_ok ... reach_ok ...
@@ -54,6 +57,13 @@ interfaces give its requirement (`hφ`). These may help:
 `ReachSpec.pathsOk`, which finds and checks disjoint paths. For a property of another shape, use
 `ReachSpec.toPrefixProof` and `PrefixProof.graph`, or `link_classes` on a table of your own.
 
+**Facets.** A property often fixes many independent facts about a route, such as which of eight
+communities it carries. In the interfaces they would multiply: one interface per combination, and every link
+with every one of them. If each fact is kept by the links on its own, state it as a facet (`J`, `facets`): the
+table then has one condition per link and facet, whatever the combinations, and `needs` names the
+facets on which a link's delivery relies in a case (say, that the route carries none of the communities the link
+refuses).
+
 **Interfaces.** One interface per router and case, as weak as the property allows and strong enough
 that every link's condition holds: which marks the route carries, what its AS path looks like (its
 length or shape by a `Re`, such as `Re.path`, so that the solver sees that the next router's AS is not on
@@ -71,8 +81,14 @@ open LeanBatfish LeanBatfish.Model LeanBatfish.Policy Std.WP
 /-- What the table asks of a link: from which interface to which, and whether it must deliver;
 and of an import from outside. -/
 inductive ReachLabel (Itf Case : Type) where
-  | link (src dst : Itf) (delivers : Bool)
-  | input (case : Case) (dst : Itf) (accepts : Bool)
+  /-- A link keeps the interfaces; with `delivers`, given the facets `needs`, it delivers. -/
+  | link (src dst : Itf) (needs : List Nat) (delivers : Bool)
+  /-- A link keeps a facet. -/
+  | facet (src : Itf) (q : Nat)
+  /-- The sender sends nothing over the link. -/
+  | silent (src : Itf)
+  /-- An import gives the interface and the case's facets. -/
+  | input (case : Case) (dst : Itf) (facets : List Nat) (accepts : Bool)
   deriving DecidableEq, Repr, Hashable, Lean.ToExpr
 
 /-- Interfaces for the routers of a snapshot, by the cases of a property. -/
@@ -87,39 +103,79 @@ structure ReachSpec (Itf Case : Type) where
   /-- The links, sender then receiver, that must deliver. -/
   delivers : Case → Nat → Nat → Bool
   roots : Nat → Bool
+  /-- The links, sender then receiver, over which the sender sends no route of its interface, in any
+  case: the solver checks the export alone, once per interface, and the receiver's policy plays no part. -/
+  silent : Nat → Nat → Bool := fun _ _ => false
+  /-- Facets: further facts about a route, by number, each of which every link keeps on its own (given
+  the interface), such as "carries community `c`" and "does not carry it". -/
+  J : Nat → Route → Prop := fun _ _ => True
+  /-- The facets that hold in a case. -/
+  facets : Case → List Nat := fun _ => []
+  /-- The facets that a link's delivery relies on, in a case (those that do not hold are ignored). -/
+  needs : Case → Nat → Nat → List Nat := fun _ _ _ => []
 
 variable {Itf Case : Type}
 
+/-- All the facets of a list. -/
+def AllOf (J : Nat → Route → Prop) : List Nat → Route → Prop
+  | [], _ => True
+  | [q], r => J q r
+  | q :: q' :: qs, r => J q r ∧ AllOf J (q' :: qs) r
+
+theorem allOf_iff {J : Nat → Route → Prop} {r : Route} : ∀ {qs : List Nat}, AllOf J qs r ↔ ∀ q ∈ qs, J q r
+  | [] => by simp [AllOf]
+  | [q] => by simp [AllOf]
+  | q :: q' :: qs => by rw [AllOf, allOf_iff (qs := q' :: qs)]; simp
+
 /-- What is known of the route before the hop. -/
-def reachPre (I : Itf → Route → Prop) (M : Case → Route → Prop) : ReachLabel Itf Case → Route → Prop
-  | .link src _ _, r => I src r
-  | .input c _ _, r => M c r
+def reachPre (I : Itf → Route → Prop) (J : Nat → Route → Prop) (M : Case → Route → Prop) :
+    ReachLabel Itf Case → Route → Prop
+  | .link src _ needs _, r => I src r ∧ AllOf J needs r
+  | .facet src q, r => I src r ∧ J q r
+  | .silent src, r => I src r
+  | .input c _ _ _, r => M c r
 
 /-- An announcement comes with its sender's address as next hop. -/
 def reachPreAt : ReachLabel Itf Case → Ip → Route → Prop
-  | .link .., _, _ => True
+  | .link .., _, _ | .facet .., _, _ | .silent _, _, _ => True
   | .input .., ip, r => r.nextHop = .ip ip
 
 /-- What the hop must give. -/
-def reachPost (I : Itf → Route → Prop) : ReachLabel Itf Case → Ip → Option Route → Prop
-  | .link _ dst true, ip, o | .input _ dst true, ip, o => ∃ z, o = some z ∧ z.nextHop = .ip ip ∧ I dst z
-  | .link _ dst false, _, o | .input _ dst false, _, o => ∀ z, o = some z → I dst z
+def reachPost (I : Itf → Route → Prop) (J : Nat → Route → Prop) :
+    ReachLabel Itf Case → Ip → Option Route → Prop
+  | .link _ dst _ true, ip, o => ∃ z, o = some z ∧ z.nextHop = .ip ip ∧ I dst z
+  | .link _ dst _ false, _, o => ∀ z, o = some z → I dst z
+  | .facet _ q, _, o => ∀ z, o = some z → J q z
+  | .silent _, _, o => o = none
+  | .input _ dst qs true, ip, o => ∃ z, o = some z ∧ z.nextHop = .ip ip ∧ I dst z ∧ AllOf J qs z
+  | .input _ dst qs false, _, o => ∀ z, o = some z → I dst z ∧ AllOf J qs z
 
 /-- A hop that must deliver does not fail. -/
 def reachErr : ReachLabel Itf Case → String → Prop
-  | .link _ _ d, _ | .input _ _ d, _ => d = false
+  | .link _ _ _ d, _ | .input _ _ _ d, _ => d = false
+  | .facet .., _ | .silent _, _ => True
 
 namespace ReachSpec
+
+/-- What the delivery over the link from `u` to `v` relies on, in case `c`. -/
+def needsOf (S : ReachSpec Itf Case) (c : Case) (u v : Nat) : List Nat :=
+  if S.delivers c u v then (S.needs c u v).filter (S.facets c).contains else []
 
 /-- The labels of the link from router `u` to router `v`, each once. -/
 def linkLabels [DecidableEq Itf] [DecidableEq Case] (S : ReachSpec Itf Case) (u v : Nat) :
     List (ReachLabel Itf Case) :=
-  (S.cases.map fun c => .link (S.itf c u) (S.itf c v) (S.delivers c u v)).eraseDups
+  ((S.cases.map fun c => ReachLabel.link (S.itf c u) (S.itf c v) (S.needsOf c u v) (S.delivers c u v)) ++
+    S.cases.flatMap fun c => (S.facets c).map fun q => ReachLabel.facet (S.itf c u) q).eraseDups
+
+/-- The labels of a silent link from router `u`. -/
+def silentLabels [DecidableEq Itf] [DecidableEq Case] (S : ReachSpec Itf Case) (u : Nat) :
+    List (ReachLabel Itf Case) :=
+  (S.cases.map fun c => ReachLabel.silent (S.itf c u)).eraseDups
 
 /-- The labels of the imports of router `v` from outside. -/
 def inputLabels [DecidableEq Itf] [DecidableEq Case] (S : ReachSpec Itf Case) (v : Nat) :
     List (ReachLabel Itf Case) :=
-  (S.cases.map fun c => .input c (S.itf c v) (S.roots v)).eraseDups
+  (S.cases.map fun c => .input c (S.itf c v) (S.facets c) (S.roots v)).eraseDups
 
 /-- **The conditions** on every link and every import from outside, in every case. -/
 def table [DecidableEq Itf] [DecidableEq Case] (S : ReachSpec Itf Case) (N : Network) :
@@ -127,13 +183,16 @@ def table [DecidableEq Itf] [DecidableEq Case] (S : ReachSpec Itf Case) (N : Net
   net := none
   cfg := configAt S.snapshot
   links := N.routers.toList.flatMap fun r =>
-    (r.bgpLinks.toList.flatMap fun l => (S.linkLabels l.sender r.index).map fun lb =>
-      { sender := l.sender, receiver := r.index, session := l.session, label := lb }) ++
+    (r.bgpLinks.toList.flatMap fun l => if S.silent l.sender r.index then
+        (S.silentLabels l.sender).map fun lb =>
+          { sender := l.sender, receiver := r.index, session := l.session, hop := .export, label := lb }
+      else (S.linkLabels l.sender r.index).map fun lb =>
+        { sender := l.sender, receiver := r.index, session := l.session, label := lb }) ++
     (r.externalPeers.toList.flatMap fun e => (S.inputLabels r.index).map fun lb =>
       { sender := r.index, receiver := r.index, session := e.2, hop := .external, label := lb })
-  Pre := reachPre S.I S.M
+  Pre := reachPre S.I S.J S.M
   PreAt := reachPreAt
-  Post := reachPost S.I
+  Post := reachPost S.I S.J
   Err := reachErr
 
 /-- The structural facts, by computation: the network runs BGP over direct links, its routers have the
@@ -174,35 +233,87 @@ theorem holds_of_triple {α : Type} {x : EvalM α} {Q : α → Prop} {E : String
 
 variable [DecidableEq Itf] [DecidableEq Case]
 
-theorem link_holds {S : ReachSpec Itf Case} {N : Network} (hnet : S.netOk N = true)
-    (hvc : ∀ l ∈ (S.table N).links, (S.table N).Vc l) {c : Case} (hc : c ∈ S.cases) (i : Fin N.size)
-    {l : BgpLink} (hl : l ∈ N.routers[i].bgpLinks) {r : Route} (hr : S.I (S.itf c l.sender) r) :
+/-- What router `i` may hold in case `c`: its interface and the facets of the case. -/
+def P (S : ReachSpec Itf Case) (c : Case) (i : Nat) (r : Route) : Prop :=
+  S.I (S.itf c i) r ∧ ∀ q ∈ S.facets c, S.J q r
+
+theorem label_holds {S : ReachSpec Itf Case} {N : Network} (hnet : S.netOk N = true)
+    (hvc : ∀ l ∈ (S.table N).links, (S.table N).Vc l) (i : Fin N.size) {l : BgpLink}
+    (hl : l ∈ N.routers[i].bgpLinks) (hs : S.silent l.sender i.val = false) {lb : ReachLabel Itf Case}
+    (hlb : lb ∈ S.linkLabels l.sender i.val)
+    {r : Route} (hr : reachPre S.I S.J S.M lb r) (hat : reachPreAt lb l.session.remoteIp r) :
     Holds (LeanBatfish.Smt.transfer (configAt S.snapshot l.sender) (configAt S.snapshot i.val) l.session r)
-      (reachPost (Case := Case) S.I (.link (S.itf c l.sender) (S.itf c i.val) (S.delivers c l.sender i.val))
-        l.session.remoteIp)
-      (fun _ => S.delivers c l.sender i.val = false) := by
+      (reachPost S.I S.J lb l.session.remoteIp) (reachErr lb) := by
   have hidx := (Network.plainRouter_of (plain_of hnet) i).index
-  refine holds_of_triple (hvc (LinkSpec.mk l.sender i.val l.session .link
-    (.link (S.itf c l.sender) (S.itf c i.val) (S.delivers c l.sender i.val))) ?_ r
+  refine holds_of_triple (hvc (LinkSpec.mk l.sender i.val l.session .link lb) ?_ r
+    (fun _ h => by cases h) hr hat)
+  simp only [table, List.mem_flatMap, List.mem_append, List.mem_map]
+  refine ⟨N.routers[i], Array.mem_toList_iff.mpr (Array.getElem_mem _), Or.inl ⟨l,
+    Array.mem_toList_iff.mpr hl, ?_⟩⟩
+  rw [hidx, hs]
+  exact List.mem_map.mpr ⟨lb, hlb, rfl⟩
+
+/-- A silent link sends nothing. -/
+theorem silent_holds {S : ReachSpec Itf Case} {N : Network} (hnet : S.netOk N = true)
+    (hvc : ∀ l ∈ (S.table N).links, (S.table N).Vc l) {c : Case} (hc : c ∈ S.cases) (i : Fin N.size)
+    {l : BgpLink} (hl : l ∈ N.routers[i].bgpLinks) (hs : S.silent l.sender i.val = true) {r : Route}
+    (hr : S.I (S.itf c l.sender) r) :
+    Holds (Bgp.exportRoute (configAt S.snapshot l.sender) l.session.reverse r) (fun o => o = none)
+      (fun _ => True) := by
+  have hidx := (Network.plainRouter_of (plain_of hnet) i).index
+  refine holds_of_triple (hvc (LinkSpec.mk l.sender i.val l.session .export (.silent (S.itf c l.sender))) ?_ r
     (fun _ h => by cases h) hr trivial)
   simp only [table, List.mem_flatMap, List.mem_append, List.mem_map]
   refine ⟨N.routers[i], Array.mem_toList_iff.mpr (Array.getElem_mem _), Or.inl ⟨l,
-    Array.mem_toList_iff.mpr hl, _, ?_, by rw [hidx]⟩⟩
-  rw [hidx]
-  exact List.mem_eraseDups.mpr (List.mem_map.mpr ⟨c, hc, rfl⟩)
+    Array.mem_toList_iff.mpr hl, ?_⟩⟩
+  rw [hidx, hs]
+  exact List.mem_map.mpr ⟨_, List.mem_eraseDups.mpr (List.mem_map.mpr ⟨c, hc, rfl⟩), rfl⟩
+
+/-- So nothing comes out of it. -/
+theorem transfer_silent {cu cv : Configuration} {s : Bgp.Session} {r z : Route}
+    (h : Holds (Bgp.exportRoute cu s.reverse r) (fun o => o = none) (fun _ => True))
+    (hz : LeanBatfish.Smt.transfer cu cv s r = .ok (some z)) : False := by
+  obtain ⟨e, he, _⟩ := PrefixProof.of_transfer hz
+  rw [he] at h
+  cases h
+
+theorem link_holds {S : ReachSpec Itf Case} {N : Network} (hnet : S.netOk N = true)
+    (hvc : ∀ l ∈ (S.table N).links, (S.table N).Vc l) {c : Case} (hc : c ∈ S.cases) (i : Fin N.size)
+    {l : BgpLink} (hl : l ∈ N.routers[i].bgpLinks) (hs : S.silent l.sender i.val = false) {r : Route} (hr : S.P c l.sender r) :
+    Holds (LeanBatfish.Smt.transfer (configAt S.snapshot l.sender) (configAt S.snapshot i.val) l.session r)
+      (reachPost (Case := Case) S.I S.J (.link (S.itf c l.sender) (S.itf c i.val)
+        (S.needsOf c l.sender i.val) (S.delivers c l.sender i.val)) l.session.remoteIp)
+      (fun _ => S.delivers c l.sender i.val = false) := by
+  refine label_holds hnet hvc i hl hs (lb := .link (S.itf c l.sender) (S.itf c i.val)
+    (S.needsOf c l.sender i.val) (S.delivers c l.sender i.val)) ?_ ⟨hr.1, allOf_iff.mpr fun q hq => ?_⟩ trivial
+  · exact List.mem_eraseDups.mpr (List.mem_append_left _ (List.mem_map.mpr ⟨c, hc, rfl⟩))
+  · unfold needsOf at hq
+    split at hq
+    · exact hr.2 q (by simpa using (List.mem_filter.mp hq).2)
+    · cases hq
+
+theorem facet_holds {S : ReachSpec Itf Case} {N : Network} (hnet : S.netOk N = true)
+    (hvc : ∀ l ∈ (S.table N).links, (S.table N).Vc l) {c : Case} (hc : c ∈ S.cases) (i : Fin N.size)
+    {l : BgpLink} (hl : l ∈ N.routers[i].bgpLinks) (hs : S.silent l.sender i.val = false) {r : Route} (hr : S.P c l.sender r) {q : Nat}
+    (hq : q ∈ S.facets c) :
+    Holds (LeanBatfish.Smt.transfer (configAt S.snapshot l.sender) (configAt S.snapshot i.val) l.session r)
+      (fun o => ∀ z, o = some z → S.J q z) (fun _ => True) :=
+  label_holds hnet hvc i hl hs (lb := .facet (S.itf c l.sender) q)
+    (List.mem_eraseDups.mpr (List.mem_append_right _ (List.mem_flatMap.mpr
+      ⟨c, hc, List.mem_map.mpr ⟨q, hq, rfl⟩⟩))) ⟨hr.1, hr.2 q hq⟩ trivial
 
 theorem input_holds {S : ReachSpec Itf Case} {N : Network} (hnet : S.netOk N = true)
     (hvc : ∀ l ∈ (S.table N).links, (S.table N).Vc l) {c : Case} (hc : c ∈ S.cases) (i : Fin N.size)
     {ip : Ip} {s : Bgp.Session} (he : (ip, s) ∈ N.routers[i].externalPeers) {r : Route} (hr : S.M c r)
     (hnh : r.nextHop = .ip ip) :
     Holds (Bgp.importRoute (configAt S.snapshot i.val) s r)
-      (reachPost (Case := Case) S.I (.input c (S.itf c i.val) (S.roots i.val)) ip)
+      (reachPost (Case := Case) S.I S.J (.input c (S.itf c i.val) (S.facets c) (S.roots i.val)) ip)
       (fun _ => S.roots i.val = false) := by
   have hidx := (Network.plainRouter_of (plain_of hnet) i).index
   have hip := peer_of hnet i he
   rw [hip] at hnh ⊢
   refine holds_of_triple (hvc (LinkSpec.mk i.val i.val s .external
-    (.input c (S.itf c i.val) (S.roots i.val))) ?_ r (fun _ h => by cases h) hr hnh)
+    (.input c (S.itf c i.val) (S.facets c) (S.roots i.val))) ?_ r (fun _ h => by cases h) hr hnh)
   simp only [table, List.mem_flatMap, List.mem_append, List.mem_map]
   refine ⟨N.routers[i], Array.mem_toList_iff.mpr (Array.getElem_mem _), Or.inr ⟨(ip, s),
     Array.mem_toList_iff.mpr he, _, ?_, by rw [hidx]⟩⟩
@@ -210,25 +321,30 @@ theorem input_holds {S : ReachSpec Itf Case} {N : Network} (hnet : S.netOk N = t
   exact List.mem_eraseDups.mpr (List.mem_map.mpr ⟨c, hc, rfl⟩)
 
 omit [DecidableEq Itf] [DecidableEq Case] in
-theorem post_fits {S : ReachSpec Itf Case} {d : Bool} {x : EvalM (Option Route)} {ip : Ip} {lb : ReachLabel Itf Case}
-    {j : Itf} (hlb : (∃ i, lb = .link i j d) ∨ ∃ c, lb = .input c j d) {E : String → Prop}
-    (h : Holds x (reachPost S.I lb ip) E) {z : Route} (hz : x = .ok (some z)) : S.I j z := by
+theorem link_fits {S : ReachSpec Itf Case} {d : Bool} {x : EvalM (Option Route)} {ip : Ip} {i j : Itf}
+    {qs : List Nat} {E : String → Prop} (h : Holds x (reachPost (Case := Case) S.I S.J (.link i j qs d) ip) E)
+    {z : Route} (hz : x = .ok (some z)) : S.I j z := by
   subst hz
-  rcases hlb with ⟨i, rfl⟩ | ⟨c, rfl⟩ <;> cases d <;> simp only [Holds, reachPost] at h
-  · exact h z rfl
-  · obtain ⟨z', h1, _, h2⟩ := h; cases h1; exact h2
+  cases d <;> simp only [Holds, reachPost] at h
   · exact h z rfl
   · obtain ⟨z', h1, _, h2⟩ := h; cases h1; exact h2
 
 omit [DecidableEq Itf] [DecidableEq Case] in
-theorem post_delivers {S : ReachSpec Itf Case} {x : EvalM (Option Route)} {ip : Ip} {lb : ReachLabel Itf Case}
-    {j : Itf} (hlb : (∃ i, lb = .link i j true) ∨ ∃ c, lb = .input c j true) {E : String → Prop}
-    (hE : ∀ m, ¬ E m) (h : Holds x (reachPost S.I lb ip) E) : ∃ z, x = .ok (some z) ∧ z.nextHop = .ip ip := by
+theorem input_fits {S : ReachSpec Itf Case} {d : Bool} {x : EvalM (Option Route)} {ip : Ip} {c : Case} {j : Itf}
+    {qs : List Nat} {E : String → Prop} (h : Holds x (reachPost S.I S.J (.input c j qs d) ip) E)
+    {z : Route} (hz : x = .ok (some z)) : S.I j z ∧ ∀ q ∈ qs, S.J q z := by
+  subst hz
+  cases d <;> simp only [Holds, reachPost, allOf_iff] at h
+  · exact h z rfl
+  · obtain ⟨z', h1, _, h2⟩ := h; cases h1; exact h2
+
+omit [DecidableEq Itf] [DecidableEq Case] in
+theorem delivers_of {x : EvalM (Option Route)} {ip : Ip} {Q : Route → Prop} {E : String → Prop}
+    (hE : ∀ m, ¬ E m) (h : Holds x (fun o => ∃ z, o = some z ∧ z.nextHop = .ip ip ∧ Q z) E) :
+    ∃ z, x = .ok (some z) ∧ z.nextHop = .ip ip := by
   cases x with
   | error m => exact absurd h (hE m)
-  | ok o =>
-    rcases hlb with ⟨i, rfl⟩ | ⟨c, rfl⟩ <;> simp only [Holds, reachPost] at h <;>
-      obtain ⟨z, rfl, h2, _⟩ := h <;> exact ⟨z, rfl, h2⟩
+  | ok o => obtain ⟨z, rfl, h2, _⟩ := h; exact ⟨z, rfl, h2⟩
 
 /-- **The proof about the prefix** in the case `c`, from the solver's conditions. `hadm` says that
 the setting of the property gives `M`: every announcement of the prefix satisfies it and has its
@@ -246,17 +362,22 @@ def toPrefixProof {S : ReachSpec Itf Case} {N : Network} (hN : N = Network.ofSna
     PrefixProof N Adm p where
   plain := plain_of hnet
   base := hbase
-  P i := S.I (S.itf c i)
-  bgp i r h := hI _ r h
+  P := S.P c
+  bgp i r h := hI _ r h.1
   input_nextHop i x hx a ha := by simp [Route.nextHopIp?, hnh i x hx a ha]
   input_fits i x hx a ha hn s he z hz := by
     rw [config_of hN hnet i] at hz
-    exact post_fits (Or.inr ⟨c, rfl⟩) (input_holds hnet hvc hc i he (hadm i x hx a ha hn)
-      (hnh i x hx a ha)) hz
+    exact input_fits (input_holds hnet hvc hc i he (hadm i x hx a ha hn) (hnh i x hx a ha)) hz
   link_fits i l hl h r hr _ z hz := by
     rw [config_of hN hnet i, show N.routers[l.sender].config = configAt S.snapshot l.sender from
       config_of hN hnet ⟨l.sender, h⟩] at hz
-    exact post_fits (Or.inl ⟨_, rfl⟩) (link_holds hnet hvc hc i hl hr) hz
+    cases hs : S.silent l.sender i.val with
+    | true => exact (transfer_silent (silent_holds hnet hvc hc i hl hs hr.1) hz).elim
+    | false =>
+    refine ⟨link_fits (link_holds hnet hvc hc i hl hs hr) hz, fun q hq => ?_⟩
+    have := facet_holds hnet hvc hc i hl hs hr hq
+    rw [hz] at this
+    exact this z rfl
   root i := S.roots i.val && !lost.contains i
   root_ok i hi x hx := by
     simp only [Bool.and_eq_true, Bool.not_eq_true', List.contains_eq_mem, decide_eq_false_iff_not] at hi
@@ -266,27 +387,28 @@ def toPrefixProof {S : ReachSpec Itf Case} {N : Network} (hN : N = Network.ofSna
     have h := input_holds hnet hvc hc i he' (hadm i x hx a ha hn) (by rw [hnh i x hx a ha, hea'])
     rw [hi] at h
     rw [config_of hN hnet i]
-    exact post_delivers (Or.inr ⟨c, rfl⟩) (by simp) h
-  edge i l := S.delivers c l.sender i.val
+    exact delivers_of (by simp) h
+  edge i l := S.delivers c l.sender i.val && !S.silent l.sender i.val
   edge_ok i l hl hd h r hr _ := by
-    have hh := link_holds hnet hvc hc i hl hr
-    rw [hd] at hh
+    simp only [Bool.and_eq_true, Bool.not_eq_true'] at hd
+    have hh := link_holds hnet hvc hc i hl hd.2 hr
+    rw [hd.1] at hh
     rw [config_of hN hnet i, show N.routers[l.sender].config = configAt S.snapshot l.sender from
       config_of hN hnet ⟨l.sender, h⟩]
-    exact post_delivers (Or.inl ⟨_, rfl⟩) (by simp) hh
+    exact delivers_of (by simp) hh
 
 /-- In every case, the roots reach the target routers by at most `k` delivering links: a closed
 check, for `native_decide`. -/
 def reachOk (S : ReachSpec Itf Case) (N : Network) (k : Nat) (target : Nat → Bool) : Bool :=
-  S.cases.all fun c => N.reaches (fun i => S.roots i.val) (fun i l => S.delivers c l.sender i.val) k
+  S.cases.all fun c => N.reaches (fun i => S.roots i.val) (fun i l => S.delivers c l.sender i.val && !S.silent l.sender i.val) k
     fun i => target i.val
 
 /-- In every case, more than `k` disjoint paths of delivering links lead from the roots to each target
 router: a closed check, for `native_decide`. -/
 def pathsOk (S : ReachSpec Itf Case) (N : Network) (k : Nat) (target : Nat → Bool) : Bool :=
   S.cases.all fun c =>
-    N.pathsOk (fun i => S.roots i.val) (fun i l => S.delivers c l.sender i.val) k (fun i => target i.val)
-      (N.findPaths (fun i => S.roots i.val) (fun i l => S.delivers c l.sender i.val) (k + 1))
+    N.pathsOk (fun i => S.roots i.val) (fun i l => S.delivers c l.sender i.val && !S.silent l.sender i.val) k (fun i => target i.val)
+      (N.findPaths (fun i => S.roots i.val) (fun i l => S.delivers c l.sender i.val && !S.silent l.sender i.val) (k + 1))
 
 variable {S : ReachSpec Itf Case} {N : Network} (hN : N = Network.ofSnapshot S.snapshot)
   (hnet : S.netOk N = true) (hvc : ∀ l ∈ (S.table N).links, (S.table N).Vc l)
@@ -298,13 +420,14 @@ variable {S : ReachSpec Itf Case} {N : Network} (hN : N = Network.ofSnapshot S.s
 include hN hnet hvc hI hc hbase hnh hadm
 
 /-- **The theorem of a `ReachSpec`**: every target router ends up selecting a route for the prefix, and
-every route that any router selects for it satisfies the router's interface. -/
+every route that any router selects for it satisfies the router's interface and the facets of the case
+(`ReachSpec.P`). -/
 theorem eventuallyStable
     (hroot : ∀ i x, S.roots i.val = true → Adm i x →
       ∃ a ∈ x, a.2.network = p ∧ ∃ e ∈ N.routers[i].externalPeers, e.1 = a.1)
     {k : Nat} {target : Nat → Bool} (hreach : S.reachOk N k target = true) (φ : N.system.States → Prop)
     (hφ : ∀ X : N.system.States, (∀ v, target v.val = true → ∃ r ∈ (X v).bgpBest, r.network = p) →
-      (∀ v : Fin N.size, ∀ r ∈ (X v).bgpBest, r.network = p → S.I (S.itf c v.val) r) → φ X) :
+      (∀ v : Fin N.size, ∀ r ∈ (X v).bgpBest, r.network = p → S.P c v.val r) → φ X) :
     N.system.EventuallyStable Adm N.init φ := by
   refine (S.toPrefixProof hN hnet hvc hI hc hbase hnh hadm [] fun i x hi _ => hroot i x hi).eventuallyStable
     k (fun i => target i.val) ?_ φ hφ
@@ -320,7 +443,7 @@ theorem eventuallyStableExcept {k : Nat} {target : Nat → Bool} (hpaths : S.pat
     (F : List (Fin N.size × Fin N.size)) (hF : ∀ x ∈ F, x.1 ≠ x.2 ∧ ∃ y ∈ F₀, x = y ∨ x = (y.2, y.1))
     (φ : N.system.States → Prop)
     (hφ : ∀ X : N.system.States, (∀ v, target v.val = true → ∃ r ∈ (X v).bgpBest, r.network = p) →
-      (∀ v : Fin N.size, ∀ r ∈ (X v).bgpBest, r.network = p → S.I (S.itf c v.val) r) → φ X) :
+      (∀ v : Fin N.size, ∀ r ∈ (X v).bgpBest, r.network = p → S.P c v.val r) → φ X) :
     N.system.EventuallyStableExcept F Adm N.init φ := by
   simp only [pathsOk, List.all_eq_true] at hpaths
   refine (S.toPrefixProof hN hnet hvc hI hc hbase hnh hadm lost hroot).eventuallyStableExcept

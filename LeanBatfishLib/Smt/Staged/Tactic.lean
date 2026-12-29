@@ -201,7 +201,7 @@ macro_rules
 macro_rules
   | `(tactic| staged_prepare $hQ:ident [$ls,*]) => `(tactic| (
     -- The residual's structure unfolds by definition; `simp` then works on the tests.
-    dsimp only [LinkRes.vcOf, LinkRes.vc, LinkRes.vcMain, preVc, LinkRes.vcImport, Tree.vcAcc,
+    dsimp only [LinkRes.vcOf, LinkRes.vc, LinkRes.vcMain, LinkRes.vcExport, preVc, LinkRes.vcImport, Tree.vcAcc,
       Tree.vc, Cond.holds, Act.apply, CSet.eval, CTest.holds, PTest.holds]
     simp only [$ls,*, staged_vc, transfer_simp, ↓reduceIte, LeanBatfish.Smt.reduceClosed,
       LeanBatfish.Smt.reduceClosedExtra, LeanBatfish.Smt.AsPath.render_nil,

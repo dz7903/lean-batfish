@@ -32,21 +32,35 @@ open LeanBatfish LeanBatfish.Policy Std.WP
 /-! ## Identifiers -/
 
 /-- The values that identify the routers of a link in its residual: numbers (AS numbers,
-cluster ids) and addresses. -/
+cluster ids) and addresses; and the communities its policies add, which often tag the place a route
+passed. -/
 structure Ids where
   nats : Array Nat := #[]
   ips : Array Ip := #[]
+  comms : Array Community := #[]
   deriving DecidableEq, Inhabited, Repr
 
 def Ids.nat (ρ : Ids) (n : Nat) : Ids := if ρ.nats.contains n then ρ else { ρ with nats := ρ.nats.push n }
 def Ids.ip (ρ : Ids) (i : Ip) : Ids := if ρ.ips.contains i then ρ else { ρ with ips := ρ.ips.push i }
 
-/-- The identifiers a residual program writes: prepended AS numbers and next-hop addresses. -/
+def Ids.comm (ρ : Ids) (c : Community) : Ids :=
+  if ρ.comms.contains c then ρ else { ρ with comms := ρ.comms.push c }
+
+/-- The communities a set expression adds. -/
+def CSet.ids : CSet → Ids → Ids
+  | .lit cs, ρ => cs.foldl Ids.comm ρ
+  | .cons h t, ρ => t.ids (h.ids ρ)
+  | .union p, ρ => p.ids ρ
+  | .input, ρ | .nil, ρ => ρ
+
+/-- The identifiers a residual program writes: prepended AS numbers, next-hop addresses and added
+communities. -/
 def Tree.ids {α : Type} : Tree α → Ids → Ids
   | .ret _, ρ | .fail _, ρ | .unsupported _, ρ => ρ
   | .ite _ t f, ρ => f.ids (t.ids ρ)
   | .act (.prepend asns) k, ρ => k.ids (asns.foldl Ids.nat ρ)
   | .act (.setNextHop (.ip i)) k, ρ => k.ids (ρ.ip i)
+  | .act (.setComm _ cs) k, ρ => k.ids (cs.ids ρ)
   | .act _ k, ρ => k.ids ρ
 
 /-- The AS numbers a residual program writes into an AS path that then has them more than once:
@@ -85,33 +99,60 @@ def LinkRes.ids (L : LinkRes) : Ids :=
     | none => L.exp.repeated L.post.localAs #[]
   { ρ with nats := ρ.nats.filter (!fixed.contains ·) }
 
+/-- A set expression with the communities it adds renamed. -/
+def CSet.rename (h : Community → Community) : CSet → CSet
+  | .lit cs => .lit (cs.map h)
+  | .cons a b => .cons (a.rename h) (b.rename h)
+  | .union p => .union (p.rename h)
+  | s => s
+
 /-- A residual program with its identifiers renamed. -/
-def Tree.rename {α : Type} (f : Nat → Nat) (g : Ip → Ip) : Tree α → Tree α
-  | .ite c t e => .ite c (t.rename f g) (e.rename f g)
-  | .act (.prepend asns) k => .act (.prepend (asns.map f)) (k.rename f g)
-  | .act (.setNextHop (.ip i)) k => .act (.setNextHop (.ip (g i))) (k.rename f g)
-  | .act a k => .act a (k.rename f g)
+def Tree.rename {α : Type} (f : Nat → Nat) (g : Ip → Ip) (h : Community → Community) : Tree α → Tree α
+  | .ite c t e => .ite c (t.rename f g h) (e.rename f g h)
+  | .act (.prepend asns) k => .act (.prepend (asns.map f)) (k.rename f g h)
+  | .act (.setNextHop (.ip i)) k => .act (.setNextHop (.ip (g i))) (k.rename f g h)
+  | .act (.setComm b cs) k => .act (.setComm b (cs.rename h)) (k.rename f g h)
+  | .act a k => .act a (k.rename f g h)
   | t => t
 
+/-- The communities that a test asks for. -/
+def CTest.asked : CTest → Array Community → Array Community
+  | .has c, acc => if acc.contains c then acc else acc.push c
+  | .and a b, acc | .or a b, acc => b.asked (a.asked acc)
+  | .not a, acc => a.asked acc
+  | .ite a b c, acc => c.asked (b.asked (a.asked acc))
+  | .tt, acc | .ff, acc => acc
+
+/-- The communities that the tests of a residual program ask for. -/
+def Tree.asked {α : Type} : Tree α → Array Community → Array Community
+  | .ite (.comm _ _ t) a b, acc => b.asked (a.asked (t.asked acc))
+  | .ite _ a b, acc => b.asked (a.asked acc)
+  | .act _ k, acc => k.asked acc
+  | _, acc => acc
+
 /-- A link's residual with its identifiers renamed: the positions `LinkRes.ids` reads. -/
-def LinkRes.rename (f : Nat → Nat) (g : Ip → Ip) (L : LinkRes) : LinkRes :=
+def LinkRes.rename (f : Nat → Nat) (g : Ip → Ip) (h : Community → Community) (L : LinkRes) : LinkRes :=
   { pre := { L.pre with
       remoteAs := f L.pre.remoteAs, remoteIp := g L.pre.remoteIp
       remoteRouterId := g L.pre.remoteRouterId, localRouterId := g L.pre.localRouterId
       receiverIds := L.pre.receiverIds.map f, clusterId := L.pre.clusterId.map f }
     main := { L.main with routerId := g L.main.routerId, localIp := g L.main.localIp }
-    exp := L.exp.rename f g
+    exp := L.exp.rename f g h
     post := { L.post with localAs := f L.post.localAs, localIp := g L.post.localIp }
     imp := { L.imp with localAs := f L.imp.localAs, remoteIp := g L.imp.remoteIp }
-    impPolicy := L.impPolicy.map (·.rename f g) }
+    impPolicy := L.impPolicy.map (·.rename f g h) }
 
 /-- A link's residual with each identifier replaced by its index in `ρ`: equal for two links
-exactly when their residuals differ only in their identifiers, used consistently. -/
-def LinkRes.skeleton (L : LinkRes) (ρ : Ids) : LinkRes :=
+exactly when their residuals differ only in their identifiers, used consistently. The communities in
+`marks`, which some policy asks for, stand for themselves. -/
+def LinkRes.skeleton (L : LinkRes) (ρ : Ids) (marks : Array Community := #[]) : LinkRes :=
   L.rename (fun n => (ρ.nats.idxOf? n).getD n)
     (fun i => match ρ.ips.idxOf? i with
       | some j => ⟨j.toUInt32⟩
       | none => i)
+    (fun c => if marks.contains c then c else match ρ.comms.idxOf? c with
+      | some j => .extended 0 0 j
+      | none => c)
 
 /-! ## Tables of links -/
 
@@ -119,7 +160,8 @@ def LinkRes.skeleton (L : LinkRes) (ρ : Ids) : LinkRes :=
 receiver; whether the condition is about a route of the sender's BGP RIB (`link`), a main-RIB route it
 exports directly (`mainRib`: `transferMain`), or a route announced by a neighbor outside the
 network, which only the receiver's import transforms (`external`: `Bgp.importRoute`; `sender` is not
-used then, and may be the receiver); and a label, which decides what is asked of the link. -/
+used then, and may be the receiver), or the sender's export alone (`export`: `Bgp.exportRoute`); and a
+label, which decides what is asked of the link. -/
 structure LinkSpec (κ : Type) where
   sender : Nat
   receiver : Nat
@@ -154,6 +196,7 @@ def xfer : Hop → Configuration → Configuration → Bgp.Session → Route →
   | .link => LeanBatfish.Smt.transfer
   | .mainRib => LeanBatfish.Smt.transferMain
   | .external => fun _ cv s r => Bgp.importRoute cv s r
+  | .export => fun cu _ s r => Bgp.exportRoute cu s.reverse r
 
 /-- The verification condition of a link of the table. -/
 def LinkTable.Vc {κ : Type} (t : LinkTable κ) (l : LinkSpec κ) : Prop :=
@@ -232,5 +275,8 @@ theorem LinkTable.vc_of_classes {κ : Type} [DecidableEq κ] (t : LinkTable κ)
     rw [hm] at hok
     exact triple_of_match (import_sound t.net (t.cfg l.receiver) (t.cfg l.receiver) l.session r _ _ hn
       hok)
+  | «export» =>
+    rw [hm] at hok
+    exact triple_of_match (export_sound t.net (t.cfg l.sender) (t.cfg l.receiver) l.session r _ _ hn hok)
 
 end LeanBatfish.Staged
