@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run the trials one at a time.
 
-The design: group (A, B, C) × property (ExternalRoute: X, ExternalRouteDespiteFailures: XF)
-× size (4, 20, 40) of the network `exits`, smallest size first, the order of the groups in each
+The design: group (A, B, C) × property (ExternalRoute: X)
+× size (4, 20) of the network `paths`, smallest size first, the order of the groups in each
 cell drawn once with a fixed seed. A cell at a larger size is
 skipped when every group run failed it at the smaller size of the same policy. Trials that
 already have `results/<id>/meta.json` are skipped, so the script can be restarted. A trial
@@ -33,8 +33,8 @@ from prompt import GROUPS, POLICIES, SIZES  # noqa: E402
 from run_trial import (EXP, STOP_WEEKLY, UsageLimit, WeeklyStop, now, require_credentials,  # noqa: E402
                        run, trial_id, weekly_exhausted, weekly_utilization)
 
-PROPERTIES = ["ExternalRoute", "ExternalRouteDespiteFailures"]
-SHORT = {"X": "ExternalRoute", "XF": "ExternalRouteDespiteFailures"}
+PROPERTIES = ["ExternalRoute"]
+SHORT = {"X": "ExternalRoute"}
 SEED = 20261130
 
 
@@ -105,7 +105,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--groups", default="A,B,C")
     ap.add_argument("--policies", default=",".join(POLICIES))
-    ap.add_argument("--properties", default="X,XF")
+    ap.add_argument("--properties", default="X")
     ap.add_argument("--sizes", default=",".join(map(str, SIZES)))
     ap.add_argument("--models", default="opus")
     ap.add_argument("--hours", type=float, default=3)

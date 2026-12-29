@@ -2,7 +2,7 @@
 # Search a solution folder's Lean files for constructs the rules forbid (RULES.md).
 # With lean-crush, the solver's axiom `crushSorry` may not be named, and the solution
 # may not add translations or replay rules to `crush` (trusted code when the solver is trusted).
-# Prints every hit; exits 1 if a forbidden construct is found. `macro`, `elab`, `syntax`,
+# Prints every hit; paths 1 if a forbidden construct is found. `macro`, `elab`, `syntax`,
 # `notation` and `opaque` (allowed without an implementation) are only listed.
 # Usage: ./audit.sh <folder>
 set -uo pipefail

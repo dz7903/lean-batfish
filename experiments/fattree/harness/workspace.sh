@@ -53,7 +53,8 @@ fi
 # The inputs of the 20- and 40-pod models are tracked compressed; unpack them, checked against
 # the tracked checksums.
 sum=$(command -v sha256sum || echo "shasum -a 256")
-for packed in "$out"/experiments/fattree/spec/exits/k*/export/inputs.tar.xz; do
+for packed in "$out"/experiments/fattree/spec/paths/k*/export/inputs.tar.xz; do
+  [ -f "$packed" ] || continue
   dir=$(dirname "$packed")
   tar -xJf "$packed" -C "$dir"
   rm "$packed"
@@ -93,7 +94,7 @@ fi
 cat > "$out/lakefile.toml" <<'EOT'
 name = "LeanBatfish"
 version = "0.1.0"
-defaultTargets = ["LeanBatfish", "LeanBatfishLib", "FatTreeSpec", "experiments", "FatTree40"]
+defaultTargets = ["LeanBatfish", "LeanBatfishLib", "FatTreeSpec", "experiments"]
 
 # The libraries are compiled to native code, so that `native_decide` and `#eval` run their
 # definitions fast. Code in other modules runs in Lean's interpreter.
@@ -116,17 +117,10 @@ precompileModules = true
 [[lean_lib]]
 name = "experiments"
 roots = []
-globs = ["experiments.fattree.spec.exits.k4.+", "experiments.fattree.spec.exits.k20.+",
-  "experiments.fattree.spec.exits.Challenges.K4.+", "experiments.fattree.spec.exits.Challenges.K20.+",
+globs = ["experiments.fattree.spec.paths.k4.+", "experiments.fattree.spec.paths.k20.+",
+  "experiments.fattree.spec.paths.Challenges.K4.+", "experiments.fattree.spec.paths.Challenges.K20.+",
   "experiments.fattree.runs.+"]
 
-# The 40-pod model and its challenges, with 4 GB thread stacks (Lean v4.36.0 overflows the
-# default ones).
-[[lean_lib]]
-name = "FatTree40"
-roots = []
-globs = ["experiments.fattree.spec.exits.k40.+", "experiments.fattree.spec.exits.Challenges.K40.+"]
-moreLeanArgs = ["--tstack=4194304"]
 EOT
 # The grading scripts and the rules go to an overlay, harness/build/overlay-<group>/, which the
 # image copies over the workspace after building it: changing them does not rebuild the

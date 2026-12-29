@@ -58,11 +58,11 @@ precompileModules = true
 [[lean_lib]]
 name = "experiments"
 roots = []
-globs = ["experiments.fattree.spec.exits.k4.+", "experiments.fattree.spec.exits.k20.+",
-  "experiments.fattree.spec.exits.Challenges.K4.+", "experiments.fattree.spec.exits.Challenges.K20.+"]
+globs = ["experiments.fattree.spec.paths.k4.+", "experiments.fattree.spec.paths.k20.+",
+  "experiments.fattree.spec.paths.Challenges.K4.+", "experiments.fattree.spec.paths.Challenges.K20.+"]
 
 [[lean_lib]]
 name = "FatTree40"
 roots = []
-globs = ["experiments.fattree.spec.exits.k40.+", "experiments.fattree.spec.exits.Challenges.K40.+"]
+globs = ["experiments.fattree.spec.paths.k40.+", "experiments.fattree.spec.paths.Challenges.K40.+"]
 moreLeanArgs = ["--tstack=4194304"]

@@ -3,9 +3,9 @@ import LeanBatfish
 /-!
 # Vocabulary of the properties
 
-The properties in this folder are about the routing systems of fat trees with 4, 20 and 40 pods
-(`README.md` describes them). The network with 4 pods is `FatTree.Exits.K4.network`, defined in
-`exits/k4/Model.lean`, and likewise for the others. Every network starts from empty tables
+The properties in this folder are about the routing systems of fat trees with 4 and 20 pods
+(`README.md` describes them). The network with 4 pods is `FatTree.Paths.K4.network`, defined in
+`paths/k4/Model.lean`, and likewise for the others. Every network starts from empty tables
 (`network.init`). The definitions here are stated for any network `N`, and the challenges
 instantiate them with one of the networks.
 
@@ -14,17 +14,13 @@ A fat tree has three tiers of routers, named by their hostnames: edge (top-of-ra
 adjacent tiers only. Every router runs eBGP, each in its own AS, with one session per link.
 
 Every core also has a BGP neighbor outside the network, a WAN router. The properties are about a
-prefix that these neighbors announce. The prefix, the tenants it is for, and everything else in
-the announcements are unknown (`Announced`), and the announcements may change at every update.
+prefix that these neighbors announce. The prefix, the AS paths, and everything else in the
+announcements are unknown, but for the class the AS paths are in (`Announced`), and the
+announcements may change at every update.
 
-A property is stated in one of two forms (`LeanBatfish.Theory.System`):
-
-* `EventuallyStable`: under every fair schedule, and whatever the routers receive from outside
-  within the setting, there is a time after which the requirement holds forever.
-* `EventuallyStableExcept F`: the same, under every schedule that is fair except on the links
-  in `F` (`Schedule.FairExcept`). On a failed link, what a router reads of its neighbor may
-  stay old forever (the link is down, possibly from the start) or come back from time to time
-  (the link flaps).
+A property is stated as `EventuallyStable` (`LeanBatfish.Theory.System`): under every fair schedule,
+and whatever the routers receive from outside within the setting, there is a time after which
+the requirement holds forever.
 -/
 
 namespace FatTree
@@ -57,17 +53,9 @@ def IsCore (i : Fin N.size) : Prop := tier (hostOf N i) = some 2
 carries one session. -/
 def Link (i j : Fin N.size) : Prop := ∃ l ∈ N.routers[i].bgpLinks, l.sender = j.val
 
-/-- The links in `F`, in both directions: the failed links of a schedule
-(`Schedule.FairExcept`), when the links `F` fail. -/
-def bothWays (F : List (Fin N.size × Fin N.size)) : List (Fin N.size × Fin N.size) :=
-  F.flatMap fun (i, j) => [(i, j), (j, i)]
-
 end
 
 /-! ## Communities -/
-
-/-- The community of tenant `t`, `65100:<t>`. -/
-def tenantTag (t : Nat) : Community := .standard (UInt32.ofNat (65100 * 65536 + t))
 
 /-- The community of routes that have gone down a link, `65000:1`. -/
 def downTag : Community := .standard (UInt32.ofNat (65000 * 65536 + 1))
@@ -78,10 +66,35 @@ def externalTag : Community := .standard (UInt32.ofNat (65003 * 65536 + 1))
 /-- The communities of route `r`. -/
 def communitiesOf (r : Route) : CommunitySet := (r.bgp.map (·.communities)).getD {}
 
-/-- Route `r` is for the tenants `S`: it carries the communities of the tenants in `S`, and of no
-other of the 8 tenants. -/
-def ForTenants (S : List Nat) (r : Route) : Prop :=
-  ∀ t, 1 ≤ t → t ≤ 8 → ((communitiesOf r).contains (tenantTag t) = true ↔ t ∈ S)
+/-! ## Classes of AS paths -/
+
+/-- The regular expression of class `t` of AS paths, on Batfish's rendering of the path (the ASes in
+decimal, separated by spaces: `AsPath.render`):
+
+1. originated by a customer of region A (ASes 64600 to 64649);
+2. originated by a customer of region B (ASes 64700 to 64799);
+3. through one of the transit providers 3356 and 1299;
+4. through the provider 6461;
+5. through the research network 11537, which is not the origin;
+6. through the scrubbing service: 65301, then 65302;
+7. originated by an AS connected to the partner 65200;
+8. through 65400, prepended. -/
+def classRegex : Nat → String
+  | 1 => " 646[0-4][0-9]$"
+  | 2 => " 647[0-9][0-9]$"
+  | 3 => " (3356|1299)( |$)"
+  | 4 => " 6461( |$)"
+  | 5 => " 11537 "
+  | 6 => " 65301 65302( |$)"
+  | 7 => " 65200 [0-9]+$"
+  | _ => " 65400 65400( |$)"
+
+/-- The AS path of route `r` is in class `t`: the class's regular expression finds a match in its
+rendering. -/
+def InClass (t : Nat) (r : Route) : Prop := regexFind (classRegex t) r.asPath.render = .ok true
+
+/-- Of the 8 classes, the AS path of route `r` is in class `t` and in no other. -/
+def OfClass (t : Nat) (r : Route) : Prop := ∀ u, 1 ≤ u → u ≤ 8 → (InClass u r ↔ u = t)
 
 /-! ## What the routers receive from outside -/
 
@@ -102,35 +115,33 @@ def fabricBlocks : List Prefix :=
 /-- Prefix `p` is not one of the fabric's own: no block of the fabric contains it. -/
 def External (p : Prefix) : Prop := ∀ q ∈ fabricBlocks, q.containsPrefix p = false
 
-/-- An announcement for the tenants `S` that a neighbor may make in good order: it carries the
-communities of the tenants in `S` and of no other tenant, none of the fabric's own marks
-(`downTag`, `externalTag`) and neither `NO_EXPORT` nor `NO_ADVERTISE`, and no AS of the fabric (they
-all are 4200000000 or more) is on its AS path. Anything else about it is free: its other
-communities, its AS path, its MED and its origin type. -/
-def InOrder (S : List Nat) (r : Route) : Prop :=
-  ForTenants S r ∧
+/-- An announcement of class `t` that a neighbor may make in good order: its AS path is a sequence of
+ASes that starts with the WAN's own, 64500, with no AS of the fabric (they all are 4200000000 or
+more), and is in class `t` only; and it carries none of the fabric's own marks (`downTag`,
+`externalTag`) and neither `NO_EXPORT` nor `NO_ADVERTISE`. Anything else about it is free: the ASes on
+its path and their number, its other communities, its MED and its origin type. -/
+def InOrder (t : Nat) (r : Route) : Prop :=
+  OfClass t r ∧
+  (∃ asns : List Nat, r.asPath = ((64500 :: asns).map AsSet.single).toArray ∧
+    ∀ a ∈ asns, 0 < a ∧ a < 4200000000) ∧
   (communitiesOf r).contains downTag = false ∧ (communitiesOf r).contains externalTag = false ∧
   (communitiesOf r).contains Bgp.noExport = false ∧
-  (communitiesOf r).contains Bgp.noAdvertise = false ∧
-  ∀ s ∈ r.asPath, ∀ a ∈ s.asns, a < 4200000000
+  (communitiesOf r).contains Bgp.noAdvertise = false
 
 /-- **The setting.** What router `i` receives from outside at an update, when the WAN announces the
-prefix `p` for the tenants `S` at every core outside `W`:
+prefix `p` with AS paths of class `t` at every core:
 
 * anything a neighbor can announce (`announcement`), for any prefix;
-* every announcement of `p` is in order and for the tenants `S` (`InOrder`);
-* a core outside `W` receives an announcement of `p` from its WAN neighbor. A core in `W` may
-  receive one or not.
+* every announcement of `p` is in order and of class `t` (`InOrder`);
+* a core receives an announcement of `p` from its WAN neighbor.
 
 The announcements may differ at every update and from core to core. A router takes only the
 announcements of the neighbors it has a session with (`externalPeers`). -/
-def Announced (N : Network) (p : Prefix) (S : List Nat) (W : List (Fin N.size))
-    (i : Fin N.size) (x : Input) : Prop :=
+def Announced (N : Network) (p : Prefix) (t : Nat) (i : Fin N.size) (x : Input) : Prop :=
   (∀ a ∈ x, ∃ network asPath communities med origin,
     a.2 = announcement a.1 network asPath communities med origin) ∧
-  (∀ a ∈ x, a.2.network = p → InOrder S a.2) ∧
-  (IsCore N i → i ∉ W →
-    ∃ a ∈ x, a.2.network = p ∧ ∃ e ∈ N.routers[i].externalPeers, e.1 = a.1)
+  (∀ a ∈ x, a.2.network = p → InOrder t a.2) ∧
+  (IsCore N i → ∃ a ∈ x, a.2.network = p ∧ ∃ e ∈ N.routers[i].externalPeers, e.1 = a.1)
 
 /-! ## The routes -/
 

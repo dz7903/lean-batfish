@@ -83,9 +83,9 @@ You are working alone on a Lean 4 proof (Lean v4.36.0, no Mathlib). The project 
 
 - `LeanBatfish/` gives a formal semantics to Batfish's vendor-independent model of router
   configurations; it contains definitions only.
-- `experiments/fattree/spec/` holds data-center fat trees with 4, 20 and 40 pods whose links are closed to some of
-  their tenants and whose cores have BGP neighbors outside the network:
-  their configurations, their models in this semantics, and two properties of each. Start with
+- `experiments/fattree/spec/` holds data-center fat trees whose cores have BGP neighbors outside the network
+  and whose links are closed to some classes of AS paths:
+  their configurations, their models in this semantics, and a property of each. Start with
   `experiments/fattree/spec/README.md`.
 
 {background}{library}The libraries of the project are compiled to native code, so `native_decide` evaluates their
@@ -116,14 +116,13 @@ explain why in `NOTES.md`, with the evidence. Do not use the internet.
 """
 
 # The network ("policy" in the scripts' arguments) and its sizes.
-POLICIES = {"exits": [4, 20, 40]}
+POLICIES = {"paths": [4, 20]}
 
-# The properties: the challenge file's name and the theorem's name in `FatTree.Exits.K<k>`.
+# The properties: the challenge file's name and the theorem's name in `FatTree.Paths.K<k>`.
 PROPERTIES = {
     "ExternalRoute": "external_route",
-    "ExternalRouteDespiteFailures": "external_route_despite_failures",
 }
-SIZES = [4, 20, 40]
+SIZES = [4, 20]
 
 # The folder name the agent writes to, the same in every trial so that it reveals nothing.
 TRIAL = "trial"

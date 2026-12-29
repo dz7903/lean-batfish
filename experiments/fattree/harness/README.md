@@ -42,6 +42,6 @@ during the build.
 
 ## Commands
 
-See `../README.md`. The scripts' argument `policy` is the network, `exits`. A trial's id is
-`<prefix><model>-<group>-exits-K<k>-<Name>`; one whose `results/<id>/meta.json` exists is skipped.
+See `../README.md`. The scripts' argument `policy` is the network, `paths`. A trial's id is
+`<prefix><model>-<group>-paths-K<k>-<Name>`; one whose `results/<id>/meta.json` exists is skipped.
 Running a trial needs `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` in the environment.

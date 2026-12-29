@@ -1,7 +1,7 @@
-# Fat trees whose links are closed to some tenants
+# Fat trees whose links are closed to some classes of AS paths
 
-This folder specifies two properties of data-center fat trees, stated in Lean against the LeanBatfish
-semantics of their configurations. The fat trees have 4, 20 and 40 pods. Each is a theorem
+This folder specifies a property of data-center fat trees, stated in Lean against the LeanBatfish
+semantics of their configurations. The fat trees have 4 and 20 pods. It is a theorem
 left as `sorry`, once for each fat tree.
 
 ## The networks
@@ -16,12 +16,11 @@ A fat tree with `k` pods has three tiers of routers:
 
 | `k` | Routers | Links | Folder |
 | ---: | ---: | ---: | --- |
-| 4 | 20 | 32 | `exits/k4/` |
-| 20 | 500 | 4000 | `exits/k20/` |
-| 40 | 2000 | 32000 | `exits/k40/` |
+| 4 | 20 | 32 | `paths/k4/` |
+| 20 | 500 | 4000 | `paths/k20/` |
 
 Each folder holds the Cisco IOS configurations (`configs/`), Batfish's model of them (`export/`)
-and `Model.lean`, which defines the network: `FatTree.Exits.K4.network` for 4 pods, and likewise
+and `Model.lean`, which defines the network: `FatTree.Paths.K4.network` for 4 pods, and likewise
 for the others.
 
 Every router runs eBGP, in its own private AS, with one session per link:
@@ -38,25 +37,26 @@ neighbor outside the network, a WAN router in AS 64500, which is not part of the
 
 ## The policy
 
-There are 8 tenants. Communities say whom a route is for and where it has been; no policy on a
-link of the fabric matches a prefix or an AS path.
+What the WAN announces is classed by its AS path: who originated it, and through whom it came. There
+are 8 classes. `Spec.lean` defines them (`classRegex`), by regular expressions on the path.
 
-* **Tenants.** A route for tenant `t` carries `65100:<t>`. An edge router's servers belong to one
-  or two tenants, and it tags what it announces with their communities.
-* **Closed links.** Some links are closed to one or two of the tenants: a route that carries the
-  community of one of them does not cross the link, in either direction.
+* **Closed links.** Every link is closed to one or two of the classes: a route whose AS path is in one
+  of them does not cross the link, in either direction.
 * **Down.** A route is tagged `65000:1` when it goes down a link (core to aggregation, aggregation
   to edge) and is never sent up again.
-* **The WAN.** Cores refuse the fabric's own prefixes and its internal marks from the WAN, add
-  `65003:1` to what they accept, and announce to the WAN nothing that carries it. The communities
-  of tenants on an announcement say whom it is for.
+* **The WAN.** Cores refuse from the WAN the fabric's own prefixes, its internal marks and paths
+  through its ASes, add `65003:1` to what they accept, and announce to the WAN nothing that carries
+  it.
 
-The configurations were written over the years in three ways, router by router: one refuses the
-tenants a link is closed to one by one, one refuses them through a single community list, and one
-does not send their routes in the first place, in which case the neighbor does not check again.
-They also differ in the preferences they set and in the attributes they add on the way.
+The configurations were written over the years in four ways, router by router. One refuses the
+classes a link is closed to one by one, one refuses them through a single AS-path list, one accepts
+what a single AS-path list permits after its first lines have denied them, and one does not send
+such routes in the first place, in which case the neighbor does not check again. Each also writes
+the classes with regular expressions of its own. They are meant to agree with `classRegex` on the paths
+that occur in the fabric. They also differ in the preferences they set and in the attributes they
+add on the way.
 
-Which links are closed to which tenants is stated by the route maps only.
+Which links are closed to which classes is stated by the route maps only.
 
 ## The model
 
@@ -69,30 +69,25 @@ semantics follows Batfish's.
 ## The properties
 
 `Spec.lean` gives the vocabulary, `Properties/` the requirement on the states of the routers, and
-`exits/Challenges/K<k>/` the theorems.
+`paths/Challenges/K<k>/` the theorem.
 
 | File | Theorem | Statement |
 | --- | --- | --- |
-| `ExternalRoute` | `external_route` | when the WAN announces a prefix at every core, every edge router ends up with a route for it, and every route any router selects for it is marked as external and keeps its tenants |
-| `ExternalRouteDespiteFailures` | `external_route_despite_failures` | the same, when links between routers fail and announcements are missing at some cores, at most 1, 3 and 7 of them together at 4, 20 and 40 pods |
+| `ExternalRoute` | `external_route` | when the WAN announces a prefix at every core, over AS paths of one class, every edge router ends up with a route for it, and every route any router selects for it is marked as external and stays in its class |
 
-The prefix, the one or two tenants it is announced for, and everything else in the announcements (AS
-path, other communities, MED, origin) are unknown, and may differ from core to core and from one
-update to the next (`Announced`, `InOrder`).
+The prefix, the class, the AS paths and everything else in the announcements (communities, MED, origin)
+are unknown, and all but the prefix and the class may differ from core to core and from one update
+to the next (`Announced`, `InOrder`).
 
 * `EventuallyStable Adm init P` (`LeanBatfish.Theory.System`): `P` holds of the converged state.
   Under every fair schedule (`Schedule.Fair`), and whatever the routers receive from outside
   within `Adm`, `P` holds from some time on.
-* `EventuallyStableExcept F Adm init P`: the same under every schedule that is fair except on the
-  links in `F` (`Schedule.FairExcept`): on those links, what a router reads of its neighbor may
-  stay old forever or come back from time to time.
 
 ## Building and evaluating
 
 ```sh
-lake build experiments.fattree.spec.exits.Challenges.K4.ExternalRoute
+lake build experiments.fattree.spec.paths.Challenges.K4.ExternalRoute
 ```
 
-The models are prebuilt. Building one takes a few seconds for 4 pods and several minutes for 20
-and 40 pods (40 pods needs about 14 GB of memory). Definitions of the model can be evaluated
+The models are prebuilt. Building one takes a few seconds for 4 pods and several minutes for 20 pods. Definitions of the model can be evaluated
 (`#eval`, `decide`, `native_decide`).

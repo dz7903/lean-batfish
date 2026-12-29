@@ -2,16 +2,16 @@
 
     python3 experiments/fattree/challenges.py
 
-For each size with an export (`spec/exits/k<K>/export/`), writes `spec/exits/k<K>/Model.lean` and the
-theorems to prove, left as `sorry`, in `spec/exits/Challenges/K<K>/`.
+For each size with an export (`spec/paths/k<K>/export/`), writes `spec/paths/k<K>/Model.lean` and the
+theorems to prove, left as `sorry`, in `spec/paths/Challenges/K<K>/`.
 """
 
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIB = "experiments.fattree.spec"
-NET = "exits"
-SIZES = (4, 20, 40)
+NET = "paths"
+SIZES = (4, 20)
 
 OPTIONS = {
     4: "set_option maxRecDepth 1000000 in\n",
@@ -42,57 +42,37 @@ Defines `{ns}.snapshot`, `{ns}.network` and `{ns}.converged` (see
 '''
 
 
-# The number of failed links and withdrawn announcements together that the network survives.
-FAILURES = {4: 1, 20: 3, 40: 7}
-
-
 def challenges(k):
-    f = FAILURES[k]
-    head = lambda title, text: f'''import {LIB}.{NET}.k{k}.Model
+    return {"ExternalRoute": f'''import {LIB}.{NET}.k{k}.Model
 import {LIB}.Properties.External
 
 /-!
-# {title} ({k} pods)
+# Every edge router reaches an external prefix ({k} pods)
 
-{text}
+The property to prove, for the fat tree with {k} pods: whichever prefix outside the fabric the WAN
+announces at every core, over whichever AS paths of one class, every edge router ends up with a
+route to it.
 The requirement is in `{LIB}.Properties.External`.
 -/
 
-namespace FatTree.Exits.K{k}
+namespace FatTree.Paths.K{k}
 
 open LeanBatfish LeanBatfish.Model
 
-'''
-    tail = f"\nend FatTree.Exits.K{k}\n"
-    hyps = '''(p : Prefix) (hp : External p) (S : List Nat)
-    (hS : ∀ t ∈ S, 1 ≤ t ∧ t ≤ 8) (hne : S ≠ []) (h2 : S.length ≤ 2)'''
-    return {
-        "ExternalRoute": head(
-            "Every edge router reaches an external prefix",
-            f'''The property to prove, for the fat tree with {k} pods: whichever prefix outside the fabric the WAN
-announces at every core, for whichever one or two tenants, every edge router ends up with a
-route to it.''') + f'''theorem external_route {hyps} :
-    network.system.EventuallyStable (Announced network p S []) network.init
-      (External.Requirement network p S) := by
+theorem external_route (p : Prefix) (hp : External p) (t : Nat) (h1 : 1 ≤ t) (h8 : t ≤ 8) :
+    network.system.EventuallyStable (Announced network p t) network.init
+      (External.Requirement network p t) := by
   sorry
-''' + tail,
-        "ExternalRouteDespiteFailures": head(
-            "Every edge router reaches an external prefix despite failures",
-            f'''The property to prove, for the fat tree with {k} pods: `ExternalRoute`, when links between routers
-fail (`F`) and the WAN's announcement is missing, or comes and goes, at some cores (`W`), at most
-{f} of them together.''') + f'''theorem external_route_despite_failures {hyps}
-    (F : List (Fin network.size × Fin network.size)) (hF : ∀ l ∈ F, Link network l.1 l.2)
-    (W : List (Fin network.size)) (hk : F.length + W.length ≤ {f}) :
-    network.system.EventuallyStableExcept (bothWays network F) (Announced network p S W)
-      network.init (External.Requirement network p S) := by
-  sorry
-''' + tail,
-    }
+
+end FatTree.Paths.K{k}
+'''}
 
 
 def main():
     for k in SIZES:
         net = HERE / "spec" / NET / f"k{k}"
+        if not (net / "export").exists():
+            continue
         (net / "Model.lean").write_text(model(k))
         out = HERE / "spec" / NET / "Challenges" / f"K{k}"
         out.mkdir(parents=True, exist_ok=True)
