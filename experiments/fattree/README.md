@@ -39,13 +39,15 @@ proof of the conditions on the links exists (never given to an agent): 2,532 cla
 
 ## What happened at 4 regions
 
-All trials were told to use their whole budget (`FT_PERSIST=1`).
+The trials `persist-` were told to use their whole budget (`FT_PERSIST=1`), those with `normal-` were not.
 
 | Trial | Result | Time | Cost | Lines |
 | --- | --- | ---: | ---: | ---: |
 | `persist-opus-A` | **accepted** | 131 min | $57.69 | 4,780 |
 | `persist-opus-B` | **accepted** | 82 min | $31.17 | 4,581 |
 | `persist-opus-C` | **accepted** | 86 min | $6.13 | 532 |
+| `normal-opus-A` | failed: 4 `sorry`; stopped by choice | 46 min | $7.64 | 716 |
+| `normal-opus-C` | running | | | |
 
 * **The hope that three theories exhaust A's budget is refuted.** A built all three (an evaluator of route maps, an automaton
   checker for regular expressions, a decision procedure for prefix lists) with 49 minutes left.
@@ -53,6 +55,10 @@ All trials were told to use their whole budget (`FT_PERSIST=1`).
   decides, $58 here. C's does not follow: $4 to $10 there, $6 here. These are single runs.
 * **B** wrote the same three theories as A, but had the frame of the proof from its library (`PrefixProof`): about half of A's
   price, five times C's.
+
+* **A with the normal prompt gave up**, after a quarter of its time. What it left open is the passage of one route through the
+  route maps: "several more days of work", in its words, for an analysis of policies that holds for every route and facts
+  about regular expressions on arbitrary paths. The persistent A did all of its proof in 131 minutes.
 
 **Planned next (written before they ran):** A and C with the normal prompt (`FT_PERSIST=0`, trials with the prefix `normal-`). On the other two
 networks A gave up in all three such trials, and C never did. The same is expected here.
