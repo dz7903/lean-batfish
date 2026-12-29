@@ -1,0 +1,3050 @@
+{
+ "answerElements": [
+  {
+   "class": "org.batfish.datamodel.table.TableAnswerElement",
+   "metadata": {
+    "columnMetadata": [
+     {
+      "description": "Node of the FIB",
+      "isKey": true,
+      "isValue": false,
+      "name": "Node",
+      "schema": "Node"
+     },
+     {
+      "description": "VRF of the FIB",
+      "isKey": true,
+      "isValue": false,
+      "name": "VRF",
+      "schema": "String"
+     },
+     {
+      "description": "Network of the top-level route",
+      "isKey": true,
+      "isValue": false,
+      "name": "Network",
+      "schema": "Prefix"
+     },
+     {
+      "description": "Protocol of the top-level route",
+      "isKey": true,
+      "isValue": false,
+      "name": "Protocol",
+      "schema": "String"
+     },
+     {
+      "description": "Next hop of the top-level route",
+      "isKey": true,
+      "isValue": false,
+      "name": "Next_Hop",
+      "schema": "NextHop"
+     },
+     {
+      "description": "forward, discard, or next_vrf",
+      "isKey": true,
+      "isValue": false,
+      "name": "Action",
+      "schema": "String"
+     },
+     {
+      "description": "Outgoing interface, for forward",
+      "isKey": true,
+      "isValue": false,
+      "name": "Interface",
+      "schema": "String"
+     },
+     {
+      "description": "IP to ARP for, for forward",
+      "isKey": true,
+      "isValue": false,
+      "name": "Arp_IP",
+      "schema": "Ip"
+     },
+     {
+      "description": "VRF to look up in, for next_vrf",
+      "isKey": true,
+      "isValue": false,
+      "name": "Next_VRF",
+      "schema": "String"
+     }
+    ],
+    "textDesc": "${Node} | ${VRF} | ${Network} | ${Protocol} | ${Next_Hop} | ${Action} | ${Interface} | ${Arp_IP} | ${Next_VRF}"
+   },
+   "excludedRows": [],
+   "rows": [
+    {
+     "Node": {
+      "id": "node-core",
+      "name": "core"
+     },
+     "VRF": "default",
+     "Network": "203.0.113.10/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-core",
+      "name": "core"
+     },
+     "VRF": "default",
+     "Network": "203.0.113.12/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/2"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-core",
+      "name": "core"
+     },
+     "VRF": "default",
+     "Network": "203.0.113.14/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/2"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-core",
+      "name": "core"
+     },
+     "VRF": "default",
+     "Network": "203.0.113.4/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-core",
+      "name": "core"
+     },
+     "VRF": "default",
+     "Network": "203.0.113.6/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-core",
+      "name": "core"
+     },
+     "VRF": "default",
+     "Network": "203.0.113.8/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ha1",
+      "name": "ha1"
+     },
+     "VRF": "default",
+     "Network": "0.0.0.0/0",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.1.1.253"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "10.1.1.253",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ha1",
+      "name": "ha1"
+     },
+     "VRF": "default",
+     "Network": "10.1.1.1/32",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Loopback0"
+     },
+     "Action": "forward",
+     "Interface": "Loopback0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ha1",
+      "name": "ha1"
+     },
+     "VRF": "default",
+     "Network": "10.1.1.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ha1",
+      "name": "ha1"
+     },
+     "VRF": "default",
+     "Network": "10.1.1.254/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ha2",
+      "name": "ha2"
+     },
+     "VRF": "default",
+     "Network": "0.0.0.0/0",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.1.2.253"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "10.1.2.253",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ha2",
+      "name": "ha2"
+     },
+     "VRF": "default",
+     "Network": "10.1.2.1/32",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Loopback0"
+     },
+     "Action": "forward",
+     "Interface": "Loopback0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ha2",
+      "name": "ha2"
+     },
+     "VRF": "default",
+     "Network": "10.1.2.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ha2",
+      "name": "ha2"
+     },
+     "VRF": "default",
+     "Network": "10.1.2.254/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ha3",
+      "name": "ha3"
+     },
+     "VRF": "default",
+     "Network": "0.0.0.0/0",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.1.3.253"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "10.1.3.253",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ha3",
+      "name": "ha3"
+     },
+     "VRF": "default",
+     "Network": "10.1.3.1/32",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Loopback0"
+     },
+     "Action": "forward",
+     "Interface": "Loopback0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ha3",
+      "name": "ha3"
+     },
+     "VRF": "default",
+     "Network": "10.1.3.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ha3",
+      "name": "ha3"
+     },
+     "VRF": "default",
+     "Network": "10.1.3.254/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hb1",
+      "name": "hb1"
+     },
+     "VRF": "default",
+     "Network": "0.0.0.0/0",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.2.1.253"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "10.2.1.253",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hb1",
+      "name": "hb1"
+     },
+     "VRF": "default",
+     "Network": "10.2.1.1/32",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Loopback0"
+     },
+     "Action": "forward",
+     "Interface": "Loopback0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hb1",
+      "name": "hb1"
+     },
+     "VRF": "default",
+     "Network": "10.2.1.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hb1",
+      "name": "hb1"
+     },
+     "VRF": "default",
+     "Network": "10.2.1.254/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hb2",
+      "name": "hb2"
+     },
+     "VRF": "default",
+     "Network": "0.0.0.0/0",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.2.2.253"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "10.2.2.253",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hb2",
+      "name": "hb2"
+     },
+     "VRF": "default",
+     "Network": "10.2.2.1/32",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Loopback0"
+     },
+     "Action": "forward",
+     "Interface": "Loopback0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hb2",
+      "name": "hb2"
+     },
+     "VRF": "default",
+     "Network": "10.2.2.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hb2",
+      "name": "hb2"
+     },
+     "VRF": "default",
+     "Network": "10.2.2.254/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hc1",
+      "name": "hc1"
+     },
+     "VRF": "default",
+     "Network": "0.0.0.0/0",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.3.1.253"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "10.3.1.253",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hc1",
+      "name": "hc1"
+     },
+     "VRF": "default",
+     "Network": "10.3.1.1/32",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Loopback0"
+     },
+     "Action": "forward",
+     "Interface": "Loopback0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hc1",
+      "name": "hc1"
+     },
+     "VRF": "default",
+     "Network": "10.3.1.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hc1",
+      "name": "hc1"
+     },
+     "VRF": "default",
+     "Network": "10.3.1.254/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hc2",
+      "name": "hc2"
+     },
+     "VRF": "default",
+     "Network": "0.0.0.0/0",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.3.2.253"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "10.3.2.253",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hc2",
+      "name": "hc2"
+     },
+     "VRF": "default",
+     "Network": "10.3.2.1/32",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Loopback0"
+     },
+     "Action": "forward",
+     "Interface": "Loopback0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hc2",
+      "name": "hc2"
+     },
+     "VRF": "default",
+     "Network": "10.3.2.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hc2",
+      "name": "hc2"
+     },
+     "VRF": "default",
+     "Network": "10.3.2.254/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hc3",
+      "name": "hc3"
+     },
+     "VRF": "default",
+     "Network": "0.0.0.0/0",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.3.3.253"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "10.3.3.253",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hc3",
+      "name": "hc3"
+     },
+     "VRF": "default",
+     "Network": "10.3.3.1/32",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Loopback0"
+     },
+     "Action": "forward",
+     "Interface": "Loopback0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hc3",
+      "name": "hc3"
+     },
+     "VRF": "default",
+     "Network": "10.3.3.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-hc3",
+      "name": "hc3"
+     },
+     "VRF": "default",
+     "Network": "10.3.3.254/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "10.1.1.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.1.1.254"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": "10.1.1.254",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "10.1.1.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "10.1.1.253/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "10.2.1.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "10.3.1.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel5"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel5",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "10.3.2.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel6"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel6",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "100.64.0.0/16",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "100.64.1.6"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "100.64.1.6",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "100.64.1.4/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "100.64.1.5/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "172.16.3.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "172.16.3.1/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "172.16.5.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel5"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel5",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "172.16.5.1/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel5"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel5",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "172.16.6.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel6"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel6",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia1",
+      "name": "ia1"
+     },
+     "VRF": "default",
+     "Network": "172.16.6.1/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel6"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel6",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia2",
+      "name": "ia2"
+     },
+     "VRF": "default",
+     "Network": "10.1.2.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.1.2.254"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": "10.1.2.254",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia2",
+      "name": "ia2"
+     },
+     "VRF": "default",
+     "Network": "10.1.2.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia2",
+      "name": "ia2"
+     },
+     "VRF": "default",
+     "Network": "10.1.2.253/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia2",
+      "name": "ia2"
+     },
+     "VRF": "default",
+     "Network": "10.2.2.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel4"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel4",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia2",
+      "name": "ia2"
+     },
+     "VRF": "default",
+     "Network": "100.64.0.0/16",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "100.64.1.10"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "100.64.1.10",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia2",
+      "name": "ia2"
+     },
+     "VRF": "default",
+     "Network": "100.64.1.8/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia2",
+      "name": "ia2"
+     },
+     "VRF": "default",
+     "Network": "100.64.1.9/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia2",
+      "name": "ia2"
+     },
+     "VRF": "default",
+     "Network": "172.16.20.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel4"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel4",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia2",
+      "name": "ia2"
+     },
+     "VRF": "default",
+     "Network": "172.16.20.1/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel4"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel4",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia3",
+      "name": "ia3"
+     },
+     "VRF": "default",
+     "Network": "10.1.3.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.1.3.254"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": "10.1.3.254",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia3",
+      "name": "ia3"
+     },
+     "VRF": "default",
+     "Network": "10.1.3.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia3",
+      "name": "ia3"
+     },
+     "VRF": "default",
+     "Network": "10.1.3.253/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia3",
+      "name": "ia3"
+     },
+     "VRF": "default",
+     "Network": "10.3.3.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel7"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel7",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia3",
+      "name": "ia3"
+     },
+     "VRF": "default",
+     "Network": "100.64.0.0/16",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "100.64.1.14"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "100.64.1.14",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia3",
+      "name": "ia3"
+     },
+     "VRF": "default",
+     "Network": "100.64.1.12/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia3",
+      "name": "ia3"
+     },
+     "VRF": "default",
+     "Network": "100.64.1.13/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia3",
+      "name": "ia3"
+     },
+     "VRF": "default",
+     "Network": "172.16.39.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel7"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel7",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ia3",
+      "name": "ia3"
+     },
+     "VRF": "default",
+     "Network": "172.16.39.1/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel7"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel7",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "10.1.1.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel0"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "10.2.1.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.2.1.254"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": "10.2.1.254",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "10.2.1.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "10.2.1.253/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "10.3.1.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel5"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel5",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "10.3.2.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel6"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel6",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "100.64.0.0/16",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "100.64.2.6"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "100.64.2.6",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "100.64.2.4/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "100.64.2.5/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "172.16.3.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel0"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "172.16.3.2/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel0"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "172.16.53.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel5"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel5",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "172.16.53.1/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel5"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel5",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "172.16.54.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel6"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel6",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib1",
+      "name": "ib1"
+     },
+     "VRF": "default",
+     "Network": "172.16.54.1/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel6"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel6",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib2",
+      "name": "ib2"
+     },
+     "VRF": "default",
+     "Network": "10.1.2.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel1"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib2",
+      "name": "ib2"
+     },
+     "VRF": "default",
+     "Network": "10.2.2.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.2.2.254"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": "10.2.2.254",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib2",
+      "name": "ib2"
+     },
+     "VRF": "default",
+     "Network": "10.2.2.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib2",
+      "name": "ib2"
+     },
+     "VRF": "default",
+     "Network": "10.2.2.253/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib2",
+      "name": "ib2"
+     },
+     "VRF": "default",
+     "Network": "100.64.0.0/16",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "100.64.2.10"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "100.64.2.10",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib2",
+      "name": "ib2"
+     },
+     "VRF": "default",
+     "Network": "100.64.2.8/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib2",
+      "name": "ib2"
+     },
+     "VRF": "default",
+     "Network": "100.64.2.9/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib2",
+      "name": "ib2"
+     },
+     "VRF": "default",
+     "Network": "172.16.20.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel1"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ib2",
+      "name": "ib2"
+     },
+     "VRF": "default",
+     "Network": "172.16.20.2/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel1"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic1",
+      "name": "ic1"
+     },
+     "VRF": "default",
+     "Network": "10.1.1.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel0"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic1",
+      "name": "ic1"
+     },
+     "VRF": "default",
+     "Network": "10.2.1.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic1",
+      "name": "ic1"
+     },
+     "VRF": "default",
+     "Network": "10.3.1.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.3.1.254"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": "10.3.1.254",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic1",
+      "name": "ic1"
+     },
+     "VRF": "default",
+     "Network": "10.3.1.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic1",
+      "name": "ic1"
+     },
+     "VRF": "default",
+     "Network": "10.3.1.253/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic1",
+      "name": "ic1"
+     },
+     "VRF": "default",
+     "Network": "100.64.0.0/16",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "100.64.3.6"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "100.64.3.6",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic1",
+      "name": "ic1"
+     },
+     "VRF": "default",
+     "Network": "100.64.3.4/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic1",
+      "name": "ic1"
+     },
+     "VRF": "default",
+     "Network": "100.64.3.5/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic1",
+      "name": "ic1"
+     },
+     "VRF": "default",
+     "Network": "172.16.5.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel0"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic1",
+      "name": "ic1"
+     },
+     "VRF": "default",
+     "Network": "172.16.5.2/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel0"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic1",
+      "name": "ic1"
+     },
+     "VRF": "default",
+     "Network": "172.16.53.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic1",
+      "name": "ic1"
+     },
+     "VRF": "default",
+     "Network": "172.16.53.2/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic2",
+      "name": "ic2"
+     },
+     "VRF": "default",
+     "Network": "10.1.1.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel0"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic2",
+      "name": "ic2"
+     },
+     "VRF": "default",
+     "Network": "10.2.1.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic2",
+      "name": "ic2"
+     },
+     "VRF": "default",
+     "Network": "10.3.2.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.3.2.254"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": "10.3.2.254",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic2",
+      "name": "ic2"
+     },
+     "VRF": "default",
+     "Network": "10.3.2.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic2",
+      "name": "ic2"
+     },
+     "VRF": "default",
+     "Network": "10.3.2.253/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic2",
+      "name": "ic2"
+     },
+     "VRF": "default",
+     "Network": "100.64.0.0/16",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "100.64.3.10"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "100.64.3.10",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic2",
+      "name": "ic2"
+     },
+     "VRF": "default",
+     "Network": "100.64.3.8/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic2",
+      "name": "ic2"
+     },
+     "VRF": "default",
+     "Network": "100.64.3.9/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic2",
+      "name": "ic2"
+     },
+     "VRF": "default",
+     "Network": "172.16.54.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic2",
+      "name": "ic2"
+     },
+     "VRF": "default",
+     "Network": "172.16.54.2/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic2",
+      "name": "ic2"
+     },
+     "VRF": "default",
+     "Network": "172.16.6.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel0"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic2",
+      "name": "ic2"
+     },
+     "VRF": "default",
+     "Network": "172.16.6.2/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel0"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic3",
+      "name": "ic3"
+     },
+     "VRF": "default",
+     "Network": "10.1.3.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel2"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic3",
+      "name": "ic3"
+     },
+     "VRF": "default",
+     "Network": "10.3.3.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "10.3.3.254"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": "10.3.3.254",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic3",
+      "name": "ic3"
+     },
+     "VRF": "default",
+     "Network": "10.3.3.252/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic3",
+      "name": "ic3"
+     },
+     "VRF": "default",
+     "Network": "10.3.3.253/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic3",
+      "name": "ic3"
+     },
+     "VRF": "default",
+     "Network": "100.64.0.0/16",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "100.64.3.14"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "100.64.3.14",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic3",
+      "name": "ic3"
+     },
+     "VRF": "default",
+     "Network": "100.64.3.12/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic3",
+      "name": "ic3"
+     },
+     "VRF": "default",
+     "Network": "100.64.3.13/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic3",
+      "name": "ic3"
+     },
+     "VRF": "default",
+     "Network": "172.16.39.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel2"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ic3",
+      "name": "ic3"
+     },
+     "VRF": "default",
+     "Network": "172.16.39.2/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel2"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "0.0.0.0/0",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "203.0.113.6"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "203.0.113.6",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "100.64.1.10/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/2"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "100.64.1.12/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/3"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "100.64.1.14/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/3"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "100.64.1.4/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "100.64.1.6/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "100.64.1.8/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/2"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "100.64.2.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel2"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "100.64.3.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "172.17.18.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel2"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "172.17.18.1/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel2"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "172.17.19.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "172.17.19.1/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "203.0.113.4/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oa",
+      "name": "oa"
+     },
+     "VRF": "default",
+     "Network": "203.0.113.5/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ob",
+      "name": "ob"
+     },
+     "VRF": "default",
+     "Network": "0.0.0.0/0",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "203.0.113.10"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "203.0.113.10",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ob",
+      "name": "ob"
+     },
+     "VRF": "default",
+     "Network": "100.64.1.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel1"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ob",
+      "name": "ob"
+     },
+     "VRF": "default",
+     "Network": "100.64.2.10/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/2"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ob",
+      "name": "ob"
+     },
+     "VRF": "default",
+     "Network": "100.64.2.4/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ob",
+      "name": "ob"
+     },
+     "VRF": "default",
+     "Network": "100.64.2.6/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ob",
+      "name": "ob"
+     },
+     "VRF": "default",
+     "Network": "100.64.2.8/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/2"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ob",
+      "name": "ob"
+     },
+     "VRF": "default",
+     "Network": "100.64.3.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ob",
+      "name": "ob"
+     },
+     "VRF": "default",
+     "Network": "172.17.18.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel1"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ob",
+      "name": "ob"
+     },
+     "VRF": "default",
+     "Network": "172.17.18.2/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel1"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ob",
+      "name": "ob"
+     },
+     "VRF": "default",
+     "Network": "172.17.35.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ob",
+      "name": "ob"
+     },
+     "VRF": "default",
+     "Network": "172.17.35.1/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel3"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ob",
+      "name": "ob"
+     },
+     "VRF": "default",
+     "Network": "203.0.113.8/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-ob",
+      "name": "ob"
+     },
+     "VRF": "default",
+     "Network": "203.0.113.9/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "0.0.0.0/0",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "ip",
+      "ip": "203.0.113.14"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": "203.0.113.14",
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "100.64.1.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel1"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "100.64.2.0/24",
+     "Protocol": "static",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel2"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "100.64.3.10/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/2"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "100.64.3.12/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/3"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "100.64.3.14/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/3"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/3",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "100.64.3.4/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "100.64.3.6/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/1"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "100.64.3.8/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/2"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "172.17.19.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel1"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "172.17.19.2/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel1"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel1",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "172.17.35.0/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel2"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "172.17.35.2/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "Tunnel2"
+     },
+     "Action": "forward",
+     "Interface": "Tunnel2",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "203.0.113.12/30",
+     "Protocol": "connected",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    },
+    {
+     "Node": {
+      "id": "node-oc",
+      "name": "oc"
+     },
+     "VRF": "default",
+     "Network": "203.0.113.13/32",
+     "Protocol": "local",
+     "Next_Hop": {
+      "type": "interface",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Action": "forward",
+     "Interface": "GigabitEthernet0/0",
+     "Arp_IP": null,
+     "Next_VRF": null
+    }
+   ],
+   "summary": {
+    "notes": "Found 171 results",
+    "numFailed": 0,
+    "numPassed": 0,
+    "numResults": 171
+   },
+   "warnings": []
+  }
+ ],
+ "question": {
+  "class": "org.batfish.question.fibs.FibsQuestion",
+  "nodes": ".*",
+  "vrfs": ".*",
+  "assertion": null,
+  "differential": false,
+  "displayHints": null,
+  "exclusions": null,
+  "includeOneTableKeys": true,
+  "instance": {
+   "description": "Returns the forwarding table (FIB) entries of the converged data plane.",
+   "instanceName": "__fibs",
+   "longDescription": "Lists, for each node and VRF, every FIB entry: the main-RIB route it comes from and the forwarding action (forward out an interface to an ARP IP, discard, or look up in another VRF).",
+   "orderedVariableNames": [
+    "nodes",
+    "vrfs"
+   ],
+   "tags": [
+    "dataplane",
+    "routing"
+   ],
+   "variables": {
+    "nodes": {
+     "allowedValues": [],
+     "description": "Examine FIBs on nodes matching this specifier.",
+     "displayName": "Nodes",
+     "fields": null,
+     "longDescription": null,
+     "minElements": null,
+     "minLength": null,
+     "optional": false,
+     "type": "nodeSpec",
+     "value": ".*",
+     "values": []
+    },
+    "vrfs": {
+     "allowedValues": [],
+     "description": "Examine FIBs of VRFs matching this name or regex.",
+     "displayName": "VRFs",
+     "fields": null,
+     "longDescription": null,
+     "minElements": null,
+     "minLength": null,
+     "optional": false,
+     "type": "vrf",
+     "value": ".*",
+     "values": []
+    }
+   }
+  }
+ },
+ "status": "SUCCESS",
+ "summary": {
+  "notes": "Found 171 results",
+  "numFailed": 0,
+  "numPassed": 0,
+  "numResults": 171
+ }
+}

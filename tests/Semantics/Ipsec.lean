@@ -1,4 +1,4 @@
-import LeanBatfish.Semantics.Ipsec
+import LeanBatfish.Reasoning.SecurityLevels
 
 namespace Tests.Semantics.Ipsec
 open LeanBatfish Ipsec
@@ -89,5 +89,19 @@ private def status (configs : Array Configuration) : List (String × Bool × Boo
   [("a", true, true, false), ("c", true, true, false)]
 -- No peer at the destination: no session.
 #guard status #[gateway "a" "1.0.0.1" "2.0.0.1" "k" "AES_256_CBC"] == []
+
+/-! ## Tunnels set up -/
+
+#guard TunnelSetup #[gateway "a" "1.0.0.1" "2.0.0.1" "k" "AES_256_CBC",
+                     gateway "c" "2.0.0.1" "1.0.0.1" "k" "AES_256_CBC"] "a" "c"
+-- A session on a proposal that does not encrypt is not enough.
+#guard !decide (TunnelSetup #[gateway "a" "1.0.0.1" "2.0.0.1" "k" "NULL",
+                              gateway "c" "2.0.0.1" "1.0.0.1" "k" "NULL"] "a" "c")
+-- `c`'s peer configuration is for a third device. With one key for all, Batfish still
+-- establishes a session from `a`, but `a` and `c` have no tunnel.
+private def notMutual := #[gateway "a" "1.0.0.1" "2.0.0.1" "k" "AES_256_CBC",
+                           gateway "c" "2.0.0.1" "3.0.0.1" "k" "AES_256_CBC"]
+#guard status notMutual == [("a", true, true, true)]
+#guard !decide (TunnelSetup notMutual "a" "c")
 
 end Tests.Semantics.Ipsec

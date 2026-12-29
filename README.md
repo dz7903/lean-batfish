@@ -68,6 +68,21 @@ routing tables, so every way they may forward at any time can be enumerated, whi
 other routers are only assumed not to change packets; a property checked on all those ways
 holds at every time.
 
+`networks/ipsec-levels` tags inner networks with security levels, and proves, from the
+configurations, that every inner gateway has an IPsec tunnel set up with every inner gateway of
+the same level at another site (`LeanBatfish/Reasoning/SecurityLevels.lean` states it):
+
+* for one level: sites A and E of `networks/ipsec-vpn2`;
+* for two sites and two levels: `networks/ipsec-levels/Properties.lean`, with nested tunnels; at
+  convergence the tunnels are up;
+* for any number of sites, levels and inner networks: `networks/ipsec-levels/Family.lean`, for
+  every network whose inner gateways are configured as `tools/ipsec_levels.py` does.
+  `networks/ipsec-levels3` is a larger one, with three sites, some of which have several inner
+  networks at one level and none at another.
+
+The general case follows from a condition on each gateway alone: that it follows a common plan of
+addresses, keys and algorithms.
+
 ## How it is organized
 
 - `LeanBatfish` is the library: the IR types, the strict JSON decoder, and the semantics
@@ -81,7 +96,8 @@ holds at every time.
 - `networks/` holds test networks taken from Batfish's examples, tutorials and tests. Each
   network's directory also holds its Lean model (`Model.lean`, generated) and properties
   proved about it (`Properties.lean`).
-- `tools/` has the Python scripts that drive Batfish and compare answers.
+- `tools/` has the Python scripts that drive Batfish and compare answers, and
+  `ipsec_levels.py`, which writes the configurations of the `ipsec-levels` networks.
 - `external/batfish` is a Git submodule: Batfish on our `lean-batfish` branch, which adds
   two things to upstream: static-route flags that the JSON export used to drop, and a
   `fibs` question that lists forwarding-table entries.

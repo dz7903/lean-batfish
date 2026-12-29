@@ -1,5 +1,6 @@
 import networks.«ipsec-vpn2».Model
 import LeanBatfish.Reasoning.Forwarding
+import LeanBatfish.Reasoning.SecurityLevels
 
 /-!
 # Properties of the `ipsec-vpn2` network
@@ -44,6 +45,10 @@ What is proved, for every packet sent by a router of A to an address in E of a r
 Double encryption depends on `gwb`'s configuration: if it did not route D's space into the
 region tunnel, packets from A to E would still get through, since the core routes D's space,
 but they would cross it encrypted only once (`leaky_singly_in_C`).
+
+Seen as inner networks at two sites, A and E have one security level, and their gateways have an
+IPsec tunnel set up (`same_level_tunnels`). `networks/ipsec-levels` has two levels, and any number
+of sites and levels.
 -/
 
 namespace Networks.IpsecVpn2
@@ -275,6 +280,27 @@ theorem flows_arrive {i e : Fin network.size} {p : Packet} (hf : Flow i e p) :
   have h : flows.all (fun (i, e, p) => (network.dataPlane converged).canDeliver p i e) = true := by
     native_decide
   exact Theory.DataPlane.delivers_of_canDeliver _ (List.all_eq_true.mp h _ (mem_flows hf))
+
+/-! ## Two sites, one security level
+
+`gwa` and `gwe` are the inner gateways: they protect the inner networks A and E. `gwb` and `gwd`
+are outer ones, which only see what the inner gateways have encrypted. -/
+
+inductive Site | A | E
+  deriving DecidableEq, Repr
+
+inductive Level | s1
+  deriving DecidableEq, Repr
+
+def innerNetworks : List (Ipsec.InnerNetwork Site Level) := [⟨"gwa", .A, .s1⟩, ⟨"gwe", .E, .s1⟩]
+
+/-- Every inner gateway has an IPsec tunnel set up with the inner gateway of the same level at the
+other site... -/
+theorem same_level_tunnels : Ipsec.SameLevelTunnels snapshot.configs innerNetworks := by
+  native_decide
+
+/-- ...and there is one at the other site. -/
+theorem levels_everywhere : Ipsec.LevelsEverywhere innerNetworks := by decide
 
 /-! ## Without the route into the region tunnel -/
 
