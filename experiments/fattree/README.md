@@ -48,7 +48,7 @@ The trials `persist-` were told to use their whole budget (`FT_PERSIST=1`), thos
 | `persist-opus-C` | **accepted** | 86 min | $6.13 | 532 |
 | `normal-opus-A` | failed: 4 `sorry`; stopped by choice | 46 min | $7.64 | 716 |
 | `normal-opus-C` | not accepted, **cut off by the harness** (see below) | 22 min | $3.16 | 4,307 |
-| `normal2-opus-C` | running | | | |
+| `normal2-opus-C` | **accepted** | 53 min | $3.27 | 371 |
 
 * **The hope that three theories exhaust A's budget is refuted.** A built all three (an evaluator of route maps, an automaton
   checker for regular expressions, a decision procedure for prefix lists) with 49 minutes left.
@@ -67,8 +67,26 @@ The trials `persist-` were told to use their whole budget (`FT_PERSIST=1`), thos
   accepted and was not repaired. How to count it was decided before the check ended: if it failed, a rerun with the harness
   fixed (`normal2-`). No other trial of the three networks ended this way.
 
-**Planned next (written before they ran):** A and C with the normal prompt (`FT_PERSIST=0`, trials with the prefix `normal-`). On the other two
-networks A gave up in all three such trials, and C never did. The same is expected here.
+**Planned before they ran:** A and C with the normal prompt (`normal-`). On the other two networks A gave up in all three such
+trials, and C never did. The same was expected here, and happened, apart from the trial that the harness cut off.
+
+## All three networks together
+
+20 trials on the networks of `experiment-fattree-as-paths` (4 and 20 pods), `experiment-regions-as-paths` and this branch:
+
+| Group | Normal prompt | Told to use the whole budget | Price of an accepted proof | Lines |
+| --- | --- | --- | --- | --- |
+| A | 0 of 4 | 4 of 4 | $37 to $58 | 4,434 to 5,755 |
+| B | 1 of 2 | 1 of 1 | $28 to $31 | 3,696 to 4,581 |
+| C | 4 of 5 (one cut off by the harness) | 4 of 4 | $3 to $10 | 261 to 532 |
+
+* **Where A does badly:** the routes have attributes that are unknown and that the policies test, above all AS paths matched by regular
+  expressions. Then no finite set of routes stands for all, and A must build a symbolic theory of the policies, with its proofs of
+  soundness, before it can begin. With the normal prompt it judges that out of reach and stops.
+* **It is not that A cannot.** Told to go on it built the theory every time. Neither a third theory nor 500 routers
+  stopped it. The advantage of C is in price (about a tenth) and in finishing without being pushed.
+* **Limits.** One model (Opus 5.5), few trials in each cell, one property. The library of C was developed on two of the
+  networks; on the third, held out, it succeeded with the version frozen before. What developing the library cost is not in C's price.
 
 ## Groups, budget, grading
 

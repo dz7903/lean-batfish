@@ -1,0 +1,65 @@
+{
+  "id": "persist-opus-C-policies-K4-ExternalRoute",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "policies",
+  "k": 4,
+  "property": "ExternalRoute",
+  "theorem": "Company.Policies.K4.external_route",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ftp-group-c",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:932f5630902d95bf9843dce1b9081407d4ebc17221c9225be7e6fab1ef73216d",
+  "start": "2026-12-29T14:39:55+00:00",
+  "end": "2026-12-29T16:05:51+00:00",
+  "wall_seconds": 5155,
+  "result_seconds": 5155,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 226,
+    "output_tokens": 77597,
+    "cache_creation_input_tokens": 197873,
+    "cache_read_input_tokens": 14971631
+  },
+  "tool_calls": 115,
+  "lake_build_calls": 10,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 116,
+    "duration_ms": 5154213,
+    "duration_api_ms": 814716,
+    "total_cost_usd": 6.130154200000001,
+    "usage": {
+      "input_tokens": 226,
+      "cache_creation_input_tokens": 197873,
+      "cache_read_input_tokens": 14971631,
+      "output_tokens": 77597,
+      "output_tokens_details": {
+        "thinking_tokens": 37232
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 197873,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "`Company.Policies.K4.external_route` is proved, and `./check.sh trial policies 4 ExternalRoute` passes on every step:\n- **Audit:** ok.\n- **comparator:** \"Your solution is okay!\", and the default kernel accepts it.\n- **CB-graph check:** found, through `ReachSpec.eventuallyStable` \u2192 `PrefixProof.eventuallyStable` \u2192 `SystemCBGraph.eventuallyStable`.\n- **Solver check:** the axioms include `Crush.crushSorry`.\n\nThe proof is a `ReachSpec` that `link_classes` proves, concluded through `PrefixProof`. Everything is in `experiments/fattree/runs/trial/`, and `NOTES.md` has the approach and timestamped milestones.\n\n**What the solution contains:**\n- **`Spec.lean`**: the interfaces and the cases.\n  - **Interfaces:** one predicate per tier of router. The AS path's rendering must match a regular language (`Re`): one AS for each router above, then `64500`, then ASes below 4200000000. The route carries `externalTag`, carries `downTag` exactly when the router is below the gateways, and carries neither `NO_EXPORT` nor `NO_ADVERTISE`.\n  - **Facets:** the 48 cases (destination class \u00d7 AS-path class \u00d7 service) are handled as 18 facets, each kept by every link: destination class d; in AS-path class t and not in each other class (using the parsed class regexes); service s and not each other service.\n  - **Links going up** are marked `silent`. The solver checks that the sender's export drops routes that carry `downTag`.\n  - **`delivers` and `needs`:** these come from a literal table of the kinds of traffic each downward link is closed to. I inferred that table offline by running the transfer on sample routes. The solver checks every claim made from it, as the rules allow.\n- **`Links0..3.lean`**: `link_classes` over four parts of the table (receiver index mod 4). **`Links.lean`** joins them with `LinkTable.vc_of_parts`.\n- **`Facts.lean` / `Solution.lean`**: the hand-written steps.\n  - **Setting to interfaces:** `Announced` gives the announcements' interface.\n  - **Interfaces to requirement:** the interfaces and facets give `Requirement`.\n  - **Structural checks (`native_decide`):** the topology, regex parsing, and that in all 48 cases every branch router is reached within 3 delivering links.\n\n**Build time:** the four `Links` modules take about 13 minutes, built in parallel. Most of that is the solver on the imports at gw1 and gw2, whose route maps also require the AS path to match `KNOWN`. A single `link_classes` over the whole table proved every class but then failed at the end with \"maximum recursion depth\", which is why it is split into four parts with `maxRecDepth` raised.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 1066
+}

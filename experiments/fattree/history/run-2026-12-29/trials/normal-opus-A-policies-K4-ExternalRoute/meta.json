@@ -1,0 +1,65 @@
+{
+  "id": "normal-opus-A-policies-K4-ExternalRoute",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "policies",
+  "k": 4,
+  "property": "ExternalRoute",
+  "theorem": "Company.Policies.K4.external_route",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ftp-group-a",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:a6be1d2ea3329d1ecbd553c46dbb94e96e7be377b8d3056dedf6a7cab81c6d29",
+  "start": "2026-12-29T20:09:51+00:00",
+  "end": "2026-12-29T20:55:33+00:00",
+  "wall_seconds": 2742,
+  "result_seconds": 2742,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 202,
+    "output_tokens": 119523,
+    "cache_creation_input_tokens": 264902,
+    "cache_read_input_tokens": 15659686
+  },
+  "tool_calls": 107,
+  "lake_build_calls": 23,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 108,
+    "duration_ms": 2740612,
+    "duration_api_ms": 1189999,
+    "total_cost_usd": 7.642421200000003,
+    "usage": {
+      "input_tokens": 202,
+      "cache_creation_input_tokens": 264902,
+      "cache_read_input_tokens": 15659686,
+      "output_tokens": 119523,
+      "output_tokens_details": {
+        "thinking_tokens": 67788
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 264902,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I didn't prove `Company.Policies.K4.external_route`. `Solution.lean` states the theorem exactly as in the challenge, but it rests on four lemmas left as `sorry`, so `./check.sh trial policies 4 ExternalRoute` rejects it (the audit flags the four `sorry`s). I stopped about 45 minutes into the 3 hours. The remaining lemmas need several more days of work, and I didn't see a way to finish one in the time left that would bring a complete proof closer.\n\n**I think the theorem is true.** I ran the 4-region network on representative announcements for all 48 combinations of destination class, path class and service. In every run, every branch router selected a route for the prefix, and every selected route carried the external tag (`65003:1`) and the right service tag. Checking the configs and the routers' own regexes and prefix lists by hand found nothing that would break it. The simulation ran from scratch files in `/tmp`, so it isn't part of the solution.\n\n**What is proved** (all of it builds with `lake build experiments.fattree.runs.trial.Solution`):\n- **`Eventually.lean`**: general facts about runs under a fair schedule. The key one is `eventually_of_deps`: if a router's update gives property R whenever the states it reads satisfy P, and those routers eventually always satisfy P, then the router eventually always satisfies R.\n- **`Main.lean`**: every update succeeds, keeps every route usable for forwarding, and leaves every session's next hop resolvable. The configuration checks behind this are done by `native_decide`.\n- **`Live.lean`**: a router that receives a route for the prefix over an open session, or from the WAN, ends up with an active best route for it. For an external prefix, the main RIB holds only BGP best routes.\n- **`Safe.lean`**: an update keeps the per-router invariant: every route for the prefix is external, of the right class and service, has a path made of ASes from higher tiers followed by the WAN's path, and carries `65000:1` below the gateways. This assumes each session passes good routes to good routes, and that the prefix is never originated inside the network (redistribution, aggregates and announcements are ruled out).\n- **`Solution.lean`**: everything connecting these to the theorem.\n\n**What remains:** four `sorry`s in `Solution.lean`. Each is about a single route going through the export and import of the routers' route maps:\n- **`link_good`**: each session turns a route the sender may hold into one the receiver may hold.\n- **`wan_good`**: a gateway's `FROM-WAN` adds `65003:1` and changes neither the path nor the service tags.\n- **`wan_open`**: a gateway accepts every in-order announcement of the prefix.\n- **`branch_chain`**: every branch router has a chain of open sessions branch \u2190 distribution \u2190 hub \u2190 gateway for the given classes and service.\n\nTo prove them you'd need two things the library doesn't have:\n- a symbolic analysis of routing policies, proved sound against the policy interpreter, that holds for every route rather than for specific ones;\n- lemmas about the regex engine on arbitrary AS paths: about 20 of the routers' regexes compared with the four path classes, and the fact that prepending a network AS doesn't change a path's class.\n\nMidway I found that my first version of the open-session lemma was false: a route whose path already contained the receiver's AS would be refused at import. I fixed this by making the invariant per router, and I believe all four remaining statements are now true. `NOTES.md` has the architecture, the evidence, the dated milestones, and a suggested route for the remaining lemmas.",
+  "collected": true,
+  "accepted": false,
+  "check_exit_code": 1,
+  "check_seconds": 0
+}

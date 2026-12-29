@@ -1,0 +1,16 @@
+import experiments.fattree.runs.trial.Cases_1_1
+import experiments.fattree.runs.trial.Cases_1_2
+import experiments.fattree.runs.trial.Cases_1_3
+import experiments.fattree.runs.trial.Cases_1_4
+import experiments.fattree.runs.trial.Cases_2_1
+import experiments.fattree.runs.trial.Cases_2_2
+import experiments.fattree.runs.trial.Cases_2_3
+import experiments.fattree.runs.trial.Cases_2_4
+import experiments.fattree.runs.trial.Cases_3_1
+import experiments.fattree.runs.trial.Cases_3_2
+import experiments.fattree.runs.trial.Cases_3_3
+import experiments.fattree.runs.trial.Cases_3_4
+import experiments.fattree.runs.trial.Cases_4_1
+import experiments.fattree.runs.trial.Cases_4_2
+import experiments.fattree.runs.trial.Cases_4_3
+import experiments.fattree.runs.trial.Cases_4_4

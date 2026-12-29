@@ -1,0 +1,7 @@
+FORBIDDEN in experiments/fattree/runs/trial/Solution.lean:
+31:  sorry
+34:  sorry
+44:  sorry
+52:  sorry
+
+--- stderr ---
