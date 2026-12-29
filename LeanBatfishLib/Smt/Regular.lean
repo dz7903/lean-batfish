@@ -258,7 +258,7 @@ def findCre (r : Regex) : Cre :=
   Cre.mkInter plainCre (Cre.kill (Cre.unmark (Cre.ofRe (findRe r.dropEmpty))))
 
 theorem find_iff_findCre (r : Regex) (s : String) (hs : Plain s)
-    (hrep : r.dropEmpty.repFree = true) (hsafe : r.dropEmpty.anchorsSafe = true) :
+    (hrep : r.dropEmpty.repOk = true) (hsafe : r.dropEmpty.anchorsSafe = true) :
     Regex.find r s = true ↔ (findCre r).lang s.toList := by
   rw [find_iff_inRe r s hs hrep hsafe, findCre, Cre.lang_mkInter]
   show InRe (mark s) (findRe r.dropEmpty).lang ↔
@@ -361,7 +361,7 @@ theorem inclT_sound {T : Cre.PTree} {a b : Cre} (h : inclT T a b = true) (w : Li
 
 /-- A string that `find` must find, from the regexes of its pieces. -/
 theorem find_of_incl {r : Regex} {s : String} {vals : List String} {res : List Cre}
-    {t : List Piece} (hs : Plain s) (hrep : r.dropEmpty.repFree = true)
+    {t : List Piece} (hs : Plain s) (hrep : r.dropEmpty.repOk = true)
     (hsafe : r.dropEmpty.anchorsSafe = true) (h : Holds vals res) (heq : s = termVal vals t)
     (hincl : ∀ w, (termRe res t).lang w → (findCre r).lang w) : Regex.find r s = true := by
   rw [find_iff_findCre r s hs hrep hsafe, heq]
@@ -369,7 +369,7 @@ theorem find_of_incl {r : Regex} {s : String} {vals : List String} {res : List C
 
 /-- A string that `find` cannot find, from the regexes of its pieces. -/
 theorem find_false_of_incl {r : Regex} {s : String} {vals : List String} {res : List Cre}
-    {t : List Piece} (hs : Plain s) (hrep : r.dropEmpty.repFree = true)
+    {t : List Piece} (hs : Plain s) (hrep : r.dropEmpty.repOk = true)
     (hsafe : r.dropEmpty.anchorsSafe = true) (h : Holds vals res) (heq : s = termVal vals t)
     (hincl : ∀ w, (termRe res t).lang w → (Cre.mkComp (findCre r)).lang w) :
     Regex.find r s = false := by
@@ -383,7 +383,7 @@ theorem find_false_of_incl {r : Regex} {s : String} {vals : List String} {res : 
 
 /-- `find_of_incl` with `findCre r` written out as `L`. -/
 theorem find_of_incl' {r : Regex} {L : Cre} {s : String} {vals : List String} {res : List Cre}
-    {t : List Piece} (hL : findCre r = L) (hs : Plain s) (hrep : r.dropEmpty.repFree = true)
+    {t : List Piece} (hL : findCre r = L) (hs : Plain s) (hrep : r.dropEmpty.repOk = true)
     (hsafe : r.dropEmpty.anchorsSafe = true) (h : Holds vals res) (heq : s = termVal vals t)
     (hincl : ∀ w, (termRe res t).lang w → L.lang w) : Regex.find r s = true :=
   find_of_incl hs hrep hsafe h heq (hL ▸ hincl)
@@ -391,7 +391,7 @@ theorem find_of_incl' {r : Regex} {L : Cre} {s : String} {vals : List String} {r
 /-- `find_false_of_incl` with `findCre r` written out as `L`. -/
 theorem find_false_of_incl' {r : Regex} {L : Cre} {s : String} {vals : List String}
     {res : List Cre} {t : List Piece} (hL : findCre r = L) (hs : Plain s)
-    (hrep : r.dropEmpty.repFree = true) (hsafe : r.dropEmpty.anchorsSafe = true)
+    (hrep : r.dropEmpty.repOk = true) (hsafe : r.dropEmpty.anchorsSafe = true)
     (h : Holds vals res) (heq : s = termVal vals t)
     (hincl : ∀ w, (termRe res t).lang w → (Cre.mkComp L).lang w) : Regex.find r s = false :=
   find_false_of_incl hs hrep hsafe h heq (hL ▸ hincl)
@@ -491,12 +491,12 @@ theorem false_of_term_eq {s s' : String} {vals : List String} {res : List Cre}
 
 /-- A variable's language from a fact about `find`. -/
 theorem lang_of_find {r : Regex} {s : String} (hs : Plain s)
-    (hrep : r.dropEmpty.repFree = true) (hsafe : r.dropEmpty.anchorsSafe = true)
+    (hrep : r.dropEmpty.repOk = true) (hsafe : r.dropEmpty.anchorsSafe = true)
     (h : Regex.find r s = true) : (findCre r).lang s.toList :=
   (find_iff_findCre r s hs hrep hsafe).mp h
 
 theorem lang_of_find_false {r : Regex} {s : String} (hs : Plain s)
-    (hrep : r.dropEmpty.repFree = true) (hsafe : r.dropEmpty.anchorsSafe = true)
+    (hrep : r.dropEmpty.repOk = true) (hsafe : r.dropEmpty.anchorsSafe = true)
     (h : Regex.find r s = false) : (Cre.mkComp (findCre r)).lang s.toList := by
   refine (Cre.lang_mkComp_iff _ _).mpr fun hl => ?_
   rw [(find_iff_findCre r s hs hrep hsafe).mpr hl] at h
@@ -504,12 +504,12 @@ theorem lang_of_find_false {r : Regex} {s : String} (hs : Plain s)
 
 /-- `lang_of_find` with `findCre r` written out as `L`. -/
 theorem lang_of_find' {r : Regex} {L : Cre} {s : String} (hL : findCre r = L) (hs : Plain s)
-    (hrep : r.dropEmpty.repFree = true) (hsafe : r.dropEmpty.anchorsSafe = true)
+    (hrep : r.dropEmpty.repOk = true) (hsafe : r.dropEmpty.anchorsSafe = true)
     (h : Regex.find r s = true) : L.lang s.toList :=
   hL ▸ lang_of_find hs hrep hsafe h
 
 theorem lang_of_find_false' {r : Regex} {L : Cre} {s : String} (hL : findCre r = L)
-    (hs : Plain s) (hrep : r.dropEmpty.repFree = true) (hsafe : r.dropEmpty.anchorsSafe = true)
+    (hs : Plain s) (hrep : r.dropEmpty.repOk = true) (hsafe : r.dropEmpty.anchorsSafe = true)
     (h : Regex.find r s = false) : (Cre.mkComp L).lang s.toList :=
   hL ▸ lang_of_find_false hs hrep hsafe h
 

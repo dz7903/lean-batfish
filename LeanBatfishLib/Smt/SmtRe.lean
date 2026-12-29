@@ -218,13 +218,25 @@ def classRe (c : LeanBatfish.CharClass) : Re :=
   else if c.ranges.toList.all (fun (a, b) => b.toNat < 2 || 3 < a.toNat) then rs
   else .inter rs (.comp markersRe)
 
+/-- `n` times `r`. -/
+def Re.pow (r : Re) : Nat → Re
+  | 0 => .str ""
+  | n + 1 => .concat r (r.pow n)
+
+/-- `r` repeated at least `min` times, without bound or at most once: the repetitions that
+`FindBridge` covers (`Regex.repOk`). Nothing, for others. -/
+def Re.rep (r : Re) (min : Nat) : Option Nat → Re
+  | Option.none => .concat (r.pow min) (.star r)
+  | Option.some 1 => if min = 0 then .union (.str "") r else if min = 1 then r else .none
+  | Option.some _ => .none
+
 /-- Batfish's regexes in SMT-LIB's, with the anchors as markers. -/
 def _root_.LeanBatfish.Regex.toRe : LeanBatfish.Regex → Re
   | .empty => .str ""
   | .chars c => classRe c
   | .seq a b => .concat a.toRe b.toRe
   | .alt a b => .union a.toRe b.toRe
-  | .rep _ _ _ => .none
+  | .rep a min max => a.toRe.rep min max
   | .start => .str startMarkStr
   | .finish => .str finishMarkStr
 
