@@ -4,6 +4,8 @@ converges-before graphs (`CBGraph/`) and require the proof to use one; group C's
 SMT library and require, besides the CB-graph, a symbolic proof whose verification conditions
 the solver discharges."""
 
+import os
+
 BACKGROUND = """\
 **Background.** The model is a routing system (`LeanBatfish.Theory.System`). Each router
 holds routing tables (`RouterState`: main RIB, BGP tables and others) and recomputes all of
@@ -58,7 +60,9 @@ router, it makes one table of conditions on every link and every import from out
 the tactics (`route_vc`,
 `link_vc`), the command `link_classes`, which proves the conditions of all the links of a network
 from one condition per class of links, and the conditions on which route a router selects
-(`Smt/Selection`).
+(`Smt/Selection`). `Smt/Strings` decides facts about regular expressions on AS paths without the
+solver; when one does not hold, `link_classes` and `strings` show an AS path that is a
+counterexample.
 
 **In this task the proof must also be symbolic, with the SMT solver discharging its
 verification conditions:**
@@ -69,7 +73,9 @@ verification conditions:**
   routers' tables, not on computed lists of routes;
 - every condition about the routes a BGP link carries (the transfer keeps routes within the
   receiver's interface, delivers one where needed) is proved by the solver, with `link_classes`,
-  `link_vc`, `route_vc` or `crush` as the library provides them;
+  `link_vc`, `route_vc` or `crush` as the library provides them (what a condition says about
+  regular expressions on AS paths may be decided by the library's `strings`, as `link_classes`
+  does by itself);
 - `decide` and `native_decide` only check facts that mention no route: the topology,
   configuration literals, the CB-graph's connectivity, chain certificates, regex parsing.
 
@@ -89,7 +95,7 @@ You are working alone on a Lean 4 proof (Lean v4.36.0, no Mathlib). The project 
 - `LeanBatfish/` gives a formal semantics to Batfish's vendor-independent model of router
   configurations; it contains definitions only.
 - `experiments/fattree/spec/` holds the networks of a company whose internet gateways have BGP neighbors outside
-  the network and whose links are closed to some classes of AS paths:
+  the network and whose links are closed to some of the traffic (by AS path, destination and service):
   their configurations, their models in this semantics, and a property of each. Start with
   `experiments/fattree/spec/README.md`.
 
@@ -120,10 +126,18 @@ remains, and a `date` line at each milestone. If you conclude that the theorem i
 explain why in `NOTES.md`, with the evidence. Do not use the internet.
 """
 
-# The network ("policy" in the scripts' arguments) and its sizes.
-POLICIES = {"regions": [4, 12]}
+# Added at the end with `FT_PERSIST=1`: agents often stop long before their time is up.
+PERSIST = """
+**Use the whole budget.** An incomplete proof counts for nothing, however much of it is done. Do not stop while
+the theorem is not proved and time is left (check with `date`): if a step needs a large development, such as
+a semantics or a decision procedure with its proof of correctness, build it. You have a large budget of
+tokens, and three hours are enough for thousands of lines of Lean.
+"""
 
-# The properties: the challenge file's name and the theorem's name in `Company.Regions.K<k>`.
+# The network ("policy" in the scripts' arguments) and its sizes.
+POLICIES = {"policies": [4, 12]}
+
+# The properties: the challenge file's name and the theorem's name in `Company.Policies.K<k>`.
 PROPERTIES = {
     "ExternalRoute": "external_route",
 }
@@ -138,6 +152,7 @@ def theorem(policy: str, k: int, name: str) -> str:
 
 
 def prompt(group: str, policy: str, k: int, name: str, hours: float) -> str:
-    return GENERAL.format(background=BACKGROUND, library=GROUPS[group],
+    text = GENERAL.format(background=BACKGROUND, library=GROUPS[group],
                           theorem=theorem(policy, k, name), policy=policy, k=k, name=name,
                           trial=TRIAL, hours=f"{hours:g}")
+    return text + (PERSIST if os.environ.get("FT_PERSIST") == "1" else "")

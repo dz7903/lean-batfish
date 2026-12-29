@@ -35,7 +35,7 @@ def table : LinkTable (ReachLabel Itf Case) := spec.table network
 theorem net_ok : spec.netOk network = true := by native_decide
 theorem reach_ok : spec.reachOk network 2 target = true := by native_decide
 link_classes table_ok : table unfolding [spec, ReachSpec.table, reachPre, reachPreAt, reachPost,
-  reachErr, AllOf, ...]
+  reachErr, closedFacets, AllOf, ...]
 
 theorem net_eq : network = Network.ofSnapshot spec.snapshot := by with_unfolding_all rfl
 theorem main ... := ReachSpec.eventuallyStable net_eq net_ok table_ok ... reach_ok ...
@@ -121,6 +121,14 @@ def AllOf (J : Nat → Route → Prop) : List Nat → Route → Prop
   | [], _ => True
   | [q], r => J q r
   | q :: q' :: qs, r => J q r ∧ AllOf J (q' :: qs) r
+
+open Lean Meta Simp in
+/-- Compute a closed list of facets (`(facets c)` for a literal case `c`), so that `AllOf` unfolds along it. -/
+simproc_decl closedFacets (AllOf _ _ _) := fun e => do
+  let l := e.getArg! 1
+  if l.hasFVar || l.hasMVar || l.hasLooseBVars || l.isAppOf ``List.cons || l.isAppOf ``List.nil then return .continue
+  let some v ← LeanBatfish.Smt.evalToLiteral' l | return .continue
+  return .visit { expr := mkApp3 e.getAppFn (e.getArg! 0) v (e.getArg! 2) }
 
 theorem allOf_iff {J : Nat → Route → Prop} {r : Route} : ∀ {qs : List Nat}, AllOf J qs r ↔ ∀ q ∈ qs, J q r
   | [] => by simp [AllOf]

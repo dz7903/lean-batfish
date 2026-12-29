@@ -1,0 +1,18 @@
+{
+ "snapshot": "experiments/fattree/spec/policies/k4",
+ "source": "experiments/fattree/spec/policies/k4",
+ "batfish": {
+  "Batfish": "0.36.0",
+  "api_version": "0.0.0",
+  "source_commit": "03894b95c03e2f378c7f665d30c462c7b34d2277"
+ },
+ "answers": {
+  "initIssues": "SUCCESS",
+  "viModel": "SUCCESS",
+  "layer3Edges": "SUCCESS",
+  "ospfEdges": "SUCCESS",
+  "bgpEdges": "SUCCESS",
+  "bgpSessionStatus": "SUCCESS"
+ },
+ "errors": {}
+}

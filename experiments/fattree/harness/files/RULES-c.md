@@ -13,7 +13,9 @@ In this task the proof must also follow this method:
 - **Verification conditions by the solver.** Every condition about the routes a BGP link
   carries (the transfer keeps routes within the receiver's interface; it delivers a route
   where the CB-graph needs one) is proved by the SMT solver, with `link_classes`, `link_vc`,
-  `route_vc`, `solve_vc` or `crush` as the library provides them.
+  `route_vc`, `solve_vc` or `crush` as the library provides them. What a condition says about strings (regular
+  expressions on AS paths) may be decided by the library's procedure for regular languages (`strings`), which
+  `link_classes` tries before the solver.
 - **Computation only on structure.** `decide` and `native_decide` check only facts that
   mention no route: the topology, configuration literals, the CB-graph's connectivity and
   chain certificates, regular-expression parsing. Which links a `ReachSpec` claims to deliver (`delivers`)

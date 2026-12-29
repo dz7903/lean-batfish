@@ -2,15 +2,15 @@
 
     python3 experiments/fattree/challenges.py
 
-For each size with an export (`spec/regions/k<K>/export/`), writes `spec/regions/k<K>/Model.lean` and the
-theorems to prove, left as `sorry`, in `spec/regions/Challenges/K<K>/`.
+For each size with an export (`spec/policies/k<K>/export/`), writes `spec/policies/k<K>/Model.lean` and the
+theorems to prove, left as `sorry`, in `spec/policies/Challenges/K<K>/`.
 """
 
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIB = "experiments.fattree.spec"
-NET = "regions"
+NET = "policies"
 SIZES = (4, 12)
 
 OPTIONS = {
@@ -49,22 +49,23 @@ import {LIB}.Properties.External
 /-!
 # Every branch router reaches an external prefix ({k} regions)
 
-The property to prove, for the network with {k} regions: whichever prefix outside it the WAN
-announces at every gateway, over whichever AS paths of one class, every branch router ends up with a
-route to it.
+The property to prove, for the network with {k} regions: whichever prefix of a class of destinations the WAN
+announces at every gateway, over whichever AS paths of one class and for whichever service, every branch
+router ends up with a route to it.
 The requirement is in `{LIB}.Properties.External`.
 -/
 
-namespace Company.Regions.K{k}
+namespace Company.Policies.K{k}
 
 open LeanBatfish LeanBatfish.Model
 
-theorem external_route (p : Prefix) (hp : External p) (t : Nat) (h1 : 1 ≤ t) (h8 : t ≤ 6) :
-    network.system.EventuallyStable (Announced network p t) network.init
-      (External.Requirement network p t) := by
+theorem external_route (p : Prefix) (hp : External p) (d t s : Nat) (hd : InDest d p)
+    (hd1 : 1 ≤ d) (hd4 : d ≤ 4) (ht1 : 1 ≤ t) (ht4 : t ≤ 4) (hs1 : 1 ≤ s) (hs3 : s ≤ 3) :
+    network.system.EventuallyStable (Announced network p t s) network.init
+      (External.Requirement network p t s) := by
   sorry
 
-end Company.Regions.K{k}
+end Company.Policies.K{k}
 '''}
 
 

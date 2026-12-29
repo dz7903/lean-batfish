@@ -1,6 +1,8 @@
 import LeanBatfishLib.Smt.Staged.Classes
 import LeanBatfishLib.Smt.Staged.Tactic
 import LeanBatfishLib.Smt.RegularTactic
+import LeanBatfishLib.Smt.Strings
+import LeanBatfishLib.Smt.PrefixBits
 
 /-!
 # The command `link_classes`
@@ -26,7 +28,12 @@ What it does:
    (`name.ok<i>`), with the SMT solver: it unfolds `table` and `defs` in the precondition and
    the postcondition (do not unfold the regexes of your interfaces: the solver reads them from
    their constants), unfolds the residual, and states what is known of the numbers on their
-   decimal strings (`ids_as_strings`). The classes are proved in parallel.
+   decimal strings (`ids_as_strings`). What the condition says about strings (regexes on AS paths) is
+   decided by the procedure for regular languages (`LeanBatfishLib.Smt.Strings`), the rest by the solver.
+   The classes are proved in parallel.
+   A condition that does not hold because of an AS path is reported with that path, a **counterexample**: it
+   satisfies the precondition (the sender's interface) and not the postcondition. Then the interface lacks a
+   fact that excludes the path, or the postcondition asks too much; no time limit helps.
 4. It concludes with `LinkTable.vc_of_classes`, whose check that every link is an instance of a
    class is one `native_decide`. With the option `smt.classes.check` off, the theorem takes
    that check as a hypothesis instead (`table.covered name.classes = true`), so that a proof can
@@ -53,6 +60,12 @@ register_option smt.classes.check : Bool := {
   descr := "`link_classes` checks that every link is of a class by `native_decide`; when off, \
     the theorem takes the check as a hypothesis (`table.covered name.classes = true`), to be \
     decided together with the proof's other checks, so that the network is evaluated once"
+}
+
+register_option smt.classes.strings : Bool := {
+  defValue := true
+  descr := "`link_classes`: decide what the conditions say about strings by the procedure for regular \
+    languages (`LeanBatfishLib.Smt.Strings`) before asking the solvers"
 }
 
 register_option smt.classes.split : Bool := {
@@ -262,6 +275,33 @@ def joinGoals (gs : List MVarId) : MetaM (List MVarId) := do
     gs.getLast!.assign pf
     return [m.mvarId!]
 
+/-- Whether a goal tests the prefix in two ways, which only its bits relate. -/
+def testsPrefix (g : MVarId) : MetaM Bool := g.withContext do
+  let mut seen := LeanBatfish.Smt.prefixTestsIn (← instantiateMVars (← g.getType))
+  for d in ← getLCtx do
+    if d.isImplementationDetail then continue
+    let ty ← instantiateMVars d.type
+    -- A bound on the prefix's length is a test as well.
+    if (ty.find? fun t => t.isAppOf ``LeanBatfish.Prefix.len).isSome then seen := seen.push ty
+    for t in LeanBatfish.Smt.prefixTestsIn ty do
+      unless seen.contains t do seen := seen.push t
+  return seen.size > 1 && seen.any fun t => !(t.isAppOf ``LeanBatfish.Prefix.len)
+
+open Lean.Elab.Tactic in
+/-- The solver, for a short time, on what is not about strings; prefixes in bits where they are tested in two ways. -/
+def lightSolve (g : MVarId) : TacticM Bool := do
+  let light (o : Options) : Options :=
+    LeanBatfish.Smt.smt.solve.portfolio.set (_root_.crush.timeout.set o 3) false
+  let attempt (x : TacticM Unit) : TacticM Bool := do
+    let s ← saveState
+    try x; return (← getUnsolvedGoals).isEmpty
+    catch _ => s.restore; return false
+  setGoals [g]
+  if ← testsPrefix g then
+    attempt (withOptions light do evalTactic (← `(tactic| (clear_strings; prefix_bits; all_goals solve_vc))))
+  else
+    attempt (withOptions light do evalTactic (← `(tactic| (clear_strings; solve_vc))))
+
 open Lean.Elab.Tactic in
 /-- Close a prepared goal in parts. The conjuncts of the target that are not about strings go first, one by
 one: by a hypothesis if possible, else by the solver without the hypotheses about strings (regular
@@ -275,21 +315,72 @@ elab "solve_parts" : tactic => do
     catch _ => s.restore; return false
   let others := (← getGoals).tail
   let mut left : List MVarId := []
+  let mut strings : List MVarId := []
+  let main ← getMainGoal
+  -- What the strings say of the goal, if it is `False`.
+  let mut answer : Option LeanBatfish.Smt.Strings.Answer := none
+  if smt.classes.strings.get (← getOptions) then
+    -- A branch that the AS path makes impossible, first: a solver that is not told of the strings would search
+    -- in vain for as long as it may.
+    unless (← instantiateMVars (← main.getType)).consumeMData.isAppOf ``True do
+      let absurd ← main.withContext do mkFreshExprSyntheticOpaqueMVar (Lean.mkConst ``False)
+      setGoals [absurd.mvarId!]
+      match ← LeanBatfish.Smt.Strings.decide with
+      | .proved cs =>
+        main.withContext do main.assign (← mkFalseElim (← main.getType) absurd)
+        setGoals (cs ++ others)
+        return
+      | r =>
+        if (← instantiateMVars (← main.getType)).consumeMData.isConstOf ``False then answer := some r
+        setGoals [main]
   for g in ← andParts (← getMainGoal) do
     setGoals [g]
     if ← attempt (do evalTactic (← `(tactic|
       with_reducible (first | exact True.intro | assumption | rfl)))) then continue
+    -- A closed condition is computed.
+    if !(← instantiateMVars (← g.getType)).hasFVar then
+      setGoals [g]
+      if ← attempt (do evalTactic (← `(tactic| decide))) then continue
     let about ← g.withContext do
       return LeanBatfish.Smt.mentionsStrings (← instantiateMVars (← g.getType))
     unless about do
-      setGoals [g]
-      let light (o : Options) : Options :=
-        LeanBatfish.Smt.smt.solve.portfolio.set (_root_.crush.timeout.set o 3) false
-      if ← attempt (withOptions light do evalTactic (← `(tactic| (clear_strings; solve_vc)))) then continue
-    left := left ++ [g]
-  setGoals (← joinGoals left)
-  unless left.isEmpty do evalTactic (← `(tactic| solve_vc))
-  setGoals others
+      if ← lightSolve g then continue
+    if about then strings := strings ++ [g] else left := left ++ [g]
+  -- What is about strings, or impossible because of them: decided without a solver if possible. The checks
+  -- this relies on are left as goals.
+  let mut checks : List MVarId := []
+  let mut hard : List MVarId := []
+  for g in left ++ (← joinGoals strings) do
+    setGoals [g]
+    unless smt.classes.strings.get (← getOptions) do
+      hard := hard ++ [g]
+      continue
+    match ← (match answer with | some r => pure r | none => LeanBatfish.Smt.Strings.decide) with
+    | .proved cs => checks := checks ++ cs
+    | .unknown why _ =>
+      trace[smt.strings] "not decided: {why}"
+      hard := hard ++ [g]
+    | .refuted why =>
+      -- It is not for what is said about strings that this holds. A contradiction elsewhere?
+      let g' ← g.withContext do mkFreshExprSyntheticOpaqueMVar (Lean.mkConst ``False)
+      if ← (if answer.isSome then pure false else lightSolve g'.mvarId!) then
+        g.withContext do g.assign (← mkFalseElim (← g.getType) g')
+      else if answer.isSome then throwError "the condition does not hold, as far as the AS path is concerned: a fact is \
+        missing from the interface that would make this branch impossible.\n{why}\nThe condition:\n{g}"
+      else throwError "the condition does not hold: a fact is missing from the interface, or the postcondition \
+        asks too much.\n{why}\nThe condition:\n{g}"
+  setGoals (← joinGoals hard)
+  unless hard.isEmpty do
+    let g ← getMainGoal
+    try
+      if ← testsPrefix g then evalTactic (← `(tactic| (prefix_bits; all_goals solve_vc)))
+      else evalTactic (← `(tactic| solve_vc))
+    catch e =>
+      -- What was asked says more than how long the solvers took: often a hypothesis is missing, or a
+      -- definition is still folded.
+      throwError "{e.toMessageData}\nThe condition the solvers did not decide (if it does not hold, no time limit \
+        helps: look for a fact that the interface lacks, or a definition that is not unfolded):\n{g}"
+  setGoals (checks ++ others)
 
 /-- Prove the verification condition of a class, `LinkClass.Ok table cls`. `T` and `side` are
 the class's residual and condition as functions of its identifiers, `as` and `is` the numbers
@@ -349,11 +440,18 @@ macro_rules
       or_false] at hside
     try split_ands_at_hyps
     route_cases r
-    all_goals simp only [$ls,*, Option.some.injEq, forall_eq', exists_eq_left', reduceCtorEq,
+    -- The accessors of a route are unfolded too, so that an interface may use them.
+    all_goals try simp only [$ls,*, LeanBatfish.Route.isBgpRoute, LeanBatfish.Route.asPath,
+      LeanBatfish.Route.communities, LeanBatfish.Route.localPreference, LeanBatfish.Route.nextHopIp?,
+      Option.map_some, Option.map_none, Option.getD_some, Option.getD_none, Option.isSome_some,
+      Option.isSome_none, Bool.not_false, Bool.not_true, Bool.and_true, Bool.true_and, Bool.and_false,
+      Bool.false_and, Bool.and_eq_true, Bool.not_eq_true',
+      Option.some.injEq, forall_eq', exists_eq_left', reduceCtorEq,
       false_and, and_false, exists_false, true_and, and_true, ↓reduceIte,
       Bool.false_eq_true] at hpre hat hnet ⊢
+    all_goals try contradiction
     -- Closed facts of the user's definitions, such as `decide (0 ≠ 2)`.
-    all_goals try simp only [LeanBatfish.Smt.closedCommunity, ne_eq, Nat.reduceEqDiff,
+    all_goals try simp only [LeanBatfish.Smt.closedCommunity, LeanBatfish.Smt.closedFilter, ne_eq, Nat.reduceEqDiff,
       Nat.reduceDiv, Nat.reduceMod, Nat.reduceBEq, Nat.reduceLT, Nat.reduceLeDiff, Nat.reduceAdd, Nat.reduceMul,
       beq_self_eq_true, not_false_eq_true, not_true_eq_false, decide_true, decide_false, Bool.decide_eq_true,
       reduceCtorEq, ↓reduceIte, false_implies, implies_true, true_and, and_true] at hpre hnet
@@ -483,6 +581,18 @@ def gatherClasses (links : Array Resolved) : Array ClassAcc :=
                          nats := #[], ips := #[], members := #[member] })
   classes.map fun c => c.ofMembers c.members
 
+/-- Whether every check holds, evaluated in parallel. -/
+def allHold (cs : List (Unit → Bool)) : Bool := (cs.map Task.spawn).all Task.get
+
+theorem holds_of_allHold {cs : List (Unit → Bool)} (h : allHold cs = true) (i : Nat) {c : Unit → Bool}
+    (hc : cs[i]? = some c) : c () = true := by
+  have hm : Task.spawn c ∈ cs.map Task.spawn := List.mem_map_of_mem (List.mem_of_getElem? hc)
+  exact List.all_eq_true.mp h _ hm
+
+/-- With `trace.smt.classes`, also written at once, not when the command ends. -/
+def progress (msg : String) : CoreM Unit := do
+  if ← isTracingEnabledFor `smt.classes then IO.eprintln s!"link_classes: {msg}"
+
 @[command_elab linkClassesCmd]
 def elabLinkClasses : CommandElab := fun stx => do
   let name := stx[1]
@@ -502,6 +612,7 @@ def elabLinkClasses : CommandElab := fun stx => do
     let t2 ← IO.monoMsNow
     trace[smt.classes] "{links.size} links in {classes.size} classes \
       (residuals {t1 - t0} ms, classes {t2 - t1} ms)"
+    progress s!"{links.size} links in {classes.size} classes"
     return classes
   let t3 ← IO.monoMsNow
   -- The classes still to prove; those the solver does not decide come back in halves.
@@ -513,6 +624,8 @@ def elabLinkClasses : CommandElab := fun stx => do
   let mut failed := false
   let mut classIds : Array Term := #[]
   let mut okIds : Array Term := #[]
+  let mut proved : Array (Name × Expr × Expr) := #[]
+  let mut allChecks : Array (Name × Expr) := #[]
   -- The regexes of the classes, each a constant `name.re<k>`.
   let mut regexes : Array Regex := #[]
   while !pending.isEmpty do
@@ -637,21 +750,33 @@ def elabLinkClasses : CommandElab := fun stx => do
    -- is elaborated as a theorem of its own waits for the theorems before it whenever it loads a
    -- solver lowering, so that the classes would be proved one after the other.
    let prove (job : Name × Term × Syntax × ClassAcc × Term × Term) :
-       CoreM (Except MessageData (Expr × Expr × Array Declaration) × MessageLog) := do
+       CoreM (Except MessageData (Expr × Expr × Array Declaration × Array (Name × Expr)) × MessageLog) := do
      Core.resetMessageLog
      let env0 ← getEnv
      -- A class that can be split is not worth the solvers' longer limits.
      let quick (o : Options) : Options :=
        if split && job.2.2.2.1.varies then LeanBatfish.Smt.smt.solve.long.set o 0 else o
-     let r ← withOptions quick <| try
-         let (ty, pf) ← (Term.TermElabM.run' (ctx := { declName? := some job.1 }) do
+     let r : Except MessageData (Expr × Expr × Array Declaration × Array (Name × Expr)) ← withOptions quick <| try
+         let (ty, pf, checks) ← (Term.TermElabM.run' (ctx := { declName? := some job.1 }) do
            let ty ← instantiateMVars (← Term.elabType job.2.1)
            let mvar ← mkFreshExprSyntheticOpaqueMVar ty
            let gs ← Term.withoutErrToSorry <|
              Tactic.run mvar.mvarId! (Tactic.withoutRecover (Tactic.evalTactic job.2.2.1))
-           unless gs.isEmpty do
-             throwError "{job.1}: unsolved goals {gs}"
-           return (ty, ← instantiateMVars mvar)).run'
+           -- The checks of the string procedure become theorems, proved together later.
+           let mut checks : Array (Name × Expr) := #[]
+           for g in gs do
+             let gty ← instantiateMVars (← g.getType)
+             let some (_, c, rhs) := gty.eq? | throwError "{job.1}: unsolved goals {gs}"
+             unless rhs.isConstOf ``Bool.true && !c.hasFVar && !c.hasExprMVar do
+               throwError "{job.1}: unsolved goals {gs}"
+             let n ← match checks.find? (·.2 == c) with
+               | some (n, _) => pure n
+               | none =>
+                 let n := job.1 ++ Name.mkSimple s!"check{checks.size}"
+                 checks := checks.push (n, c)
+                 pure n
+             g.assign (Lean.mkConst n)
+           return (ty, ← instantiateMVars mvar, checks)).run'
          -- The auxiliary declarations the proof made (`simp`'s lemmas), which this
          -- environment has and the command's does not: they go back with the proof.
          let env ← getEnv
@@ -661,7 +786,7 @@ def elabLinkClasses : CommandElab := fun stx => do
          while !todo.isEmpty do
            let n := todo.head!
            todo := todo.tail!
-           if seen.contains n || env0.contains n then continue
+           if seen.contains n || env0.contains n || checks.any (·.1 == n) then continue
            seen := seen.insert n
            let info? ← try some <$> getConstInfo n catch _ => pure none
            match info? with
@@ -679,23 +804,46 @@ def elabLinkClasses : CommandElab := fun stx => do
                                            isUnsafe := a.isUnsafe })
              todo := a.type.getUsedConstants.toList ++ todo
            | _ => throwError "{job.1}: the proof uses {n}, which cannot be carried over"
-         pure (.ok (ty, pf, aux.reverse))
+         pure (.ok (ty, pf, aux.reverse, checks))
        catch e => pure (.error e.toMessageData)
-     return (r, ← Core.getMessageLog)
+     -- The messages as text: in their other form they keep the job's environment.
+     let msgs ← (← Core.getMessageLog).toArray.mapM fun m => do
+       return { m with data := toMessageData (← m.data.toString) }
+     let r : Except MessageData (Expr × Expr × Array Declaration × Array (Name × Expr)) ← match r with
+       | .ok r => pure (Except.ok r)
+       | .error e => pure (Except.error (toMessageData (← e.toString)))
+     return (r, msgs.foldl (·.add ·) {})
    -- Each job gets name generators of its own, so that auxiliary declarations do not clash.
-   let tasks ← jobs.mapM fun job => do
-     let act ← liftCoreM <| Core.wrapAsync (cancelTk? := none) prove
-     (act job).asTask
-   for task in tasks, job in jobs do
-     match task.get with
+   -- As many at a time as there are processors, on threads of their own: jobs that wait for a solver's slot on the
+   -- threads of the pool would leave none for the tasks that the running solvers' calls wait for.
+   let acts ← jobs.mapM fun _ => liftCoreM <| Core.wrapAsync (cancelTk? := none) prove
+   let promises ← jobs.mapM fun _ => (IO.Promise.new : BaseIO (IO.Promise (Except Exception
+     (Except MessageData (Expr × Expr × Array Declaration × Array (Name × Expr)) × MessageLog))))
+   let counter ← IO.mkRef 0
+   let worker : BaseIO Unit := do
+     let mut going := true
+     while going do
+       let k ← counter.modifyGet fun k => (k, k + 1)
+       match jobs[k]?, acts[k]?, promises[k]? with
+       | some job, some act, some promise => promise.resolve (← (act job).toBaseIO)
+       | _, _, _ => going := false
+   for _ in [0:min jobs.size LeanBatfish.Smt.processorCount] do
+     discard <| BaseIO.asTask worker (prio := .dedicated)
+   let tasks := promises.map (·.result!)
+   for task in tasks, job in jobs, k in [1:tasks.size + 1] do
+     let result := task.get
+     if k % 100 == 0 then liftCoreM do progress s!"{k} of {tasks.size} classes done, {(← IO.monoMsNow) - t3} ms"
+     match result with
      | .ok (r, msgs) =>
        modify fun st => { st with messages := st.messages ++ msgs }
        match r with
-       | .ok (ty, pf, aux) =>
+       | .ok (ty, pf, aux, checks) =>
          liftCoreM do
            for d in aux do
              unless d.getNames.all (← getEnv).contains do addDecl d
-           addDecl <| .thmDecl { name := job.1, levelParams := [], type := ty, value := pf }
+         -- Added once the checks are proved.
+         proved := proved.push (job.1, ty, pf)
+         allChecks := allChecks ++ checks
          classIds := classIds.push job.2.2.2.2.1
          okIds := okIds.push job.2.2.2.2.2
        | .error e =>
@@ -711,9 +859,40 @@ def elabLinkClasses : CommandElab := fun stx => do
        failed := true
   if failed then
     throwError "link_classes: the verification conditions of some classes are not proved"
+  let t4 ← IO.monoMsNow
+  -- The checks of all the classes, by one evaluation, and then the classes' theorems.
+  unless allChecks.isEmpty do
+    let mut index : Std.HashMap Expr Nat := {}
+    let mut distinct : Array Expr := #[]
+    for (_, c) in allChecks do
+      unless index.contains c do
+        index := index.insert c distinct.size
+        distinct := distinct.push c
+    let checksName := declName ++ `checks
+    let checkTy := mkForall `u .default (Lean.mkConst ``Unit) (Lean.mkConst ``Bool)
+    let fns := distinct.map fun c => mkLambda `u .default (Lean.mkConst ``Unit) c
+    let checksList := fns.foldr (mkApp3 (Lean.mkConst ``List.cons [Level.zero]) checkTy) (mkApp (Lean.mkConst ``List.nil [Level.zero]) checkTy)
+    liftTermElabM do addAndCompile <| .defnDecl {
+      name := checksName, levelParams := [], type := mkApp (Lean.mkConst ``List [Level.zero]) checkTy, value := checksList
+      hints := .abbrev, safety := .safe }
+    let okName := mkIdent (`_root_ ++ declName ++ `checks_ok)
+    elabCommand (← `(theorem $okName : LeanBatfish.Staged.allHold $(mkIdent checksName) = true := by native_decide))
+    liftCoreM do
+      for (n, c) in allChecks do
+        let i := index[c]!
+        let hc := mkApp2 (Lean.mkConst ``Eq.refl [Level.one]) (mkApp (Lean.mkConst ``Option [Level.zero]) checkTy)
+          (mkApp2 (Lean.mkConst ``Option.some [Level.zero]) checkTy fns[i]!)
+        let pf := mkAppN (Lean.mkConst ``holds_of_allHold)
+          #[Lean.mkConst checksName, Lean.mkConst (declName ++ `checks_ok), mkNatLit i, fns[i]!, hc]
+        addDecl <| .thmDecl { name := n, levelParams := [], value := pf
+                              type := mkApp3 (Lean.mkConst ``Eq [Level.one]) (Lean.mkConst ``Bool) c (Lean.mkConst ``Bool.true) }
+    let t ← IO.monoMsNow
+    liftCoreM do trace[smt.classes] "{distinct.size} checks about strings decided in {t - t4} ms"
+  liftCoreM do
+    for (n, ty, pf) in proved do addDecl <| .thmDecl { name := n, levelParams := [], type := ty, value := pf }
   let t5 ← IO.monoMsNow
   liftCoreM do
-    trace[smt.classes] "{okIds.size} classes proved in {t5 - t3} ms"
+    trace[smt.classes] "{okIds.size} classes proved in {t5 - t3} ms (conditions {t4 - t3} ms)"
   let classesId := mkIdent (declName ++ `classes)
   let allOkId := mkIdent (declName ++ `classesOk)
   elabCommand (← `(def $(mkIdent (`_root_ ++ declName ++ `classes)) := [$classIds,*]))
@@ -728,5 +907,7 @@ def elabLinkClasses : CommandElab := fun stx => do
         (h : LeanBatfish.Staged.LinkTable.covered $tbl $classesId = true) :
         ∀ l ∈ ($tbl).links, ($tbl).Vc l :=
       LeanBatfish.Staged.LinkTable.vc_of_classes $tbl $classesId $allOkId h))
+  let t6 ← IO.monoMsNow
+  liftCoreM do trace[smt.classes] "every link is of a class: {t6 - t5} ms"
 
 end LeanBatfish.Staged

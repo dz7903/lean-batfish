@@ -1,34 +1,41 @@
-# Unknown AS paths in another network (held out)
+# Unknown AS paths, destinations and services together
 
-The same question as on the branch `experiment-fattree-as-paths` (a prefix announced from outside over unknown AS
-paths of one class, links closed to classes, regular expressions written in several ways), on a network that
-played no part in the work on the library.
+A prefix is announced from outside. Its AS path is in one of 4 classes, the prefix itself in one of 4 classes of
+destinations, and the announcement is for one of 3 services. Every link is closed to two kinds of traffic, most
+of them combinations of two of the three. The property asks for all 48 kinds of traffic at once.
 
-**Why.** The library of groups B and C was improved on the 4-pod fat tree of that branch: C's success there could
-be due to a library fitted to it. Here the library is frozen (commit `f2a78375`), and the network, its
-classes and its regular expressions were written afterwards, before anything was tried on them.
+**Why.** On the networks of the branches `experiment-fattree-as-paths` and `experiment-regions-as-paths`, where only the AS path
+decides, group A gave up in all of its three trials, but succeeded once it was told to use its whole budget: it wrote and
+verified an automaton checker for regular expressions and an evaluator of route maps ($37, 4,434 lines, 76 minutes), as B had
+done. One theory can be built from nothing within the budget. Here three are needed: regular languages, sets of prefixes
+(blocks, ranges of lengths, lists whose first matching line decides) and communities, and the conditions mix them. The library of
+group C has all three; those who do not have it build each of them.
 
 ```lean
-theorem external_route (p : Prefix) (hp : External p) (t : Nat) (h1 : 1 ≤ t) (h8 : t ≤ 6) :
-    network.system.EventuallyStable (Announced network p t) network.init
-      (External.Requirement network p t)
+theorem external_route (p : Prefix) (hp : External p) (d t s : Nat) (hd : InDest d p)
+    (hd1 : 1 ≤ d) (hd4 : d ≤ 4) (ht1 : 1 ≤ t) (ht4 : t ≤ 4) (hs1 : 1 ≤ s) (hs3 : s ≤ 3) :
+    network.system.EventuallyStable (Announced network p t s) network.init
+      (External.Requirement network p t s)
 ```
 
 ## The network
 
-`generate.py` writes it: a company with 4 or 12 regions (40 and 116 routers) in four tiers, gateways, hubs, distribution
-and branch routers, with links drawn at random between adjacent tiers. It is not a fat tree: routers of a tier have
-different numbers of links, some lead to the next region, and routes go down three links instead of two. Every
-link is closed to one of 6 classes of AS paths, unlike those of the other network: by the provider next to the WAN, by the
-length of the path, by the number of digits of the origin, by a range of origins, by two ASes in either order.
+`generate.py` writes it: the company of the other branch, with 4 or 12 regions (40 and 116 routers) in four tiers and links
+drawn at random, and other route maps. The routers write the classes in several ways (regular expressions; prefix
+lists by one block, by halves, or by a `deny` line for the prefixes that are too long).
+
+**This network is not held out.** The library was improved on it: prefix lists were opaque to the solver before
+(`Smt/PrefixBits`), and 2,433 classes of links showed a deadlock and a waste of memory in `link_classes`. A reference
+proof of the conditions on the links exists (never given to an agent): 2,532 classes, 8 minutes on 14 processors.
 
 ## What we expect (written before the trials)
 
-* **A and B** fail, or need much more than C: they prove the frame of the proof and are left with the regular expressions, as
-  at 4 pods of the fat tree.
-* **C** succeeds in less time and for less money than A spends. What could go wrong: expressions with an empty
-  alternative or optional groups, which no one has tried on the solvers, and four tiers of interfaces.
-* **What would refute it**: C fails as well (then the library was fitted to the fat tree), or A succeeds.
+* **A** gives up, as before, when it is not told to go on. Told to use its whole budget (`FT_PERSIST=1`), it may
+  still run out of time: it needs about 75 minutes for the regular expressions alone.
+* **B** does as A: its library is about the frame of the proof, not about the policies.
+* **C** succeeds. What could go wrong: 48 cases times 98 links are many conditions if the facets are not chosen well,
+  and the solving then takes most of the budget.
+* **What would refute it**: C fails as well, or A succeeds for a similar price.
 
 ## Groups, budget, grading
 

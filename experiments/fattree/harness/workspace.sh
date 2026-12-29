@@ -53,7 +53,7 @@ fi
 # The inputs of the 20- and 40-pod models are tracked compressed; unpack them, checked against
 # the tracked checksums.
 sum=$(command -v sha256sum || echo "shasum -a 256")
-for packed in "$out"/experiments/fattree/spec/regions/k*/export/inputs.tar.xz; do
+for packed in "$out"/experiments/fattree/spec/policies/k*/export/inputs.tar.xz; do
   [ -f "$packed" ] || continue
   dir=$(dirname "$packed")
   tar -xJf "$packed" -C "$dir"
@@ -117,8 +117,8 @@ precompileModules = true
 [[lean_lib]]
 name = "experiments"
 roots = []
-globs = ["experiments.fattree.spec.regions.k4.+", "experiments.fattree.spec.regions.k12.+",
-  "experiments.fattree.spec.regions.Challenges.K4.+", "experiments.fattree.spec.regions.Challenges.K12.+",
+globs = ["experiments.fattree.spec.policies.k4.+", "experiments.fattree.spec.policies.k12.+",
+  "experiments.fattree.spec.policies.Challenges.K4.+", "experiments.fattree.spec.policies.Challenges.K12.+",
   "experiments.fattree.runs.+"]
 
 EOT

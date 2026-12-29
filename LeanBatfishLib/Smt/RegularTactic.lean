@@ -143,7 +143,7 @@ def factsOf (r : Expr) : TacticM RegexFacts := do
   let cre := findCre re
   let lit := toExpr cre
   let eq ← proveClosed (← mkEq (mkApp (mkConst ``findCre) r) lit)
-  let rep ← proveClosed (← mkEq (← mkAppM ``Regex.repFree #[← mkAppM ``Regex.dropEmpty #[r]])
+  let rep ← proveClosed (← mkEq (← mkAppM ``Regex.repOk #[← mkAppM ``Regex.dropEmpty #[r]])
     (mkConst ``Bool.true))
   let safe ← proveClosed (← mkEq
     (← mkAppM ``Regex.anchorsSafe #[← mkAppM ``Regex.dropEmpty #[r]]) (mkConst ``Bool.true))
