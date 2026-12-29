@@ -60,3 +60,12 @@ agrees with every hypothesis about it, and not with
 #guard_msgs in
 example (p : AsPath) (h : InRe p.render wan.lang) (h1 : reA.find p.render = true) : reD.find p.render = true := by
   strings
+/--
+error: strings: the goal does not follow from what is known of the strings.
+counterexample: the string
+  "64500 64600"
+agrees with every hypothesis about it
+-/
+#guard_msgs in
+example (p : AsPath) (h : InRe p.render wan.lang) (h1 : reA.find p.render = true) : False := by
+  strings

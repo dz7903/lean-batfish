@@ -2,6 +2,7 @@ import LeanBatfishLib.Smt.Staged.Classes
 import LeanBatfishLib.Smt.Staged.Tactic
 import LeanBatfishLib.Smt.RegularTactic
 import LeanBatfishLib.Smt.Strings
+import LeanBatfishLib.Smt.PrefixBits
 
 /-!
 # The command `link_classes`
@@ -274,6 +275,33 @@ def joinGoals (gs : List MVarId) : MetaM (List MVarId) := do
     gs.getLast!.assign pf
     return [m.mvarId!]
 
+/-- Whether a goal tests the prefix in two ways, which only its bits relate. -/
+def testsPrefix (g : MVarId) : MetaM Bool := g.withContext do
+  let mut seen := LeanBatfish.Smt.prefixTestsIn (← instantiateMVars (← g.getType))
+  for d in ← getLCtx do
+    if d.isImplementationDetail then continue
+    let ty ← instantiateMVars d.type
+    -- A bound on the prefix's length is a test as well.
+    if (ty.find? fun t => t.isAppOf ``LeanBatfish.Prefix.len).isSome then seen := seen.push ty
+    for t in LeanBatfish.Smt.prefixTestsIn ty do
+      unless seen.contains t do seen := seen.push t
+  return seen.size > 1 && seen.any fun t => !(t.isAppOf ``LeanBatfish.Prefix.len)
+
+open Lean.Elab.Tactic in
+/-- The solver, for a short time, on what is not about strings; prefixes in bits where they are tested in two ways. -/
+def lightSolve (g : MVarId) : TacticM Bool := do
+  let light (o : Options) : Options :=
+    LeanBatfish.Smt.smt.solve.portfolio.set (_root_.crush.timeout.set o 3) false
+  let attempt (x : TacticM Unit) : TacticM Bool := do
+    let s ← saveState
+    try x; return (← getUnsolvedGoals).isEmpty
+    catch _ => s.restore; return false
+  setGoals [g]
+  if ← testsPrefix g then
+    attempt (withOptions light do evalTactic (← `(tactic| (clear_strings; prefix_bits; all_goals solve_vc))))
+  else
+    attempt (withOptions light do evalTactic (← `(tactic| (clear_strings; solve_vc))))
+
 open Lean.Elab.Tactic in
 /-- Close a prepared goal in parts. The conjuncts of the target that are not about strings go first, one by
 one: by a hypothesis if possible, else by the solver without the hypotheses about strings (regular
@@ -316,10 +344,7 @@ elab "solve_parts" : tactic => do
     let about ← g.withContext do
       return LeanBatfish.Smt.mentionsStrings (← instantiateMVars (← g.getType))
     unless about do
-      setGoals [g]
-      let light (o : Options) : Options :=
-        LeanBatfish.Smt.smt.solve.portfolio.set (_root_.crush.timeout.set o 3) false
-      if ← attempt (withOptions light do evalTactic (← `(tactic| (clear_strings; solve_vc)))) then continue
+      if ← lightSolve g then continue
     if about then strings := strings ++ [g] else left := left ++ [g]
   -- What is about strings, or impossible because of them: decided without a solver if possible. The checks
   -- this relies on are left as goals.
@@ -337,19 +362,19 @@ elab "solve_parts" : tactic => do
       hard := hard ++ [g]
     | .refuted why =>
       -- It is not for what is said about strings that this holds. A contradiction elsewhere?
-      let light (o : Options) : Options := LeanBatfish.Smt.smt.solve.portfolio.set (_root_.crush.timeout.set o 3) false
-      if answer.isSome then throwError "the condition does not hold: a fact is missing from the interface that \
-        would make this branch impossible.\n{why}\nThe condition:\n{g}"
       let g' ← g.withContext do mkFreshExprSyntheticOpaqueMVar (Lean.mkConst ``False)
-      setGoals [g'.mvarId!]
-      if ← attempt (withOptions light do evalTactic (← `(tactic| (clear_strings; solve_vc)))) then
+      if ← (if answer.isSome then pure false else lightSolve g'.mvarId!) then
         g.withContext do g.assign (← mkFalseElim (← g.getType) g')
+      else if answer.isSome then throwError "the condition does not hold, as far as the AS path is concerned: a fact is \
+        missing from the interface that would make this branch impossible.\n{why}\nThe condition:\n{g}"
       else throwError "the condition does not hold: a fact is missing from the interface, or the postcondition \
         asks too much.\n{why}\nThe condition:\n{g}"
   setGoals (← joinGoals hard)
   unless hard.isEmpty do
     let g ← getMainGoal
-    try evalTactic (← `(tactic| solve_vc))
+    try
+      if ← testsPrefix g then evalTactic (← `(tactic| (prefix_bits; all_goals solve_vc)))
+      else evalTactic (← `(tactic| solve_vc))
     catch e =>
       -- What was asked says more than how long the solvers took: often a hypothesis is missing, or a
       -- definition is still folded.
@@ -731,7 +756,7 @@ def elabLinkClasses : CommandElab := fun stx => do
      -- A class that can be split is not worth the solvers' longer limits.
      let quick (o : Options) : Options :=
        if split && job.2.2.2.1.varies then LeanBatfish.Smt.smt.solve.long.set o 0 else o
-     let r ← withOptions quick <| try
+     let r : Except MessageData (Expr × Expr × Array Declaration × Array (Name × Expr)) ← withOptions quick <| try
          let (ty, pf, checks) ← (Term.TermElabM.run' (ctx := { declName? := some job.1 }) do
            let ty ← instantiateMVars (← Term.elabType job.2.1)
            let mvar ← mkFreshExprSyntheticOpaqueMVar ty
@@ -781,11 +806,30 @@ def elabLinkClasses : CommandElab := fun stx => do
            | _ => throwError "{job.1}: the proof uses {n}, which cannot be carried over"
          pure (.ok (ty, pf, aux.reverse, checks))
        catch e => pure (.error e.toMessageData)
-     return (r, ← Core.getMessageLog)
+     -- The messages as text: in their other form they keep the job's environment.
+     let msgs ← (← Core.getMessageLog).toArray.mapM fun m => do
+       return { m with data := toMessageData (← m.data.toString) }
+     let r : Except MessageData (Expr × Expr × Array Declaration × Array (Name × Expr)) ← match r with
+       | .ok r => pure (Except.ok r)
+       | .error e => pure (Except.error (toMessageData (← e.toString)))
+     return (r, msgs.foldl (·.add ·) {})
    -- Each job gets name generators of its own, so that auxiliary declarations do not clash.
-   let tasks ← jobs.mapM fun job => do
-     let act ← liftCoreM <| Core.wrapAsync (cancelTk? := none) prove
-     (act job).asTask
+   -- As many at a time as there are processors, on threads of their own: jobs that wait for a solver's slot on the
+   -- threads of the pool would leave none for the tasks that the running solvers' calls wait for.
+   let acts ← jobs.mapM fun _ => liftCoreM <| Core.wrapAsync (cancelTk? := none) prove
+   let promises ← jobs.mapM fun _ => (IO.Promise.new : BaseIO (IO.Promise (Except Exception
+     (Except MessageData (Expr × Expr × Array Declaration × Array (Name × Expr)) × MessageLog))))
+   let counter ← IO.mkRef 0
+   let worker : BaseIO Unit := do
+     let mut going := true
+     while going do
+       let k ← counter.modifyGet fun k => (k, k + 1)
+       match jobs[k]?, acts[k]?, promises[k]? with
+       | some job, some act, some promise => promise.resolve (← (act job).toBaseIO)
+       | _, _, _ => going := false
+   for _ in [0:min jobs.size LeanBatfish.Smt.processorCount] do
+     discard <| BaseIO.asTask worker (prio := .dedicated)
+   let tasks := promises.map (·.result!)
    for task in tasks, job in jobs, k in [1:tasks.size + 1] do
      let result := task.get
      if k % 100 == 0 then liftCoreM do progress s!"{k} of {tasks.size} classes done, {(← IO.monoMsNow) - t3} ms"

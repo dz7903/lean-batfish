@@ -49,5 +49,6 @@ import LeanBatfishLib.Smt.RegularTactic
 import LeanBatfishLib.Smt.PathLang
 import LeanBatfishLib.Smt.Reach
 import LeanBatfishLib.Smt.Prefixes
+import LeanBatfishLib.Smt.PrefixBits
 import LeanBatfishLib.Smt.Solve
 import LeanBatfishLib.Smt.Strings

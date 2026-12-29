@@ -739,6 +739,9 @@ def core : TacticM Answer := withMainContext do
     let mut pfs : List Expr := []
     let mut failed := false
     for part in conjuncts target do
+      if part.isConstOf ``False then
+        failed := true
+        break
       let r ← try goalPart part catch e =>
         why := e.toMessageData
         pure .unknown
@@ -757,7 +760,9 @@ def core : TacticM Answer := withMainContext do
     match ← refute with
     | .proved pf => return ← finish (← mkFalseElim target pf)
     | .unknown => certain := false
-    | .counterexample _ => pure ()
+    | .counterexample w =>
+      if target.isConstOf ``False then
+        why := m!"counterexample: the string{indentD (repr w)}\nagrees with every hypothesis about it"
     let s ← get
     if certain && !s.partly then return .refuted why
     return .unknown why s.open_
