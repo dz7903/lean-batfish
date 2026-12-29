@@ -116,13 +116,15 @@ def LinkRes.skeleton (L : LinkRes) (ρ : Ids) : LinkRes :=
 /-! ## Tables of links -/
 
 /-- A link of a table: the session of router `receiver` with router `sender`, seen from the
-receiver; whether the condition is about a main-RIB route the sender exports directly
-(`transferMain`); and a label, which decides what is asked of the link. -/
+receiver; whether the condition is about a route of the sender's BGP RIB (`link`), a main-RIB route it
+exports directly (`mainRib`: `transferMain`), or a route announced by a neighbor outside the
+network, which only the receiver's import transforms (`external`: `Bgp.importRoute`; `sender` is not
+used then, and may be the receiver); and a label, which decides what is asked of the link. -/
 structure LinkSpec (κ : Type) where
   sender : Nat
   receiver : Nat
   session : Bgp.Session
-  main : Bool := false
+  hop : Hop := .link
   label : κ
 
 /-- The links of a network with what is asked of each: for a route `r` of the sender that
@@ -134,6 +136,9 @@ structure LinkTable (κ : Type) where
   cfg : Nat → Configuration
   links : List (LinkSpec κ)
   Pre : κ → Route → Prop
+  /-- What more is known of the route, given the address the receiver hears the sender from: for an
+  external hop, that this address is the announcement's next hop. -/
+  PreAt : κ → Ip → Route → Prop := fun _ _ _ => True
   Post : κ → Ip → Option Route → Prop
   Err : κ → String → Prop
 
@@ -145,14 +150,16 @@ compiled code that uses it refers to this library by a function.) -/
 theorem configAt_eq (s : Snapshot) (u : Nat) : configAt s u = s.configs[u]! := rfl
 
 /-- The transfer a link's condition is about. -/
-def xfer : Bool → Configuration → Configuration → Bgp.Session → Route → EvalM (Option Route)
-  | false => LeanBatfish.Smt.transfer
-  | true => LeanBatfish.Smt.transferMain
+def xfer : Hop → Configuration → Configuration → Bgp.Session → Route → EvalM (Option Route)
+  | .link => LeanBatfish.Smt.transfer
+  | .mainRib => LeanBatfish.Smt.transferMain
+  | .external => fun _ cv s r => Bgp.importRoute cv s r
 
 /-- The verification condition of a link of the table. -/
 def LinkTable.Vc {κ : Type} (t : LinkTable κ) (l : LinkSpec κ) : Prop :=
   ∀ r, (∀ p, t.net = some p → r.network = p) → t.Pre l.label r →
-    Triple (xfer l.main (t.cfg l.sender) (t.cfg l.receiver) l.session r) True
+    t.PreAt l.label l.session.remoteIp r →
+    Triple (xfer l.hop (t.cfg l.sender) (t.cfg l.receiver) l.session r) True
       (t.Post l.label l.session.remoteIp) (t.Err l.label)
 
 /-! ## Classes -/
@@ -161,7 +168,7 @@ def LinkTable.Vc {κ : Type} (t : LinkTable κ) (l : LinkSpec κ) : Prop :=
 condition on the identifiers under which the class's verification condition is proved. -/
 structure LinkClass (κ : Type) where
   label : κ
-  main : Bool
+  hop : Hop
   T : Ids → LinkRes
   side : Ids → Bool
 
@@ -169,7 +176,8 @@ structure LinkClass (κ : Type) where
 satisfy `side`. -/
 def LinkClass.Ok {κ : Type} (t : LinkTable κ) (c : LinkClass κ) : Prop :=
   ∀ ρ, c.side ρ = true → ∀ r, (∀ p, t.net = some p → r.network = p) → t.Pre c.label r →
-    LinkRes.vcOf c.main (c.T ρ) r (t.Post c.label (c.T ρ).imp.remoteIp) (t.Err c.label)
+    t.PreAt c.label (c.T ρ).imp.remoteIp r →
+    LinkRes.vcOf c.hop (c.T ρ) r (t.Post c.label (c.T ρ).imp.remoteIp) (t.Err c.label)
 
 /-- The verification conditions of a list of classes. -/
 def ClassesOk {κ : Type} (t : LinkTable κ) : List (LinkClass κ) → Prop
@@ -188,9 +196,9 @@ theorem ClassesOk.mem {κ : Type} {t : LinkTable κ} : ∀ {cs : List (LinkClass
 the link's identifiers is the link's, and whose condition the identifiers satisfy. -/
 def LinkTable.covers {κ : Type} [DecidableEq κ] (t : LinkTable κ) (cs : List (LinkClass κ))
     (l : LinkSpec κ) : Bool :=
-  let L := resolveLink t.net (t.cfg l.sender) (t.cfg l.receiver) l.session
+  let L := resolveHop l.hop t.net (t.cfg l.sender) (t.cfg l.receiver) l.session
   let ρ := L.ids
-  cs.any fun c => decide (c.label = l.label) && c.main == l.main && decide (c.T ρ = L) && c.side ρ
+  cs.any fun c => decide (c.label = l.label) && decide (c.hop = l.hop) && decide (c.T ρ = L) && c.side ρ
 
 /-- Whether every link of the table is an instance of one of the classes. -/
 def LinkTable.covered {κ : Type} [DecidableEq κ] (t : LinkTable κ) (cs : List (LinkClass κ)) :
@@ -203,22 +211,26 @@ condition holds. -/
 theorem LinkTable.vc_of_classes {κ : Type} [DecidableEq κ] (t : LinkTable κ)
     (cs : List (LinkClass κ)) (hcs : ClassesOk t cs) (h : t.covered cs = true) :
     ∀ l ∈ t.links, t.Vc l := by
-  intro l hl r hn hpre
+  intro l hl r hn hpre hat
   have hcov := List.all_eq_true.mp h l hl
   simp only [LinkTable.covers, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
     beq_iff_eq] at hcov
-  obtain ⟨c, hc, ⟨⟨hlabel, hmain⟩, hT⟩, hside⟩ := hcov
+  obtain ⟨c, hc, ⟨⟨hlabel, hhop⟩, hT⟩, hside⟩ := hcov
+  have hip : (resolveHop l.hop t.net (t.cfg l.sender) (t.cfg l.receiver) l.session).imp.remoteIp =
+      l.session.remoteIp := by cases l.hop <;> rfl
   have hok := ClassesOk.mem hcs c hc _ hside r hn (hlabel ▸ hpre)
-  rw [hT, hlabel, hmain] at hok
-  have hip : (resolveLink t.net (t.cfg l.sender) (t.cfg l.receiver) l.session).imp.remoteIp =
-      l.session.remoteIp := rfl
-  rw [hip] at hok
-  cases hm : l.main with
-  | false =>
+  rw [hT, hlabel, hhop, hip] at hok
+  have hok := hok hat
+  cases hm : l.hop with
+  | link =>
     rw [hm] at hok
     exact link_triple rfl hn hok
-  | true =>
+  | mainRib =>
     rw [hm] at hok
     exact main_triple rfl hn hok
+  | external =>
+    rw [hm] at hok
+    exact triple_of_match (import_sound t.net (t.cfg l.receiver) (t.cfg l.receiver) l.session r _ _ hn
+      hok)
 
 end LeanBatfish.Staged

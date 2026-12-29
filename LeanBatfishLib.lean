@@ -6,8 +6,11 @@ import LeanBatfishLib.Methods.Algebra
 import LeanBatfishLib.Methods.AlgebraDynamics
 import LeanBatfishLib.Methods.ShortestPath
 import LeanBatfishLib.CBGraph.Indexed
+import LeanBatfishLib.CBGraph.Bgp
+import LeanBatfishLib.CBGraph.Blocks
 import LeanBatfishLib.CBGraph.Chains
 import LeanBatfishLib.CBGraph.System
+import LeanBatfishLib.CBGraph.Transfer
 import LeanBatfishLib.Methods.BlockSets
 import LeanBatfishLib.Methods.Confinement
 import LeanBatfishLib.Methods.Forwarding
@@ -43,3 +46,7 @@ import LeanBatfishLib.Smt.Staged.Tactic
 import LeanBatfishLib.Smt.Staged.Classes
 import LeanBatfishLib.Smt.Staged.ClassesTactic
 import LeanBatfishLib.Smt.RegularTactic
+import LeanBatfishLib.Smt.PathLang
+import LeanBatfishLib.Smt.Reach
+import LeanBatfishLib.Smt.Prefixes
+import LeanBatfishLib.Smt.Solve

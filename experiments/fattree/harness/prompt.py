@@ -25,13 +25,16 @@ next-hop resolution and forwarding (`Forwarding/`), one router's update (`Model/
 
 METHODS = """\
 `LeanBatfishLib/CBGraph/` holds converges-before graphs, a method for proving that a property
-is eventually stable, also when links fail; the modules' documentation explains them.
+is eventually stable, also when links fail; the modules' documentation explains them. For a prefix
+announced from outside a BGP network, `CBGraph/Bgp` builds the graph and proves its conditions from
+an interface for each router and one condition per link (`PrefixProof`), also when links fail; the
+routes a router may hold are given by predicates (`KeepsBlockP`, in `CBGraph/Blocks`).
 
 **In this task the proof must use a converges-before graph:**
 - the property's eventual stability is concluded from the library's CB-graph theorems: a
   `SystemCBGraph` or an `IndexedCBGraph` of the network, with the conclusion taken from
   `eventuallyStable`, `eventuallyStableExcept`, `eventuallyStable_chains` or
-  `eventuallyStable_tolerates`; when links fail, the CB-graph handles the failures;
+  `eventuallyStable_tolerates`, or from `PrefixProof`; when links fail, the CB-graph handles the failures;
 - the proof does not replace the CB-graph with its own induction over time, over the routers
   or over distances that leads to eventual stability, and does not reprove the CB-graph
   theory.
@@ -48,9 +51,11 @@ SMT = """\
 `external/lean-crush`; Z3 and cvc5 are installed). It unfolds a routing policy run on a
 concrete configuration into a Hoare triple about a symbolic route, which `vcgen` turns into
 verification conditions. `crush` sends them to the solver, with AS paths as strings (their
-rendering, matched by regular expressions) and communities by membership. It also has a
-predicate form of the block invariant (`KeepsBlockP`) and the bridge from the configurations of
-a built network to the snapshot's. The modules' documentation explains the tactics (`route_vc`,
+rendering, matched by regular expressions) and communities by membership. `Smt/Reach`
+(`ReachSpec`) is the place to start for a prefix announced from outside: from an interface for each
+router, it makes one table of conditions on every link and every import from outside, which one
+`link_classes` proves, and concludes through `PrefixProof`. The modules' documentation explains
+the tactics (`route_vc`,
 `link_vc`), the command `link_classes`, which proves the conditions of all the links of a network
 from one condition per class of links, and the conditions on which route a router selects
 (`Smt/Selection`).
@@ -58,7 +63,7 @@ from one condition per class of links, and the conditions on which route a route
 **In this task the proof must also be symbolic, with the SMT solver discharging its
 verification conditions:**
 - the interfaces, the routes each router may hold, are predicates on a route's attributes
-  (prefix, AS path, communities, local preference, ...), used through `KeepsBlockP`; they are
+  (prefix, AS path, communities, local preference, ...), used through `KeepsBlockP`, `PrefixProof` or `ReachSpec`; they are
   not lists of routes, nor membership in a list computed from the network;
 - the converged predicates of the CB-graph are likewise stated on routes' attributes and the
   routers' tables, not on computed lists of routes;

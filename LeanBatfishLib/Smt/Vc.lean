@@ -85,6 +85,6 @@ macro_rules
     route_vc_prepare [$ls,*]
     all_goals add_path_facts
     all_goals path_lengths
-    all_goals crush))
+    all_goals solve_vc))
 
 end LeanBatfish.Smt

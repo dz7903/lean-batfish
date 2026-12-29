@@ -94,7 +94,29 @@ SMT-LIB operator; certificates decode back to the same operations. -/
 
 private def app (f : String) (args : Array SMT.Term) : SMT.Term := .app (.symb f) args
 
-/-- The SMT-LIB term of a language written with the operations above. -/
+/-- The SMT-LIB term of a regex. -/
+def Re.term : Re → SMT.Term
+  | .none => app "re.none" #[]
+  | .all => app "re.all" #[]
+  | .allchar => app "re.allchar" #[]
+  | .str s => app "str.to_re" #[.lit (.str s)]
+  | .range lo hi => app "re.range" #[.lit (.str lo), .lit (.str hi)]
+  | .concat a b => app "re.++" #[a.term, b.term]
+  | .union a b => app "re.union" #[a.term, b.term]
+  | .inter a b => app "re.inter" #[a.term, b.term]
+  | .comp a => app "re.comp" #[a.term]
+  | .star a => app "re.*" #[a.term]
+
+unsafe def evalReImpl (e : Expr) : MetaM (Option Re) := do
+  if e.hasFVar || e.hasMVar then return none
+  try some <$> evalExpr Re (mkConst ``Re) e catch _ => return none
+
+/-- The value of a closed term of type `Re`. -/
+@[implemented_by evalReImpl]
+opaque evalRe (e : Expr) : MetaM (Option Re)
+
+/-- The SMT-LIB term of a language written with the operations above, or as `Re.lang` of a closed
+term. -/
 partial def lowerLang (ctx : TranslationCtx) (e : Expr) : TranslateM (Option SMT.Term) := do
   let args := e.getAppArgs
   let bin (op : String) : TranslateM (Option SMT.Term) := do
@@ -116,6 +138,7 @@ partial def lowerLang (ctx : TranslationCtx) (e : Expr) : TranslateM (Option SMT
   | some ``reStar => do
     let some a ← lowerLang ctx args[0]! | return none
     return app "re.*" #[a]
+  | some ``Re.lang => return (← evalRe args[0]!).map Re.term
   | _ => return none
 
 @[crush_lower LeanBatfish.Smt.InRe] def lowerInRe : LoweringHandler := fun ctx => do

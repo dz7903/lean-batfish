@@ -1,3 +1,4 @@
+import LeanBatfishLib.CBGraph.Transfer
 import LeanBatfishLib.Smt.Unfold
 import LeanBatfishLib.Smt.Eval
 import LeanBatfishLib.Smt.Specs
@@ -6,6 +7,8 @@ import LeanBatfishLib.Smt.Communities
 import LeanBatfishLib.Smt.AsPaths
 import LeanBatfishLib.Smt.Lowerings
 import LeanBatfishLib.Smt.Normalize
+import LeanBatfishLib.Smt.PathLang
+import LeanBatfishLib.Smt.Solve
 
 /-!
 # Verification conditions of a link
@@ -22,13 +25,6 @@ branches test `r`'s attributes, for `vcgen`.
 namespace LeanBatfish.Smt
 
 open Lean Elab Meta Tactic LeanBatfish
-
-/-- What router `u`, with configuration `cu`, sends of route `r` to router `v`, with
-configuration `cv`, over session `s` seen from `v`, after `v`'s import. -/
-def transfer (cu cv : Configuration) (s : Bgp.Session) (r : Route) : EvalM (Option Route) := do
-  match ← Bgp.exportRoute cu s.reverse r with
-  | none => pure none
-  | some e => Bgp.importRoute cv s e
 
 /-- The literal regexes of `regexFind lit _` in `e`. -/
 partial def regexLiterals (e : Expr) (acc : Array String := #[]) : Array String :=
@@ -95,21 +91,48 @@ partial def appsOf (f : Name) (n : Nat) (e : Expr) (acc : Array Expr := #[]) : A
   | .mdata _ b | .proj _ _ b => appsOf f n b acc
   | _ => acc
 
+register_option smt.loops.regular : Bool := {
+  defValue := true
+  descr := "state that a path contains an AS (a loop check that holds) as a regular membership of \
+    its rendering (`inRe_of_containsAs`) where the AS is a literal or one of a set, instead of an \
+    equation between strings"
+}
+
 /-- Add what the solver needs to know about the AS paths of the goal: each rendering is plain
 (`AsPath.plain_render`), and each loop check that holds puts the AS in the rendering between
-delimiters (`AsPath.render_of_containsAs`). -/
+delimiters: as a regular membership, when the AS is a literal or a hypothesis says that its string is
+one of a set (`inRe_of_containsAs`), else by an equation (`AsPath.render_of_containsAs`). -/
 elab "add_path_facts" : tactic => withMainContext do
   let mut es := #[← instantiateMVars (← getMainTarget)]
   for d in ← getLCtx do
     unless d.isImplementationDetail do es := es.push (← instantiateMVars d.type)
   let renders := es.foldl (fun acc e => appsOf ``LeanBatfish.AsPath.render 1 e acc) #[]
   let checks := es.foldl (fun acc e => appsOf ``LeanBatfish.Bgp.AsPath.containsAs 2 e acc) #[]
+  let regular := smt.loops.regular.get (← getOptions)
   for r in renders do
     let p ← Term.exprToSyntax r.appArg!
     evalTactic (← `(tactic| have := LeanBatfish.AsPath.plain_render $p))
-  for c in checks do
+  for c in checks do withMainContext do
     let p ← Term.exprToSyntax c.appFn!.appArg!
-    let a ← Term.exprToSyntax c.appArg!
+    let aE := c.appArg!
+    let a ← Term.exprToSyntax aE
+    if regular then
+      if let some n := aE.nat? <|> aE.rawNatLit? then
+        evalTactic (← `(tactic| have := fun h => LeanBatfish.Smt.inRe_of_containsAs (p := $p) (a := $a)
+          (LeanBatfish.Smt.inRe_literal (s := $(quote (toString n))) (by decide)) h))
+        return
+      -- The regex that a hypothesis `Regex.find R (toString a) = true` gives.
+      for d in ← getLCtx do
+        if d.isImplementationDetail then continue
+        let some (_, lhs, rhs) := (← instantiateMVars d.type).eq? | continue
+        unless rhs.isConstOf ``Bool.true && lhs.isAppOfArity ``LeanBatfish.Regex.find 2 do continue
+        let str := lhs.appArg!
+        unless (str.isAppOf ``toString || str.isAppOf ``Nat.repr) && str.appArg! == aE do continue
+        let re ← Term.exprToSyntax lhs.appFn!.appArg!
+        let h ← Term.exprToSyntax d.toExpr
+        evalTactic (← `(tactic| have := fun h => LeanBatfish.Smt.inRe_of_containsAs (p := $p) (a := $a)
+          (LeanBatfish.Smt.inRe_setRe (r := $re) (by decide +kernel) (LeanBatfish.Smt.plain_repr $a) $h) h))
+        return
     evalTactic (← `(tactic|
       have := fun h => LeanBatfish.AsPath.render_of_containsAs (p := $p) (a := $a) h))
     evalTactic (← `(tactic| simp only [LeanBatfish.AsPath.EndsDelim,
@@ -196,6 +219,6 @@ macro "link_vc" : tactic => `(tactic| (
   link_vc_prepare
   all_goals add_path_facts
   all_goals path_lengths
-  all_goals crush))
+  all_goals solve_vc))
 
 end LeanBatfish.Smt

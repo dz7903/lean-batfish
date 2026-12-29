@@ -125,7 +125,7 @@ macro_rules
       exists_eq_left', reduceCtorEq, false_and, and_false, exists_false, true_and, and_true,
       not_false_eq_true, not_true_eq_false] at hc hnc hs hS ⊢
     all_goals path_lengths
-    all_goals crush))
+    all_goals solve_vc))
 
 end Smt
 

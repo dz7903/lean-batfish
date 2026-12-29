@@ -366,11 +366,27 @@ def LinkRes.vcMain (L : LinkRes) (r : Route) (Q : Option Route → Prop) (E : St
   L.exp.vcAcc r (mainBase L.main r)
     (fun o => L.vcImport (postExportI L.post none o) Q E) (Q none) E
 
-/-- The verification condition of the link on a route the sender holds in its BGP RIB
-(`false`: `vc`) or exports directly from its main RIB (`true`: `vcMain`). -/
-def LinkRes.vcOf : Bool → LinkRes → Route → (Option Route → Prop) → (String → Prop) → Prop
-  | false, L => L.vc
-  | true, L => L.vcMain
+/-- What a condition of a link table is about: a route the sender holds in its BGP RIB
+(`link`), a route it exports directly from its main RIB (`mainRib`), or a route that a neighbor
+outside the network announces, of which only the receiver's import is known (`external`). -/
+inductive Hop where
+  | link
+  | mainRib
+  | external
+  deriving DecidableEq, Inhabited, Repr, Hashable, ToExpr
+
+/-- The verification condition of a link's residual, by kind. -/
+def LinkRes.vcOf : Hop → LinkRes → Route → (Option Route → Prop) → (String → Prop) → Prop
+  | .link, L => L.vc
+  | .mainRib, L => L.vcMain
+  | .external, L => L.vcImport
+
+/-- The residual of a hop. An external one has the receiver's import only. -/
+def resolveHop : Hop → Option Prefix → Configuration → Configuration → Bgp.Session → LinkRes
+  | .external, net, _, cv, s =>
+    { resolveLink net cv cv s with
+      pre := default, main := default, exp := .ret false, post := default }
+  | _, net, cu, cv, s => resolveLink net cu cv s
 
 /-! ## Soundness -/
 

@@ -55,6 +55,13 @@ register_option smt.classes.check : Bool := {
     decided together with the proof's other checks, so that the network is evaluated once"
 }
 
+register_option smt.classes.split : Bool := {
+  defValue := true
+  descr := "`link_classes`: split a class whose condition the solver does not decide into two halves, \
+    down to single links, whose identifiers are literals; only a link that fails on its own is an \
+    error"
+}
+
 register_option smt.classes.checked : Bool := {
   defValue := false
   descr := "`link_classes` proves each class without trusting the solver for strings: the facts \
@@ -232,7 +239,7 @@ macro_rules
   | `(tactic| class_vc $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$ls,*] from $ip) =>
     `(tactic| (
     class_vc_prepare $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$ls,*] from $ip
-    all_goals crush))
+    all_goals solve_vc))
 
 /-- `class_vc` without trusting the solver for strings: `regular` decides the facts about
 regexes, and what is left, which mentions no string, is closed by `decide`, `simp` or
@@ -243,7 +250,7 @@ macro_rules
     class_vc_prepare $cls $side $T [$[$as $aj],*] [$[$is $ij],*] [$ls,*] from $ip
     all_goals regular
     all_goals clear_strings
-    all_goals first | decide | (simp; done) | crush))
+    all_goals first | decide | (simp; done) | solve_vc))
 
 /-- `class_vc` without the solver: the goals it would send to it. -/
 macro_rules
@@ -253,18 +260,18 @@ macro_rules
     let aj : Array NumLit := aj.map (⟨·.raw⟩)
     let ij : Array NumLit := ij.map (⟨·.raw⟩)
     `(tactic| (
-    intro ρ hside r hnet hpre
-    dsimp only [$cls:ident] at hside hpre ⊢
-    $[generalize ρ.nats.getD $aj 0 = $as:ident at hside ⊢]*
-    $[generalize ρ.ips.getD $ij LeanBatfish.Ip.zero = $is:ident at hside ⊢]*
+    intro ρ hside r hnet hpre hat
+    dsimp only [$cls:ident] at hside hpre hat ⊢
+    $[generalize ρ.nats.getD $aj 0 = $as:ident at hside hat ⊢]*
+    $[generalize ρ.ips.getD $ij LeanBatfish.Ip.zero = $is:ident at hside hat ⊢]*
     clear ρ
-    rw [show ($T $as* $is*).imp.remoteIp = $ip from rfl]
+    rw [show ($T $as* $is*).imp.remoteIp = $ip from rfl] at hat ⊢
     try simp only [$side:ident, Bool.and_eq_true] at hside
     try split_ands_at_hyps
     route_cases r
     all_goals simp only [$ls,*, Option.some.injEq, forall_eq', exists_eq_left', reduceCtorEq,
       false_and, and_false, exists_false, true_and, and_true, ↓reduceIte,
-      Bool.false_eq_true] at hpre hnet ⊢
+      Bool.false_eq_true] at hpre hat hnet ⊢
     all_goals split_ands_at_hyps
     all_goals subst_written
     all_goals fold_post hQ
@@ -278,11 +285,12 @@ macro_rules
 values each identifier takes in the class. -/
 structure ClassAcc where
   label : Expr
-  main : Bool
+  hop : Hop
   rep : LinkRes
   ids : Ids
   skel : LinkRes
-  members : Array Ids
+  /-- The class's links: residual, identifiers, sender and receiver. -/
+  members : Array (LinkRes × Ids × Nat × Nat)
   nats : Array (Array Nat)
   ips : Array (Array Ip)
   count : Nat := 1
@@ -293,47 +301,62 @@ structure ClassAcc where
 syntax (name := linkClassesCmd) "link_classes " ident " : " ident
   (" unfolding " "[" Lean.Parser.Tactic.simpLemma,* "]")? : command
 
-unsafe def evalLinks (tbl : Ident) : TermElabM (Array (Expr × Bool × LinkRes × Nat × Nat)) := do
-  let tyStx ← `(Array (Lean.Expr × Bool × LeanBatfish.Staged.LinkRes × Nat × Nat))
+unsafe def evalLinks (tbl : Ident) : TermElabM (Array (Expr × Hop × LinkRes × Nat × Nat)) := do
+  let tyStx ← `(Array (Lean.Expr × LeanBatfish.Staged.Hop × LeanBatfish.Staged.LinkRes × Nat × Nat))
   let ty ← elabType tyStx
   let stx ← `(($tbl).links.toArray.map fun l =>
-    (Lean.toExpr l.label, l.main,
-      LeanBatfish.Staged.resolveLink ($tbl).net (($tbl).cfg l.sender) (($tbl).cfg l.receiver)
+    (Lean.toExpr l.label, l.hop,
+      LeanBatfish.Staged.resolveHop l.hop ($tbl).net (($tbl).cfg l.sender) (($tbl).cfg l.receiver)
         l.session, l.sender, l.receiver))
   let e ← elabTermEnsuringType stx ty
   synthesizeSyntheticMVarsNoPostponing
   let e ← instantiateMVars e
-  evalExpr (Array (Expr × Bool × LinkRes × Nat × Nat)) ty e
+  evalExpr (Array (Expr × Hop × LinkRes × Nat × Nat)) ty e
 
 @[implemented_by evalLinks]
-opaque evalLinks' (tbl : Ident) : TermElabM (Array (Expr × Bool × LinkRes × Nat × Nat))
+opaque evalLinks' (tbl : Ident) : TermElabM (Array (Expr × Hop × LinkRes × Nat × Nat))
+
+/-- The class of links with the same label, kind and skeleton: what each identifier's values are,
+each once, and as representative the first link. -/
+def ClassAcc.ofMembers (c : ClassAcc) (members : Array (LinkRes × Ids × Nat × Nat)) : ClassAcc :=
+  match members[0]? with
+  | none => c
+  | some (rep, ids, first) =>
+    { c with
+      rep, ids, members, first, count := members.size
+      nats := (Array.range ids.nats.size).map fun j =>
+        ((members.map (·.2.1.nats[j]!)).qsort (· < ·)).toList.eraseDups.toArray
+      ips := (Array.range ids.ips.size).map fun j =>
+        ((members.map (·.2.1.ips[j]!.bits.toNat)).qsort (· < ·)).toList.eraseDups.toArray.map
+          fun b => ⟨b.toUInt32⟩ }
+
+/-- Some identifier differs among the links of the class. -/
+def ClassAcc.varies (c : ClassAcc) : Bool := c.nats.any (·.size > 1) || c.ips.any (·.size > 1)
+
+/-- The two halves of a class. -/
+def ClassAcc.halves (c : ClassAcc) : Array ClassAcc :=
+  let k := c.members.size / 2
+  #[c.ofMembers (c.members.extract 0 k), c.ofMembers (c.members.extract k c.members.size)]
 
 /-- The classes of the links: by label, kind and skeleton, in order of first appearance. The
 classes of a label are searched from the last one a link of that label fell in. -/
-def gatherClasses (abstractIds : Bool) (links : Array (Expr × Bool × LinkRes × Nat × Nat)) :
+def gatherClasses (abstractIds : Bool) (links : Array (Expr × Hop × LinkRes × Nat × Nat)) :
     Array ClassAcc :=
   let (_, classes) := links.foldl
-    (init := (({} : Std.HashMap (Expr × Bool) (Array Nat)), (#[] : Array ClassAcc)))
-    fun (index, classes) (label, main, L, sender, receiver) =>
+    (init := (({} : Std.HashMap (Expr × Hop) (Array Nat)), (#[] : Array ClassAcc)))
+    fun (index, classes) (label, hop, L, sender, receiver) =>
       let ρ := if abstractIds then L.ids else {}
       let skel := L.skeleton ρ
-      let cands := index.getD (label, main) #[]
+      let cands := index.getD (label, hop) #[]
       match cands.find? fun i => classes[i]!.skel == skel with
       | some i =>
         (index, classes.modify i fun c => { c with
-          count := c.count + 1, members := c.members.push ρ })
+          members := c.members.push (L, ρ, sender, receiver) })
       | none =>
-        (index.insert (label, main) (cands.push classes.size),
-          classes.push { label, main, rep := L, ids := ρ, skel, members := #[ρ], nats := #[],
-                         ips := #[], first := (sender, receiver) })
-  -- The values each identifier takes in its class, each once.
-  classes.map fun c => { c with
-    members := #[]
-    nats := (Array.range c.ids.nats.size).map fun j =>
-      ((c.members.map (·.nats[j]!)).qsort (· < ·)).toList.eraseDups.toArray
-    ips := (Array.range c.ids.ips.size).map fun j =>
-      ((c.members.map (·.ips[j]!.bits.toNat)).qsort (· < ·)).toList.eraseDups.toArray.map
-        fun b => ⟨b.toUInt32⟩ }
+        (index.insert (label, hop) (cands.push classes.size),
+          classes.push { label, hop, rep := L, ids := ρ, skel, nats := #[], ips := #[]
+                         members := #[(L, ρ, sender, receiver)] })
+  classes.map fun c => c.ofMembers c.members
 
 @[command_elab linkClassesCmd]
 def elabLinkClasses : CommandElab := fun stx => do
@@ -345,8 +368,8 @@ def elabLinkClasses : CommandElab := fun stx => do
   let sub (s : String) (i : Nat) : Name := declName ++ Name.mkSimple s!"{s}{i}"
   let abstractIds := smt.classes.ids.get (← getOptions)
   let checked := smt.classes.checked.get (← getOptions)
-  -- The classes, and for each the definitions of its label, residual and side condition.
-  let classes ← liftTermElabM do
+  let split := smt.classes.split.get (← getOptions)
+  let gathered ← liftTermElabM do
     let t0 ← IO.monoMsNow
     let links ← evalLinks' tbl
     let t1 ← IO.monoMsNow
@@ -354,17 +377,34 @@ def elabLinkClasses : CommandElab := fun stx => do
     let t2 ← IO.monoMsNow
     trace[smt.classes] "{links.size} links in {classes.size} classes \
       (residuals {t1 - t0} ms, classes {t2 - t1} ms)"
+    return classes
+  let t3 ← IO.monoMsNow
+  -- The classes still to prove; those the solver does not decide come back in halves.
+  let mut pending := gathered
+  let mut next := 0
+  let mut failed := false
+  let mut classIds : Array Term := #[]
+  let mut okIds : Array Term := #[]
+  -- The regexes of the classes, each a constant `name.re<k>`.
+  let mut regexes : Array Regex := #[]
+  while !pending.isEmpty do
+   -- For each class the definitions of its label, residual and side condition.
+   let start := next
+   let current := pending
+   pending := #[]
+   next := next + current.size
+   let regexes0 := regexes
+   let (classes, regexes1) ← liftTermElabM do
     let tblE ← elabTerm tbl none
     let tblTy ← whnf (← inferType tblE)
     let κ := tblTy.appArg!
     let mut out : Array (ClassAcc × Array Nat × Array Nat) := #[]
-    -- The regexes of the classes, each a constant `name.re<k>`.
-    let mut regexes : Array Regex := #[]
+    let mut regexes := regexes0
     let reName (k : Nat) : Name := sub "re" k
-    for c in classes, i in [0:classes.size] do
+    for c in current, i in [start:start + current.size] do
       let natIdx := (List.range c.nats.size).toArray.filter fun j => c.nats[j]!.size > 1
       let ipIdx := (List.range c.ips.size).toArray.filter fun j => c.ips[j]!.size > 1
-      trace[smt.classes] "class {i}: label {c.label}, {if c.main then "main-RIB, " else ""}\
+      trace[smt.classes] "class {i}: label {c.label}, {match c.hop with | .link => "" | .mainRib => "main-RIB, " | .external => "external, "}\
         {c.count} links (the first from router {c.first.1} to router {c.first.2}), \
         {natIdx.size} numbers and {ipIdx.size} addresses vary"
       let natDecls := natIdx.map fun j =>
@@ -410,123 +450,130 @@ def elabLinkClasses : CommandElab := fun stx => do
           safety := .safe }
         enableRealizationsForConst n
       out := out.push (c, natIdx, ipIdx)
-    return out
-  -- Each class, and the proof of its verification condition as a job.
-  let t3 ← IO.monoMsNow
-  let rho := mkIdent `ρ
-  let mut classIds : Array Term := #[]
-  let mut okIds : Array Term := #[]
-  let mut jobs : Array (Name × Term × Syntax) := #[]
-  for (c, natIdx, ipIdx) in classes, i in [0:classes.size] do
-    let tId := mkIdent (sub "T" i)
-    let sideId := mkIdent (sub "side" i)
-    let labelId := mkIdent (sub "label" i)
-    let classId := mkIdent (sub "class" i)
-    let okId := mkIdent (sub "ok" i)
-    let as := natIdx.map fun j => mkIdent (Name.mkSimple s!"a{j}")
-    let is := ipIdx.map fun j => mkIdent (Name.mkSimple s!"i{j}")
-    let aj := natIdx.map fun j => Syntax.mkNumLit (toString j)
-    let ij := ipIdx.map fun j => Syntax.mkNumLit (toString j)
-    -- `getD`, not `[j]!`: a class is also compared with links that have fewer identifiers
-    -- (`LinkTable.covers`), and must not panic on them.
-    let natArgs ← natIdx.mapM fun j => `(($rho).nats.getD $(quote j) 0)
-    let ipArgs ← ipIdx.mapM fun j => `(($rho).ips.getD $(quote j) LeanBatfish.Ip.zero)
-    let mainStx : Term := if c.main then mkIdent ``Bool.true else mkIdent ``Bool.false
-    elabCommand (← `(def $(mkIdent (`_root_ ++ sub "class" i)) :=
-      LeanBatfish.Staged.LinkClass.mk $labelId $mainStx
-      (fun $rho => $(Syntax.mkApp tId (natArgs ++ ipArgs)))
-      (fun $rho => $(Syntax.mkApp sideId natArgs))))
-    -- The address the receiver hears the sender from: a variable, or the class's own.
-    let remote := c.rep.imp.remoteIp
-    let ipTerm : Term ← match (c.ids.ips.idxOf? remote).bind fun j => ipIdx.idxOf? j with
-      | some k => pure (is[k]! : Term)
-      | none => `(LeanBatfish.Ip.mk $(quote remote.bits.toNat))
-    let lemmas : Array (TSyntax `Lean.Parser.Tactic.simpLemma) :=
-      #[← `(Lean.Parser.Tactic.simpLemma| $tbl:ident),
-        ← `(Lean.Parser.Tactic.simpLemma| $labelId:ident)] ++ userLemmas
-    let ty ← `(LeanBatfish.Staged.LinkClass.Ok $tbl $classId)
-    let tac ← if checked then `(tactic|
-        class_vc_checked $classId $sideId $tId [$[$as $aj],*] [$[$is $ij],*] [$lemmas,*]
-          from $ipTerm)
-      else `(tactic|
-        class_vc $classId $sideId $tId [$[$as $aj],*] [$[$is $ij],*] [$lemmas,*] from $ipTerm)
-    liftCoreM do trace[smt.classes] "class {i} is proved by: {tac}"
-    jobs := jobs.push (sub "ok" i, ty, tac)
-    classIds := classIds.push classId
-    okIds := okIds.push okId
-  -- The classes are proved in parallel, each from the environment as it is now: a proof that
-  -- is elaborated as a theorem of its own waits for the theorems before it whenever it loads a
-  -- solver lowering, so that the classes would be proved one after the other.
-  let prove (job : Name × Term × Syntax) :
-      CoreM (Option (Expr × Expr × Array Declaration) × MessageLog) := do
-    Core.resetMessageLog
-    let env0 ← getEnv
-    let r ← try
-        let (ty, pf) ← (Term.TermElabM.run' (ctx := { declName? := some job.1 }) do
-          let ty ← instantiateMVars (← Term.elabType job.2.1)
-          let mvar ← mkFreshExprSyntheticOpaqueMVar ty
-          let gs ← Term.withoutErrToSorry <|
-            Tactic.run mvar.mvarId! (Tactic.withoutRecover (Tactic.evalTactic job.2.2))
-          unless gs.isEmpty do
-            throwError "{job.1}: unsolved goals {gs}"
-          return (ty, ← instantiateMVars mvar)).run'
-        -- The auxiliary declarations the proof made (`simp`'s lemmas), which this
-        -- environment has and the command's does not: they go back with the proof.
-        let env ← getEnv
-        let mut aux : Array Declaration := #[]
-        let mut seen : NameSet := {}
-        let mut todo := pf.getUsedConstants.toList
-        while !todo.isEmpty do
-          let n := todo.head!
-          todo := todo.tail!
-          if seen.contains n || env0.contains n then continue
-          seen := seen.insert n
-          let info? ← try some <$> getConstInfo n catch _ => pure none
-          match info? with
-          | some (.thmInfo t) =>
-            aux := aux.push (.thmDecl { name := n, levelParams := t.levelParams, type := t.type
-                                        value := t.value })
-            todo := t.value.getUsedConstants.toList ++ t.type.getUsedConstants.toList ++ todo
-          | some (.defnInfo d) =>
-            aux := aux.push (.defnDecl { name := n, levelParams := d.levelParams, type := d.type
-                                         value := d.value, hints := d.hints, safety := d.safety })
-            todo := d.value.getUsedConstants.toList ++ d.type.getUsedConstants.toList ++ todo
-          | some (.axiomInfo a) =>
-            -- The axiom `native_decide` made for a check it ran.
-            aux := aux.push (.axiomDecl { name := n, levelParams := a.levelParams, type := a.type
-                                          isUnsafe := a.isUnsafe })
-            todo := a.type.getUsedConstants.toList ++ todo
-          | _ => throwError "{job.1}: the proof uses {n}, which cannot be carried over"
-        pure (some (ty, pf, aux.reverse))
-      catch e =>
-        logError m!"{job.1} (see `trace.smt.classes` for its links): {e.toMessageData}"
-        pure none
-    return (r, ← Core.getMessageLog)
-  -- Each job gets name generators of its own, so that auxiliary declarations do not clash.
-  let t4 ← IO.monoMsNow
-  let tasks ← jobs.mapM fun job => do
-    let act ← liftCoreM <| Core.wrapAsync (cancelTk? := none) prove
-    (act job).asTask
-  let mut failed := false
-  for task in tasks, job in jobs do
-    match task.get with
-    | .ok (r, msgs) =>
-      modify fun st => { st with messages := st.messages ++ msgs }
-      match r with
-      | some (ty, pf, aux) =>
-        liftCoreM do
-          for d in aux do
-            unless d.getNames.all (← getEnv).contains do addDecl d
-          addDecl <| .thmDecl { name := job.1, levelParams := [], type := ty, value := pf }
-      | none => failed := true
-    | .error e =>
-      logException e
-      failed := true
+    return (out, regexes)
+   regexes := regexes1
+   -- Each class, and the proof of its verification condition as a job.
+   let rho := mkIdent `ρ
+   let mut jobs : Array (Name × Term × Syntax × ClassAcc × Term × Term) := #[]
+   for (c, natIdx, ipIdx) in classes, i in [start:start + classes.size] do
+     let tId := mkIdent (sub "T" i)
+     let sideId := mkIdent (sub "side" i)
+     let labelId := mkIdent (sub "label" i)
+     let classId := mkIdent (sub "class" i)
+     let okId := mkIdent (sub "ok" i)
+     let as := natIdx.map fun j => mkIdent (Name.mkSimple s!"a{j}")
+     let is := ipIdx.map fun j => mkIdent (Name.mkSimple s!"i{j}")
+     let aj := natIdx.map fun j => Syntax.mkNumLit (toString j)
+     let ij := ipIdx.map fun j => Syntax.mkNumLit (toString j)
+     -- `getD`, not `[j]!`: a class is also compared with links that have fewer identifiers
+     -- (`LinkTable.covers`), and must not panic on them.
+     let natArgs ← natIdx.mapM fun j => `(($rho).nats.getD $(quote j) 0)
+     let ipArgs ← ipIdx.mapM fun j => `(($rho).ips.getD $(quote j) LeanBatfish.Ip.zero)
+     let mainStx : Term := match c.hop with
+       | .link => mkIdent ``Hop.link
+       | .mainRib => mkIdent ``Hop.mainRib
+       | .external => mkIdent ``Hop.external
+     elabCommand (← `(def $(mkIdent (`_root_ ++ sub "class" i)) :=
+       LeanBatfish.Staged.LinkClass.mk $labelId $mainStx
+       (fun $rho => $(Syntax.mkApp tId (natArgs ++ ipArgs)))
+       (fun $rho => $(Syntax.mkApp sideId natArgs))))
+     -- The address the receiver hears the sender from: a variable, or the class's own.
+     let remote := c.rep.imp.remoteIp
+     let ipTerm : Term ← match (c.ids.ips.idxOf? remote).bind fun j => ipIdx.idxOf? j with
+       | some k => pure (is[k]! : Term)
+       | none => `(LeanBatfish.Ip.mk $(quote remote.bits.toNat))
+     let lemmas : Array (TSyntax `Lean.Parser.Tactic.simpLemma) :=
+       #[← `(Lean.Parser.Tactic.simpLemma| $tbl:ident),
+         ← `(Lean.Parser.Tactic.simpLemma| $labelId:ident)] ++ userLemmas
+     let ty ← `(LeanBatfish.Staged.LinkClass.Ok $tbl $classId)
+     let tac ← if checked then `(tactic|
+         class_vc_checked $classId $sideId $tId [$[$as $aj],*] [$[$is $ij],*] [$lemmas,*]
+           from $ipTerm)
+       else `(tactic|
+         class_vc $classId $sideId $tId [$[$as $aj],*] [$[$is $ij],*] [$lemmas,*] from $ipTerm)
+     liftCoreM do trace[smt.classes] "class {i} is proved by: {tac}"
+     jobs := jobs.push (sub "ok" i, ty, tac, c, classId, okId)
+   -- The classes are proved in parallel, each from the environment as it is now: a proof that
+   -- is elaborated as a theorem of its own waits for the theorems before it whenever it loads a
+   -- solver lowering, so that the classes would be proved one after the other.
+   let prove (job : Name × Term × Syntax × ClassAcc × Term × Term) :
+       CoreM (Except MessageData (Expr × Expr × Array Declaration) × MessageLog) := do
+     Core.resetMessageLog
+     let env0 ← getEnv
+     -- A class that can be split is not worth the solvers' longer limits.
+     let quick (o : Options) : Options :=
+       if split && job.2.2.2.1.varies then LeanBatfish.Smt.smt.solve.long.set o 0 else o
+     let r ← withOptions quick <| try
+         let (ty, pf) ← (Term.TermElabM.run' (ctx := { declName? := some job.1 }) do
+           let ty ← instantiateMVars (← Term.elabType job.2.1)
+           let mvar ← mkFreshExprSyntheticOpaqueMVar ty
+           let gs ← Term.withoutErrToSorry <|
+             Tactic.run mvar.mvarId! (Tactic.withoutRecover (Tactic.evalTactic job.2.2.1))
+           unless gs.isEmpty do
+             throwError "{job.1}: unsolved goals {gs}"
+           return (ty, ← instantiateMVars mvar)).run'
+         -- The auxiliary declarations the proof made (`simp`'s lemmas), which this
+         -- environment has and the command's does not: they go back with the proof.
+         let env ← getEnv
+         let mut aux : Array Declaration := #[]
+         let mut seen : NameSet := {}
+         let mut todo := pf.getUsedConstants.toList
+         while !todo.isEmpty do
+           let n := todo.head!
+           todo := todo.tail!
+           if seen.contains n || env0.contains n then continue
+           seen := seen.insert n
+           let info? ← try some <$> getConstInfo n catch _ => pure none
+           match info? with
+           | some (.thmInfo t) =>
+             aux := aux.push (.thmDecl { name := n, levelParams := t.levelParams, type := t.type
+                                         value := t.value })
+             todo := t.value.getUsedConstants.toList ++ t.type.getUsedConstants.toList ++ todo
+           | some (.defnInfo d) =>
+             aux := aux.push (.defnDecl { name := n, levelParams := d.levelParams, type := d.type
+                                          value := d.value, hints := d.hints, safety := d.safety })
+             todo := d.value.getUsedConstants.toList ++ d.type.getUsedConstants.toList ++ todo
+           | some (.axiomInfo a) =>
+             -- The axiom `native_decide` made for a check it ran.
+             aux := aux.push (.axiomDecl { name := n, levelParams := a.levelParams, type := a.type
+                                           isUnsafe := a.isUnsafe })
+             todo := a.type.getUsedConstants.toList ++ todo
+           | _ => throwError "{job.1}: the proof uses {n}, which cannot be carried over"
+         pure (.ok (ty, pf, aux.reverse))
+       catch e => pure (.error e.toMessageData)
+     return (r, ← Core.getMessageLog)
+   -- Each job gets name generators of its own, so that auxiliary declarations do not clash.
+   let tasks ← jobs.mapM fun job => do
+     let act ← liftCoreM <| Core.wrapAsync (cancelTk? := none) prove
+     (act job).asTask
+   for task in tasks, job in jobs do
+     match task.get with
+     | .ok (r, msgs) =>
+       modify fun st => { st with messages := st.messages ++ msgs }
+       match r with
+       | .ok (ty, pf, aux) =>
+         liftCoreM do
+           for d in aux do
+             unless d.getNames.all (← getEnv).contains do addDecl d
+           addDecl <| .thmDecl { name := job.1, levelParams := [], type := ty, value := pf }
+         classIds := classIds.push job.2.2.2.2.1
+         okIds := okIds.push job.2.2.2.2.2
+       | .error e =>
+         let c := job.2.2.2.1
+         if split && c.varies then
+           liftCoreM do trace[smt.classes] "{job.1} is not decided for its {c.count} links together: split"
+           pending := pending ++ c.halves
+         else
+           logError m!"{job.1} (router {c.first.1} to router {c.first.2}): {e}"
+           failed := true
+     | .error e =>
+       logException e
+       failed := true
   if failed then
     throwError "link_classes: the verification conditions of some classes are not proved"
   let t5 ← IO.monoMsNow
   liftCoreM do
-    trace[smt.classes] "definitions of the classes {t4 - t3} ms, their proofs {t5 - t4} ms"
+    trace[smt.classes] "{okIds.size} classes proved in {t5 - t3} ms"
   let classesId := mkIdent (declName ++ `classes)
   let allOkId := mkIdent (declName ++ `classesOk)
   elabCommand (← `(def $(mkIdent (`_root_ ++ declName ++ `classes)) := [$classIds,*]))

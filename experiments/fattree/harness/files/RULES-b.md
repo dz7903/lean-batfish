@@ -6,7 +6,8 @@ In this task the proof must also follow this method:
 - **Eventual stability from a CB-graph.** The property's eventual stability is concluded from
   the library's CB-graph theorems (`LeanBatfishLib/CBGraph/`): a `SystemCBGraph` or an
   `IndexedCBGraph` of the network, with the conclusion taken from `eventuallyStable`,
-  `eventuallyStableExcept`, `eventuallyStable_chains` or `eventuallyStable_tolerates`. When
+  `eventuallyStableExcept`, `eventuallyStable_chains` or `eventuallyStable_tolerates`; or from
+  `PrefixProof` (`CBGraph/Bgp`), which builds the CB-graph from conditions on links. When
   links fail, the CB-graph handles the failures (link-disjoint chains or the `Except` forms).
 - **No other argument for stability.** The proof does not replace the CB-graph with its own
   induction over time, over the routers or over distances that leads to eventual stability,

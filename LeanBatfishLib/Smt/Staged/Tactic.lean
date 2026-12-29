@@ -195,7 +195,7 @@ syntax "staged_unfold " ident " [" Lean.Parser.Tactic.simpLemma,* "]" : tactic
 macro_rules
   | `(tactic| staged_unfold $hQ:ident [$ls,*]) => `(tactic| (
     staged_prepare $hQ [$ls,*]
-    all_goals crush))
+    all_goals solve_vc))
 
 /-- `staged_unfold` without the solver: the goals it would send to it. -/
 macro_rules
