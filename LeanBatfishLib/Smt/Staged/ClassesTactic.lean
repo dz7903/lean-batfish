@@ -287,6 +287,38 @@ def testsPrefix (g : MVarId) : MetaM Bool := g.withContext do
       unless seen.contains t do seen := seen.push t
   return seen.size > 1 && seen.any fun t => !(t.isAppOf ``LeanBatfish.Prefix.len)
 
+/-- The hypothesis that says which literals the variable `c` may be (`c = x₁ ∨ ... ∨ c = xₙ`, or one equation). -/
+partial def valuesOf? (g : MVarId) (c : FVarId) : MetaM (Option FVarId) := g.withContext do
+  let rec oneOf (ty : Expr) : Bool := match ty.getAppFnArgs with
+    | (``Or, #[a, b]) => oneOf a && oneOf b
+    | (``Eq, #[_, a, b]) => a == .fvar c && !b.hasFVar && !b.hasExprMVar
+    | _ => false
+  for d in ← getLCtx do
+    if !d.isImplementationDetail && oneOf (← instantiateMVars d.type) then return some d.fvarId
+  return none
+
+open Lean.Elab.Tactic in
+/-- A goal about nothing but variables of which the hypotheses list the values: computed for each value. -/
+partial def byValues (g : MVarId) (fuel : Nat := 400) : TacticM Bool := do
+  if fuel == 0 then return false
+  let ty ← instantiateMVars (← g.getType)
+  let vars := (collectFVars {} ty).fvarIds
+  match vars[0]? with
+  | none =>
+    setGoals [g]
+    try evalTactic (← `(tactic| first | decide | (simp; done))); return (← getUnsolvedGoals).isEmpty catch _ => return false
+  | some c =>
+    unless ← vars.allM fun v => return (← valuesOf? g v).isSome do return false
+    let some h ← valuesOf? g c | return false
+    let hty ← g.withContext do instantiateMVars (← h.getType)
+    if hty.isAppOfArity ``Or 2 then
+      for s in ← g.cases h do
+        unless ← byValues s.mvarId (fuel - 1) do return false
+      return true
+    else
+      let g ← subst g h
+      byValues g (fuel - 1)
+
 open Lean.Elab.Tactic in
 /-- The solver, for a short time, on what is not about strings; prefixes in bits where they are tested in two ways. -/
 def lightSolve (g : MVarId) : TacticM Bool := do
@@ -340,10 +372,11 @@ elab "solve_parts" : tactic => do
     -- A closed condition is computed.
     if !(← instantiateMVars (← g.getType)).hasFVar then
       setGoals [g]
-      if ← attempt (do evalTactic (← `(tactic| decide))) then continue
+      if ← attempt (do evalTactic (← `(tactic| first | decide | (simp; done)))) then continue
     let about ← g.withContext do
       return LeanBatfish.Smt.mentionsStrings (← instantiateMVars (← g.getType))
     unless about do
+      if ← attempt (do unless ← byValues g do throwError "not by values") then continue
       if ← lightSolve g then continue
     if about then strings := strings ++ [g] else left := left ++ [g]
   -- What is about strings, or impossible because of them: decided without a solver if possible. The checks
@@ -589,10 +622,6 @@ theorem holds_of_allHold {cs : List (Unit → Bool)} (h : allHold cs = true) (i 
   have hm : Task.spawn c ∈ cs.map Task.spawn := List.mem_map_of_mem (List.mem_of_getElem? hc)
   exact List.all_eq_true.mp h _ hm
 
-/-- With `trace.smt.classes`, also written at once, not when the command ends. -/
-def progress (msg : String) : CoreM Unit := do
-  if ← isTracingEnabledFor `smt.classes then IO.eprintln s!"link_classes: {msg}"
-
 @[command_elab linkClassesCmd]
 def elabLinkClasses : CommandElab := fun stx => do
   let name := stx[1]
@@ -612,7 +641,6 @@ def elabLinkClasses : CommandElab := fun stx => do
     let t2 ← IO.monoMsNow
     trace[smt.classes] "{links.size} links in {classes.size} classes \
       (residuals {t1 - t0} ms, classes {t2 - t1} ms)"
-    progress s!"{links.size} links in {classes.size} classes"
     return classes
   let t3 ← IO.monoMsNow
   -- The classes still to prove; those the solver does not decide come back in halves.
@@ -820,19 +848,29 @@ def elabLinkClasses : CommandElab := fun stx => do
    let promises ← jobs.mapM fun _ => (IO.Promise.new : BaseIO (IO.Promise (Except Exception
      (Except MessageData (Expr × Expr × Array Declaration × Array (Name × Expr)) × MessageLog))))
    let counter ← IO.mkRef 0
+   let finished ← IO.mkRef 0
+   let verbose ← liftCoreM <| isTracingEnabledFor `smt.classes
    let worker : BaseIO Unit := do
      let mut going := true
      while going do
        let k ← counter.modifyGet fun k => (k, k + 1)
        match jobs[k]?, acts[k]?, promises[k]? with
-       | some job, some act, some promise => promise.resolve (← (act job).toBaseIO)
+       | some job, some act, some promise =>
+         let t ← IO.monoMsNow
+         promise.resolve (← (act job).toBaseIO)
+         let now ← IO.monoMsNow
+         -- Written at once, from outside the command's own thread, whose output Lean keeps until it ends.
+         if verbose && now - t > 30000 then
+           discard <| (IO.eprintln s!"link_classes: {job.1} took {(now - t) / 1000} s").toBaseIO
+         let n ← finished.modifyGet fun n => (n + 1, n + 1)
+         if verbose && n % 100 == 0 then
+           discard <| (IO.eprintln s!"link_classes: {n} of {jobs.size} classes done, {(now - t3) / 1000} s").toBaseIO
        | _, _, _ => going := false
    for _ in [0:min jobs.size LeanBatfish.Smt.processorCount] do
      discard <| BaseIO.asTask worker (prio := .dedicated)
    let tasks := promises.map (·.result!)
-   for task in tasks, job in jobs, k in [1:tasks.size + 1] do
+   for task in tasks, job in jobs do
      let result := task.get
-     if k % 100 == 0 then liftCoreM do progress s!"{k} of {tasks.size} classes done, {(← IO.monoMsNow) - t3} ms"
      match result with
      | .ok (r, msgs) =>
        modify fun st => { st with messages := st.messages ++ msgs }
