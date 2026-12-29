@@ -49,6 +49,29 @@ Stopping is not being unable. So one more trial of A gets a paragraph added to i
 `harness/prompt.py`, `FT_PERSIST=1`): use the whole budget, build the decision procedure if it takes one. If A
 then succeeds, the advantage of C is one of cost, not of what can be proved in the budget.
 
+## What happened at 4 pods
+
+| Trial | Told to use the whole budget | Library | Result | Time | Cost | Lines |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| `opus-A` | no | | failed: 3 `sorry`, the facts about regular expressions | 87 min | $30.93 | 3,096 |
+| `run2-opus-A` | no | | failed: 6 `sorry`; stopped early by choice | 66 min | $21.19 | 1,943 |
+| `persist-opus-A` | **yes** | | **accepted** | 76 min | $37.37 | 4,434 |
+| `opus-B` | no | | failed: 3 `sorry`, the same facts | 89 min | $30.66 | 2,929 |
+| `opus-C` | no | `5adffd0d` | **accepted** | 53 min | $4.21 | 470 |
+| `run2-opus-C` | no | `f2a78375` | **accepted** | 174 min | $10.29 | 490 |
+
+* **The prediction "A cannot do it" is wrong.** Told to use its whole budget, A wrote a verified automaton checker for
+  the regular expressions and an evaluator of the route maps, and finished with more than half of its time left. Without
+  that sentence it judged the same step out of reach, twice. What is hard for A here is not the theorem but the
+  decision to build two theories from nothing.
+* **C succeeds each time, for a fifth to a ninth of the money** and about a tenth of the text. But its second run
+  took nearly all its time. Most of it went to "timeouts" of the string solvers on conditions that were
+  *false*: a digit missing in the interface's AS numbers, then a missing fact about the form of paths. The solvers
+  answer "unknown" to such a condition, and the agent raised time limits.
+* This led to `Smt/Strings`: a verified procedure for regular languages in place of the string solvers, which answers with
+  an AS path when a condition is false. The 14 conditions on which the agent was stuck take seconds, and the wrong
+  ones are reported as wrong. Trials with the prefix `v2-` have it.
+
 ## Groups, budget, grading
 
 As in the earlier runs: group A has the specification and the lemmas; B also the CB-graph theory, which its
