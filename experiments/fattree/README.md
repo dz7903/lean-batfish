@@ -88,10 +88,15 @@ builds in 28 minutes on the 6 processors that a trial has), so C's result here i
 | Trial | Library | Result | Time | Cost | Lines |
 | --- | --- | --- | ---: | ---: | ---: |
 | `v3-persist-opus-C` | `85af07da` | **accepted** | 75 min | $5.40 | 261 |
-| `persist-opus-A` | | running | | | |
+| `persist-opus-A` | | **accepted** | 99 min | $41.99 | 4,920 |
 
 * **C** tried its proof on the 4-pod network first; its table of 64,800 conditions was proved at the first attempt, in 30
   minutes. The price and the length are those of 4 pods.
+* **A**, told to persist, succeeded as well: a theorem about any network that passes certain checks, and the checks evaluated on
+  this one. **Size is no obstacle to A**, nor does it raise its price much ($37 at 4 pods). What A pays for is
+  the theory, once, whatever the size.
+* The helpers in A's proofs that the audit lists for a reader (here and on the company network) only name private functions of
+  Lean's core and of the model, to state theorems about them.
 
 ## Groups, budget, grading
 
