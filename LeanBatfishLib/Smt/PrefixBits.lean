@@ -112,10 +112,18 @@ simproc_decl closedTests (prefixTests _ _ _) := fun e => do
 
 /-- The tests of prefixes against closed lists, blocks and spaces in a term. -/
 def prefixTestsIn (e : Expr) : Array Expr :=
-  (e.foldlM (init := #[]) fun (acc : Array Expr) t => (some
-    (if (t.isAppOfArity ``RouteFilterList.permits 2 || t.isAppOfArity ``Prefix.containsPrefix 2 ||
-        t.isAppOfArity ``PrefixSpace.containsPrefix 2) && !t.appFn!.appArg!.hasFVar && !acc.contains t
-      then acc.push t else acc) : Option (Array Expr))).getD #[]
+  let isTest (t : Expr) : Bool :=
+    (t.isAppOfArity ``RouteFilterList.permits 2 || t.isAppOfArity ``Prefix.containsPrefix 2 ||
+      t.isAppOfArity ``PrefixSpace.containsPrefix 2) && !t.appFn!.appArg!.hasFVar && !t.hasLooseBVars
+  let rec go (e : Expr) (acc : Array Expr) : Array Expr :=
+    if isTest e then (if acc.contains e then acc else acc.push e)
+    else match e with
+      | .app f a => go a (go f acc)
+      | .lam _ d b _ | .forallE _ d b _ => go b (go d acc)
+      | .letE _ t v b _ => go b (go v (go t acc))
+      | .mdata _ e | .proj _ _ e => go e acc
+      | _ => acc
+  go e #[]
 
 /-- Write out the tests of prefixes against closed lists, everywhere in the goal, and the prefixes in bits. -/
 elab "prefix_bits" : tactic => do

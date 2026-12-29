@@ -54,7 +54,7 @@ All trials were told to use their whole budget (`FT_PERSIST=1`).
 * **B** wrote the same three theories as A, but had the frame of the proof from its library (`PrefixProof`): about half of A's
   price, five times C's.
 
-**Planned next (written before they ran):** A and C with the normal prompt (`FT_PERSIST=0`, trials without a prefix). On the other two
+**Planned next (written before they ran):** A and C with the normal prompt (`FT_PERSIST=0`, trials with the prefix `normal-`). On the other two
 networks A gave up in all three such trials, and C never did. The same is expected here.
 
 ## Groups, budget, grading
