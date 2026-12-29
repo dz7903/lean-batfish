@@ -83,6 +83,16 @@ builds in 28 minutes on the 6 processors that a trial has), so C's result here i
 * **A** has the same proof to find as at 4 pods, where it took 76 minutes; its checks are computations that grow with the
   number of links. If it succeeds, size is no obstacle to A either.
 
+## What happened at 20 pods
+
+| Trial | Library | Result | Time | Cost | Lines |
+| --- | --- | --- | ---: | ---: | ---: |
+| `v3-persist-opus-C` | `85af07da` | **accepted** | 75 min | $5.40 | 261 |
+| `persist-opus-A` | | running | | | |
+
+* **C** tried its proof on the 4-pod network first; its table of 64,800 conditions was proved at the first attempt, in 30
+  minutes. The price and the length are those of 4 pods.
+
 ## Groups, budget, grading
 
 As in the earlier runs: group A has the specification and the lemmas; B also the CB-graph theory, which its
