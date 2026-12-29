@@ -1,0 +1,41 @@
+import experiments.fattree.spec.regions.k4.Model
+import experiments.fattree.spec.Properties.External
+open LeanBatfish LeanBatfish.Model Company
+def N := Company.Regions.K4.network
+def p : Prefix := .make (.ofOctets 8 8 8 0) ⟨24, by decide⟩
+def mkPath (l : List Nat) : AsPath := ((64500 :: l).map AsSet.single).toArray
+def env (path : AsPath) : Fin N.size → Input := fun i =>
+  (N.routers[i].externalPeers.map fun (ip, _) => (ip, announcement ip p path {} 0 .igp))
+def tierN (h : String) : Nat := (tier h).getD 9
+def reached (l : List Nat) : List String :=
+  let X := N.converge (env (mkPath l)) 200
+  (List.range N.size).filterMap fun i =>
+    if ((X.getD i {}).bgpBest.any (·.network == p)) then none else some N.routers[i]!.config.hostname
+#eval reached [174, 5, 6]
+#eval reached [5]
+#eval reached [5, 6, 123456]
+#eval reached [2914, 6939, 5]
+#eval reached [5, 6, 64512]
+#eval reached [7018, 5, 6]
+def crossOk (k : Router) (r : Router) (l : BgpLink) (y : Route) : Bool :=
+  match Bgp.exportRoute k.config l.session.reverse y with
+  | .ok (some e) => match Bgp.importRoute r.config l.session e with
+    | .ok (some z) => z.nextHop == .ip l.session.remoteIp
+    | _ => false
+  | _ => false
+def choice (l : List Nat) : List (String × List Nat) :=
+  let X := N.converge (env (mkPath l)) 200
+  (List.range N.size).map fun i =>
+    let r := N.routers[i]!
+    let ok := (List.range r.bgpLinks.size).filter fun j =>
+      let lk := r.bgpLinks[j]!
+      let k := N.routers[lk.sender]!
+      tierN k.config.hostname > tierN r.config.hostname &&
+      ((X.getD lk.sender {}).bgpBest.filter (·.network == p)).all (crossOk k r lk ·)
+    (r.config.hostname, ok)
+#eval choice [174, 5, 6]
+#eval choice [5]
+#eval choice [5, 6, 123456]
+#eval choice [2914, 6939, 5]
+#eval choice [5, 6, 64512]
+#eval choice [7018, 5, 6]

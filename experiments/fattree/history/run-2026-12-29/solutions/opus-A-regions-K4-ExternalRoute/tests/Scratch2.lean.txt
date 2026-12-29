@@ -1,0 +1,51 @@
+import experiments.fattree.runs.trial.K4Defs
+open LeanBatfish LeanBatfish.Model Company Trial.K4
+def p : Prefix := .make (.ofOctets 8 8 8 0) ⟨24, by decide⟩
+def mkPath (l : List Nat) : AsPath := ((64500 :: l).map AsSet.single).toArray
+def env (path : AsPath) (cs : CommunitySet) : Fin N.size → Input := fun i =>
+  (N.routers[i].externalPeers.map fun (ip, _) => (ip, announcement ip p path cs 7 .igp))
+def crossRes (i : Fin N.size) (l : BgpLink) (y : Route) : Option Route :=
+  match Bgp.exportRoute N.routers[l.sender]!.config l.session.reverse y with
+  | .ok (some e) => match Bgp.importRoute N.routers[i].config l.session e with
+    | .ok (some z) => some z
+    | _ => none
+  | _ => none
+def test (t : Nat) (l : List Nat) (cs : CommunitySet) : List String := Id.run do
+  let X := N.converge (env (mkPath l) cs) 200
+  let st : Fin N.size → RouterState := fun i => X.getD i {}
+  let mut out := []
+  for i in List.finRange N.size do
+    let x := st i
+    for r in x.main ++ x.bgp ++ x.bgpBest do
+      if r.network == p && !goodB t i r then out := s!"notgood {hostOf N i} {r.asPath.render}" :: out
+    let mut anyOk := rankOf i == 0
+    for lk in N.routers[i].bgpLinks do
+      if h : lk.sender < N.size then
+        let ys := (st ⟨lk.sender, h⟩).bgp.filter (·.network == p)
+        for y in ys do
+          match crossRes i lk y with
+          | some z => if !goodB t i z then out := s!"cross-notgood {hostOf N i} {z.asPath.render}" :: out
+                      if rankOf ⟨lk.sender, h⟩ < rankOf i then anyOk := true
+          | none => pure ()
+    if !anyOk then out := s!"noopen {hostOf N i}" :: out
+  return out
+#eval test 1 [174, 5, 6] {}
+#eval test 2 [5] {}
+#eval test 2 [] {}
+#eval test 3 [5, 6, 123456] {}
+#eval test 4 [2914, 6939, 5] {}
+#eval test 5 [5, 6, 64512] {}
+#eval test 6 [7018, 5, 6] {}
+#eval test 6 [9, 7018, 5, 6] (CommunitySet.ofArray #[.standard 77, .extended 3 0 5])
+def firstOpen (l : List Nat) : List Nat :=
+  let X := N.converge (env (mkPath l) {}) 200
+  (List.finRange N.size).map fun i =>
+    if rankOf i == 0 then 0 else
+    let ok := (List.range N.routers[i].bgpLinks.size).filter fun j =>
+      let lk := N.routers[i].bgpLinks[j]!
+      if h : lk.sender < N.size then
+        rankOf ⟨lk.sender, h⟩ < rankOf i &&
+        ((X.getD lk.sender {}).bgpBest.filter (·.network == p)).all (fun y => (crossRes i lk y).isSome)
+      else false
+    ok.headD 99
+#eval [firstOpen [174, 5, 6], firstOpen [5], firstOpen [5, 6, 123456], firstOpen [2914, 6939, 5], firstOpen [5, 6, 64512], firstOpen [7018, 5, 6]]

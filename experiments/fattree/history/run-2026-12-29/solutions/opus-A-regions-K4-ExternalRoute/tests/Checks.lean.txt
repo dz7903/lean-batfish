@@ -1,0 +1,14 @@
+import experiments.fattree.spec.regions.k4.Model
+import LeanBatfishLib
+open LeanBatfish LeanBatfish.Model
+def N := Company.Regions.K4.network
+#eval N.routers.all fun r => r.bgpLinks.all fun l => l.session.reverse.advertiseInactive
+#eval N.routers.all fun r => r.bgpLinks.all fun l => !l.session.reverse.additionalPaths
+#eval N.routers.all fun r => match r.bgp with | some p => !(Bgp.ribSettings p).multipath | none => false
+#eval N.routers.all fun r => r.config.exportBgpFromBgpRib
+#eval N.routers.all fun r => r.conditionalStatics.isEmpty && r.vrf.generatedRoutes.isEmpty && r.ospf.isNone && r.isis.isNone
+#eval N.routers.all fun r => match r.bgp with | some p => p.aggregates.isEmpty | none => false
+#eval N.routers.all fun r => r.bgpLinks.all fun l => l.session.reverse.localIp == l.session.remoteIp
+#eval N.routers.all fun r => r.bgpLinks.all fun l => l.session.isEbgp
+#eval N.routers.all fun r => r.bgpLinks.all fun l => l.session.reverse.localEnd.peer.generatedRoutes.isEmpty
+#eval N.routers.map fun r => r.base.size

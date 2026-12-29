@@ -1,0 +1,45 @@
+import experiments.fattree.spec.regions.k4.Model
+import experiments.fattree.spec.Properties.External
+open LeanBatfish LeanBatfish.Model Company
+def N := Company.Regions.K4.network
+def p : Prefix := .make (.ofOctets 8 8 8 0) ⟨24, by decide⟩
+def mkPath (l : List Nat) : AsPath := ((64500 :: l).map AsSet.single).toArray
+def inC (t : Nat) (path : AsPath) : Bool := match regexFind (classRegex t) path.render with | .ok true => true | _ => false
+def env (path : AsPath) (comms : CommunitySet) : Fin N.size → Input := fun i =>
+  (N.routers[i].externalPeers.map fun (ip, _) => (ip, announcement ip p path comms 0 .igp))
+def check (t : Nat) (l : List Nat) (cs : CommunitySet) : String :=
+  let path := mkPath l
+  let cls := (List.range 7).filter fun u => inC u path
+  let X := N.converge (env path cs) 200
+  let conv := N.stepArray (env path cs) X == X
+  let rs := (List.range N.size).map fun i =>
+    let sel := ((X.getD i {}).bgpBest.filter (·.network == p))
+    (N.routers[i]!.config.hostname, sel.size, sel.all fun r => (communitiesOf r).contains externalTag && inC t r.asPath)
+  let bad := rs.filter fun (h, n, ok) => !ok || (h.startsWith "br" && n == 0)
+  s!"class {t} {l} classes {cls} conv {conv}: bad {bad}"
+def pool : Array Nat := #[1, 174, 3257, 2914, 6939, 7018, 17018, 70180, 64511, 64512, 64519, 64520, 64599, 64600, 64699, 64700, 64759, 64760, 64767, 64768, 99999, 100000, 123456, 4199999999, 64500, 65000, 65003, 9, 1740, 32570, 2914, 6939, 7018]
+def comms : Array Community := #[.standard (UInt32.ofNat (65000*65536+2)), .standard (UInt32.ofNat (65020*65536+100)), .standard (UInt32.ofNat (65020*65536)), .standard 7, .standard (UInt32.ofNat (65000*65536))]
+def gen (seed : Nat) : List Nat × CommunitySet := Id.run do
+  let mut s := seed * 2654435761 + 12345
+  let next := fun (s : Nat) => (s * 6364136223846793005 + 1442695040888963407) % 18446744073709551616
+  s := next s
+  let n := (s / 65536) % 7
+  let mut l := []
+  for _ in [0:n] do
+    s := next s
+    l := pool[(s / 65536) % pool.size]! :: l
+  s := next s
+  let c := comms[(s / 65536) % comms.size]!
+  s := next s
+  return (l, if (s/65536) % 2 == 0 then {} else CommunitySet.ofArray #[c])
+def fuzz (a b : Nat) : List String := Id.run do
+  let mut out := []
+  for seed in [a:b] do
+    let (l, cs) := gen seed
+    let path := mkPath l
+    let cls := (List.range 7).filter fun u => 1 ≤ u ∧ inC u path
+    if cls.length == 1 then
+      let r := check cls[0]! l cs
+      if !(r.endsWith "bad []") then out := r :: out
+  return out
+#eval fuzz 0 300

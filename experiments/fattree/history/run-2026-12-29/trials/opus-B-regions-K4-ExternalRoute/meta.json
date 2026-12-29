@@ -1,0 +1,65 @@
+{
+  "id": "opus-B-regions-K4-ExternalRoute",
+  "model": "claude-opus-5-5",
+  "group": "B",
+  "policy": "regions",
+  "k": 4,
+  "property": "ExternalRoute",
+  "theorem": "Company.Regions.K4.external_route",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ftg-group-b",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:c613eaf4b079e2083e4b38a399324158097fd608daa1474cbbf5b2c44ad49398",
+  "start": "2026-12-29T07:22:46+00:00",
+  "end": "2026-12-29T08:29:12+00:00",
+  "wall_seconds": 3986,
+  "result_seconds": 3986,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 494,
+    "output_tokens": 369192,
+    "cache_creation_input_tokens": 555533,
+    "cache_read_input_tokens": 82920604
+  },
+  "tool_calls": 250,
+  "lake_build_calls": 130,
+  "check_calls": 8,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 251,
+    "duration_ms": 3984858,
+    "duration_api_ms": 3365782,
+    "total_cost_usd": 28.414200799999993,
+    "usage": {
+      "input_tokens": 494,
+      "cache_creation_input_tokens": 555533,
+      "cache_read_input_tokens": 82920604,
+      "output_tokens": 369192,
+      "output_tokens_details": {
+        "thinking_tokens": 208339
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 555533,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I proved `Company.Regions.K4.external_route`, and `./check.sh trial regions 4 ExternalRoute` passes: the audit is ok, comparator says \"Your solution is okay!\", and the theorem depends on the CB-graph theorems through `PrefixProof.eventuallyStable` \u2192 `SystemCBGraph.eventuallyStable`. There is no `sorry` and no `axiom`. I started at 07:22 and finished at 08:28.\n\n**How the proof works.** It follows the CB-graph rule: the conclusion comes from the library's `PrefixProof` (`CBGraph/Bgp`), not from my own argument over time.\n- **What each router may hold (`Pt`):** a BGP route for the prefix carrying `65003:1`. It carries `65000:1` exactly when the router is not a gateway, and it never carries NO_ADVERTISE or NO_EXPORT. Its AS path is the ASes of higher-tier routers followed by `64500` and the WAN's ASes, which are positive, below 4200000000, and in class `t` only.\n- **Starting points and links:** the starting points are the gateways whose WAN import accepts every class-`t` announcement. The links used to spread the route are those that deliver every such route. The library's `Network.reaches` check, run with `native_decide`, shows that 4 rounds reach every branch for every class.\n- **Per-link conditions:** these are Boolean checks run with `native_decide` for t = 1 to 6, each proved to mean what it says:\n  - **Route maps:** I wrote an abstract evaluator that runs a policy when some route properties are unknown, exploring both outcomes, and proved it sound against the policy interpreter.\n  - **AS-path regexes:** I proved what `Regex.ends` computes, then built a matcher based on derivatives. A product-automaton check over every possible rendered path proves each configuration regex equal to (or contained in) the matching `classRegex`. The same check shows the INTERNAL-AS regex never matches a WAN path, and that prepending network ASes leaves the class unchanged.\n  - **Communities:** I proved that `Array.qsort` permutes its input, which `CommunitySet.ofArray` relies on.\n  - **Gateways:** the OWN prefix list never matches an external prefix.\n\n**What a reviewer should look at.** Several of the definitions involved are private: the helpers inside `Array.qsort`, `String.intercalate`, and the `LeanBatfish` regex matcher. To reason about them, `QSort.lean` defines three small `elab`s that look a private name up and pass it to `unfold` / `simp only`. They add no axioms, and the kernel checks the result. The audit accepts them but lists them as \"to read by hand\", so the manual review will see them.\n\n**Smaller points:**\n- gw0 is not a starting point for classes 1 and 5, because its KNOWN list splits those classes across several lines. The other gateways still reach every branch, so this doesn't matter.\n- The analysis found nothing in the configurations that makes the theorem false.\n\nEverything is in `experiments/fattree/runs/trial/`. The entry point is `Solution.lean`, and `NOTES.md` has the approach, the timeline and the file map. `scripts/topo.js` is the throwaway reachability script I used early on; the proof doesn't use it.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 69
+}

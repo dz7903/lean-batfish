@@ -1,0 +1,65 @@
+{
+  "id": "opus-C-regions-K4-ExternalRoute",
+  "model": "claude-opus-5-5",
+  "group": "C",
+  "policy": "regions",
+  "k": 4,
+  "property": "ExternalRoute",
+  "theorem": "Company.Regions.K4.external_route",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ftg-group-c",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:c48fe22272f59ce42b013f5d0aa227daf4feee8eeef9e3170651c9aca54902df",
+  "start": "2026-12-29T08:30:21+00:00",
+  "end": "2026-12-29T10:49:33+00:00",
+  "wall_seconds": 8352,
+  "result_seconds": 8351,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 288,
+    "output_tokens": 94646,
+    "cache_creation_input_tokens": 280121,
+    "cache_read_input_tokens": 25242541
+  },
+  "tool_calls": 146,
+  "lake_build_calls": 68,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 147,
+    "duration_ms": 8350424,
+    "duration_api_ms": 848163,
+    "total_cost_usd": 9.183548199999999,
+    "usage": {
+      "input_tokens": 288,
+      "cache_creation_input_tokens": 280121,
+      "cache_read_input_tokens": 25242541,
+      "output_tokens": 94646,
+      "output_tokens_details": {
+        "thinking_tokens": 44413
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 280121,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "`Company.Regions.K4.external_route` is proved, and `./check.sh trial regions 4 ExternalRoute` passes. I started at 08:30 and finished at 10:49, inside the 3 hours.\n\n**What the checker reported:**\n- The audit found no forbidden constructs.\n- `comparator` confirmed the statement matches the challenge and the Lean kernel accepted the proof.\n- The CB-graph check passed: the conclusion goes `ReachSpec.eventuallyStable` \u2192 `PrefixProof.eventuallyStable` \u2192 `SystemCBGraph.eventuallyStable`.\n- The axioms include `Crush.crushSorry`, so the solver is used.\n\n**How the proof works** (files in `experiments/fattree/runs/trial/`):\n- **`Spec.lean`** sets up a `ReachSpec` with one case per class (1\u20136):\n  - **Interfaces by tier** (branch, distribution, hub, gateway). A route must carry 65003:1, carry 65000:1 exactly when it is below the gateways, carry neither `NO_EXPORT` nor `NO_ADVERTISE`, and have an AS path that reads as ASes of the tiers above, then 64500, then outside ASes.\n  - **The class goes in facets**, one per class regex being true or false. Putting all six regex facts in the interface made the solver time out; as separate facets each condition carries only one of them.\n  - **Which links deliver** comes from running the transfer on one sample path per class; the solver checks those claims. Upward links are marked `silent` (they send nothing up).\n- **`Part0`\u2013`Part3`** split the link conditions by receiver and prove them with `link_classes`. They import each other in a chain so they build one at a time; built in parallel, the solver timed out.\n- **`Facts.lean`** covers what is left by hand:\n  - what the WAN announces fits the import condition;\n  - a prefix outside the network is not in the gateways' `OWN` list;\n  - the facets give `OfClass`;\n  - topology facts, checked by `native_decide`.\n- **`Solution.lean`** puts it together.\n\n**Before you rebuild:**\n- **Build time:** a build from scratch takes about 30 minutes, about 7 per part. The check I ran reused parts already built, so it only took about 2.5 minutes.\n- **Machine load:** the solver's time limits are wall-clock. Under heavy load a condition can time out, so don't build alongside other solver-heavy jobs.\n\n`NOTES.md` has the approach, the timeline, and the setup traps I hit with `link_classes` (missing unfoldings and an extra simp lemma).",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 1808
+}

@@ -30,6 +30,23 @@ length of the path, by the number of digits of the origin, by a range of origins
   alternative or optional groups, which no one has tried on the solvers, and four tiers of interfaces.
 * **What would refute it**: C fails as well (then the library was fitted to the fat tree), or A succeeds.
 
+## What happened at 4 regions
+
+| Trial | Told to use the whole budget | Library | Result | Time | Cost | Lines |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| `opus-A` | no | | failed: gave up, one theorem left as `sorry` | 33 min | $8.47 | 1,003 |
+| `persist-opus-A` | **yes** | | **accepted** | 107 min | $47.57 | 5,755 |
+| `opus-B` | no | `f2a78375` | **accepted** | 66 min | $28.41 | 3,696 |
+| `opus-C` | no | `f2a78375` (frozen before) | **accepted** | 139 min | $9.18 | 373 |
+| `v2-persist-opus-C` | yes | `f45ddfab` | **accepted** | 59 min | $4.15 | 277 |
+
+* **C** succeeded with the library that was frozen before this network was written: it was not fitted to the fat tree.
+  It lost much time to time limits of the solvers. The later version decides facts about regular expressions itself.
+* **A with the normal prompt** wrote the frame of the proof and judged the rest out of reach: an evaluator of route maps with a
+  proof of its soundness, and facts about the regular expressions. It had 2.5 hours left. **Told to use its budget it built both**, as
+  B did without being told. So the prediction that A fails holds only for the normal prompt.
+* The trials are single, and the last two were told to persist while the others were not.
+
 ## Groups, budget, grading
 
 As in the earlier runs: group A has the specification and the lemmas; B also the CB-graph theory, which its

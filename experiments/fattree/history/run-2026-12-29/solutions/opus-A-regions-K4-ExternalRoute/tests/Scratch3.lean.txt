@@ -1,0 +1,77 @@
+import experiments.fattree.runs.trial.K4Facts
+open LeanBatfish LeanBatfish.Model Company Trial.K4
+def p : Prefix := .make (.ofOctets 8 8 8 0) ⟨24, by decide⟩
+def mkPath (l : List Nat) : AsPath := ((64500 :: l).map AsSet.single).toArray
+def env (path : AsPath) : Fin N.size → Input := fun i =>
+  (N.routers[i].externalPeers.map fun (ip, _) => (ip, announcement ip p path {} 7 .igp))
+def pool : Array Nat := #[1, 174, 3257, 2914, 6939, 7018, 17018, 70180, 64511, 64512, 64519, 64520, 64599, 64600, 64699, 64700, 64759, 64760, 64767, 64768, 99999, 100000, 123456, 4199999999, 64500, 65000, 65003, 9, 1740, 32570, 2914, 6939, 7018, 3257, 174]
+def comms : Array Community := #[.standard (UInt32.ofNat (65000*65536+2)), .standard (UInt32.ofNat (65020*65536+100)), .standard (UInt32.ofNat (65020*65536)), .standard 7, .standard (UInt32.ofNat (65000*65536)), .extended 3 0 5, .large 1 2 3, .extended 0x40 2 9]
+def next (s : Nat) : Nat := (s * 6364136223846793005 + 1442695040888963407) % 18446744073709551616
+def gen (seed : Nat) : List Nat × List Community := Id.run do
+  let mut s := next (seed * 2654435761 + 12345)
+  let n := (s / 65536) % 7
+  let mut l := []
+  for _ in [0:n] do
+    s := next s
+    l := pool[(s / 65536) % pool.size]! :: l
+  let mut cs := []
+  s := next s
+  for _ in [0:(s/65536) % 3] do
+    s := next s
+    cs := comms[(s / 65536) % comms.size]! :: cs
+  return (l, cs)
+def classOf (path : AsPath) : Option Nat :=
+  match (List.range' 1 6).filter (fun u => match regexFind (classRegex u) path.render with | .ok b => b | _ => false) with
+  | [u] => some u
+  | _ => none
+-- base routes at each router for each class, from a simulation
+def baseStates (t : Nat) : Array RouterState :=
+  let l := match t with | 1 => [174, 5, 6] | 2 => [5] | 3 => [5, 6, 123456] | 4 => [2914, 6939, 5] | 5 => [5, 6, 64512] | _ => [7018, 5, 6]
+  N.converge (env (mkPath l)) 200
+-- replace the WAN part (from 64500 on) and add communities
+def mutate (y : Route) (wan : List Nat) (cs : List Community) : Route :=
+  let ns := y.asPath.toList.map (fun s => s.asns[0]!)
+  let pre := ns.takeWhile (· ≥ 4200000000)
+  let path := ((pre ++ 64500 :: wan).map AsSet.single).toArray
+  y.modifyBgp fun b => { b with asPath := path, communities := CommunitySet.ofArray (b.communities.toArray ++ cs.toArray) }
+def run (a b : Nat) : List String := Id.run do
+  let bases := (List.range' 1 6).map baseStates
+  let mut out := []
+  let mut count := 0
+  for seed in [a:b] do
+    let (wan, cs) := gen seed
+    let some t := classOf (mkPath wan) | continue
+    count := count + 1
+    let X := bases[t-1]!
+    -- WAN
+    for i in List.finRange N.size do
+      for (ip, s) in N.routers[i].externalPeers do
+        let y := announcement ip p (mkPath wan) (CommunitySet.ofArray cs.toArray) seed .igp
+        if (cs.any fun c => c == downTag || c == externalTag) then continue
+        match Bgp.importRoute N.routers[i].config s y with
+        | .ok (some z) => if !(goodB t i z && z.nextHop == .ip ip) then out := s!"wan-bad {hostOf N i} {wan}" :: out
+        | _ => out := s!"wan-rejected {hostOf N i} {wan} {repr cs}" :: out
+    -- links
+    for i in List.finRange N.size do
+      let r := N.routers[i]
+      for j in List.range r.bgpLinks.size do
+        let l := r.bgpLinks[j]!
+        if h : l.sender < N.size then
+          let k : Fin N.size := ⟨l.sender, h⟩
+          for y0 in ((X.getD l.sender {}).bgp.filter (·.network == p)) do
+            let y := mutate y0 wan cs
+            if !goodB t k y then continue
+            let res := match Bgp.exportRoute N.routers[k].config l.session.reverse y with
+              | .ok (some e) => match Bgp.importRoute r.config l.session e with
+                | .ok (some z) => some z
+                | _ => none
+              | _ => none
+            if rankOf i != 0 && j == choice t i then
+              match res with
+              | some z => if z.nextHop != .ip l.session.remoteIp then out := s!"live-nh {hostOf N i}" :: out
+              | none => out := s!"live-fail {hostOf N i} {j} {wan} {y.asPath.render}" :: out
+            match res with
+            | some z => if !goodB t i z then out := s!"safe-fail {hostOf N i} {wan}" :: out
+            | none => pure ()
+  return s!"tested {count}" :: out.take 20
+#eval run 0 4000

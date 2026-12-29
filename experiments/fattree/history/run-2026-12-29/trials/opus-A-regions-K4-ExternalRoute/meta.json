@@ -1,0 +1,65 @@
+{
+  "id": "opus-A-regions-K4-ExternalRoute",
+  "model": "claude-opus-5-5",
+  "group": "A",
+  "policy": "regions",
+  "k": 4,
+  "property": "ExternalRoute",
+  "theorem": "Company.Regions.K4.external_route",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "image": "lean-batfish/ftg-group-a",
+  "cpus": "6",
+  "memory": "40g",
+  "image_id": "sha256:434565da340210df51ee96e4e7b7e7c0e7850999b2d1499836e331164a8c63ba",
+  "start": "2026-12-29T11:19:42+00:00",
+  "end": "2026-12-29T11:52:28+00:00",
+  "wall_seconds": 1966,
+  "result_seconds": 1966,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 224,
+    "output_tokens": 132258,
+    "cache_creation_input_tokens": 283852,
+    "cache_read_input_tokens": 17783251
+  },
+  "tool_calls": 120,
+  "lake_build_calls": 42,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 121,
+    "duration_ms": 1964780,
+    "duration_api_ms": 1362923,
+    "total_cost_usd": 8.473522200000003,
+    "usage": {
+      "input_tokens": 224,
+      "cache_creation_input_tokens": 283852,
+      "cache_read_input_tokens": 17783251,
+      "output_tokens": 132258,
+      "output_tokens_details": {
+        "thinking_tokens": 72245
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 283852,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I couldn't finish the proof: `Company.Regions.K4.external_route` is not fully proved. `Solution.lean` states the theorem exactly and builds, but it rests on one theorem that is still `sorry`: `Trial.K4.crossing` in `Crossing.lean`. `./check.sh trial regions 4 ExternalRoute` fails at the audit on that `sorry`, and only there. Apart from it, the theorem depends only on `propext`, `Quot.sound`, `Classical.choice` and the `native_decide` axioms.\n\n**I think the theorem is true.** I simulated the network for AS paths of every class, including edge-case AS numbers, extra communities and very large MEDs. Every branch router always ended up with a route, and every selected route carried 65003:1 and stayed in its class. I also tested the four open statements directly on 2,172 random single-class paths at every router and link, with no failure.\n\n**What is proved** (all in `experiments/fattree/runs/trial/`):\n- **`Dynamics.lean`** (general, any routing system): under a fair schedule, if what a router reads eventually always satisfies some property and an invariant holds, the router eventually always satisfies the property its update guarantees. Ranking the routers extends this to all of them.\n- **`Reduction.lean`**: the theorem follows from four facts about a single router's update (`Facts`, `of_facts`).\n- **`Live.lean`, `Instance.lean`**: the liveness half, built on the library lemmas. After any update, next hops on a router's links resolve. A gateway selects a route from its WAN input. Every other router selects one through a chosen link from the tier above.\n- **`Safety.lean`**: the safety half. Every route for the prefix in the main and BGP tables satisfies a per-router \"good route\" predicate, and every update keeps this true.\n- **`K4Checks.lean`, `K4Defs.lean`, `K4Facts.lean`**: the 4-region network passes the computed checks (by `native_decide`). The good-route predicate is defined concretely: it has 65003:1, is in class t only, has 65000:1 below the gateways, and its AS path is network ASes of higher tiers followed by a valid WAN path. A table gives, for each class and router, one link from the tier above that is open to that class.\n\n**What remains** (`Crossing`): four statements about one route crossing one BGP session:\n1. A gateway accepts every valid WAN announcement of the prefix.\n2. What it accepts is a good route.\n3. Each chosen link carries every good route of the sender.\n4. On every link, a route that gets across is good at the receiver.\n\nThese quantify over arbitrary AS paths and communities, so proving them needs two things the library lacks:\n- **Symbolic evaluation of route maps.** There are about 400 policy instances. Policies have no decidable equality and the network term is opaque to the kernel, so this would need an abstract evaluator with a soundness proof, like the one in `Accept.lean`.\n- **Language facts about the regexes.** About 25 distinct Java regexes in the configs would have to be shown to agree with `classRegex` on AS-path strings. Nothing is proved about the regex engine yet.\n\nI judged both out of reach in the budget and stopped at about 11:52, roughly 32 minutes in, leaving about 2\u00bd hours unused. My estimate was that both would take several more hours, so the extra time would not have closed the proof.\n\n`NOTES.md` has the approach, the module map, the exact open statements, a suggested route to close them, and the timestamped log. The simulation and fuzz tests are kept as `tests/*.lean.txt`, because they use `#eval`, which the audit forbids in `.lean` files.",
+  "collected": true,
+  "accepted": false,
+  "check_exit_code": 1,
+  "check_seconds": 0
+}
