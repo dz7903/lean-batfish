@@ -44,13 +44,18 @@ All trials were told to use their whole budget (`FT_PERSIST=1`).
 | Trial | Result | Time | Cost | Lines |
 | --- | --- | ---: | ---: | ---: |
 | `persist-opus-A` | **accepted** | 131 min | $57.69 | 4,780 |
-| `persist-opus-B` | running | | | |
+| `persist-opus-B` | **accepted** | 82 min | $31.17 | 4,581 |
 | `persist-opus-C` | **accepted** | 86 min | $6.13 | 532 |
 
 * **The hope that three theories exhaust A's budget is refuted.** A built all three (an evaluator of route maps, an automaton
   checker for regular expressions, a decision procedure for prefix lists) with 49 minutes left.
 * What the third theory does is raise A's price: $37 on the fat tree and $48 on the company network, where only the AS path
   decides, $58 here. C's does not follow: $4 to $10 there, $6 here. These are single runs.
+* **B** wrote the same three theories as A, but had the frame of the proof from its library (`PrefixProof`): about half of A's
+  price, five times C's.
+
+**Planned next (written before they ran):** A and C with the normal prompt (`FT_PERSIST=0`, trials without a prefix). On the other two
+networks A gave up in all three such trials, and C never did. The same is expected here.
 
 ## Groups, budget, grading
 
