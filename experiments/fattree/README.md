@@ -84,7 +84,7 @@ trials, and C never did. The same was expected here, and happened, apart from th
   expressions. Then no finite set of routes stands for all, and A must build a symbolic theory of the policies, with its proofs of
   soundness, before it can begin. With the normal prompt it judges that out of reach and stops.
 * **It is not that A cannot.** Told to go on it built the theory every time. Neither a third theory nor 500 routers
-  stopped it. The advantage of C is in price (about a tenth) and in finishing without being pushed.
+  stopped it. The advantage of C is in price (on average $5.88 for an accepted proof, A $46.16: about an eighth) and in finishing without being pushed.
 * **Limits.** One model (Opus 5.5), few trials in each cell, one property. The library of C was developed on two of the
   networks; on the third, held out, it succeeded with the version frozen before. What developing the library cost is not in C's price.
 
