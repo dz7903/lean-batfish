@@ -37,6 +37,21 @@ proof of the conditions on the links exists (never given to an agent): 2,532 cla
   and the solving then takes most of the budget.
 * **What would refute it**: C fails as well, or A succeeds for a similar price.
 
+## What happened at 4 regions
+
+All trials were told to use their whole budget (`FT_PERSIST=1`).
+
+| Trial | Result | Time | Cost | Lines |
+| --- | --- | ---: | ---: | ---: |
+| `persist-opus-A` | **accepted** | 131 min | $57.69 | 4,780 |
+| `persist-opus-B` | running | | | |
+| `persist-opus-C` | **accepted** | 86 min | $6.13 | 532 |
+
+* **The hope that three theories exhaust A's budget is refuted.** A built all three (an evaluator of route maps, an automaton
+  checker for regular expressions, a decision procedure for prefix lists) with 49 minutes left.
+* What the third theory does is raise A's price: $37 on the fat tree and $48 on the company network, where only the AS path
+  decides, $58 here. C's does not follow: $4 to $10 there, $6 here. These are single runs.
+
 ## Groups, budget, grading
 
 As in the earlier runs: group A has the specification and the lemmas; B also the CB-graph theory, which its
