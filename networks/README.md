@@ -41,8 +41,8 @@ Five were written for this repository, to study IPsec:
 | `ipsec-levels` | inner networks at security levels: two sites (A, B) with an inner network at each of two levels, whose gateways (`ia1`, `ia2`, `ib1`, `ib2`) are joined level by level by tunnels nested in one between the sites' outer gateways (`oa`, `ob`); `Family.lean` proves it for any number of sites and levels |
 | `ipsec-levels3` | the same with three sites, three levels and eight inner networks, unevenly tagged: a site may have several inner networks at one level, or none |
 
-The last two are written by `tools/ipsec_levels.py`, and described in `docs/security-levels.pdf`: the networks, the property step by step, and how it is
-proved.
+The last two are written by `tools/ipsec_levels.py`, and described in
+`docs/security-levels.pdf`: the networks, the property in Lean and in words, and how it is proved.
 
 The Batfish sources are from commit `3af8938` of the Batfish repository; the notebooks
 are the ones shipped in the `batfish/allinone:test-2026.10.22.3852` image.
