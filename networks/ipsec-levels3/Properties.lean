@@ -52,7 +52,8 @@ def address (a : InnerNetwork Site Level) : Ip :=
 /-- Two inner gateways have a tunnel set up exactly when they are at different sites and at the
 same level. -/
 theorem tunnels_exactly : ∀ a ∈ innerNetworks, ∀ b ∈ innerNetworks,
-    TunnelSetup snapshot.configs a.gateway b.gateway ↔ a.Mates b := by
+    TunnelSetup snapshot.configs a.gateway b.gateway ↔
+      a.site ≠ b.site ∧ a.level = b.level := by
   native_decide
 
 /-- `converged` is a stable state. -/
@@ -60,7 +61,8 @@ theorem converged_stable : network.system.Stable network.quiet converged := by
   native_decide
 
 /-- The tunnels are up at convergence, on both ends. -/
-theorem tunnels_up : ∀ a ∈ innerNetworks, ∀ b ∈ innerNetworks, a.Mates b →
+theorem tunnels_up : ∀ a ∈ innerNetworks, ∀ b ∈ innerNetworks,
+    a.site ≠ b.site → a.level = b.level →
     ∃ i, network.find? a.gateway = some i ∧ ∃ x ∈ (converged i).ipsec, x.2 = address b := by
   native_decide
 

@@ -48,13 +48,11 @@ structure InnerNetwork (Site Level : Type) where
 
 variable {Site Level : Type}
 
-/-- Two inner networks a tunnel must join: at different sites, at the same level. -/
-def InnerNetwork.Mates (a b : InnerNetwork Site Level) : Prop := a.site ≠ b.site ∧ a.level = b.level
-
 /-- Every inner gateway has an IPsec tunnel set up with every inner gateway of the same level at
 another site. -/
 def SameLevelTunnels (configs : Array Configuration) (nets : List (InnerNetwork Site Level)) : Prop :=
-  ∀ a ∈ nets, ∀ b ∈ nets, a.Mates b → TunnelSetup configs a.gateway b.gateway
+  ∀ a ∈ nets, ∀ b ∈ nets, a.site ≠ b.site → a.level = b.level →
+    TunnelSetup configs a.gateway b.gateway
 
 /-- Every site has an inner network at every level that some site has. Then `SameLevelTunnels`
 gives each inner gateway a tunnel to each other site. -/

@@ -11,7 +11,7 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 <style>
 @page { margin: 0 }
 @page one { size: 1400px 2600px }
-@page two { size: 1400px 6070px }
+@page two { size: 1400px 6010px }
 @page three { size: 1400px 2870px }
 .one { page: one } .two { page: two } .three { page: three }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
@@ -233,30 +233,27 @@ network of a site. Algorithms are as in the first network, and every pair of gat
 <div class="page two">
 <h2>2. The property, formally and in words</h2>
 <p>We start from this sentence, for two sites. The numbers say which definitions below make a part of it precise.</p>
-<p class="quote"><span>Every inner gateway<sup>1</sup></span> <span>at a security level on one site<sup>2</sup></span> has <span>an IPsec tunnel<sup>3 4</sup></span>
-<span>set up<sup>5 6</sup></span> with <span>the inner gateway at the same security level at the other site<sup>2 7</sup></span>.</p>
+<p class="quote"><span>Every inner gateway<sup>1</sup></span> <span>at a security level on one site<sup>1 2</sup></span> has <span>an IPsec tunnel<sup>3 4</sup></span>
+<span>set up<sup>5 6</sup></span> with <span>the inner gateway at the same security level at the other site<sup>1 7</sup></span>.</p>
 <p>The specification is unfolded from the top: first the property, then the definitions it uses, then the ones those use. On
 the left is the Lean code; on the right, next to each line, is what it says. The code is the
 repository's, without its comments and with some lines broken differently. A linked name leads to its definition.</p>
-<div class="par tree"><pre><a href="#d1">SameLevelTunnels</a></pre><div><span class="no">1</span> Inner networks that need a tunnel have one.</div><pre>├─ <a href="#d2">Mates</a></pre><div><span class="no">2</span> They need one if they are at different sites, at the same level.</div><pre>└─ <a href="#d3">TunnelSetup</a></pre><div><span class="no">3</span> They have one if their gateways can negotiate it, whichever starts.</div><pre>   ├─ <a href="#d4">topology</a></pre><div><span class="no">4</span> Two ends negotiate if one names the other's address.</div><pre>   │  └─ <a href="#d5">session</a></pre><div><span class="no">5</span> They agree if their IKE proposals, keys, groups and IPsec proposals match.</div><pre>   └─ <a href="#d6">protects</a></pre><div><span class="no">6</span> The agreement counts if it is complete, and encrypts.</div></div>
+<div class="par tree"><pre><a href="#d1">SameLevelTunnels</a></pre><div><span class="no">1</span> Inner networks at different sites, at the same level, have a tunnel.</div><pre>├─ <a href="#d2">InnerNetwork</a></pre><div><span class="no">2</span> An inner network has an inner gateway, a site and a level.</div><pre>└─ <a href="#d3">TunnelSetup</a></pre><div><span class="no">3</span> Two gateways have a tunnel if they can negotiate it, whichever starts.</div><pre>   ├─ <a href="#d4">topology</a></pre><div><span class="no">4</span> Two ends negotiate if one names the other's address.</div><pre>   │  └─ <a href="#d5">session</a></pre><div><span class="no">5</span> They agree if their IKE proposals, keys, groups and IPsec proposals match.</div><pre>   └─ <a href="#d6">protects</a></pre><div><span class="no">6</span> The agreement counts if it is complete, and encrypts.</div></div>
 <h3 class="def" id="d1"><span class="no">1</span> <span class="nm">SameLevelTunnels</span> <span class="gl">the property</span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><div class="par">
 <pre><i>def</i> SameLevelTunnels (configs : Array Configuration)
     (nets : List (<a href="#d2">InnerNetwork</a> Site Level)) : Prop :=</pre><div>Given the configurations of all devices, and a list of labelled inner networks, the property says:</div>
 <pre>  ∀ a ∈ nets, ∀ b ∈ nets,</pre><div>for every two inner networks <i>a</i> and <i>b</i> of the list,</div>
-<pre>    <a href="#d2">a.Mates</a> b →</pre><div>if <i>a</i> and <i>b</i> are mates, that is, they need a tunnel (2),</div>
+<pre>    a.site ≠ b.site →</pre><div>if they are at different sites</div>
+<pre>    a.level = b.level →</pre><div>and at the same level,</div>
 <pre>      <a href="#d3">TunnelSetup</a> configs a.gateway b.gateway</pre><div>then their inner gateways have a tunnel set up (3).</div>
-</div>
-<h3 class="def" id="d2"><span class="no">2</span> <span class="nm">InnerNetwork, Mates</span> <span class="gl">which pairs need a tunnel</span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><div class="par">
+</div><p class="cap">Sites and levels only matter here: <code>TunnelSetup</code> is about two devices, and does not see the labels.</p>
+<h3 class="def" id="d2"><span class="no">2</span> <span class="nm">InnerNetwork</span> <span class="gl">an inner network and its labels</span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><div class="par">
 <pre><i>structure</i> InnerNetwork (Site Level : Type) <i>where</i></pre><div>An inner network is described by three things. What sites and levels are is left open: any names will do.</div>
 <pre>  gateway : String</pre><div>The device that is its inner gateway.</div>
 <pre>  site : Site</pre><div>The site it is at.</div>
 <pre>  level : Level</pre><div>Its security level.</div>
 <pre>  <i>deriving</i> DecidableEq, Repr</pre><div>We can tell whether two of them are equal.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre><i>def</i> InnerNetwork.Mates (a b : InnerNetwork Site Level) : Prop :=</pre><div>Two inner networks are mates if</div>
-<pre>  a.site ≠ b.site ∧</pre><div>they are at different sites, and</div>
-<pre>  a.level = b.level</pre><div>they are at the same level.</div>
-</div><p class="cap">This is the only place where levels matter, and it does not mention configurations. The labels come from a person, since no configuration contains them. Here they are for <code>ipsec-levels3</code>, with the pairs that <code>Mates</code> gives: seven, each seen from both sides. The grey blocks are pairs at the same site.</p><div class="lab"><div class="par"><pre><i>def</i> innerNetworks : List (InnerNetwork Site Level) :=</pre><div>The inner networks of <code>ipsec-levels3</code> are</div>
+</div><p class="cap">The labels come from a person, since no configuration contains them. Here they are for <code>ipsec-levels3</code>, with the pairs that need a tunnel by definition 1: seven, each seen from both sides. The grey blocks are pairs at the same site.</p><div class="lab"><div class="par"><pre><i>def</i> innerNetworks : List (InnerNetwork Site Level) :=</pre><div>The inner networks of <code>ipsec-levels3</code> are</div>
 <pre>  [⟨&quot;ia1&quot;, .A, .s1⟩, ⟨&quot;ia2&quot;, .A, .s2⟩, ⟨&quot;ia3&quot;, .A, .s3⟩,</pre><div>at A: one at each of <code class=s1>s1</code>, <code class=s2>s2</code>, <code class=s3>s3</code>;</div>
 <pre>   ⟨&quot;ib1&quot;, .B, .s1⟩, ⟨&quot;ib2&quot;, .B, .s2⟩,</pre><div>at B: one at <code class=s1>s1</code>, one at <code class=s2>s2</code>;</div>
 <pre>   ⟨&quot;ic1&quot;, .C, .s1⟩, ⟨&quot;ic2&quot;, .C, .s1⟩, ⟨&quot;ic3&quot;, .C, .s3⟩]</pre><div>at C: two at <code class=s1>s1</code>, one at <code class=s3>s3</code>.</div></div><svg viewBox="0 0 372 342" width="372" height="342" role="img" aria-label="Which pairs of inner gateways of ipsec-levels3 need a tunnel">
@@ -492,7 +489,7 @@ repository's, without its comments and with some lines broken differently. A lin
 <pre><i>def</i> LevelsEverywhere (nets : List (<a href="#d2">InnerNetwork</a> Site Level)) : Prop :=
   ∀ a ∈ nets, ∀ b ∈ nets,</pre><div>For every two inner networks <i>a</i> and <i>b</i>,</div>
 <pre>    ∃ c ∈ nets, c.site = b.site ∧ c.level = a.level</pre><div>the site of <i>b</i> has an inner network at the level of <i>a</i>. So every site has every level that is in use.</div>
-</div><p class="cap">The sentence says “<i>the</i> inner gateway at the other site”, as if there were always exactly one. <code>SameLevelTunnels</code> covers several, and asks for nothing where there is none. With this condition there is always at least one (<code>SameLevelTunnels.exists_peer</code>). It is true of <code>ipsec-levels</code> and false of <code>ipsec-levels3</code>, where <code>ia3</code> has no mate at B.</p>
+</div><p class="cap">The sentence says “<i>the</i> inner gateway at the other site”, as if there were always exactly one. <code>SameLevelTunnels</code> covers several, and asks for nothing where there is none. With this condition there is always at least one (<code>SameLevelTunnels.exists_peer</code>). It is true of <code>ipsec-levels</code> and false of <code>ipsec-levels3</code>, since B has no network at <code class=s3>s3</code>.</p>
 
 <h3>Read back in words</h3>
 <p>Substituting the right-hand sides into each other gives the whole specification:</p>
@@ -531,7 +528,7 @@ common IKE proposal, their keys match, they share a group for forward secrecy, a
 <table>
 <tr><th>Question</th><th>Answer</th></tr>
 <tr><td>Do the tunnels come up?</td><td>The property is about configurations. Coming up also depends on routing. <code>tunnels_up</code> proves it for the two networks once they have converged.</td></tr>
-<tr><td>Are different levels kept apart?</td><td><code>tunnels_exactly</code> proves for the two networks that inner gateways have a tunnel set up <i>only</i> if they are mates. It is not proved for any number of sites and levels.</td></tr>
+<tr><td>Are different levels kept apart?</td><td><code>tunnels_exactly</code> proves for the two networks that inner gateways have a tunnel set up <i>only</i> if they are at different sites and at the same level. It is not proved for any number of sites and levels.</td></tr>
 <tr><td>Does the traffic use the tunnels?</td><td>Not proved for these two networks. <code>ipsec-vpn2</code> has such theorems for its own packets (<code>doubly_encrypted_in_C</code>).</td></tr>
 <tr><td>What about peers with unknown addresses?</td><td>An end without a fixed destination cannot start a negotiation, and <code>TunnelSetup</code> needs both ends to, so it never counts as a tunnel set up.</td></tr>
 </table>
@@ -553,7 +550,7 @@ the configurations; only the labels are written by hand.</p>
 <h3>Any number: from a plan</h3>
 <p>The property is about pairs of gateways. The proof splits it into conditions on single gateways, by writing down what
 they all agree on. This is the <i>plan</i>: the address of each inner gateway, one key for each pair, and the algorithms. A gateway
-<i>follows the plan</i> if, toward each of its mates, it has an end between the right addresses that offers the plan's
+<i>follows the plan</i> if, toward each inner gateway of its level at another site, it has an end between the right addresses that offers the plan's
 algorithms and the pair's key (<code>Plan.Follows</code>). One can check this by looking at that gateway alone.</p>
 <svg viewBox="0 0 1340 280" width="1340" height="280" role="img" aria-label="How the lemmas of the general proof depend on each other">
 <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1c2430"/></marker></defs>
@@ -580,9 +577,9 @@ algorithms and the pair's key (<code>Plan.Follows</code>). One can check this by
 <p class="cap">An arrow means “is used in”. The first two columns only involve one or two gateways, so the number of sites and levels does not
 appear in them.</p>
 <ol>
-<li>Take two mates that both follow the plan. Each has an end that names the other's address, so Batfish pairs them, in both directions.</li>
+<li>Take two inner gateways of the same level, at different sites, that both follow the plan. Each has an end that names the other's address, so Batfish pairs them, in both directions.</li>
 <li>Both offer the same algorithms and, because the plan has one key for the pair, the same key. So both negotiations succeed, and the result encrypts.</li>
-<li>That is a tunnel set up. The two mates were arbitrary, so the property holds for the whole list, whatever its length.</li>
+<li>That is a tunnel set up. The two gateways were arbitrary, so the property holds for the whole list, whatever its length.</li>
 <li>It remains to show that the configurations follow the plan. For the template of <code>tools/ipsec_levels.py</code> this is proved for all
 labels, if no two inner networks share a gateway. For an existing network it is checked by computation.</li>
 </ol>
@@ -621,7 +618,7 @@ to review the statement, not the proofs.</p>
 <table>
 <tr><th>Result</th><th>Lemmas</th></tr>
 <tr><td><span class="pill g1">3 in one call</span></td><td>the symmetry of <code>TunnelSetup</code>, <code>exists_peer</code>, <code>grid_distinct</code></td></tr>
-<tr><td><span class="pill g2">6 with a few steps by hand</span></td><td><code>kind_of_policyToward</code>, <code>mem_topology</code>, <code>mem_mates</code>, <code>mem_grid</code>, <code>grid_tunnels</code>, and <code>sameLevelTunnels_of_follows</code> once its lemmas are there</td></tr>
+<tr><td><span class="pill g2">6 with a few steps by hand</span></td><td><code>kind_of_policyToward</code>, <code>mem_topology</code>, <code>mem_peersOf</code>, <code>mem_grid</code>, <code>grid_tunnels</code>, and <code>sameLevelTunnels_of_follows</code> once its lemmas are there</td></tr>
 <tr><td><span class="pill g4">4 not solved</span></td><td><code>protects_of_offers</code> (follows the whole negotiation), <code>find_ikePolicy</code>, <code>gateway_follows</code>, <code>gridGateway_inj</code> (about names as strings)</td></tr>
 </table>
 <p>So the general theorem still needs an agent or a person. But it is proved once. What a new network needs depends on how close it is to this design:</p>

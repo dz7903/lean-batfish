@@ -26,12 +26,6 @@ theorem TunnelSetup.symm {configs : Array Configuration} {g h : String}
 
 variable {Site Level : Type}
 
-instance [DecidableEq Site] [DecidableEq Level] (a b : InnerNetwork Site Level) :
-    Decidable (a.Mates b) := inferInstanceAs (Decidable (_ ∧ _))
-
-theorem InnerNetwork.Mates.symm {a b : InnerNetwork Site Level} (h : a.Mates b) : b.Mates a :=
-  ⟨h.1.symm, h.2.symm⟩
-
 instance [DecidableEq Site] [DecidableEq Level] (configs : Array Configuration)
     (nets : List (InnerNetwork Site Level)) : Decidable (SameLevelTunnels configs nets) :=
   inferInstanceAs (Decidable (∀ a ∈ nets, ∀ b ∈ nets, _))
@@ -46,7 +40,7 @@ theorem SameLevelTunnels.exists_peer {configs : Array Configuration}
     (hab : a.site ≠ b.site) :
     ∃ c ∈ nets, c.site = b.site ∧ c.level = a.level ∧ TunnelSetup configs a.gateway c.gateway := by
   obtain ⟨c, hc, hs, hlc⟩ := hl a ha b hb
-  exact ⟨c, hc, hs, hlc, h a ha c hc ⟨hs ▸ hab, hlc.symm⟩⟩
+  exact ⟨c, hc, hs, hlc, h a ha c hc (hs ▸ hab) hlc.symm⟩
 
 /-! ## The topology's edges -/
 
@@ -160,7 +154,8 @@ structure Plan (Site Level : Type) where
 /-- The plan makes sense for the inner networks `nets`: where a tunnel is needed, the two
 gateways are different devices and have one key for each other. -/
 def Plan.Agreed (P : Plan Site Level) (nets : List (InnerNetwork Site Level)) : Prop :=
-  ∀ a ∈ nets, ∀ b ∈ nets, a.Mates b → a.gateway ≠ b.gateway ∧ P.key a b = P.key b a
+  ∀ a ∈ nets, ∀ b ∈ nets, a.site ≠ b.site → a.level = b.level →
+    a.gateway ≠ b.gateway ∧ P.key a b = P.key b a
 
 /-- Configuration `c`, of the inner gateway of `a`, follows the plan toward the inner network
 `b`: it has a tunnel interface with a peer configuration from `a`'s address to `b`'s, that
@@ -173,7 +168,7 @@ def Plan.Toward (P : Plan Site Level) (c : Configuration) (a b : InnerNetwork Si
 another site. This only looks at one device's configuration. -/
 def Plan.Follows (P : Plan Site Level) (nets : List (InnerNetwork Site Level)) (c : Configuration)
     (a : InnerNetwork Site Level) : Prop :=
-  c.hostname = a.gateway ∧ ∀ b ∈ nets, a.Mates b → P.Toward c a b
+  c.hostname = a.gateway ∧ ∀ b ∈ nets, a.site ≠ b.site → a.level = b.level → P.Toward c a b
 
 instance (P : Plan Site Level) (c : Configuration) (a b : InnerNetwork Site Level) :
     Decidable (P.Toward c a b) := inferInstanceAs (Decidable (∃ np ∈ c.ipsecPeerConfigs, _))
@@ -195,12 +190,12 @@ theorem sameLevelTunnels_of_follows (P : Plan Site Level) {configs : Array Confi
     {nets : List (InnerNetwork Site Level)}
     (hP : P.Agreed nets)
     (hfollow : ∀ a ∈ nets, ∃ c ∈ configs, P.Follows nets c a) : SameLevelTunnels configs nets := by
-  intro a ha b hb hab
+  intro a ha b hb hsite hlevel
   obtain ⟨c, hc, hca, hcm⟩ := hfollow a ha
   obtain ⟨d, hd, hdb, hdm⟩ := hfollow b hb
-  obtain ⟨⟨n, p⟩, hp, hpl, hpt, hpo⟩ := hcm b hb hab
-  obtain ⟨⟨m, q⟩, hq, hql, hqt, hqo⟩ := hdm a ha hab.symm
-  obtain ⟨hgw, hkey⟩ := hP a ha b hb hab
+  obtain ⟨⟨n, p⟩, hp, hpl, hpt, hpo⟩ := hcm b hb hsite hlevel
+  obtain ⟨⟨m, q⟩, hq, hql, hqt, hqo⟩ := hdm a ha hsite.symm hlevel.symm
+  obtain ⟨hgw, hkey⟩ := hP a ha b hb hsite hlevel
   rw [← hkey] at hqo
   have hne : c.hostname ≠ d.hostname := by rw [hca, hdb]; exact hgw
   obtain ⟨pN, hpk, _⟩ := hpo.phase1

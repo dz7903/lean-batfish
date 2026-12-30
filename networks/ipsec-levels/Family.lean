@@ -26,9 +26,9 @@ variable {Site Level : Type} [DecidableEq Site] [DecidableEq Level]
 
 /-- The inner networks that the gateway of `a` has a tunnel to, with their positions in `nets`,
 which number the tunnels. -/
-def mates (nets : List (InnerNetwork Site Level)) (a : InnerNetwork Site Level) :
+def peersOf (nets : List (InnerNetwork Site Level)) (a : InnerNetwork Site Level) :
     List (InnerNetwork Site Level × Nat) :=
-  nets.zipIdx.filter fun (b, _) => a.Mates b
+  nets.zipIdx.filter fun (b, _) => a.site ≠ b.site ∧ a.level = b.level
 
 variable (P : Plan Site Level) (nets : List (InnerNetwork Site Level)) (a : InnerNetwork Site Level)
 
@@ -61,13 +61,13 @@ def tunnel (b : InnerNetwork Site Level) (n : Nat) : IpsecPeerConfig where
 
 /-- The IPsec configuration of the inner gateway of `a`. -/
 def gateway : Configuration :=
-  let mates := (mates nets a).toArray
+  let peers := (peersOf nets a).toArray
   { (default : Configuration) with
     hostname := a.gateway
-    ikePhase1Keys := mates.map fun (b, _) => ("KEYRING-" ++ b.gateway, preSharedKey P a b)
-    ikePhase1Policies := mates.map fun (b, _) => ("TO-" ++ b.gateway, ikePolicy P a b)
+    ikePhase1Keys := peers.map fun (b, _) => ("KEYRING-" ++ b.gateway, preSharedKey P a b)
+    ikePhase1Policies := peers.map fun (b, _) => ("TO-" ++ b.gateway, ikePolicy P a b)
     ikePhase1Proposals := #[(P.ike.name, P.ike)]
-    ipsecPeerConfigs := mates.map fun (b, n) => (s!"Tunnel{n}", tunnel P a b n)
+    ipsecPeerConfigs := peers.map fun (b, n) => (s!"Tunnel{n}", tunnel P a b n)
     ipsecPhase2Policies := #[("INNER-VPN", { pfsKeyGroups := #[P.pfs], proposals := #["AES256-SHA256"] })]
     ipsecPhase2Proposals := #[("AES256-SHA256", P.esp)] }
 
@@ -118,25 +118,27 @@ def planOf (configs : Array Configuration) (address : InnerNetwork Site Level �
 
 variable {P nets a}
 
-theorem mem_mates {b : InnerNetwork Site Level} (hb : b ∈ nets) (hab : a.Mates b) :
-    ∃ n, (b, n) ∈ mates nets a := by
+theorem mem_peersOf {b : InnerNetwork Site Level} (hb : b ∈ nets) (hsite : a.site ≠ b.site)
+    (hlevel : a.level = b.level) : ∃ n, (b, n) ∈ peersOf nets a := by
   obtain ⟨n, hn, rfl⟩ := List.mem_iff_getElem.mp hb
-  exact ⟨n, List.mem_filter.mpr ⟨by simp [List.mem_zipIdx_iff_getElem?], by simpa using hab⟩⟩
+  exact ⟨n, List.mem_filter.mpr
+    ⟨by simp [List.mem_zipIdx_iff_getElem?], by simpa using ⟨hsite, hlevel⟩⟩⟩
 
 /-- Looking up the IKE policy toward `b` finds it: the policies are named after the gateways. -/
 theorem find_ikePolicy (hdistinct : ∀ b ∈ nets, ∀ c ∈ nets, b.gateway = c.gateway → b = c)
-    {b : InnerNetwork Site Level} (hb : b ∈ nets) (hab : a.Mates b) :
+    {b : InnerNetwork Site Level} (hb : b ∈ nets) (hsite : a.site ≠ b.site)
+    (hlevel : a.level = b.level) :
     (gateway P nets a).ikePhase1Policies.find? ("TO-" ++ b.gateway) = some (ikePolicy P a b) := by
-  obtain ⟨n, hn⟩ := mem_mates hb hab
+  obtain ⟨n, hn⟩ := mem_peersOf hb hsite hlevel
   simp only [gateway, NameMap.find?, Array.find?_map, Option.map_map]
-  have hs : ((mates nets a).toArray.find? ((fun q : String × IkePhase1Policy =>
+  have hs : ((peersOf nets a).toArray.find? ((fun q : String × IkePhase1Policy =>
       q.1 == "TO-" ++ b.gateway) ∘ fun (b, _) => ("TO-" ++ b.gateway, ikePolicy P a b))).isSome := by
     rw [Array.find?_isSome]
     exact ⟨(b, n), by simpa using hn, by simp⟩
   obtain ⟨⟨c, m⟩, hc⟩ := Option.isSome_iff_exists.mp hs
   have hname := Array.find?_some hc
   have hmem := Array.mem_of_find?_eq_some hc
-  simp only [mates, List.mem_toArray, List.mem_filter] at hmem
+  simp only [peersOf, List.mem_toArray, List.mem_filter] at hmem
   have hcn : c ∈ nets := (List.mem_zipIdx hmem.1).2.2 ▸ List.getElem_mem _
   simp only [Function.comp, beq_iff_eq, String.append_right_inj] at hname
   obtain rfl := hdistinct c hcn b hb hname
@@ -146,11 +148,12 @@ theorem find_ikePolicy (hdistinct : ∀ b ∈ nets, ∀ c ∈ nets, b.gateway = 
 theorem gateway_follows (hesp : P.esp.encrypts = true)
     (hdistinct : ∀ b ∈ nets, ∀ c ∈ nets, b.gateway = c.gateway → b = c) :
     P.Follows nets (gateway P nets a) a := by
-  refine ⟨rfl, fun b hb hab => ?_⟩
-  obtain ⟨n, hn⟩ := mem_mates hb hab
+  refine ⟨rfl, fun b hb hsite hlevel => ?_⟩
+  obtain ⟨n, hn⟩ := mem_peersOf hb hsite hlevel
   refine ⟨(s!"Tunnel{n}", tunnel P a b n), Array.mem_map.mpr ⟨(b, n), by simpa using hn, rfl⟩,
     rfl, rfl, ⟨"TO-" ++ b.gateway, by simp [IpsecPeerConfig.policyToward?, tunnel], ikePolicy P a b,
-      find_ikePolicy hdistinct hb hab, ⟨_, rfl, rfl, rfl⟩, P.ike.name, by simp [ikePolicy], ?_⟩,
+      find_ikePolicy hdistinct hb hsite hlevel, ⟨_, rfl, rfl, rfl⟩,
+      P.ike.name, by simp [ikePolicy], ?_⟩,
     ⟨"INNER-VPN", rfl, _, by simp [gateway, NameMap.find?]; rfl, by simp, ?_, ?_⟩⟩
   · simp [gateway, NameMap.find?]
   · exact ⟨"AES256-SHA256", by simp, by simp [gateway, NameMap.find?]⟩
@@ -171,14 +174,14 @@ theorem tunnels {configs : Array Configuration} (hesp : P.esp.encrypts = true)
     (hconfigs : ∀ b ∈ nets, ∃ c ∈ configs, ipsecPart c = gateway P nets b) :
     SameLevelTunnels configs nets := by
   refine sameLevelTunnels_of_follows P
-    (fun b hb c hc hbc => ⟨fun h => hbc.1 (hdistinct b hb c hc h ▸ rfl), hkey b hb c hc⟩)
+    (fun b hb c hc hsite _ => ⟨fun h => hsite (hdistinct b hb c hc h ▸ rfl), hkey b hb c hc⟩)
     fun b hb => ?_
   obtain ⟨c, hc, hcb⟩ := hconfigs b hb
   refine ⟨c, hc, ?_⟩
   -- Following the plan only depends on the IPsec part.
   obtain ⟨hname, h⟩ := hcb ▸ gateway_follows (P := P) hesp hdistinct
-  refine ⟨hname, fun d hd hbd => ?_⟩
-  obtain ⟨np, hnp, h1, h2, h3⟩ := h d hd hbd
+  refine ⟨hname, fun d hd hsite hlevel => ?_⟩
+  obtain ⟨np, hnp, h1, h2, h3⟩ := h d hd hsite hlevel
   exact ⟨np, hnp, h1, h2, h3.phase1, h3.phase2⟩
 
 /-! ## `S` sites with `L` levels each -/
@@ -239,7 +242,7 @@ theorem grid_tunnels (S L : Nat) (P : Plan (Fin S) (Fin L)) (hesp : P.esp.encryp
     {s t : Fin S} (hst : s ≠ t) (l : Fin L) :
     TunnelSetup configs (gridGateway s l) (gridGateway t l) :=
   tunnels hesp (fun b _ c _ => hkey b c) grid_distinct hconfigs
-    ⟨gridGateway s l, s, l⟩ (mem_grid.mpr rfl) ⟨gridGateway t l, t, l⟩ (mem_grid.mpr rfl) ⟨hst, rfl⟩
+    ⟨gridGateway s l, s, l⟩ (mem_grid.mpr rfl) ⟨gridGateway t l, t, l⟩ (mem_grid.mpr rfl) hst rfl
 
 /-- Such networks exist for all `S` and `L`: the inner gateways themselves are one. -/
 theorem grid_exists (S L : Nat) (P : Plan (Fin S) (Fin L)) :
