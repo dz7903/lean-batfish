@@ -1,0 +1,97 @@
+diff --git a/Comparator/Axioms.lean b/Comparator/Axioms.lean
+index 8da75bf..c3699d8 100644
+--- a/Comparator/Axioms.lean
++++ b/Comparator/Axioms.lean
+@@ -13,6 +13,8 @@ namespace Axioms
+ structure Context where
+   solution : Export.ExportedEnv
+   legalAxioms : Std.HashSet Lean.Name
++  /-- Also permit the auxiliary axioms of `native_decide`. -/
++  permitNativeDecide : Bool := false
+ 
+ structure State where
+   worklist : Array Lean.Name
+@@ -20,6 +22,19 @@ structure State where
+ 
+ abbrev AxiomsM := ReaderT Context <| StateT State <| Except String
+ 
++/-- An auxiliary axiom of `native_decide` (Lean ≥ v4.27): named `<decl>._native.native_decide.ax_<i>_<j>`,
++without universe parameters, stating `decide p = true`. Trusting it means trusting the compiler, as
++`Lean.ofReduceBool` did before. -/
++def isNativeDecideAxiom (info : Lean.AxiomVal) : Bool :=
++  let nameOk := match info.name with
++    | .str (.str (.str _ "_native") "native_decide") last => last.startsWith "ax_"
++    | _ => false
++  let typeOk := info.type.isAppOfArity ``Eq 3 &&
++    info.type.getArg! 0 == .const ``Bool [] &&
++    (info.type.getArg! 1).isAppOfArity ``Decidable.decide 2 &&
++    info.type.getArg! 2 == .const ``Bool.true []
++  nameOk && typeOk && info.levelParams.isEmpty && !info.isUnsafe
++
+ partial def loop : AxiomsM Unit := do
+   if (← get).worklist.isEmpty then
+     return ()
+@@ -41,7 +56,8 @@ where
+       | throw s!"Constant not found in solution '{n}'"
+ 
+     if let .axiomInfo info := info then
+-      if !(← read).legalAxioms.contains info.name then
++      if !(← read).legalAxioms.contains info.name &&
++          !((← read).permitNativeDecide && isNativeDecideAxiom info) then
+         throw s!"Illegal axiom detected: '{n}'"
+ 
+     if !(← get).checked.contains n then
+@@ -50,7 +66,8 @@ where
+ end Axioms
+ 
+ def checkAxioms (solution : Export.ExportedEnv) (theoremTargets : Array Lean.Name)
+-    (definitionTargets : Array Lean.Name) (legalAxioms : Array Lean.Name) : Except String Unit := do
++    (definitionTargets : Array Lean.Name) (legalAxioms : Array Lean.Name)
++    (permitNativeDecide : Bool := false) : Except String Unit := do
+   let mut worklist := #[]
+   for target in theoremTargets do
+     let some solutionConst := solution.constMap[target]?
+@@ -67,6 +84,6 @@ def checkAxioms (solution : Export.ExportedEnv) (theoremTargets : Array Lean.Nam
+     worklist := worklist.push solutionConst.name
+ 
+   let legalAxioms := Std.HashSet.ofArray legalAxioms
+-  Axioms.loop.run { solution, legalAxioms } |>.run' { worklist, checked := {} }
++  Axioms.loop.run { solution, legalAxioms, permitNativeDecide } |>.run' { worklist, checked := {} }
+ 
+ end Comparator
+diff --git a/Main.lean b/Main.lean
+index 8560511..6562903 100644
+--- a/Main.lean
++++ b/Main.lean
+@@ -19,6 +19,7 @@ structure Context where
+   leanPrefix : System.FilePath
+   gitLocation : System.FilePath
+   whichLandrun : String
++  permitNativeDecide : Bool
+   whichLean4Export : String
+   externalKernels : (Std.TreeMap String (Array String))
+ 
+@@ -294,6 +295,7 @@ def verifyMatch (challengeExport : String) (solutionExport : String) :
+   let targets := (← getTheoremNames) ++ (← getLegalAxioms)
+   IO.ofExcept <| Comparator.compareAt challenge solution targets definitionNames (← primitiveTargets)
+   IO.ofExcept <| Comparator.checkAxioms solution theoremNames definitionNames (← getLegalAxioms)
++    (← read).permitNativeDecide
+   let mut result := none
+   for (kernelName, kernelCommand) in ← getExternalKernels do
+     result := result <|> (← runExternalKernel kernelName kernelCommand solutionExport)
+@@ -323,6 +325,7 @@ structure Config where
+   theorem_names : Array String
+   definition_names : Option (Array String) := none
+   permitted_axioms : Array String
++  permit_native_decide : Option Bool := none
+   enable_nanoda? : Option Bool
+   external_kernels? : Option (Std.TreeMap String (Array String))
+   deriving Lean.FromJson, Lean.ToJson, Repr
+@@ -361,6 +364,7 @@ def M.run (x : M α) (cfg : Config) : IO α := do
+     gitLocation := gitLocation,
+     whichLean4Export := whichLean4Export,
+     whichLandrun := whichLandrun,
++    permitNativeDecide := cfg.permit_native_decide.getD false,
+     externalKernels := externalKernels
+   }
+ 

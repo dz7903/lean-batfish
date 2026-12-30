@@ -1,0 +1,5 @@
+harness/build/
+results/
+runs/
+__pycache__/
+spec/16x16/export/viModel.json
