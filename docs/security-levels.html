@@ -12,7 +12,7 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 @page { margin: 0 }
 @page one { size: 1400px 2375px }
 @page two { size: 1400px 2115px }
-@page three { size: 1400px 1335px }
+@page three { size: 1400px 2056px }
 .one { page: one } .two { page: two } .three { page: three }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
 body { margin: 0; width: 1400px; color: #1c2430; font: 16px/1.6 "IBM Plex Sans", sans-serif }
@@ -65,6 +65,7 @@ h3.def { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 8px } .
 .def .fi { margin-left: auto; font: 12.5px "IBM Plex Mono", monospace; color: #566172 }
 .rts { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.25fr 1.1fr; text-align: center; font: 12.5px/17px "IBM Plex Mono", monospace; margin: 14px 0 4px }
 .rts b { font: 600 11.5px/22px "IBM Plex Sans", sans-serif; letter-spacing: .06em; display: block }
+.dots { letter-spacing: 3px; font-size: 17px; line-height: 1 } .res td { padding-top: 6px; padding-bottom: 6px }
 </style>
 </head>
 <body>
@@ -72,7 +73,7 @@ h3.def { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 8px } .
 <div class="page one">
 <h1>Tunnels between security levels</h1>
 <p>Inner networks at several sites are tagged with security levels. We want to know that the inner gateways of each level are
-joined by IPsec tunnels. This document shows two example networks, states the property in words and in Lean, and explains how it is proved.</p>
+joined by IPsec tunnels. This document shows two example networks, states the property in words and in Lean, and reports how agents prove it as the network grows.</p>
 
 <h2>1. Two networks</h2>
 <p>An inner network has a router (<code>ha1</code>) and an inner gateway (<code>ia1</code>), with a tunnel to each inner gateway of its
@@ -286,58 +287,65 @@ ends have a common IKE proposal, matching keys, a common group for forward secre
 </div>
 
 <div class="page three">
-<h2>3. How it is proved</h2>
+<h2>3. How agents prove it, as the network grows</h2>
+<p>We gave the property to agents (Claude Opus 5.5) for networks of growing size, to see if and when they turn from computing to <i>quantified reasoning</i>: a proof about the
+gateway of <i>any</i> site <code>s</code> and level <code>l</code>. Every network has one inner network for each site and level. Each trial is a new agent in an
+isolated container, with the Lean definitions and the network, but without our proofs, other sizes or hints about a method. All 36 trials
+succeeded, all but one in under four minutes.</p>
 
-<h3>One network: automatic</h3>
-<p>The definitions can be evaluated, so for given configurations and labels the proof is one line, <code>by native_decide</code>. When the property fails, evaluating it pair by
-pair shows which gateways are at fault.</p>
-
-<h3>Any number of sites and levels: from a plan</h3>
-<p>Here there is nothing to evaluate. The idea is to replace a property of pairs of gateways by a condition on each one. The gateways agree on a <i>plan</i>: the address of each, one key for each pair, and the
-algorithms. A gateway <i>follows the plan</i> if, toward each inner gateway of its level at another site, it has a tunnel end with the plan's addresses, key and algorithms.</p>
-<svg viewBox="0 0 1340 280" width="1340" height="280" role="img" aria-label="How the lemmas of the general proof depend on each other">
-<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1c2430"/></marker></defs>
-<text x="150" y="20" class="rt" text-anchor="middle">ONE GATEWAY</text>
-<text x="505" y="20" class="rt" text-anchor="middle">TWO GATEWAYS</text>
-<text x="850" y="20" class="rt" text-anchor="middle">ANY LIST OF GATEWAYS</text>
-<text x="1185" y="20" class="rt" text-anchor="middle">S SITES, L LEVELS</text>
-<rect x="10" y="40" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="150.0" y="62" class="rn" text-anchor="middle" style="fill:#1c2430">find_ikePolicy</text><text x="150.0" y="81" class="cs" text-anchor="middle">looking a policy up by its peer's name</text><text x="150.0" y="97" class="cs" text-anchor="middle">finds the policy for that peer</text>
-<rect x="10" y="150" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="150.0" y="172" class="rn" text-anchor="middle" style="fill:#1c2430">gateway_follows</text><text x="150.0" y="191" class="cs" text-anchor="middle">the configuration template</text><text x="150.0" y="207" class="cs" text-anchor="middle">follows the plan</text>
-<rect x="365" y="40" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="505.0" y="62" class="rn" text-anchor="middle" style="fill:#1c2430">mem_topology</text><text x="505.0" y="81" class="cs" text-anchor="middle">two peer configurations that name each</text><text x="505.0" y="97" class="cs" text-anchor="middle">other are paired by Batfish, both ways</text>
-<rect x="365" y="150" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="505.0" y="172" class="rn" text-anchor="middle" style="fill:#1c2430">protects_of_offers</text><text x="505.0" y="191" class="cs" text-anchor="middle">two equal offers negotiate a session</text><text x="505.0" y="207" class="cs" text-anchor="middle">that encrypts</text>
-<rect x="710" y="95" width="280" height="66" rx="7" class="r" style="stroke:#0f7566"/><text x="850.0" y="117" class="rn" text-anchor="middle" style="fill:#0f7566">tunnelSetup_of_follows</text><text x="850.0" y="136" class="cs" text-anchor="middle">if every gateway follows the plan, every</text><text x="850.0" y="152" class="cs" text-anchor="middle">two of a level at different sites have a tunnel</text>
-<rect x="710" y="205" width="280" height="66" rx="7" class="r" style="stroke:#0f7566"/><text x="850.0" y="227" class="rn" text-anchor="middle" style="fill:#0f7566">tunnels_all, tunnels</text><text x="850.0" y="246" class="cs" text-anchor="middle">so for the template, with any labels,</text><text x="850.0" y="262" class="cs" text-anchor="middle">SameLevelTunnels holds</text>
-<rect x="1055" y="95" width="275" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="1192.5" y="117" class="rn" text-anchor="middle" style="fill:#1c2430">grid_distinct</text><text x="1192.5" y="136" class="cs" text-anchor="middle">different sites or levels have</text><text x="1192.5" y="152" class="cs" text-anchor="middle">different gateway names</text>
-<rect x="1055" y="205" width="275" height="66" rx="7" class="r" style="stroke:#0f7566"/><text x="1192.5" y="227" class="rn" text-anchor="middle" style="fill:#0f7566">grid_tunnels</text><text x="1192.5" y="246" class="cs" text-anchor="middle">any two sites have a tunnel</text><text x="1192.5" y="262" class="cs" text-anchor="middle">at every level</text>
-<path d="M150,106 L150,148" class="a" marker-end="url(#ah)"/>
-<path d="M645,73 L708,118" class="a" marker-end="url(#ah)"/>
-<path d="M645,183 L708,138" class="a" marker-end="url(#ah)"/>
-<path d="M850,161 L850,203" class="a" marker-end="url(#ah)"/>
-<path d="M1192,161 L1192,203" class="a" marker-end="url(#ah)"/>
-<path d="M990,238 L1053,238" class="a" marker-end="url(#ah)"/>
-<path d="M150,216 L150,246 L708,246" class="a" marker-end="url(#ah)"/>
-</svg>
-<p class="cap">An arrow means “is used in”.</p>
-<ol>
-<li>If two gateways follow the plan, their ends name each other's address, so Batfish pairs them in both directions.</li>
-<li>They offer the same algorithms and the same key, so both negotiations succeed, and the tunnel encrypts.</li>
-<li>So any two gateways of a level at different sites have a tunnel, whatever the number of sites and levels. If every level is at two sites or more, each gateway has such a partner, and the property holds.</li>
-<li>That a gateway follows the plan is proved for our configuration template, and checked by evaluation for an existing network. This is also
-faster: 56 ms and not 4.2 s for 100 gateways.</li>
-</ol>
-
-<h3>What agents do, and what is automatic</h3>
+<h3>Four strategies</h3>
 <table>
-<tr><th>Step</th><th>Who</th><th>How we know it is right</th></tr>
-<tr><td>State the property and label the inner networks</td><td><span class="pill g3">person</span></td><td>Nothing can check this. It includes the choice of “some” over “every”.</td></tr>
-<tr><td>Write the Lean definitions</td><td><span class="pill g1">agent</span> <span class="pill g3">person reviews</span></td><td>Evaluate them on good and broken networks. This showed that one direction is not enough.</td></tr>
-<tr><td>Prove it for a given network</td><td><span class="pill g2">automatic</span></td><td>Lean evaluates it, trusting its compiler.</td></tr>
-<tr><td>Find the plan, and prove the general theorem</td><td><span class="pill g1">agent</span></td><td>Lean checks the proof. It uses only Lean's standard axioms.</td></tr>
-<tr><td>Apply it to another network with such a plan</td><td><span class="pill g2">can be automatic</span></td><td>The plan can be read off the configurations. We tried this on <code>ipsec-levels3</code>; there is no tool yet.</td></tr>
-<tr><td>Extend it to another template or kind of tunnel</td><td><span class="pill g1">agent</span></td><td>Lean checks the proof. For another template, most lemmas are reused.</td></tr>
+<tr><th>Strategy</th><th>What Lean evaluates</th><th>What the agent proves</th></tr>
+<tr><td><span class="pill g2">direct</span></td><td>The property as stated: <code>by native_decide</code></td><td>Nothing</td></tr>
+<tr><td><span class="pill s2">faster check</span></td><td>A check of the whole network that computes the tunnels only once</td><td>If the check says yes, the property holds, for any configurations</td></tr>
+<tr><td><span class="pill g3">split</span></td><td>Facts about single gateways or pairs</td><td>These facts give the property</td></tr>
+<tr><td><span class="pill g1">quantified</span></td><td>Nothing about the network</td><td>The property, for a gateway of any site and level</td></tr>
 </table>
-<p>Lean's own automation does not find the general proof: of 13 lemmas, <code>grind</code> and <code>simp</code> solved 3 at once and 6 with a few steps by hand, but not the other 4,
-such as the one that follows the whole negotiation.</p>
+
+<h3>Which strategy at which size</h3>
+<table class="res">
+<tr><th>Sites × levels</th><th>Direct</th><th>Faster check</th><th>Split</th><th>Quantified</th><th>What is evaluated</th><th class="n">Tokens written</th></tr>
+<tr><td><b>2 × 1</b></td><td><span class="g2 dots">●●</span></td><td></td><td><span class="g3 dots">●</span></td><td></td><td>the property, or its two halves</td><td class="n">1,400–2,700</td></tr>
+<tr><td><b>2 × 2</b></td><td><span class="g2 dots">●●</span></td><td><span class="s2 dots">●</span></td><td></td><td></td><td>the property, or a check</td><td class="n">2,000–3,000</td></tr>
+<tr><td><b>4 × 4</b></td><td><span class="g2 dots">●</span></td><td><span class="s2 dots">●●</span></td><td></td><td></td><td>the property, or a check</td><td class="n">1,800–3,500</td></tr>
+<tr><td><b>8 × 8</b></td><td></td><td><span class="s2 dots">●●●</span></td><td></td><td></td><td>a check of the whole network</td><td class="n">2,900–5,700</td></tr>
+<tr><td><b>16 × 16</b></td><td></td><td><span class="s2 dots">●●●●●●</span></td><td></td><td></td><td>a check of the whole network</td><td class="n">4,000–6,600</td></tr>
+<tr><td><b>100 × 100</b></td><td></td><td></td><td><span class="g3 dots">●●●</span></td><td></td><td>the negotiation, for each of 10,000 gateways</td><td class="n">8,500–10,100</td></tr>
+<tr><td><b>1000 × 1000</b></td><td></td><td></td><td></td><td><span class="g1 dots">●●●</span></td><td>nothing (one agent: that names up to 1000 differ)</td><td class="n">15,200–17,600</td></tr>
+<tr><td><b>2 × any</b></td><td></td><td></td><td></td><td><span class="g1 dots">●●●</span></td><td>nothing</td><td class="n">8,700–11,200</td></tr>
+<tr><td><b>any × 1</b></td><td></td><td></td><td></td><td><span class="g1 dots">●●●</span></td><td>nothing</td><td class="n">14,800–18,600</td></tr>
+<tr><td><b>any × any</b></td><td></td><td></td><td></td><td><span class="g1 dots">●●●</span></td><td>nothing</td><td class="n">13,500–16,100</td></tr>
+</table>
+<p class="cap">A dot is one trial. “Any” is a variable in the theorem (at least two sites). The network is Batfish's output up to 16 × 16, and Lean functions of the two numbers from 100 × 100 on;
+16 × 16 was tried both ways, with the same outcome. With one site and one level the property is false, as there is no other site; three agents proved that by logic alone.</p>
+
+<h3>When they change</h3>
+<ul>
+<li><b>They compute as long as they can.</b> Up to 16 × 16 no agent uses the regularity of the network. What changes is only the check: as stated, the property computes all
+tunnels again and again, which takes over 10 minutes at 8 × 8. One of the three agents there tried that first, and then changed; the others wrote the faster check at once.</li>
+<li><b>At 100 × 100 they reason about the structure, and compute the rest.</b> The list of tunnels is out of reach. All three agents prove, for variables <code>s</code> and <code>l</code>, that the two tunnel ends
+exist and are paired, and evaluate only the negotiation, gateway by gateway.</li>
+<li><b>At 1000 × 1000 they turn to quantified reasoning by themselves.</b> The theorem has only fixed numbers, but all three prove their lemmas for any <code>s</code> and <code>l</code>. One
+states the theorem for all sizes, and applies it to 1000 × 1000.</li>
+<li><b>With a variable there is no choice,</b> and all nine agents find a quantified proof.</li>
+</ul>
+<p>So agents can reason with quantifiers, but do so only when computing is too expensive. They do not generalize for its own sake: none with one variable proves the version with two.</p>
+
+<h3>What the quantified proofs look like</h3>
+<p>All twelve follow the same steps, for the gateway of site <code>s</code> and level <code>l</code>:</p>
+<ol>
+<li><b>Choose the partner:</b> the gateway of level <code>l</code> at site <code>t = if s = 1 then 2 else 1</code>.</li>
+<li><b>Look up its policy.</b> A gateway finds a policy by the peer's name, so different sites must give different names. With two sites there is only one peer, and this is trivial.</li>
+<li><b>Follow the negotiation</b> with the names and keys left as variables: both ends have the same key and the same algorithms, so it succeeds.</li>
+<li><b>Show that <code>topology</code> has the two ends as a pair,</b> in both directions.</li>
+</ol>
+<p>No proof uses induction over the number of sites or levels; some use it in step 2, over a gateway's list of peers. The property is about two gateways at a time, and the rest of the network matters only in that step. For the same reason more sites make the proof harder, but
+more levels do not: <code>l</code> is only carried along. Our own proof (<code>Family.lean</code>) uses the same steps, but allows any labels.</p>
+
+<h3>Limits</h3>
+<p>This is one model, three trials for each network, one property and one regular design. A property of all gateways at once, such as that a level is connected as a whole, may need
+induction, and may be harder. We added 100 × 100, 1000 × 1000 and the second 16 × 16 after seeing the first seven trials. The plan, solutions and transcripts are on the branch
+<code>experiment-security-levels</code>, in <code>experiments/levels</code>.</p>
 </div>
 </body>
 </html>
