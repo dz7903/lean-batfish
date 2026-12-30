@@ -30,28 +30,26 @@ variable {Site Level : Type}
 
 instance [DecidableEq Site] [DecidableEq Level] (configs : Array Configuration)
     (nets : List (InnerNetwork Site Level)) : Decidable (SameLevelTunnels configs nets) :=
-  inferInstanceAs (Decidable (∀ a ∈ nets, ∀ b ∈ nets, _))
+  inferInstanceAs (Decidable (∀ a ∈ nets, ∃ b ∈ nets, _))
 
 instance [DecidableEq Site] [DecidableEq Level] (nets : List (InnerNetwork Site Level)) :
-    Decidable (LevelsEverywhere nets) :=
-  inferInstanceAs (Decidable (∀ a ∈ nets, ∀ b ∈ nets, ∃ c ∈ nets, _))
+    Decidable (LevelsShared nets) :=
+  inferInstanceAs (Decidable (∀ a ∈ nets, ∃ b ∈ nets, _))
 
-/-- It is enough that every two inner gateways of a level at different sites have a tunnel. -/
-theorem SameLevelTunnels.of_all {configs : Array Configuration}
-    {nets : List (InnerNetwork Site Level)}
+/-- The property needs every level to be at two sites or more. -/
+theorem SameLevelTunnels.levelsShared {configs : Array Configuration}
+    {nets : List (InnerNetwork Site Level)} (h : SameLevelTunnels configs nets) :
+    LevelsShared nets := fun a ha =>
+  let ⟨b, hb, hs, hl, _⟩ := h a ha
+  ⟨b, hb, hs, hl⟩
+
+/-- Then it is enough that every two inner gateways of a level at different sites have a tunnel. -/
+theorem LevelsShared.sameLevelTunnels {configs : Array Configuration}
+    {nets : List (InnerNetwork Site Level)} (hshared : LevelsShared nets)
     (h : ∀ a ∈ nets, ∀ b ∈ nets, a.site ≠ b.site → a.level = b.level →
-      TunnelSetup configs a.gateway b.gateway) : SameLevelTunnels configs nets :=
-  fun a ha b hb hs hl => ⟨b, hb, rfl, hl.symm, h a ha b hb hs hl⟩
-
-/-- When every site has every level, each inner gateway has a tunnel to every other site. -/
-theorem SameLevelTunnels.exists_peer {configs : Array Configuration}
-    {nets : List (InnerNetwork Site Level)} (h : SameLevelTunnels configs nets)
-    (hl : LevelsEverywhere nets) {a b : InnerNetwork Site Level} (ha : a ∈ nets) (hb : b ∈ nets)
-    (hab : a.site ≠ b.site) :
-    ∃ c ∈ nets, c.site = b.site ∧ c.level = a.level ∧ TunnelSetup configs a.gateway c.gateway := by
-  obtain ⟨c, hc, hs, hlc⟩ := hl a ha b hb
-  obtain ⟨d, hd, hds, hdl, ht⟩ := h a ha c hc (hs ▸ hab) hlc.symm
-  exact ⟨d, hd, hds.trans hs, hdl, ht⟩
+      TunnelSetup configs a.gateway b.gateway) : SameLevelTunnels configs nets := fun a ha =>
+  let ⟨b, hb, hs, hl⟩ := hshared a ha
+  ⟨b, hb, hs, hl, h a ha b hb hs.symm hl.symm⟩
 
 /-! ## The topology's edges -/
 
@@ -219,13 +217,13 @@ theorem tunnelSetup_of_follows (P : Plan Site Level) {configs : Array Configurat
       (hqt.trans hpt.symm),
     hca, hdb, rfl, rfl, protects_of_offers hpo hqo, protects_of_offers hqo hpo⟩
 
-/-- **Same-level tunnels, for any inner networks.** If each inner gateway follows the plan, then
-the inner gateways are joined level by level, however many sites, levels and inner networks there
+/-- **Same-level tunnels, for any inner networks.** If each inner gateway follows the plan, and
+every level is at two sites or more, then the inner gateways are joined level by level, however many sites, levels and inner networks there
 are, and whatever other devices the network has. -/
 theorem sameLevelTunnels_of_follows (P : Plan Site Level) {configs : Array Configuration}
-    {nets : List (InnerNetwork Site Level)}
+    {nets : List (InnerNetwork Site Level)} (hshared : LevelsShared nets)
     (hP : P.Agreed nets)
     (hfollow : ∀ a ∈ nets, ∃ c ∈ configs, P.Follows nets c a) : SameLevelTunnels configs nets :=
-  .of_all (tunnelSetup_of_follows P hP hfollow)
+  hshared.sameLevelTunnels (tunnelSetup_of_follows P hP hfollow)
 
 end LeanBatfish.Ipsec

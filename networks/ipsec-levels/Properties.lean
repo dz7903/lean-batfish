@@ -71,10 +71,13 @@ theorem tunnels_exactly : ∀ a ∈ innerNetworks, ∀ b ∈ innerNetworks,
       a.site ≠ b.site ∧ a.level = b.level := by
   native_decide
 
+/-- Each level is at both sites. -/
+theorem levels_shared : LevelsShared innerNetworks := by decide
+
 /-- Every inner gateway has an IPsec tunnel set up with an inner gateway of the same level at the
 other site. -/
 theorem same_level_tunnels : SameLevelTunnels snapshot.configs innerNetworks :=
-  .of_all fun a ha b hb hs hl => (tunnels_exactly a ha b hb).mpr ⟨hs, hl⟩
+  levels_shared.sameLevelTunnels fun a ha b hb hs hl => (tunnels_exactly a ha b hb).mpr ⟨hs, hl⟩
 
 /-- There is only one such gateway: `same_level_tunnels` with the gateways named. -/
 theorem level_tunnel {s t : Site} (hst : s ≠ t) (l : Level) :
@@ -107,7 +110,7 @@ theorem gateways_follow : plan.Agreed innerNetworks ∧
   native_decide
 
 theorem same_level_tunnels_from_plan : SameLevelTunnels snapshot.configs innerNetworks :=
-  sameLevelTunnels_of_follows plan gateways_follow.1 gateways_follow.2
+  sameLevelTunnels_of_follows plan levels_shared gateways_follow.1 gateways_follow.2
 
 /-- The IPsec configurations that Batfish read are the ones `Family.gateway` describes. -/
 theorem gateways_match : innerNetworks.all (fun a => snapshot.configs.any

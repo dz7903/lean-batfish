@@ -295,12 +295,9 @@ inductive Level | s1
 def innerNetworks : List (Ipsec.InnerNetwork Site Level) := [⟨"gwa", .A, .s1⟩, ⟨"gwe", .E, .s1⟩]
 
 /-- Every inner gateway has an IPsec tunnel set up with the inner gateway of the same level at the
-other site... -/
+other site. -/
 theorem same_level_tunnels : Ipsec.SameLevelTunnels snapshot.configs innerNetworks := by
   native_decide
-
-/-- ...and there is one at the other site. -/
-theorem levels_everywhere : Ipsec.LevelsEverywhere innerNetworks := by decide
 
 /-! ## Without the route into the region tunnel -/
 

@@ -11,8 +11,7 @@ site. The list `nets` is any list of inner networks with any sites and levels, a
 gives the addresses, the keys and the algorithms.
 
 `tunnels` proves that these gateways are joined level by level, whatever `nets` is, in every
-network that contains them (`tunnels_all` says that every two of a level are, not just one at each
-site); `grid_tunnels` is the case of `S` sites with `L` levels each. They
+network that contains them (`tunnels_all` says that every two of a level at different sites are); `grid_tunnels` is the case of `S` sites with `L` levels each. They
 are proved for all sizes at once, without evaluating any network. `networks/ipsec-levels` and
 `networks/ipsec-levels3` check that the gateways Batfish exports are exactly these.
 -/
@@ -186,14 +185,14 @@ theorem tunnels_all {configs : Array Configuration} (hesp : P.esp.encrypts = tru
   obtain ⟨np, hnp, h1, h2, h3⟩ := h d hd hsite hlevel
   exact ⟨np, hnp, h1, h2, h3.phase1, h3.phase2⟩
 
-/-- **Any number of sites, levels and inner networks.** With the same assumptions, the inner
-gateways are joined level by level. -/
-theorem tunnels {configs : Array Configuration} (hesp : P.esp.encrypts = true)
+/-- **Any number of sites, levels and inner networks.** With the same assumptions, and
+every level at two sites or more, the inner gateways are joined level by level. -/
+theorem tunnels {configs : Array Configuration} (hshared : LevelsShared nets) (hesp : P.esp.encrypts = true)
     (hkey : ∀ b ∈ nets, ∀ c ∈ nets, P.key b c = P.key c b)
     (hdistinct : ∀ b ∈ nets, ∀ c ∈ nets, b.gateway = c.gateway → b = c)
     (hconfigs : ∀ b ∈ nets, ∃ c ∈ configs, ipsecPart c = gateway P nets b) :
     SameLevelTunnels configs nets :=
-  .of_all (tunnels_all hesp hkey hdistinct hconfigs)
+  hshared.sameLevelTunnels (tunnels_all hesp hkey hdistinct hconfigs)
 
 /-! ## `S` sites with `L` levels each -/
 
