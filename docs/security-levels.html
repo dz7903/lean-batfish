@@ -10,9 +10,9 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=block">
 <style>
 @page { margin: 0 }
-@page one { size: 1400px 2600px }
-@page two { size: 1400px 7060px }
-@page three { size: 1400px 2870px }
+@page one { size: 1400px 2375px }
+@page two { size: 1400px 2442px }
+@page three { size: 1400px 1312px }
 .one { page: one } .two { page: two } .three { page: three }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
 body { margin: 0; width: 1400px; color: #1c2430; font: 16px/1.6 "IBM Plex Sans", sans-serif }
@@ -46,31 +46,21 @@ td.n, th.n { text-align: right; padding-right: 40px }
 .s1 { color: #0f7566 } .s2 { color: #1d5fb8 } .s3 { color: #b02a72 } .o { color: #5b3fae }
 .quote { font-size: 20px; line-height: 2.1; max-width: 1240px; margin: 8px 0 14px }
 .sub { font-size: 17px; line-height: 1.95; max-width: 1240px; margin: 4px 0 10px }
-.quote span, .sub span, .back span { padding: 3px 7px; border-radius: 5px; box-decoration-break: clone; -webkit-box-decoration-break: clone }
-.quote span b, .sub span b, .back span b, .chip, .pc b { font: 700 12.5px "IBM Plex Mono", monospace }
+.quote span, .sub span { padding: 3px 7px; border-radius: 5px; box-decoration-break: clone; -webkit-box-decoration-break: clone }
+.quote span b, .sub span b, .chip, .pc b { font: 700 12.5px "IBM Plex Mono", monospace }
 .k1 { background: #ffe9a3 } .k2 { background: #dccffa } .k3 { background: #ffd3ba } .k4 { background: #bfe9ee } .k5 { background: #d6e8a6 }
 .chip { padding: 2px 7px; border-radius: 5px } .def .chip { font-size: 15px }
 .ph { padding: 1px 4px; border-radius: 4px }
-.map { display: grid; grid-template-columns: 570px 1fr; max-width: 1120px; border: 1px solid #cfd6e0; border-radius: 7px; overflow: hidden; background: #fff }
-.map pre { margin: 0; font: 14px/30px "IBM Plex Mono", monospace; padding: 0 14px } .map > pre { border-left: 1px solid #cfd6e0 }
-.map .ml { display: flex; align-items: center; gap: 8px; padding-left: 14px; font-size: 15.5px; line-height: 30px } .map .ml pre { padding: 0 }
-.map a { color: #5b3fae; text-decoration: none } .map .chip { line-height: 18px }
-.map .mh { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #566172; background: #eef1f6; padding: 5px 14px } .map .mh + .mh { border-left: 1px solid #cfd6e0 }
 .par { display: grid; grid-template-columns: 770px 1fr; border: 1px solid #cfd6e0; border-radius: 7px; overflow: hidden; margin: 6px 0 12px }
 .par > pre { margin: 0; padding: 5px 14px; background: #fff; border-right: 1px solid #cfd6e0; font: 13px/21px "IBM Plex Mono", monospace; border-top: 1px solid #edf0f4 }
 .par > div { padding: 5px 16px; font-size: 15px; line-height: 21px; border-top: 1px solid #e3e7ee }
 .par > pre:first-child, .par > pre:first-child + div { border-top: 0 }
 .par > .gap { height: 5px; padding: 0; background: #dfe5ee; border-color: #dfe5ee }
-.par .lb { background: #eef1f6; font-weight: 600; font-size: 12.5px; color: #566172 } .par pre.lb { border-right-color: #eef1f6 }
 .par pre i { font-style: normal; font-weight: 600; color: #a5620f } .par pre a { color: #5b3fae; text-decoration: none; font-weight: 600 }
 .p3 { grid-template-columns: 52px 720px 1fr } .par > .pc { padding: 0; display: flex; flex-direction: column; border-right: 1px solid #cfd6e0; background: #eef1f6 }
 .pc b { flex: 1; padding: 5px 0; text-align: center; line-height: 21px } .par > .pc:first-child ~ pre:nth-child(2), .p3 > pre:nth-child(2) + div { border-top: 0 }
 h3.def { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 8px } .def code { font-size: 16.5px; font-weight: 600 }
 .def .fi { margin-left: auto; font: 12.5px "IBM Plex Mono", monospace; color: #566172 }
-.lab { display: grid; grid-template-columns: 900px 1fr; column-gap: 40px; align-items: center } .lab .par { grid-template-columns: 20px 540px 1fr }
-.back { max-width: 1150px; font-size: 17px; line-height: 2 }
-.two-col { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px }
-.two-col p { max-width: none }
 .rts { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.25fr 1.1fr; text-align: center; font: 12.5px/17px "IBM Plex Mono", monospace; margin: 14px 0 4px }
 .rts b { font: 600 11.5px/22px "IBM Plex Sans", sans-serif; letter-spacing: .06em; display: block }
 </style>
@@ -79,22 +69,16 @@ h3.def { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 8px } .
 
 <div class="page one">
 <h1>Tunnels between security levels</h1>
-<p>Inner networks at several sites are tagged with security levels. We want to know that the
-inner gateways of each level are joined by IPsec tunnels, whatever the number of sites and
-levels. This document shows two example networks, takes the property apart step by step, and
-explains how it is proved: by computation for one network, and once and for all for any number of sites and levels.</p>
+<p>Inner networks at several sites are tagged with security levels. We want to know that the inner gateways of each level are
+joined by IPsec tunnels. This document shows two example networks, states the property in words and in Lean, and explains how it is proved.</p>
 
 <h2>1. Two networks</h2>
-<p>Both have the same design. An inner network has a router (<code>ha1</code>) and an inner gateway
-(<code>ia1</code>). The inner gateways of a site share its outer gateway (<code>oa</code>), and the
-outer gateways meet at one core router that nobody trusts. An inner gateway has a tunnel to each
-inner gateway of its level at another site. The outer gateways have tunnels to each other, meant to
-carry the inner ones, so that the core only sees packets encrypted twice, as in <code>ipsec-vpn2</code>.
-Everything routes statically. The configurations are Cisco's, written by
-<code>tools/ipsec_levels.py</code>.</p>
+<p>An inner network has a router (<code>ha1</code>) and an inner gateway (<code>ia1</code>), with a tunnel to each inner gateway of its
+level at another site. The inner gateways of a site share an outer gateway (<code>oa</code>). Tunnels between the outer gateways are meant to carry the inner
+ones across the untrusted core, as in <code>ipsec-vpn2</code>. All routing is static.</p>
 
 <h3 class="mono">networks/ipsec-levels</h3>
-<p>Two sites, two levels, one inner network for each site and level. Eleven routers, three tunnels.</p>
+<p>Two sites and two levels, with one inner network for each.</p>
 <svg viewBox="0 0 1340 656" width="1340" height="656" role="img" aria-label="Topology of ipsec-levels">
 <rect x="8" y="8" width="486" height="640" rx="9" class="site"/><text x="24" y="32" class="ct" text-anchor="start">SITE A</text><text x="24" y="50" class="cs" text-anchor="start">10.1.0.0/16 · static</text>
 <rect x="514" y="8" width="312" height="640" rx="9" class="zone"/><text x="530" y="32" class="ct cw" text-anchor="start">CORE</text><text x="530" y="50" class="cs" text-anchor="start">untrusted · one router</text>
@@ -148,15 +132,11 @@ Everything routes statically. The configurations are Cisco's, written by
 <text x="980" y="558" class="rt" text-anchor="middle">OB'S ROUTES</text><text x="980" y="578" class="ro" text-anchor="middle" style="fill:#5b3fae">100.64.1/24 → Tunnel1</text><text x="980" y="595" class="ro" text-anchor="middle">100.64.1/24 → Null0, 250</text><text x="980" y="612" class="ro" text-anchor="middle">0/0 → core</text>
 <text x="670" y="558" class="rt" text-anchor="middle">CORE'S ROUTES</text><text x="670" y="578" class="ro" text-anchor="middle">only its links to oa and ob</text>
 </svg>
-<p class="cap"><code>ia1</code> and <code>ia2</code> are at the same site, behind the same outer gateway, but have no tunnel to
-each other's level: <code>ia1</code> has no key for <code>ib2</code> and no route to 10.2.2.0/24. An inner
-gateway sends the far network into its tunnel, with a <code>Null0</code> backup at distance 250, so if the tunnel is down the
-packets are dropped and not sent in the clear. The routes of <code>ia2</code> and <code>ib2</code> are like those of
-<code>ia1</code> and <code>ib1</code>, with their own networks.</p>
+<p class="cap"><code>ia1</code> and <code>ia2</code> share an outer gateway, but have no tunnel, key or route to each other's level. If a
+tunnel is down, the <code>Null0</code> route drops its packets.</p>
 
 <h3 class="mono">networks/ipsec-levels3</h3>
-<p>Three sites, three levels and eight inner networks, tagged unevenly. Twenty routers, seven
-inner tunnels and three outer ones.</p>
+<p>Three sites and three levels, tagged unevenly: C has two inner networks at <code>s1</code>, B has none at <code>s3</code> and C none at <code>s2</code>.</p>
 <svg viewBox="0 0 1340 880" width="1340" height="880" role="img" aria-label="Topology of ipsec-levels3">
 <rect x="8" y="8" width="424" height="632" rx="9" class="site"/><text x="24" y="32" class="ct" text-anchor="start">SITE A</text><text x="24" y="50" class="cs" text-anchor="start">10.1.0.0/16 · one network at each level</text>
 <rect x="458" y="8" width="424" height="632" rx="9" class="site"/><text x="474" y="32" class="ct" text-anchor="start">SITE B</text><text x="474" y="50" class="cs" text-anchor="start">10.2.0.0/16 · no network at s3</text>
@@ -232,339 +212,92 @@ inner tunnels and three outer ones.</p>
 <div><b>EACH ALSO HAS</b>its tunnel routes → Null0, 250<br>its own network → its router<br>100.64/16 → oa</div>
 <div><b>OA'S ROUTES</b><span class="o">100.64.2/24 → Tunnel2 (ob)<br>100.64.3/24 → Tunnel3 (oc)</span><br>the same → Null0, 250<br>0/0 → core</div>
 </div>
-<p class="cap">Dashed lines are tunnels, green for <code>s1</code>, blue for <code>s2</code>, red for <code>s3</code>, and purple between outer gateways. This network has what the first one lacks. A site can have two networks of one level: <code>ic1</code> and
-<code>ic2</code> each have a tunnel to <code>ia1</code> and to <code>ib1</code>, and none to each other, because they are at the same site.
-A site can also lack a level: B has no <code>s3</code> network and C no <code>s2</code> network, so <code>ia2</code> has one tunnel
-and not two. The inner gateways' addresses are 100.64.<i>site</i>.5, .9 and .13, for the first, second and third
-network of a site. Algorithms are as in the first network, and every pair of gateways with a tunnel has its own key.</p>
+<p class="cap">Dashed lines are tunnels, colored by level; purple ones join outer gateways. <code>ic1</code> and <code>ic2</code>
+have the same level but no tunnel with each other, because they are at the same site.</p>
 </div>
 
 <div class="page two">
-<h2>2. The property, formally and in words</h2>
-<p>We start from this sentence, for two sites, and cut it into five pieces.</p>
+<h2>2. The property, in words and in Lean</h2>
+<p>We cut the sentence into five pieces. Each has its counterpart in the Lean definition, <code>SameLevelTunnels</code>.</p>
 <p class="quote"><span class="k1"><b>1</b> Every inner gateway at a security level on one site</span> <span class="k2"><b>2</b> has an IPsec tunnel set up with</span> <span class="k3"><b>3</b> the inner gateway</span> <span class="k4"><b>4</b> at the same security level</span> <span class="k5"><b>5</b> at the other site</span>.</p>
-<p>Each piece has its own counterpart in Lean. Piece 2 says more than it seems to, so it is a sentence of its own, with four
-pieces. The rest of this part goes through the table from the top.</p>
-<div class="map"><div class="mh">Piece of the sentence</div><div class="mh">In Lean</div><div class="ml"><pre></pre><span>The whole sentence</span></div><pre><a href="#p0">SameLevelTunnels</a></pre><div class="ml"><pre>├─ </pre><b class="chip k1">1</b> <span>Every inner gateway at a security level on one site</span></div><pre><a href="#p1">∀ a ∈ nets</a></pre><div class="ml"><pre>├─ </pre><b class="chip k2">2</b> <span>has an IPsec tunnel set up with</span></div><pre><a href="#p2">TunnelSetup configs a.gateway b.gateway</a></pre><div class="ml"><pre>│  ├─ </pre><b class="chip k1">2a</b> <span>two tunnel ends name each other's address</span></div><pre><a href="#p2a">e ∈ topology configs, f ∈ topology configs</a></pre><div class="ml"><pre>│  ├─ </pre><b class="chip k2">2b</b> <span>whichever of them starts</span></div><pre><a href="#p2">f.initiator = e.responder ∧ f.responder = e.initiator</a></pre><div class="ml"><pre>│  ├─ </pre><b class="chip k3">2c</b> <span>the negotiation succeeds</span></div><pre><a href="#p2c">e.session.established</a></pre><div class="ml"><pre>│  └─ </pre><b class="chip k4">2d</b> <span>the tunnel encrypts</span></div><pre><a href="#p2d">(·.encrypts)</a></pre><div class="ml"><pre>├─ </pre><b class="chip k3">3</b> <span>the inner gateway</span></div><pre><a href="#p3">∀ b ∈ nets</a></pre><div class="ml"><pre>├─ </pre><b class="chip k4">4</b> <span>at the same security level</span></div><pre><a href="#p0">a.level = b.level</a></pre><div class="ml"><pre>└─ </pre><b class="chip k5">5</b> <span>at the other site</span></div><pre><a href="#p0">a.site ≠ b.site</a></pre></div>
-<p style="margin-top:22px">Every step below has the same form: a sentence cut into pieces, then the Lean definition, and next to each line, the piece
-it stands for. Lines without a number only introduce names or data. A piece that is unfolded later gets longer numbers: 2 is cut into 2a to 2d, and
-2c into 2c.1 to 2c.5. The colors start again in each sentence. The code is the repository's, without its comments and with some lines broken differently.</p>
-<h3 class="def" id="p0"> <span>The whole sentence: <code>SameLevelTunnels</code></span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><p class="sub"><span class="k1"><b>1</b> Every inner gateway at a security level on one site</span> <span class="k2"><b>2</b> has an IPsec tunnel set up with</span> <span class="k3"><b>3</b> the inner gateway</span> <span class="k4"><b>4</b> at the same security level</span> <span class="k5"><b>5</b> at the other site</span>.</p><div class="par p3">
+<div class="par p3">
 <div class="pc"></div><pre><i>def</i> SameLevelTunnels (configs : Array Configuration)
-    (nets : List (<a href="#p1">InnerNetwork</a> Site Level)) : Prop :=</pre><div>We are given the configurations of all devices, and a list of labelled inner networks.</div>
-<div class="pc"><b class="k1">1</b></div><pre>  ∀ a ∈ nets,</pre><div><span class="ph k1">Every inner gateway at a security level on one site</span>: <i>a</i> is any inner network of the list. Its gateway, level and site are <code>a.gateway</code>, <code>a.level</code> and <code>a.site</code>.</div>
-<div class="pc"><b class="k3">3</b></div><pre>  ∀ b ∈ nets,</pre><div><span class="ph k3">the inner gateway</span>: <i>b</i> is any inner network too. The next two lines say which ones count.</div>
-<div class="pc"><b class="k5">5</b></div><pre>    a.site ≠ b.site →</pre><div><span class="ph k5">at the other site</span>: <i>b</i> is not at the site of <i>a</i>. With more than two sites, this means any other site.</div>
-<div class="pc"><b class="k4">4</b></div><pre>    a.level = b.level →</pre><div><span class="ph k4">at the same security level</span></div>
-<div class="pc"><b class="k2">2</b></div><pre>      <a href="#p2">TunnelSetup</a> configs a.gateway b.gateway</pre><div><span class="ph k2">has an IPsec tunnel set up with</span>: this holds between the two gateways.</div>
-</div><p class="cap">Pieces 4 and 5 are complete: they only compare labels. Pieces 1 and 3 need to know what an inner network is, and piece 2 what a tunnel is.</p>
-<h3 class="def" id="p1"><b class="chip k1">1</b> <b class="chip k3">3</b> <span>What is an inner network? <code>InnerNetwork</code></span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><p class="sub">An inner network has <span class="k1"><b>1a</b> an inner gateway</span>, <span class="k2"><b>1b</b> a site</span> and <span class="k3"><b>1c</b> a security level</span>.</p><div class="par p3">
-<div class="pc"></div><pre><i>structure</i> InnerNetwork (Site Level : Type) <i>where</i></pre><div>What sites and levels are is left open: any names will do.</div>
-<div class="pc"><b class="k1">1a</b></div><pre>  gateway : String</pre><div><span class="ph k1">an inner gateway</span>: the name of the device.</div>
-<div class="pc"><b class="k2">1b</b></div><pre>  site : Site</pre><div><span class="ph k2">a site</span></div>
-<div class="pc"><b class="k3">1c</b></div><pre>  level : Level</pre><div><span class="ph k3">a security level</span></div>
-<div class="pc"></div><pre>  <i>deriving</i> DecidableEq, Repr</pre><div>We can tell whether two of them are equal.</div>
-</div><p class="cap">The labels come from a person, since no configuration contains them. Here they are for <code>ipsec-levels3</code>. The table shows the pairs that pieces 4 and 5 select: seven, each seen from both sides. The grey blocks are pairs at the same site.</p><div class="lab"><div class="par p3"><div class="pc"></div><pre><i>def</i> innerNetworks : List (InnerNetwork Site Level) :=</pre><div>The inner networks are</div>
-<div class="pc"></div><pre>  [⟨&quot;ia1&quot;, .A, .s1⟩, ⟨&quot;ia2&quot;, .A, .s2⟩, ⟨&quot;ia3&quot;, .A, .s3⟩,</pre><div>at A: one at each of <code class=s1>s1</code>, <code class=s2>s2</code>, <code class=s3>s3</code>;</div>
-<div class="pc"></div><pre>   ⟨&quot;ib1&quot;, .B, .s1⟩, ⟨&quot;ib2&quot;, .B, .s2⟩,</pre><div>at B: one at <code class=s1>s1</code>, one at <code class=s2>s2</code>;</div>
-<div class="pc"></div><pre>   ⟨&quot;ic1&quot;, .C, .s1⟩, ⟨&quot;ic2&quot;, .C, .s1⟩, ⟨&quot;ic3&quot;, .C, .s3⟩]</pre><div>at C: two at <code class=s1>s1</code>, one at <code class=s3>s3</code>.</div></div><svg viewBox="0 0 372 342" width="372" height="342" role="img" aria-label="Which pairs of inner gateways of ipsec-levels3 need a tunnel">
-<text x="109.0" y="38" class="mn" text-anchor="middle">ia1</text>
-<text x="109.0" y="53" class="ad" text-anchor="middle" style="fill:#0f7566">s1</text>
-<text x="52" y="84" class="mn" text-anchor="end">ia1</text>
-<text x="82" y="84" class="ad" text-anchor="end" style="fill:#0f7566">s1</text>
-<rect x="92" y="62" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="126" y="62" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="160" y="62" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="194" y="62" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
-<circle cx="211.0" cy="79.0" r="6.5" fill="#0f7566"/>
-<rect x="228" y="62" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="262" y="62" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
-<circle cx="279.0" cy="79.0" r="6.5" fill="#0f7566"/>
-<rect x="296" y="62" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
-<circle cx="313.0" cy="79.0" r="6.5" fill="#0f7566"/>
-<rect x="330" y="62" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<text x="143.0" y="38" class="mn" text-anchor="middle">ia2</text>
-<text x="143.0" y="53" class="ad" text-anchor="middle" style="fill:#1d5fb8">s2</text>
-<text x="52" y="118" class="mn" text-anchor="end">ia2</text>
-<text x="82" y="118" class="ad" text-anchor="end" style="fill:#1d5fb8">s2</text>
-<rect x="92" y="96" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="126" y="96" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="160" y="96" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="194" y="96" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="228" y="96" width="34" height="34" fill="#dce8f8" stroke="#cfd6e0" stroke-width=".8"/>
-<circle cx="245.0" cy="113.0" r="6.5" fill="#1d5fb8"/>
-<rect x="262" y="96" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="296" y="96" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="330" y="96" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<text x="177.0" y="38" class="mn" text-anchor="middle">ia3</text>
-<text x="177.0" y="53" class="ad" text-anchor="middle" style="fill:#b02a72">s3</text>
-<text x="52" y="152" class="mn" text-anchor="end">ia3</text>
-<text x="82" y="152" class="ad" text-anchor="end" style="fill:#b02a72">s3</text>
-<rect x="92" y="130" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="126" y="130" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="160" y="130" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="194" y="130" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="228" y="130" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="262" y="130" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="296" y="130" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="330" y="130" width="34" height="34" fill="#f8dfeb" stroke="#cfd6e0" stroke-width=".8"/>
-<circle cx="347.0" cy="147.0" r="6.5" fill="#b02a72"/>
-<text x="211.0" y="38" class="mn" text-anchor="middle">ib1</text>
-<text x="211.0" y="53" class="ad" text-anchor="middle" style="fill:#0f7566">s1</text>
-<text x="52" y="186" class="mn" text-anchor="end">ib1</text>
-<text x="82" y="186" class="ad" text-anchor="end" style="fill:#0f7566">s1</text>
-<rect x="92" y="164" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
-<circle cx="109.0" cy="181.0" r="6.5" fill="#0f7566"/>
-<rect x="126" y="164" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="160" y="164" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="194" y="164" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="228" y="164" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="262" y="164" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
-<circle cx="279.0" cy="181.0" r="6.5" fill="#0f7566"/>
-<rect x="296" y="164" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
-<circle cx="313.0" cy="181.0" r="6.5" fill="#0f7566"/>
-<rect x="330" y="164" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<text x="245.0" y="38" class="mn" text-anchor="middle">ib2</text>
-<text x="245.0" y="53" class="ad" text-anchor="middle" style="fill:#1d5fb8">s2</text>
-<text x="52" y="220" class="mn" text-anchor="end">ib2</text>
-<text x="82" y="220" class="ad" text-anchor="end" style="fill:#1d5fb8">s2</text>
-<rect x="92" y="198" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="126" y="198" width="34" height="34" fill="#dce8f8" stroke="#cfd6e0" stroke-width=".8"/>
-<circle cx="143.0" cy="215.0" r="6.5" fill="#1d5fb8"/>
-<rect x="160" y="198" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="194" y="198" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="228" y="198" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="262" y="198" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="296" y="198" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="330" y="198" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<text x="279.0" y="38" class="mn" text-anchor="middle">ic1</text>
-<text x="279.0" y="53" class="ad" text-anchor="middle" style="fill:#0f7566">s1</text>
-<text x="52" y="254" class="mn" text-anchor="end">ic1</text>
-<text x="82" y="254" class="ad" text-anchor="end" style="fill:#0f7566">s1</text>
-<rect x="92" y="232" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
-<circle cx="109.0" cy="249.0" r="6.5" fill="#0f7566"/>
-<rect x="126" y="232" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="160" y="232" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="194" y="232" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
-<circle cx="211.0" cy="249.0" r="6.5" fill="#0f7566"/>
-<rect x="228" y="232" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="262" y="232" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="296" y="232" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="330" y="232" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<text x="313.0" y="38" class="mn" text-anchor="middle">ic2</text>
-<text x="313.0" y="53" class="ad" text-anchor="middle" style="fill:#0f7566">s1</text>
-<text x="52" y="288" class="mn" text-anchor="end">ic2</text>
-<text x="82" y="288" class="ad" text-anchor="end" style="fill:#0f7566">s1</text>
-<rect x="92" y="266" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
-<circle cx="109.0" cy="283.0" r="6.5" fill="#0f7566"/>
-<rect x="126" y="266" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="160" y="266" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="194" y="266" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
-<circle cx="211.0" cy="283.0" r="6.5" fill="#0f7566"/>
-<rect x="228" y="266" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="262" y="266" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="296" y="266" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="330" y="266" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<text x="347.0" y="38" class="mn" text-anchor="middle">ic3</text>
-<text x="347.0" y="53" class="ad" text-anchor="middle" style="fill:#b02a72">s3</text>
-<text x="52" y="322" class="mn" text-anchor="end">ic3</text>
-<text x="82" y="322" class="ad" text-anchor="end" style="fill:#b02a72">s3</text>
-<rect x="92" y="300" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="126" y="300" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="160" y="300" width="34" height="34" fill="#f8dfeb" stroke="#cfd6e0" stroke-width=".8"/>
-<circle cx="177.0" cy="317.0" r="6.5" fill="#b02a72"/>
-<rect x="194" y="300" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="228" y="300" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="262" y="300" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="296" y="300" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<rect x="330" y="300" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
-<path d="M92,62 V334" class="g"/>
-<path d="M92,62 H364" class="g"/>
-<path d="M194,62 V334" class="g"/>
-<path d="M92,164 H364" class="g"/>
-<path d="M262,62 V334" class="g"/>
-<path d="M92,232 H364" class="g"/>
-<path d="M364,62 V334" class="g"/>
-<path d="M92,334 H364" class="g"/>
-</svg></div>
-<h3 class="def" id="p3"><b class="chip k3">3</b> <span>Is there always such a gateway? <code>LevelsEverywhere</code></span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><p>“<i>The</i> inner gateway” sounds as if there were exactly one. <code>∀ b</code> covers several, and asks for nothing where there is none. That there is at least one is a separate condition, on the labels:</p><p class="sub"><span class="k1"><b>3a</b> For any level in use</span> and <span class="k2"><b>3b</b> any site</span>, <span class="k3"><b>3c</b> the site has an inner network at that level</span>.</p><div class="par p3">
-<div class="pc"></div><pre><i>def</i> LevelsEverywhere (nets : List (<a href="#p1">InnerNetwork</a> Site Level)) : Prop :=</pre><div>The list of inner networks is given.</div>
-<div class="pc"><b class="k1">3a</b></div><pre>  ∀ a ∈ nets,</pre><div><span class="ph k1">For any level in use</span>: that of some inner network <i>a</i>,</div>
-<div class="pc"><b class="k2">3b</b></div><pre>  ∀ b ∈ nets,</pre><div><span class="ph k2">any site</span>: that of some inner network <i>b</i>,</div>
-<div class="pc"><b class="k3">3c</b></div><pre>    ∃ c ∈ nets, c.site = b.site ∧ c.level = a.level</pre><div><span class="ph k3">the site has an inner network at that level</span>: call it <i>c</i>.</div>
-</div><p class="cap">It is true of <code>ipsec-levels</code>, and false of <code>ipsec-levels3</code>, since B has no network at <code class=s3>s3</code>. With it, every inner gateway has a tunnel to every other site (<code>SameLevelTunnels.exists_peer</code>).</p>
-<h3 class="def" id="p2"><b class="chip k2">2</b> <span>What does “has an IPsec tunnel set up with” mean? <code>TunnelSetup</code></span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><p class="sub"><span class="k1"><b>2a</b> Two tunnel ends, one on each gateway, name each other's address</span>, and <span class="k2"><b>2b</b> whichever of them starts</span>, <span class="k3"><b>2c</b> the negotiation succeeds</span> and <span class="k4"><b>2d</b> the tunnel encrypts</span>.</p><div class="par p3">
-<div class="pc"></div><pre><i>def</i> TunnelSetup (configs : Array Configuration) (g h : String) : Prop :=</pre><div>The two gateways are <i>g</i> and <i>h</i>.</div>
-<div class="pc"><b class="k1">2a</b></div><pre>  ∃ e ∈ <a href="#p2a">topology</a> configs, ∃ f ∈ <a href="#p2a">topology</a> configs,</pre><div><span class="ph k1">name each other's address</span>: <code>topology</code> lists the pairs of ends in which the first, the initiator, names the address of the second, the responder. Take two such pairs, <i>e</i> and <i>f</i>.</div>
-<div class="pc"><b class="k1">2a</b></div><pre>    e.initiator.host = g ∧ e.responder.host = h ∧</pre><div><span class="ph k1">one on each gateway</span>: <i>e</i> goes from an end on <i>g</i> to an end on <i>h</i>.</div>
-<div class="pc"><b class="k2">2b</b></div><pre>    f.initiator = e.responder ∧ f.responder = e.initiator ∧</pre><div><span class="ph k2">whichever of them starts</span>: <i>f</i> is the same two ends, the other way round.</div>
-<div class="pc"><b class="k3">2c</b><b class="k4">2d</b></div><pre>    e.session.protects = true ∧ f.session.protects = true</pre><div><span class="ph k3">the negotiation succeeds</span> and <span class="ph k4">the tunnel encrypts</span>, in both directions. The next definition separates the two.</div>
+    (nets : List (InnerNetwork Site Level)) : Prop :=</pre><div>We are given the configurations of all devices, and a list of labelled inner networks.</div>
+<div class="pc"><b class="k1">1</b></div><pre>  ∀ a ∈ nets,</pre><div><span class="ph k1">Every inner gateway at a security level on one site</span>: <i>a</i> is any inner network of the list.</div>
+<div class="pc"><b class="k3">3</b></div><pre>  ∀ b ∈ nets,</pre><div><span class="ph k3">the inner gateway</span>: <i>b</i> is any inner network such that</div>
+<div class="pc"><b class="k5">5</b></div><pre>    a.site ≠ b.site →</pre><div>it is <span class="ph k5">at the other site</span>, or at any other site if there are more than two,</div>
+<div class="pc"><b class="k4">4</b></div><pre>    a.level = b.level →</pre><div>and <span class="ph k4">at the same security level</span>.</div>
+<div class="pc"><b class="k2">2</b></div><pre>      <a href="#p2">TunnelSetup</a> configs a.gateway b.gateway</pre><div>The gateway of <i>a</i> <span class="ph k2">has an IPsec tunnel set up with</span> the gateway of <i>b</i>.</div>
 <div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
-<div class="pc"></div><pre><i>def</i> Session.protects (s : Session) : Bool :=</pre><div>For the outcome <i>s</i> of a negotiation:</div>
-<div class="pc"><b class="k3">2c</b></div><pre>  <a href="#p2c">s.established</a></pre><div><span class="ph k3">the negotiation succeeds</span>, with an IPsec proposal as its result,</div>
-<div class="pc"><b class="k4">2d</b></div><pre>    .any (·.<a href="#p2d">encrypts</a>)</pre><div>and with that proposal, <span class="ph k4">the tunnel encrypts</span>.</div>
-</div><p class="cap">Piece 2b asks for the <i>same</i> two ends. In <code>ipsec-levels3</code>, <code>ib1</code> has an end for <code>ia1</code> and others for <code>ic1</code> and <code>ic2</code>, all at one address, and Batfish pairs <code>ia1</code>'s end with all three. If the pairs shared one key, <code>ia1</code> could succeed with an end that is meant for <code>ic1</code>.</p>
-<h3 class="def" id="p2a"><b class="chip k1">2a</b> <span>Which ends name each other's address? <code>topology</code></span><span class="fi">LeanBatfish/Semantics/Ipsec.lean</span></h3><p class="sub">Take <span class="k1"><b>2a.1</b> every tunnel end</span>. If it <span class="k2"><b>2a.2</b> names a destination address</span>, pair it with <span class="k3"><b>2a.3</b> every other end that has this address</span>, <span class="k4"><b>2a.4</b> if both are tunnel interfaces or neither is</span>, and <span class="k5"><b>2a.5</b> let the two negotiate</span>.</p><div class="par p3">
-<div class="pc"></div><pre><i>def</i> topology (configs : Array Configuration) : Array Edge :=</pre><div>The result is a list of pairs of ends.</div>
-<div class="pc"><b class="k1">2a.1</b></div><pre>  <i>let</i> all := peers configs
-  all.flatMap <i>fun</i> (iId, ic, i) =&gt;</pre><div><span class="ph k1">every tunnel end</span>: call it <i>i</i>.</div>
-<div class="pc"><b class="k2">2a.2</b></div><pre>    <i>match</i> i.kind <i>with</i>
-    | .static (some dst) _ =&gt;</pre><div><span class="ph k2">names a destination address</span>: call it <i>dst</i>.</div>
-<div class="pc"><b class="k3">2a.3</b></div><pre>      (all.filter <i>fun</i> (rId, _, r) =&gt;
-          r.localAddress == dst &amp;&amp; rId != iId &amp;&amp;</pre><div><span class="ph k3">every other end that has this address</span>: call it <i>r</i>.</div>
-<div class="pc"><b class="k4">2a.4</b></div><pre>          i.tunnelInterface.isSome == r.tunnelInterface.isSome)</pre><div><span class="ph k4">if both are tunnel interfaces or neither is</span></div>
-<div class="pc"><b class="k5">2a.5</b></div><pre>        |&gt;.map <i>fun</i> (rId, rc, r) =&gt;
-          { initiator := iId, responder := rId, <a href="#p2c">session</a> := <a href="#p2c">session</a> ic rc i r }</pre><div><span class="ph k5">let the two negotiate</span>: record the two ends, and the outcome, which piece 2c explains.</div>
-<div class="pc"><b class="k2">2a.2</b></div><pre>    | _ =&gt; #[]</pre><div>An end without a destination address starts nothing.</div>
-<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
-<div class="pc"><b class="k1">2a.1</b></div><pre><i>def</i> peers (configs : Array Configuration) :
-    Array (PeerId × Configuration × IpsecPeerConfig) :=
-  configs.flatMap <i>fun</i> c =&gt; c.ipsecPeerConfigs.map <i>fun</i> (name, p) =&gt;
-    ({ host := c.hostname, name }, c, p)</pre><div>All tunnel ends: go through the devices, and through the peer configurations of each. In our networks these are the <code>Tunnel</code> interfaces.</div>
-<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
-<div class="pc"></div><pre><i>structure</i> PeerId <i>where</i>
-  host : String
-  name : String</pre><div>An end is identified by its device and its name there.</div>
-<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
-<div class="pc"></div><pre><i>structure</i> Edge <i>where</i>
-  initiator : PeerId
-  responder : PeerId
-  <a href="#p2c">session</a> : Session</pre><div>A pair of ends, with the outcome of their negotiation.</div>
-</div>
-<h3 class="def" id="p2c"><b class="chip k3">2c</b> <span>When does the negotiation succeed? <code>session</code>, <code>established</code></span><span class="fi">LeanBatfish/Semantics/Ipsec.lean</span></h3><p class="sub">In phase 1 the two ends <span class="k1"><b>2c.1</b> find their IKE policies</span>, <span class="k2"><b>2c.2</b> have a common IKE proposal</span> and <span class="k3"><b>2c.3</b> have matching keys</span>. In phase 2 they <span class="k4"><b>2c.4</b> share a group for forward secrecy</span> and <span class="k5"><b>2c.5</b> have a common IPsec proposal</span>.</p><div class="par p3">
-<div class="pc"></div><pre><i>def</i> session (ic rc : Configuration) (i r : IpsecPeerConfig) : Session := Id.run <i>do</i></pre><div>End <i>i</i>, on the device configured by <i>ic</i>, negotiates with end <i>r</i>, on the one configured by <i>rc</i>. The outcome says how far they get.</div>
-<div class="pc"><b class="k1">2c.1</b></div><pre>  <i>let</i> .static _ iPolicyName := i.kind | <i>return</i> {}
-  <i>let</i> (some iPolicy, some rPolicy) :=
-      (iPolicyName.bind ic.ikePhase1Policies.find?,
-        responderPolicy rc r i.localAddress)
-    | <i>return</i> {}</pre><div><span class="ph k1">find their IKE policies</span>, each the one it uses for the other. If one is missing, stop.</div>
-<div class="pc"><b class="k2">2c.2</b></div><pre>  <i>let</i> ikeProposal := matchingIkeProposal ic rc
-    iPolicy.ikePhase1Proposals rPolicy.ikePhase1Proposals</pre><div><span class="ph k2">have a common IKE proposal</span></div>
-<div class="pc"><b class="k3">2c.3</b></div><pre>  <i>let</i> keyMatches := ikeProposal.isSome &amp;&amp;
-    <i>match</i> iPolicy.ikePhase1Key, rPolicy.ikePhase1Key <i>with</i>
-    | some a, some b =&gt; keysMatch a b
-    | _, _ =&gt; false
-  <i>if</i> !keyMatches <i>then</i> <i>return</i> { ikeProposal }</pre><div><span class="ph k3">have matching keys</span>, in those policies. If not, or if there was no common proposal, stop.</div>
-<div class="pc"><b class="k4">2c.4</b></div><pre>  <i>let</i> (some iP2, some rP2) :=
-      (i.ipsecPolicy.bind ic.ipsecPhase2Policies.find?,
-        r.ipsecPolicy.bind rc.ipsecPhase2Policies.find?)
-    | <i>return</i> { ikeProposal, keyMatches }
-  <i>if</i> !iP2.pfsKeyGroups.any (rP2.pfsKeyGroups.contains ·)
-    <i>then</i> <i>return</i> { ikeProposal, keyMatches }</pre><div><span class="ph k4">share a group for forward secrecy</span>, in their IPsec policies. If a policy is missing or there is no such group, stop.</div>
-<div class="pc"><b class="k5">2c.5</b></div><pre>  <i>return</i> { ikeProposal, keyMatches,
-           ipsecProposal := matchingIpsecProposal ic rc
-             iP2.proposals rP2.proposals }</pre><div><span class="ph k5">have a common IPsec proposal</span>, in the same policies.</div>
-<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
-<div class="pc"></div><pre><i>def</i> Session.established (s : Session) : Option IpsecPhase2Proposal :=</pre><div>The negotiation with outcome <i>s</i> succeeds if</div>
-<div class="pc"><b class="k2">2c.2</b></div><pre>  <i>if</i> s.ikeProposal.isSome</pre><div>they <span class="ph k2">have a common IKE proposal</span>,</div>
-<div class="pc"><b class="k3">2c.3</b></div><pre>    &amp;&amp; s.keyMatches</pre><div>they <span class="ph k3">have matching keys</span>,</div>
-<div class="pc"><b class="k5">2c.5</b></div><pre>  <i>then</i> s.ipsecProposal <i>else</i> none</pre><div>and they <span class="ph k5">have a common IPsec proposal</span>, which is the result. It is only there if the other steps went well.</div>
-</div><p>The rules that <code>session</code> uses, piece by piece:</p><div class="par p3">
-<div class="pc"><b class="k1">2c.1</b></div><pre><i>def</i> responderPolicy (rc : Configuration) (r : IpsecPeerConfig) (initiatorIp : Ip) :
-    Option IkePhase1Policy :=
-  <i>match</i> r.kind <i>with</i>
-  | .static _ policy =&gt; policy.bind rc.ikePhase1Policies.find?</pre><div>The responder's IKE policy: if it names a destination, the policy it is configured with;</div>
-<div class="pc"><b class="k1">2c.1</b></div><pre>  | .dynamic policies =&gt;
-    (policies.filterMap rc.ikePhase1Policies.find?).find? <i>fun</i> p =&gt;
-      <i>match</i> p.remoteIdentity <i>with</i>
-      | some s =&gt; s.containsIp #[] initiatorIp ipSpaceFuel
-      | none =&gt; false</pre><div>if not, the first of its policies that accepts the initiator's address.</div>
-<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
-<div class="pc"><b class="k2">2c.2</b></div><pre><i>def</i> matchingIkeProposal (ic rc : Configuration) (mine theirs : Array String) :
-    Option IkePhase1Proposal :=
-  <i>let</i> mine := mine.filterMap ic.ikePhase1Proposals.find?
-  <i>let</i> theirs := theirs.filterMap rc.ikePhase1Proposals.find?
-  mine.find? <i>fun</i> a =&gt; theirs.any (ikeCompatible a)</pre><div>The common IKE proposal: the first of the initiator's that is compatible with one of the responder's.</div>
-<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
-<div class="pc"><b class="k2">2c.2</b></div><pre><i>def</i> ikeCompatible (a b : IkePhase1Proposal) : Bool :=
-  a.authenticationMethod == b.authenticationMethod &amp;&amp;
-  a.diffieHellmanGroup == b.diffieHellmanGroup &amp;&amp;
-  a.encryptionAlgorithm == b.encryptionAlgorithm &amp;&amp;
-  a.hashingAlgorithm == b.hashingAlgorithm</pre><div>Compatible means the same authentication method, Diffie–Hellman group, cipher and hash. Lifetimes may differ.</div>
-<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
-<div class="pc"><b class="k3">2c.3</b></div><pre><i>def</i> keysMatch (a b : IkePhase1Key) : Bool :=
-  <i>match</i> a.keyHash, b.keyHash <i>with</i>
-  | some ha, some hb =&gt;</pre><div>Two keys match if both are given, and</div>
-<div class="pc"><b class="k3">2c.3</b></div><pre>    <i>if</i> a.keyType == &quot;PRE_SHARED_KEY_UNENCRYPTED&quot; &amp;&amp;
-       b.keyType == &quot;PRE_SHARED_KEY_UNENCRYPTED&quot;
-    <i>then</i> ha == hb</pre><div>for shared keys written in plain text, as here: they are equal;</div>
-<div class="pc"><b class="k3">2c.3</b></div><pre>    <i>else</i> (isPreSharedKey a.keyType &amp;&amp; isPreSharedKey b.keyType) ||
-      (a.keyType == &quot;RSA_PUB_KEY&quot; &amp;&amp; b.keyType == &quot;RSA_PUB_KEY&quot;)</pre><div>for others, which Batfish cannot compare: they are of the same kind.</div>
-<div class="pc"><b class="k3">2c.3</b></div><pre>  | _, _ =&gt; false</pre><div>A missing key matches nothing.</div>
-<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
-<div class="pc"><b class="k5">2c.5</b></div><pre><i>def</i> matchingIpsecProposal (ic rc : Configuration) (mine theirs : Array String) :
-    Option IpsecPhase2Proposal :=
-  <i>let</i> mine := mine.filterMap ic.ipsecPhase2Proposals.find?
-  <i>let</i> theirs := theirs.filterMap rc.ipsecPhase2Proposals.find?
-  mine.find? (theirs.contains ·)</pre><div>The common IPsec proposal: the first of the initiator's that the responder has too, exactly the same.</div>
-</div><p class="cap">These are Batfish's rules, written out in Lean and compared with its answers. An example: if <code>ib2</code> has another key, piece 2c.3 fails between <code>ia2</code> and <code>ib2</code>, so level <code class=s2>s2</code> has no tunnel set up, and level <code class=s1>s1</code> keeps its own (<code>miskeyed_s2</code> in <code>ipsec-levels</code>).</p>
-<h3 class="def" id="p2d"><b class="chip k4">2d</b> <span>When does the tunnel encrypt? <code>encrypts</code></span><span class="fi">LeanBatfish/Semantics/Ipsec.lean</span></h3><p class="sub">The proposal <span class="k1"><b>2d.1</b> uses ESP</span> <span class="k2"><b>2d.2</b> with a real cipher</span>.</p><div class="par p3">
-<div class="pc"></div><pre><i>def</i> IpsecPhase2Proposal.encrypts (p : IpsecPhase2Proposal) : Bool :=</pre><div>For the IPsec proposal <i>p</i> that the ends agreed on:</div>
-<div class="pc"><b class="k1">2d.1</b></div><pre>  p.protocols.contains &quot;ESP&quot; &amp;&amp;</pre><div>it <span class="ph k1">uses ESP</span> (the alternative, AH, only authenticates)</div>
-<div class="pc"><b class="k2">2d.2</b></div><pre>    <i>match</i> p.encryptionAlgorithm <i>with</i>
-    | some c =&gt; c != &quot;NULL&quot;
-    | none =&gt; false</pre><div><span class="ph k2">with a real cipher</span>: not <code>NULL</code>, and not none at all.</div>
+<div class="pc"></div><pre><i>structure</i> InnerNetwork (Site Level : Type) <i>where</i>
+  gateway : String
+  site : Site
+  level : Level</pre><div>An inner network has an inner gateway and two labels. Sites and levels can be any names. The labels come from a person: no configuration contains them.</div>
 </div>
 
-<h3>Read back in words</h3>
-<p>Putting the pieces back together gives the whole specification:</p>
-<p class="back">For <span class="k1"><b>1</b> every inner network</span> and <span class="k3"><b>3</b> every inner network</span> <span class="k5"><b>5</b> at another site</span> and <span class="k4"><b>4</b> at the same level</span>, <span class="k1"><b>2a</b> the first one's gateway has a tunnel end that names the address of an end on the second one's gateway, and that end names the address of the first</span>. <span class="k2"><b>2b</b> Whichever of the two ends starts</span>, <span class="k3"><b>2c</b> they find a common IKE proposal, their keys match, they share a group for forward secrecy, and they have a common IPsec proposal</span>, and <span class="k4"><b>2d</b> that proposal is ESP with a real cipher</span>.</p>
-<p>Compared with the first sentence, it covers any number of sites and any number of inner networks at one level, and says what
-“set up” means.</p>
-
-<h3>The theorems, from one level to any number</h3>
-<p>The definition is the same in every case. Only the configurations and the list of inner networks change. These are the statements, without their proofs.</p>
-<div class="par">
-<pre class="lb">networks/ipsec-vpn2 · two sites, one level</pre><div class="lb"></div><pre><i>theorem</i> same_level_tunnels :
-    <a href="#p0">Ipsec.SameLevelTunnels</a> snapshot.configs innerNetworks</pre><div>In <code>ipsec-vpn2</code>, with <code>gwa</code> and <code>gwe</code> labelled <code class=s1>s1</code>, the property holds.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre class="lb">networks/ipsec-levels · two sites, two levels</pre><div class="lb"></div><pre><i>theorem</i> same_level_tunnels {s t : Site} (hst : s ≠ t) (l : Level) :</pre><div>For two different sites <i>s</i> and <i>t</i>, and any level <i>l</i>,</div>
-<pre>    <a href="#p2">TunnelSetup</a> snapshot.configs (innerGateway s l) (innerGateway t l)</pre><div>the inner gateways of level <i>l</i> at the two sites have a tunnel set up.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre class="lb">networks/ipsec-levels3 · three sites, three levels, unevenly tagged</pre><div class="lb"></div><pre><i>theorem</i> same_level_tunnels :
-    <a href="#p0">SameLevelTunnels</a> snapshot.configs innerNetworks</pre><div>In <code>ipsec-levels3</code>, with the labels above, the property holds.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre class="lb">networks/ipsec-levels/Family.lean · any inner networks, any labels</pre><div class="lb"></div><pre><i>theorem</i> tunnels {configs : Array Configuration} (hesp : <a href="#p2d">P.esp.encrypts</a> = true)</pre><div>Take a plan <i>P</i> of addresses, keys and algorithms (part 3), whose IPsec proposal encrypts,</div>
-<pre>    (hkey : ∀ b ∈ nets, ∀ c ∈ nets, P.key b c = P.key c b)</pre><div>with one key for each pair of inner networks;</div>
-<pre>    (hdistinct : ∀ b ∈ nets, ∀ c ∈ nets, b.gateway = c.gateway → b = c)</pre><div>suppose no two inner networks share a gateway,</div>
-<pre>    (hconfigs : ∀ b ∈ nets, ∃ c ∈ configs, ipsecPart c = gateway P nets b) :</pre><div>and every inner gateway has the IPsec configuration of our template.</div>
-<pre>    <a href="#p0">SameLevelTunnels</a> configs nets</pre><div>Then the property holds, whatever the list of inner networks is.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre class="lb">networks/ipsec-levels/Family.lean · S sites, L levels</pre><div class="lb"></div><pre><i>theorem</i> grid_tunnels (S L : Nat) (P : Plan (Fin S) (Fin L)) (hesp : <a href="#p2d">P.esp.encrypts</a> = true)
-    (hkey : ∀ b c, P.key b c = P.key c b) {configs : Array Configuration}
-    (hconfigs : ∀ b ∈ grid S L, ∃ c ∈ configs, ipsecPart c = gateway P (grid S L) b)</pre><div>The same, for <i>S</i> sites with one inner network at each of <i>L</i> levels:</div>
-<pre>    {s t : Fin S} (hst : s ≠ t) (l : Fin L) :
-    <a href="#p2">TunnelSetup</a> configs (gridGateway s l) (gridGateway t l)</pre><div>at any two sites, the inner gateways of each level have a tunnel set up.</div>
+<h3>Another reading of “the inner gateway”</h3>
+<p>“<i>The</i> inner gateway at the other site” assumes that there is exactly one. If there may be none or several, piece 3 can be read in two ways. The definition
+above says <i>every</i> such gateway, <code>∀ a, ∀ b</code>. The alternative says that there is <i>some</i> such gateway, <code>∀ a, ∃ c</code>:</p>
+<p class="sub"><span class="k5"><b>5</b> For every other site</span>, <span class="k1"><b>1</b> every inner gateway at a security level on one site</span> <span class="k2"><b>2</b> has an IPsec tunnel set up with</span> <span class="k3"><b>3</b> some inner gateway</span> <span class="k4"><b>4</b> at the same security level</span> there.</p><div class="par p3">
+<div class="pc"><b class="k1">1</b></div><pre>  ∀ a ∈ nets,</pre><div><span class="ph k1">every inner gateway at a security level on one site</span>: <i>a</i>, as before.</div>
+<div class="pc"><b class="k5">5</b></div><pre>  ∀ b ∈ nets, a.site ≠ b.site →</pre><div><span class="ph k5">For every other site</span>: that of any inner network <i>b</i> not at the site of <i>a</i>.</div>
+<div class="pc"><b class="k3">3</b></div><pre>    ∃ c ∈ nets, c.site = b.site ∧</pre><div><span class="ph k3">some inner gateway</span> at that site: that of <i>c</i>, which has to exist.</div>
+<div class="pc"><b class="k4">4</b></div><pre>      c.level = a.level ∧</pre><div><i>c</i> is <span class="ph k4">at the same security level</span> as <i>a</i>.</div>
+<div class="pc"><b class="k2">2</b></div><pre>        <a href="#p2">TunnelSetup</a> configs a.gateway c.gateway</pre><div>The gateway of <i>a</i> <span class="ph k2">has an IPsec tunnel set up with</span> the gateway of <i>c</i>.</div>
 </div>
-
-<h3>What it does not say</h3>
 <table>
-<tr><th>Question</th><th>Answer</th></tr>
-<tr><td>Do the tunnels come up?</td><td>The property is about configurations. Coming up also depends on routing. <code>tunnels_up</code> proves it for the two networks once they have converged.</td></tr>
-<tr><td>Are different levels kept apart?</td><td><code>tunnels_exactly</code> proves for the two networks that inner gateways have a tunnel set up <i>only</i> if they are at different sites and at the same level. It is not proved for any number of sites and levels.</td></tr>
-<tr><td>Does the traffic use the tunnels?</td><td>Not proved for these two networks. <code>ipsec-vpn2</code> has such theorems for its own packets (<code>doubly_encrypted_in_C</code>).</td></tr>
-<tr><td>What about peers with unknown addresses?</td><td>An end without a fixed destination cannot start a negotiation, and <code>TunnelSetup</code> needs both ends to, so it never counts as a tunnel set up.</td></tr>
+<tr><th>At another site, the level has</th><th>∀∀: a tunnel with every one</th><th>∀∃: a tunnel with some one</th></tr>
+<tr><td>exactly one inner network</td><td>needs that tunnel</td><td>needs that tunnel</td></tr>
+<tr><td>none</td><td>asks for nothing</td><td><b>false</b></td></tr>
+<tr><td>several</td><td><b>needs all the tunnels</b></td><td>one tunnel is enough</td></tr>
+<tr><td><code>ipsec-levels</code></td><td>true</td><td>true</td></tr>
+<tr><td><code>ipsec-levels3</code></td><td>true</td><td>false: <code>ia3</code> has no counterpart at B</td></tr>
 </table>
+<p>So ∀∀ is about completeness and ∀∃ about existence. We use ∀∀, because a site may have several inner networks at one level, and each needs its
+own tunnels. If a missing level should count as an error, add the condition <code>LevelsEverywhere</code>: every site has every level that is in use. Together
+they imply ∀∃ (<code>SameLevelTunnels.exists_peer</code>), which has no definition of its own in the repository.</p>
+
+<h3 id="p2">What “has an IPsec tunnel set up with” means</h3>
+<p>Piece 2 is a sentence of its own, <code>TunnelSetup</code>:</p>
+<p class="sub"><span class="k1"><b>2a</b> Two tunnel ends, one on each gateway, name each other's address</span>, and <span class="k2"><b>2b</b> whichever of them starts</span>, <span class="k3"><b>2c</b> the negotiation succeeds</span> and <span class="k4"><b>2d</b> the tunnel encrypts</span>.</p><div class="par p3">
+<div class="pc"></div><pre><i>def</i> TunnelSetup (configs : Array Configuration) (g h : String) : Prop :=</pre><div>The two gateways are <i>g</i> and <i>h</i>.</div>
+<div class="pc"><b class="k1">2a</b></div><pre>  ∃ e ∈ <a href="#p2a">topology</a> configs, ∃ f ∈ <a href="#p2a">topology</a> configs,
+    e.initiator.host = g ∧ e.responder.host = h ∧</pre><div><code>topology</code> lists the pairs of ends where one <span class="ph k1">names the other's address</span>. In the pair <i>e</i>, an end on <i>g</i> names one on <i>h</i>.</div>
+<div class="pc"><b class="k2">2b</b></div><pre>    f.initiator = e.responder ∧ f.responder = e.initiator ∧</pre><div><span class="ph k2">whichever of them starts</span>: <i>f</i> is the same two ends, the other way round.</div>
+<div class="pc"><b class="k3">2c</b><b class="k4">2d</b></div><pre>    e.session.protects = true ∧ f.session.protects = true</pre><div>In both directions, <span class="ph k3">the negotiation succeeds</span> and <span class="ph k4">the tunnel encrypts</span>.</div>
+</div>
+<p>Piece 2b asks for the <i>same</i> two ends: from three sites on, a gateway has several ends at one address, and one direction alone could succeed with an end meant for a third gateway. The other three
+follow Batfish's rules, written out in <code>LeanBatfish/Semantics/Ipsec.lean</code>:</p>
+<table>
+<tr><th>Piece</th><th>Holds when</th><th>In Lean</th></tr>
+<tr id="p2a"><td><b class="chip k1">2a</b> name each other's address</td><td>the destination of each end is the address of the other</td><td><code>topology</code></td></tr>
+<tr><td><b class="chip k3">2c</b> the negotiation succeeds</td><td>the ends have a common IKE proposal, matching keys, a common group for forward secrecy, and a common IPsec proposal</td><td><code>session</code>, <code>established</code></td></tr>
+<tr><td><b class="chip k4">2d</b> the tunnel encrypts</td><td>that IPsec proposal is ESP with a real cipher</td><td><code>encrypts</code></td></tr>
+</table>
+
+<h3>What is proved</h3>
+<p>The definition is the same in every case. Only the configurations and the labels change.</p>
+<table>
+<tr><th>Case</th><th>Theorem</th><th>In</th></tr>
+<tr><td>Two sites, one level</td><td><code>same_level_tunnels</code></td><td><code>networks/ipsec-vpn2</code></td></tr>
+<tr><td>Two sites, two levels</td><td><code>same_level_tunnels</code></td><td><code>networks/ipsec-levels</code></td></tr>
+<tr><td>Three sites, three levels, unevenly tagged</td><td><code>same_level_tunnels</code></td><td><code>networks/ipsec-levels3</code></td></tr>
+<tr><td>Any number of sites and levels, any labels</td><td><code>tunnels</code>, <code>grid_tunnels</code></td><td><code>networks/ipsec-levels/Family.lean</code></td></tr>
+</table>
+<p>The property is about configurations. For the two example networks we also prove that the tunnels come up (<code>tunnels_up</code>), and that
+no other inner gateways have a tunnel (<code>tunnels_exactly</code>). We do not prove that traffic uses the tunnels.</p>
 </div>
 
 <div class="page three">
 <h2>3. How it is proved</h2>
-<p>There are two proofs, for two questions. For one given network, the property is a finite check, and Lean
-runs it. For any number of sites and levels there is nothing to run, and it takes an idea: a
-condition that each gateway can satisfy on its own.</p>
 
 <h3>One network: automatic</h3>
-<p>All the definitions of part 2 are computable, so <code>SameLevelTunnels</code> is decided by evaluating it on the configurations that
-Batfish exported. The proof is one line, <code>by native_decide</code>. The Lean model is generated from
-the configurations; only the labels are written by hand.</p>
-<p>When the property fails, evaluating it pair by pair shows where. As a test we gave <code>ia3</code> the wrong label, <code>s2</code>. The result was that <code>ia3</code> and
-<code>ib2</code> need a tunnel and have none, and that <code>ia3</code> and <code>ic3</code> have one that the labels do not ask for.</p>
+<p>The definitions can be evaluated, so for given configurations and labels the proof is one line, <code>by native_decide</code>. When the property fails, evaluating it pair by
+pair shows which gateways are at fault.</p>
 
-<h3>Any number: from a plan</h3>
-<p>The property is about pairs of gateways. The proof splits it into conditions on single gateways, by writing down what
-they all agree on. This is the <i>plan</i>: the address of each inner gateway, one key for each pair, and the algorithms. A gateway
-<i>follows the plan</i> if, toward each inner gateway of its level at another site, it has an end between the right addresses that offers the plan's
-algorithms and the pair's key (<code>Plan.Follows</code>). One can check this by looking at that gateway alone.</p>
+<h3>Any number of sites and levels: from a plan</h3>
+<p>Here there is nothing to evaluate. The idea is to replace a property of pairs of gateways by a condition on each one. The gateways agree on a <i>plan</i>: the address of each, one key for each pair, and the
+algorithms. A gateway <i>follows the plan</i> if, toward each inner gateway of its level at another site, it has a tunnel end with the plan's addresses, key and algorithms.</p>
 <svg viewBox="0 0 1340 280" width="1340" height="280" role="img" aria-label="How the lemmas of the general proof depend on each other">
 <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1c2430"/></marker></defs>
 <text x="150" y="20" class="rt" text-anchor="middle">ONE GATEWAY</text>
@@ -587,61 +320,27 @@ algorithms and the pair's key (<code>Plan.Follows</code>). One can check this by
 <path d="M990,238 L1053,238" class="a" marker-end="url(#ah)"/>
 <path d="M150,216 L150,246 L708,246" class="a" marker-end="url(#ah)"/>
 </svg>
-<p class="cap">An arrow means “is used in”. The first two columns only involve one or two gateways, so the number of sites and levels does not
-appear in them.</p>
+<p class="cap">An arrow means “is used in”.</p>
 <ol>
-<li>Take two inner gateways of the same level, at different sites, that both follow the plan. Each has an end that names the other's address, so Batfish pairs them, in both directions.</li>
-<li>Both offer the same algorithms and, because the plan has one key for the pair, the same key. So both negotiations succeed, and the result encrypts.</li>
-<li>That is a tunnel set up. The two gateways were arbitrary, so the property holds for the whole list, whatever its length.</li>
-<li>It remains to show that the configurations follow the plan. For the template of <code>tools/ipsec_levels.py</code> this is proved for all
-labels, if no two inner networks share a gateway. For an existing network it is checked by computation.</li>
+<li>If two gateways follow the plan, their ends name each other's address, so Batfish pairs them in both directions.</li>
+<li>They offer the same algorithms and the same key, so both negotiations succeed, and the tunnel encrypts.</li>
+<li>This holds for any two gateways of the list, so the property holds, whatever the number of sites and levels.</li>
+<li>That a gateway follows the plan is proved for our configuration template, and checked by evaluation for an existing network. This is also
+faster: 56 ms and not 4.2 s for 100 gateways.</li>
 </ol>
-<p>Nothing is assumed about the other routers, or about the rest of the gateways' configurations. Both networks are tied
-to the general theorem: <code>gateways_match</code> checks that the IPsec settings Batfish read are the template's.</p>
 
-<h3>The plan also makes the check faster</h3>
-<p>Checking each gateway against the plan avoids computing all of Batfish's pairs. Time to check generated inner gateways,
-one for each site and level, on a laptop (one run each):</p>
-<table style="width: 1000px">
-<tr><th class="n">Sites × levels</th><th class="n">Inner gateways</th><th class="n">Tunnels</th><th class="n">Batfish's pairs</th><th class="n">Each gateway against the plan</th><th class="n">All pairs of gateways</th></tr>
-<tr><td class="n">2 × 2</td><td class="n">4</td><td class="n">2</td><td class="n">4</td><td class="n">1 ms</td><td class="n">1 ms</td></tr>
-<tr><td class="n">4 × 3</td><td class="n">12</td><td class="n">18</td><td class="n">108</td><td class="n">3 ms</td><td class="n">4 ms</td></tr>
-<tr><td class="n">5 × 4</td><td class="n">20</td><td class="n">40</td><td class="n">320</td><td class="n">5 ms</td><td class="n">21 ms</td></tr>
-<tr><td class="n">10 × 4</td><td class="n">40</td><td class="n">180</td><td class="n">3,240</td><td class="n">18 ms</td><td class="n">686 ms</td></tr>
-<tr><td class="n">10 × 10</td><td class="n">100</td><td class="n">450</td><td class="n">8,100</td><td class="n">56 ms</td><td class="n">4,240 ms</td></tr>
-</table>
-<p class="cap">The last column computes Batfish's pairs once. <code>native_decide</code> on <code>SameLevelTunnels</code> as it is now recomputes them many
-times: 147 ms at 4 × 3, and much longer beyond that. For large networks, check the plan.</p>
-
-<h3>How an agent does it</h3>
-<p>The proofs in this repository were written by an agent, Claude, roughly in this order. Lean checks every proof, so a person needs
-to review the statement, not the proofs.</p>
+<h3>What agents do, and what is automatic</h3>
 <table>
-<tr><th>Step</th><th>Who</th><th>What tells us it is right</th></tr>
-<tr><td>1. State the property in words, and label the inner networks</td><td><span class="pill g3">person</span></td><td>Nothing else can: a wrong label gives a true theorem about the wrong thing.</td></tr>
-<tr><td>2. Write the definitions of part 2</td><td><span class="pill g1">agent</span> <span class="pill g3">person reviews</span></td><td>They are about 60 lines with comments, on top of Batfish's negotiation rules, which are compared with Batfish's own answers.</td></tr>
-<tr><td>3. Evaluate them on examples, good and broken</td><td><span class="pill g1">agent</span></td><td>True on the networks; false with a wrong key. Trying three sites showed that success in one direction was not enough (piece 2b of part 2).</td></tr>
-<tr><td>4. Find the local condition: the plan</td><td><span class="pill g1">agent</span></td><td>Evaluate it on the examples before proving anything. This is the step that needs an idea.</td></tr>
-<tr><td>5. Prove the lemmas of the figure, from left to right</td><td><span class="pill g1">agent</span></td><td>Lean. A failed attempt shows the goal that is left, which is what the agent works from.</td></tr>
-<tr><td>6. Audit</td><td><span class="pill g1">agent</span> <span class="pill g3">person</span></td><td><code>#print axioms</code>: the general theorems use only Lean's standard axioms; the ones about given networks also trust Lean's compiler, through <code>native_decide</code>.</td></tr>
+<tr><th>Step</th><th>Who</th><th>How we know it is right</th></tr>
+<tr><td>State the property and label the inner networks</td><td><span class="pill g3">person</span></td><td>Nothing can check this. It includes the choice between ∀∀ and ∀∃.</td></tr>
+<tr><td>Write the Lean definitions</td><td><span class="pill g1">agent</span> <span class="pill g3">person reviews</span></td><td>Evaluate them on good and broken networks. This is how we found piece 2b.</td></tr>
+<tr><td>Prove it for a given network</td><td><span class="pill g2">automatic</span></td><td>Lean evaluates it, trusting its compiler.</td></tr>
+<tr><td>Find the plan, and prove the general theorem</td><td><span class="pill g1">agent</span></td><td>Lean checks the proof. It uses only Lean's standard axioms.</td></tr>
+<tr><td>Apply it to another network with such a plan</td><td><span class="pill g2">can be automatic</span></td><td>The plan can be read off the configurations. We tried this on <code>ipsec-levels3</code>; there is no tool yet.</td></tr>
+<tr><td>Extend it to another template or kind of tunnel</td><td><span class="pill g1">agent</span></td><td>Lean checks the proof. For another template, most lemmas are reused.</td></tr>
 </table>
-
-<h3>How much could be automatic</h3>
-<p>We tried Lean's general-purpose automation, <code>grind</code> and <code>simp</code>, on 13 lemmas of the general proof, with one to three attempts each:</p>
-<table>
-<tr><th>Result</th><th>Lemmas</th></tr>
-<tr><td><span class="pill g1">3 in one call</span></td><td>the symmetry of <code>TunnelSetup</code>, <code>exists_peer</code>, <code>grid_distinct</code></td></tr>
-<tr><td><span class="pill g2">6 with a few steps by hand</span></td><td><code>kind_of_policyToward</code>, <code>mem_topology</code>, <code>mem_peersOf</code>, <code>mem_grid</code>, <code>grid_tunnels</code>, and <code>sameLevelTunnels_of_follows</code> once its lemmas are there</td></tr>
-<tr><td><span class="pill g4">4 not solved</span></td><td><code>protects_of_offers</code> (follows the whole negotiation), <code>find_ikePolicy</code>, <code>gateway_follows</code>, <code>gridGateway_inj</code> (about names as strings)</td></tr>
-</table>
-<p>So the general theorem still needs an agent or a person. But it is proved once. What a new network needs depends on how close it is to this design:</p>
-<table>
-<tr><th>New network</th><th>What is needed</th><th></th></tr>
-<tr><td>Any configurations, given labels</td><td>Evaluate the property. No proof is written.</td><td><span class="pill g1">automatic</span></td></tr>
-<tr><td>Gateways that follow some plan</td><td>Read the plan off the configurations (the addresses and the hashes of the keys), and check each gateway against it. We tried this on <code>ipsec-levels3</code> and it works; there is no tool for it yet.</td><td><span class="pill g1">can be automatic</span></td></tr>
-<tr><td>Another template, for any number of sites and levels</td><td>Prove that the template follows a plan (<code>gateway_follows</code>). The rest is reused.</td><td><span class="pill g2">agent</span></td></tr>
-<tr><td>Another kind of tunnel, such as crypto maps, or RSA keys instead of shared ones</td><td>The property can still be evaluated, but <code>Plan</code> does not cover it: a new local condition, and new versions of the two-gateway lemmas.</td><td><span class="pill g2">agent</span></td></tr>
-</table>
+<p>Lean's own automation does not find the general proof: of 13 lemmas, <code>grind</code> and <code>simp</code> solved 3 at once and 6 with a few steps by hand, but not the other 4,
+such as the one that follows the whole negotiation.</p>
 </div>
 </body>
 </html>
