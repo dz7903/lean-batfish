@@ -1,5 +1,6 @@
 import networks.«ipsec-levels».Model
 import networks.«ipsec-levels».Family
+import LeanBatfishLib.Lemmas.Model.Network
 
 /-!
 # Properties of the `ipsec-levels` network

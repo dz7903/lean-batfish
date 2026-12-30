@@ -1,4 +1,4 @@
-import LeanBatfish.Reasoning.SecurityLevels
+import LeanBatfishLib.Methods.SecurityLevels
 
 namespace Tests.Semantics.Ipsec
 open LeanBatfish Ipsec

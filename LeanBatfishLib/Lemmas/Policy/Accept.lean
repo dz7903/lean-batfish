@@ -1,5 +1,5 @@
-import LeanBatfish.Reasoning.Policy
-import LeanBatfish.Reasoning.Ranges
+import LeanBatfishLib.Lemmas.Policy.KeepsNetwork
+import LeanBatfishLib.Lemmas.Policy.Ranges
 
 /-!
 # Which networks a policy may accept

@@ -1,4 +1,5 @@
 import networks.«ipsec-negotiation».Model
+import LeanBatfishLib.Lemmas.Model.Network
 
 /-!
 # Properties of the `ipsec-negotiation` network

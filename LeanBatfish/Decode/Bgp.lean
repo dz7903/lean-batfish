@@ -39,7 +39,9 @@ private def peerFields (remote : BgpPeerRemote) : ObjM BgpPeer := do
   -- Not read by Batfish's data plane.
   ignoreAll ["authenticationSettings", "defaultMetric", "description", "enforceFirstAs",
     "group"]
-  gateEmpty "appliedRibGroup" "rib groups"
+  -- A rib group that imports into no RIB has no effect (`applyV4UnicastMessages`).
+  gate "appliedRibGroup" "rib groups" fun j =>
+    j.isNull || (j.getObjValD "ribIds") == .arr #[] || (j.getObjValD "ribIds").isNull
   gateEmpty "confederationAs" "BGP confederations"
   gateEmpty "evpnAddressFamily" "EVPN"
   gateEmpty "replaceNonLocalAsesOnExport" "as-override"

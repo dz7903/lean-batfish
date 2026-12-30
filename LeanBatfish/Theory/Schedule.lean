@@ -34,6 +34,19 @@ def Fair (ψ : Schedule n) : Prop :=
   (∀ i t, ∃ t', t < t' ∧ ψ.active t' i = true) ∧
   (∀ i k t, ∃ t', ∀ s, t' ≤ s → t ≤ ψ.dataTime s i k)
 
+/-- Router `i` updates infinitely often. -/
+def Live (ψ : Schedule n) (i : Fin n) : Prop := ∀ t, ∃ t', t < t' ∧ ψ.active t' i = true
+
+/-- The link from router `k` to router `i` works: what `i` reads of `k` eventually becomes
+arbitrarily recent. -/
+def Fresh (ψ : Schedule n) (i k : Fin n) : Prop := ∀ t, ∃ t', ∀ s, t' ≤ s → t ≤ ψ.dataTime s i k
+
+/-- Fair except on the links in `F`, where `(u, v) ∈ F` is the link from `u` to `v`: every
+router updates infinitely often, and every other link works. On a link of `F`, what `v` reads
+of `u` may stay old forever (the link is down) or come back from time to time (it flaps). -/
+def FairExcept (ψ : Schedule n) (F : List (Fin n × Fin n)) : Prop :=
+  (∀ i, ψ.Live i) ∧ ∀ u v, (u, v) ∉ F → ψ.Fresh v u
+
 end Schedule
 
 end LeanBatfish.Theory

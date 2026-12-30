@@ -1,4 +1,4 @@
-import LeanBatfish.Reasoning.Confinement
+import LeanBatfishLib.Methods.Confinement
 
 /-!
 # Forwarding at any time
@@ -11,7 +11,7 @@ data plane that may do all of them has every path the real one has
 
 Two kinds of routers make those ways few:
 
-* A *static* router (no OSPF, no BGP) computes its main RIB from its own previous main RIB
+* A *static* router (no OSPF, IS-IS or BGP) computes its main RIB from its own previous main RIB
   alone. From empty tables it goes through a few RIBs and then stays: its *orbit*. At any time
   it holds one of them, with any of its IPsec sessions up or down.
 * About any other router nothing is assumed: it may send a packet to any neighbor, accept it,
@@ -26,11 +26,11 @@ routers are of those kinds. Then `along_always` turns a check of a property on `
 namespace LeanBatfish.Model
 
 /-- A static router's main RIB after an update from main RIB `old`: `Router.step` without
-OSPF and BGP. -/
+OSPF, IS-IS and BGP. -/
 def Router.staticMain (r : Router) (old : Array Route) : EvalM (Array Route) := do
   let stat ← r.activeStatics (Rib.ofRoutes old)
   let gens ← r.generated old
-  return mainRib (r.base ++ stat ++ gens ++ #[] ++ (#[] : Array Route).filter (!·.nonRouting))
+  return mainRib (r.base ++ stat ++ gens ++ #[] ++ #[] ++ (#[] : Array Route).filter (!·.nonRouting))
 
 /-- The main RIBs a static router goes through from empty tables, until one repeats. -/
 def Router.orbit (r : Router) (fuel : Nat := 16) : Array (Array Route) :=
@@ -87,7 +87,7 @@ def anyTimeCheck (N : Network) (static : Nat → Bool) : Bool :=
   (List.range N.size).all fun i =>
     match N.routers[i]? with
     | some r => r.index == i &&
-      if static i then r.ospf.isNone && r.bgp.isNone && r.closedUnder r.orbit else r.plain
+      if static i then r.ospf.isNone && r.isis.isNone && r.bgp.isNone && r.closedUnder r.orbit else r.plain
     | none => true
 
 end Network
@@ -95,10 +95,11 @@ end Network
 /-! ## Static routers stay in their orbits -/
 
 theorem staticMain_of_step {net : Array Router} {r : Router} {X : Nat → RouterState}
-    {input : Input} {s : RouterState} (ho : r.ospf = none) (hb : r.bgp = none)
+    {input : Input} {s : RouterState} (ho : r.ospf = none) (hi : r.isis = none)
+    (hb : r.bgp = none)
     (h : r.step net X input = .ok s) : r.staticMain (X r.index).main = .ok s.main := by
   unfold Router.step at h
-  simp only [Router.ospfStep, Router.bgpStep, ho, hb, pure_bind] at h
+  simp only [Router.ospfStep, Router.isisStep, Router.bgpStep, ho, hi, hb, pure_bind] at h
   obtain ⟨stat, hstat, h⟩ := bind_ok h
   obtain ⟨gens, hgens, h⟩ := bind_ok h
   obtain ⟨_, _, h⟩ := bind_ok h
@@ -192,7 +193,7 @@ variable {N : Network} {static : Nat → Bool}
 /-- What `anyTimeCheck` says of a router. -/
 theorem check_router (hc : N.anyTimeCheck static = true) (i : Fin N.size) :
     N.routers[i].index = i ∧
-      (static i = true → N.routers[i].ospf = none ∧ N.routers[i].bgp = none ∧
+      (static i = true → N.routers[i].ospf = none ∧ N.routers[i].isis = none ∧ N.routers[i].bgp = none ∧
         N.routers[i].closedUnder N.routers[i].orbit = true) ∧
       (static i = false → N.routers[i].plain = true) := by
   have := List.all_eq_true.mp hc i (List.mem_range.mpr i.isLt)
@@ -200,7 +201,7 @@ theorem check_router (hc : N.anyTimeCheck static = true) (i : Fin N.size) :
   obtain ⟨hidx, h⟩ := this
   refine ⟨hidx, fun hs => ?_, fun hs => ?_⟩
   · simp only [hs, ↓reduceIte, Bool.and_eq_true, Option.isNone_iff_eq_none] at h
-    exact ⟨h.1.1, h.1.2, h.2⟩
+    exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
   · simpa [hs] using h
 
 /-- A static router holds a main RIB of its orbit. -/
@@ -212,7 +213,7 @@ theorem inOrbit_update (hc : N.anyTimeCheck static = true) (i : Fin N.size)
     N.InOrbit static i (N.system.update i Y x) := by
   intro hs
   obtain ⟨hidx, hstatic, _⟩ := check_router hc i
-  obtain ⟨ho, hb, hclosed⟩ := hstatic hs
+  obtain ⟨ho, hisis, hb, hclosed⟩ := hstatic hs
   have hold : N.states Y N.routers[i].index = Y i := by
     rw [hidx]; simp [states]
   have hin := hY i hs
@@ -220,7 +221,7 @@ theorem inOrbit_update (hc : N.anyTimeCheck static = true) (i : Fin N.size)
   unfold Router.updateRoutes
   split
   · rename_i st hst
-    have hm := staticMain_of_step ho hb hst
+    have hm := staticMain_of_step ho hisis hb hst
     rw [hold] at hm
     simp only [Router.closedUnder, Bool.and_eq_true, Array.all_eq_true'] at hclosed
     have := hclosed.2 _ (Array.mem_of_contains_eq_true hin)
@@ -236,7 +237,7 @@ theorem inOrbit_run (hc : N.anyTimeCheck static = true) (ψ : Theory.Schedule N.
     (fun i Y x hY => inOrbit_update hc i Y x hY) ψ env t i
   intro i hs
   obtain ⟨_, hstatic, _⟩ := check_router hc i
-  obtain ⟨_, _, hclosed⟩ := hstatic hs
+  obtain ⟨_, _, _, hclosed⟩ := hstatic hs
   simp only [Router.closedUnder, Bool.and_eq_true] at hclosed
   exact hclosed.1
 

@@ -1,4 +1,4 @@
-import LeanBatfish.Reasoning.SecurityLevels
+import LeanBatfishLib.Methods.SecurityLevels
 import Std.Data.String.ToNat
 
 /-!

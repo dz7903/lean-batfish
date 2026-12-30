@@ -1,17 +1,16 @@
-import LeanBatfish.Model.Network
-import LeanBatfish.Reasoning.Selection
-import LeanBatfish.Reasoning.Transfer
+import LeanBatfishLib.Lemmas.Model.Network
+import LeanBatfishLib.Lemmas.Routing.Selection
+import LeanBatfishLib.Lemmas.Routing.Transfer
 
 /-!
 # Confinement: which prefixes a part of the network can ever hold
 
-A *region* of routers is confined to a list of network ranges when, whatever the schedule of
-updates and whatever peers outside the network announce, its routers only ever hold routes
-for networks in those ranges. `confined_always` proves this from a check computed on the
-network (`confinementCheck`): every route a router of the region can originate is in the
-ranges, OSPF only reaches it from inside the region, and each BGP session from outside the
-region (or from a peer outside the network) passes routes through a policy whose analysis
-(`LeanBatfish.Policy.accCall`) bounds them to the ranges.
+A router state is confined to a list of network ranges (`Confined`) when it only holds routes
+for networks in those ranges. `step_known` proves that an update keeps it confined when the
+router's own routes are in the ranges, what it reads over OSPF and IS-IS is confined, and each
+BGP session passes routes through a policy whose analysis (`LeanBatfish.Policy.accCall`)
+bounds them to the ranges. (`LeanBatfishLib.Methods.Confinement` turns this into an
+invariant of a region of routers.)
 -/
 
 namespace LeanBatfish.Model
@@ -28,7 +27,8 @@ theorem knownB_iff {known : List NetRange} {n : Prefix} : knownB known n = true 
 
 /-- The routes of a router's tables. -/
 def RouterState.routes (x : RouterState) : Array Route :=
-  x.main ++ x.ospfIntra ++ x.ospfInter ++ x.ospfE1 ++ x.ospfE2 ++ x.bgp ++ x.bgpBest
+  x.main ++ x.ospfIntra ++ x.ospfInter ++ x.ospfE1 ++ x.ospfE2 ++ x.bgp ++ x.bgpBest ++
+    x.isisL1 ++ x.isisL2
 
 /-- Every route the router holds is for a known network. -/
 def Confined (known : List NetRange) (x : RouterState) : Prop :=
@@ -69,7 +69,7 @@ variable {known : List NetRange}
 @[simp] theorem empty : AllKnown known #[] := by simp [AllKnown]
 
 theorem bestBy {key : Route → Nat × Nat} {rs : Array Route} (h : AllKnown known rs) :
-    AllKnown known (Model.bestBy key rs) := fun y hy => h y (mem_bestBy hy)
+    AllKnown known (bestBy key rs) := fun y hy => h y (mem_bestBy hy)
 
 theorem filter {p : Route → Bool} {rs : Array Route} (h : AllKnown known rs) :
     AllKnown known (rs.filter p) := fun y hy => h y (Array.mem_filter.mp hy).1
@@ -93,7 +93,15 @@ theorem ofConfined {x : RouterState} (h : Confined known x) :
       AllKnown known x.bgpBest := by
   have : AllKnown known x.routes := h
   simp only [RouterState.routes, AllKnown.append, and_assoc] at this
-  exact this
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, -, -⟩ := this
+  exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
+
+theorem ofConfined_isis {x : RouterState} (h : Confined known x) :
+    AllKnown known x.isisL1 ∧ AllKnown known x.isisL2 := by
+  have : AllKnown known x.routes := h
+  simp only [RouterState.routes, AllKnown.append, and_assoc] at this
+  obtain ⟨-, -, -, -, -, -, -, h8, h9⟩ := this
+  exact ⟨h8, h9⟩
 
 end AllKnown
 
@@ -196,13 +204,130 @@ theorem ospfStep_known {known : List NetRange} {r : Router} {X : Nat → RouterS
     obtain ⟨_, _, _, _, _, _, _⟩ := hold'
     all_known
 
-/-! ## BGP -/
+/-! ## IS-IS -/
 
 theorem bind_ok {α β : Type} {x : EvalM α} {f : α → EvalM β} {b : β} (h : (x >>= f) = .ok b) :
     ∃ a, x = .ok a ∧ f a = .ok b := by
   cases hx : x with
   | error e => rw [hx] at h; cases h
   | ok a => rw [hx] at h; exact ⟨a, rfl, h⟩
+
+theorem isisRedistribute_network {c : Configuration} {p : IsisProcess} {pol : RoutingPolicy}
+    {x y : Route} (h : Isis.redistribute c p pol x = .ok (some y)) : y.network = x.network := by
+  unfold Isis.redistribute at h
+  split at h
+  · simp [pure, Except.pure] at h
+  · obtain ⟨_, _, h⟩ := bind_ok h
+    obtain ⟨o, _, h⟩ := bind_ok h
+    simp only [pure, Except.pure, Except.ok.injEq] at h
+    split at h
+    · simp only [Option.some.injEq] at h; subst h; rfl
+    · cases h
+
+namespace AllKnown
+
+variable {known : List NetRange}
+
+theorem isisBest {rs : Array Route} (h : AllKnown known rs) : AllKnown known (Isis.best rs) :=
+  fun y hy => h y (mem_bestBy hy)
+
+theorem isisSent {admin : RoutingProtocol → Nat} {p : IsisProcess} {level : IsisLevel}
+    {l1 l2 : Array Route} (h1 : AllKnown known l1) (h2 : AllKnown known l2) :
+    AllKnown known (Isis.sent admin p level l1 l2) := by
+  unfold Isis.sent
+  split
+  · exact h1
+  · split
+    · rw [append]
+      refine ⟨h2, fun y hy => ?_⟩
+      obtain ⟨x, hx, rfl⟩ := Array.mem_map.mp hy
+      exact h1 x (Array.mem_filter.mp hx).1
+    · exact h2
+
+theorem isisReceive {admin : RoutingProtocol → Nat} {adj : Isis.Adjacency} {rs : Array Route}
+    (h : AllKnown known rs) : AllKnown known (rs.map (Isis.receive admin adj)) := by
+  intro y hy
+  obtain ⟨x, hx, rfl⟩ := Array.mem_map.mp hy
+  exact h x hx
+
+theorem level2Table {admin : RoutingProtocol → Nat} {p : IsisProcess} {own rec l1 : Array Route}
+    (hown : AllKnown known own) (hrec : AllKnown known rec) :
+    AllKnown known (Isis.level2Table admin p own rec l1) := by
+  unfold Isis.level2Table
+  split
+  · exact isisBest (append.mpr ⟨hown, filter hrec⟩)
+  · exact isisBest (append.mpr ⟨hown, hrec⟩)
+
+theorem isisMain {p : IsisProcess} {l1 l2 : Array Route} (h1 : AllKnown known l1)
+    (h2 : AllKnown known l2) : AllKnown known (Isis.mainRibRoutes p l1 l2) := by
+  unfold Isis.mainRibRoutes
+  exact filter (filter (filter (append.mpr ⟨h1, h2⟩)))
+
+end AllKnown
+
+theorem isisOwn_known {known : List NetRange} {r : Router} {p : IsisProcess} {old : RouterState}
+    {rs : Array Route} (h : r.isisOwn p old = .ok rs) (hold : AllKnown known old.main) :
+    AllKnown known rs := by
+  unfold Router.isisOwn at h
+  split at h
+  · simp [pure, Except.pure] at h; subst h; simp
+  · intro y hy
+    obtain ⟨x, hx, ws, hws, hy⟩ := mem_collect h hy
+    rw [isisRedistribute_network (mem_ret_toArray hws hy)]
+    exact hold x (Array.mem_toList_iff.mp hx)
+
+theorem isisReceived_known {known : List NetRange} {net : Array Router} {r : Router}
+    {X : Nat → RouterState} {level : IsisLevel} {admin : RoutingProtocol → Nat} {rs : Array Route}
+    (h : r.isisReceived net X level admin = .ok rs)
+    (hlinks : ∀ l ∈ r.isisLinks, Confined known (X l.sender)) : AllKnown known rs := by
+  intro y hy
+  obtain ⟨l, hl, zs, hzs, hy⟩ := mem_collect h hy
+  have hk := AllKnown.ofConfined_isis (hlinks l (Array.mem_toList_iff.mp hl))
+  simp only [] at hzs
+  by_cases hlev : (l.adj.level != level) = true
+  · simp [hlev, pure, Except.pure] at hzs; subst hzs; simp at hy
+  · simp only [hlev, Bool.false_eq_true, ↓reduceIte] at hzs
+    cases hk' : net[l.sender]? with
+    | none => simp [hk', throw, throwThe, MonadExceptOf.throw] at hzs
+    | some k =>
+      simp only [hk'] at hzs
+      cases hp : k.isis with
+      | none => simp [hp, pure, Except.pure] at hzs; subst hzs; simp at hy
+      | some kp =>
+        simp only [hp] at hzs
+        obtain ⟨_, _, hzs⟩ := bind_ok hzs
+        simp only [pure, Except.pure, Except.ok.injEq] at hzs
+        subst hzs
+        exact AllKnown.isisReceive (AllKnown.isisSent hk.1 hk.2) y hy
+
+theorem isisStep_known {known : List NetRange} {net : Array Router} {r : Router}
+    {X : Nat → RouterState} {old : RouterState} {res : Array Route × Array Route × Array Route}
+    (h : r.isisStep net X old = .ok res)
+    (hlocal1 : AllKnown known r.isisLocal1) (hlocal2 : AllKnown known r.isisLocal2)
+    (hold : Confined known old) (hlinks : ∀ l ∈ r.isisLinks, Confined known (X l.sender)) :
+    AllKnown known res.1 ∧ AllKnown known res.2.1 ∧ AllKnown known res.2.2 := by
+  unfold Router.isisStep at h
+  cases hp : r.isis with
+  | none => simp [hp, pure, Except.pure] at h; subst h; simp
+  | some p =>
+    simp only [hp] at h
+    obtain ⟨admin, _, h⟩ := bind_ok h
+    obtain ⟨ext, hext, h⟩ := bind_ok h
+    obtain ⟨rec1, hrec1, h⟩ := bind_ok h
+    obtain ⟨rec2, hrec2, h⟩ := bind_ok h
+    simp only [pure, Except.pure, Except.ok.injEq] at h
+    subst h
+    have he := isisOwn_known hext (AllKnown.ofConfined hold).1
+    have h1 := isisReceived_known hrec1 hlinks
+    have h2 := isisReceived_known hrec2 hlinks
+    have l1 : AllKnown known (Isis.best (r.isisLocal1 ++ (if p.level1 then ext else #[]) ++ rec1)) :=
+      AllKnown.isisBest (by all_known)
+    have l2 := AllKnown.level2Table (admin := admin) (p := p)
+      (own := r.isisLocal2 ++ (if p.level1 then #[] else ext)) (l1 := Isis.best
+        (r.isisLocal1 ++ (if p.level1 then ext else #[]) ++ rec1)) (by all_known) h2
+    exact ⟨l1, l2, AllKnown.isisMain l1 l2⟩
+
+/-! ## BGP -/
 
 /-- The analysis bounds the networks policy `name` of `c` accepts to `known`. The policy must
 exist: an undefined export policy makes the export fail, but an undefined import policy
@@ -450,6 +575,8 @@ structure RouterKnown (known : List NetRange) (r : Router) : Prop where
   statics : AllKnown known r.conditionalStatics
   generated : ∀ g ∈ r.vrf.generatedRoutes, Known known g.network
   ospfLocal : AllKnown known r.ospfLocal
+  isisLocal1 : AllKnown known r.isisLocal1
+  isisLocal2 : AllKnown known r.isisLocal2
   ospfGenerated : ∀ p, r.ospf = some p → ∀ g ∈ p.generatedRoutes, Known known g.network
   announcements : ∀ a ∈ r.announcements, Known known a.network
   aggregates : ∀ p, r.bgp = some p → ∀ a ∈ p.aggregates, Known known a.network
@@ -489,12 +616,16 @@ theorem step_known {known : List NetRange} {net : Array Router} {r : Router}
     (h : r.step net X input = .ok st) (hr : RouterKnown known r)
     (hold : Confined known (X r.index))
     (hospf : ∀ l ∈ r.ospfLinks, Confined known (X l.sender))
+    (hisis : ∀ l ∈ r.isisLinks, Confined known (X l.sender))
     (hbgp : ∀ l ∈ r.bgpLinks, ∀ k, net[l.sender]? = some k →
       ExportKnown known k (X l.sender) l.session.reverse) :
     Confined known st := by
   unfold Router.step at h
   obtain ⟨⟨oi, oe, e1, e2, om⟩, hospfStep, h⟩ := bind_ok h
   have ho := ospfStep_known hospfStep hr.ospfLocal hr.ospfGenerated hold hospf
+  simp only [] at h
+  obtain ⟨⟨i1, i2, im⟩, hisisStep, h⟩ := bind_ok h
+  have hi := isisStep_known hisisStep hr.isisLocal1 hr.isisLocal2 hold hisis
   simp only [] at h
   obtain ⟨⟨kept, best⟩, hbgpStep, h⟩ := bind_ok h
   have hb := bgpStep_known hbgpStep hold hr.announcements hr.aggregates hbgp hr.external
@@ -510,7 +641,8 @@ theorem step_known {known : List NetRange} {net : Array Router} {r : Router}
   have hbase := hr.base
   obtain ⟨h1, h2, h3, h4, h5⟩ := ho
   obtain ⟨h6, h7⟩ := hb
-  show AllKnown known (_ ++ _ ++ _ ++ _ ++ _ ++ _ ++ _)
+  obtain ⟨h8, h9, h10⟩ := hi
+  show AllKnown known (_ ++ _ ++ _ ++ _ ++ _ ++ _ ++ _ ++ _ ++ _)
   all_known
   all_goals
     split
@@ -519,110 +651,5 @@ theorem step_known {known : List NetRange} {net : Array Router} {r : Router}
       · exact h6 y hy
       · exact h7 y hy
     · simp
-
-/-! ## The network -/
-
-/-- The checks on a router of the region: what it originates is known, OSPF reaches it only
-from the region, and each BGP session into it passes only known routes, because the sender
-is in the region or because the sender's export policy (or, for peers outside the network,
-the router's import policy) bounds them. -/
-def Network.routerCheck (N : Network) (region : Nat → Bool) (known : List NetRange) (r : Router) : Bool :=
-  let isKnown (n : Prefix) := knownB known n
-  r.base.all (isKnown ·.network) && r.conditionalStatics.all (isKnown ·.network) &&
-  r.vrf.generatedRoutes.all (isKnown ·.network) && r.ospfLocal.all (isKnown ·.network) &&
-  (match r.ospf with
-    | some p => p.generatedRoutes.all (isKnown ·.network)
-    | none => true) &&
-  r.ospfLinks.all (region ·.sender) &&
-  r.announcements.all (isKnown ·.network) &&
-  (match r.bgp with
-    | some p => p.aggregates.all (isKnown ·.network)
-    | none => true) &&
-  r.externalPeers.all (fun e => match e.2.localEnd.af.importPolicy with
-    | some name => policyWithin r.config name known
-    | none => false) &&
-  r.bgpLinks.all fun l =>
-    match N.routers[l.sender]? with
-    | some k =>
-      (region l.sender && l.session.reverse.localEnd.peer.generatedRoutes.all (isKnown ·.network)) ||
-        policyWithin k.config l.session.reverse.localEnd.af.exportPolicy known
-    | none => true
-
-/-- The region of routers selected by `region` is confined to `known` (see `confined_always`). -/
-def Network.confinementCheck (N : Network) (region : Nat → Bool) (known : List NetRange) : Bool :=
-  (List.range N.size).all fun i =>
-    match N.routers[i]? with
-    | some r => r.index == i && (!region i || N.routerCheck region known r)
-    | none => true
-
-theorem confined_empty {known : List NetRange} : Confined known {} := by
-  intro r hr; simp [RouterState.routes] at hr
-
-theorem routerKnown_of_check {N : Network} {region : Nat → Bool} {known : List NetRange}
-    {r : Router} (h : N.routerCheck region known r = true) : RouterKnown known r := by
-  simp only [Network.routerCheck, Bool.and_eq_true, Array.all_eq_true', knownB_iff] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hbase, hstat⟩, hgen⟩, hlocal⟩, hogen⟩, _⟩, hann⟩, hagg⟩, hext⟩, _⟩ := h
-  refine ⟨fun y hy => hbase y hy, fun y hy => hstat y hy, hgen, fun y hy => hlocal y hy, ?_, hann,
-    ?_, ?_⟩
-  · intro p hp g hg; rw [hp] at hogen; simp only [Array.all_eq_true', knownB_iff] at hogen
-    exact hogen g hg
-  · intro p hp a ha; rw [hp] at hagg; simp only [Array.all_eq_true', knownB_iff] at hagg
-    exact hagg a ha
-  · intro e he
-    have := hext e he
-    split at this
-    · exact ⟨_, by assumption, this⟩
-    · cases this
-
-/-- **Confinement at any time.** If the check passes, then whatever the schedule and whatever
-peers outside the network announce, every router of the region holds only routes for
-networks in `known`, at every time. -/
-theorem confined_always (N : Network) (region : Nat → Bool) (known : List NetRange)
-    (hc : N.confinementCheck region known = true) (ψ : Theory.Schedule N.size)
-    (env : N.system.Env) (t : Nat) (i : Fin N.size) (hi : region i = true) :
-    Confined known (N.system.run ψ env N.init t i) := by
-  refine N.system.run_invariant (fun i x => region i = true → Confined known x) N.init
-    (fun _ _ => confined_empty) ?_ ψ env t i hi
-  intro j Y x hY hj
-  -- The states as routers read them are confined in the region.
-  have hstates : ∀ k, region k = true → Confined known (N.states Y k) := by
-    intro k hk
-    by_cases hks : k < N.size
-    · have e : N.states Y k = Y ⟨k, hks⟩ := dite_eq_left_of_eq_true (eq_true hks)
-      rw [e]; exact hY _ hk
-    · have e : N.states Y k = {} := dite_eq_right_of_eq_false (eq_false hks)
-      rw [e]; exact confined_empty
-  have hcj : N.routers[j].index = j ∧ (region j = false ∨ N.routerCheck region known N.routers[j]) := by
-    have hc' : ∀ x, x < N.size → (match N.routers[x]? with
-        | some r => r.index == x && (!region x || N.routerCheck region known r)
-        | none => true) = true := by simpa [Network.confinementCheck] using hc
-    have := hc' j j.isLt
-    simp only [Array.getElem?_eq_getElem j.isLt, Bool.and_eq_true, beq_iff_eq,
-      Bool.or_eq_true, Bool.not_eq_true'] at this
-    exact this
-  obtain ⟨hidx, hcheck⟩ := hcj
-  have hcheck : N.routerCheck region known N.routers[j] = true := by
-    rcases hcheck with h | h
-    · rw [h] at hj; cases hj
-    · exact h
-  -- IPsec sessions do not hold routes: what counts is the routing update.
-  show Confined known (N.routers[j].updateRoutes N.routers (N.states Y) x)
-  unfold Router.updateRoutes
-  split
-  · rename_i st hst
-    refine step_known hst (routerKnown_of_check hcheck) ?_ ?_ ?_
-    · rw [hidx]; exact hstates j hj
-    · intro l hl
-      simp only [Network.routerCheck, Bool.and_eq_true, Array.all_eq_true'] at hcheck
-      exact hstates _ (hcheck.1.1.1.1.2 l hl)
-    · intro l hl k hk
-      simp only [Network.routerCheck, Bool.and_eq_true, Array.all_eq_true'] at hcheck
-      have := hcheck.2 l hl
-      rw [hk] at this
-      simp only [Bool.or_eq_true, Bool.and_eq_true, Array.all_eq_true', knownB_iff] at this
-      rcases this with ⟨hreg, hgen⟩ | hw
-      · exact Or.inl ⟨hstates _ hreg, hgen⟩
-      · exact Or.inr hw
-  · rw [hidx]; exact hstates j hj
 
 end LeanBatfish.Model

@@ -1,5 +1,6 @@
 import LeanBatfish.Decode.Ipsec
 import LeanBatfish.Decode.Ospf
+import LeanBatfish.Decode.Isis
 import LeanBatfish.IR.Interface
 
 /-!
@@ -46,7 +47,6 @@ def «interface» : Decoder Interface := object do
   gateEmpty "inboundFilter" "inbound (to-device) filters"
   gateEmpty "incomingTransformation" "NAT"
   gateEmpty "outgoingTransformation" "NAT"
-  gateEmpty "isis" "IS-IS"
   gateEmpty "outgoingOriginalFlowFilter" "original-flow egress filters"
   gateEmpty "postTransformationIncomingFilter" "post-NAT filters"
   gateEmpty "preTransformationOutgoingFilter" "pre-NAT filters"
@@ -71,6 +71,7 @@ def «interface» : Decoder Interface := object do
     proxyArp := ← dflt "proxyArp" false bool
     ospf := ← opt "ospfSettings" ospfInterfaceSettings
     cryptoMap := ← opt "cryptoMap" str
-    tunnelConfig := ← opt "tunnelConfig" tunnelConfiguration }
+    tunnelConfig := ← opt "tunnelConfig" tunnelConfiguration
+    isis := ← opt "isis" isisInterfaceSettings }
 
 end LeanBatfish.Decode

@@ -1,4 +1,5 @@
 import LeanBatfish.IR.Ospf
+import LeanBatfish.IR.Isis
 
 /-!
 # Interfaces
@@ -69,6 +70,7 @@ structure Interface where
   /-- The endpoints of a non-IPsec tunnel (GRE). IPsec tunnel interfaces have none: their
   endpoints are in their `IpsecPeerConfig`. -/
   tunnelConfig : Option TunnelConfiguration := none
+  isis : Option IsisInterfaceSettings := none
   deriving Inhabited, Repr
 
 end LeanBatfish

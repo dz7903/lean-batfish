@@ -1,47 +1,20 @@
-import LeanBatfish.Semantics.Ipsec
+import LeanBatfish.Semantics.SecurityLevels
 
 /-!
-# Security levels: the tunnels between inner networks
+# Proving that inner gateways are joined level by level
 
-A network may join *inner networks* at several sites, each behind an *inner gateway* and each
-at a security level. The level is a label: a site may have several inner networks, at the same
-level or at different ones, and need not have every level. This file says, of the devices'
-configurations, that the inner gateways are joined level by level:
+Two ways to prove `SameLevelTunnels` (`LeanBatfish/Semantics/SecurityLevels.lean`):
 
-> Every inner gateway has an IPsec tunnel set up with every inner gateway of the same level at
-> another site (`SameLevelTunnels`).
-
-A tunnel is *set up* (`TunnelSetup`) when two peer configurations, one on each gateway, name
-each other and Batfish's negotiation (`Ipsec.topology`) succeeds from both ends on a proposal
-that encrypts. That is a property of the configurations; whether the tunnel comes up also
-depends on routing, which `LeanBatfish.Model` decides.
-
-For given configurations and labels, `SameLevelTunnels` is decided by computation. For any
-number of sites, levels and inner networks it follows from a condition on each gateway alone
-(`sameLevelTunnels_of_follows`): that the gateway follows a common plan (`Plan`), which fixes
-the gateways' addresses, the key of each pair of them, and the algorithms. Nothing is assumed
-of the other devices of the network, or of what else the gateways are configured with.
+* For given configurations and labels it is decided by computation (the `Decidable` instances).
+* For any number of sites, levels and inner networks it follows from a condition on each gateway
+  alone (`sameLevelTunnels_of_follows`): that the gateway follows a common plan (`Plan`), which
+  fixes the gateways' addresses, the key of each pair of them, and the algorithms. Nothing is
+  assumed of the other devices of the network, or of what else the gateways are configured with.
 -/
 
 namespace LeanBatfish.Ipsec
 
-/-! ## Tunnels -/
-
-/-- The session is established, on a proposal that encrypts. -/
-def Session.protects (s : Session) : Bool := s.established.any (·.encrypts)
-
-/-- Devices `g` and `h` have an IPsec tunnel set up: a peer configuration of `g` and one of `h`
-name each other, and each, as the initiator, establishes a session with the other that
-encrypts.
-
-Both sessions must be between the same two peer configurations. When a device has several peers
-at one address, Batfish pairs an initiator with all of them, so a session from `g` alone could
-be with a peer configuration of `h` that is meant for a third device. -/
-def TunnelSetup (configs : Array Configuration) (g h : String) : Prop :=
-  ∃ e ∈ topology configs, ∃ f ∈ topology configs,
-    e.initiator.host = g ∧ e.responder.host = h ∧
-    f.initiator = e.responder ∧ f.responder = e.initiator ∧
-    e.session.protects = true ∧ f.session.protects = true
+/-! ## Deciding the property -/
 
 instance (configs : Array Configuration) (g h : String) : Decidable (TunnelSetup configs g h) :=
   inferInstanceAs (Decidable (∃ e ∈ topology configs, ∃ f ∈ topology configs, _))
@@ -51,19 +24,7 @@ theorem TunnelSetup.symm {configs : Array Configuration} {g h : String}
   obtain ⟨e, he, f, hf, rfl, rfl, h1, h2, h3, h4⟩ := t
   exact ⟨f, hf, e, he, by rw [h1], by rw [h2], h2.symm, h1.symm, h4, h3⟩
 
-/-! ## Inner networks and their levels -/
-
-/-- An inner network: the device that is its inner gateway, its site and its security level. -/
-structure InnerNetwork (Site Level : Type) where
-  gateway : String
-  site : Site
-  level : Level
-  deriving DecidableEq, Repr
-
 variable {Site Level : Type}
-
-/-- Two inner networks a tunnel must join: at different sites, at the same level. -/
-def InnerNetwork.Mates (a b : InnerNetwork Site Level) : Prop := a.site ≠ b.site ∧ a.level = b.level
 
 instance [DecidableEq Site] [DecidableEq Level] (a b : InnerNetwork Site Level) :
     Decidable (a.Mates b) := inferInstanceAs (Decidable (_ ∧ _))
@@ -71,19 +32,9 @@ instance [DecidableEq Site] [DecidableEq Level] (a b : InnerNetwork Site Level) 
 theorem InnerNetwork.Mates.symm {a b : InnerNetwork Site Level} (h : a.Mates b) : b.Mates a :=
   ⟨h.1.symm, h.2.symm⟩
 
-/-- Every inner gateway has an IPsec tunnel set up with every inner gateway of the same level at
-another site. -/
-def SameLevelTunnels (configs : Array Configuration) (nets : List (InnerNetwork Site Level)) : Prop :=
-  ∀ a ∈ nets, ∀ b ∈ nets, a.Mates b → TunnelSetup configs a.gateway b.gateway
-
 instance [DecidableEq Site] [DecidableEq Level] (configs : Array Configuration)
     (nets : List (InnerNetwork Site Level)) : Decidable (SameLevelTunnels configs nets) :=
   inferInstanceAs (Decidable (∀ a ∈ nets, ∀ b ∈ nets, _))
-
-/-- Every site has an inner network at every level that some site has. Then `SameLevelTunnels`
-gives each inner gateway a tunnel to each other site (`SameLevelTunnels.exists_peer`). -/
-def LevelsEverywhere (nets : List (InnerNetwork Site Level)) : Prop :=
-  ∀ a ∈ nets, ∀ b ∈ nets, ∃ c ∈ nets, c.site = b.site ∧ c.level = a.level
 
 instance [DecidableEq Site] [DecidableEq Level] (nets : List (InnerNetwork Site Level)) :
     Decidable (LevelsEverywhere nets) :=
@@ -236,9 +187,10 @@ instance [DecidableEq Site] [DecidableEq Level] (P : Plan Site Level)
     (nets : List (InnerNetwork Site Level)) : Decidable (P.Agreed nets) :=
   inferInstanceAs (Decidable (∀ a ∈ nets, ∀ b ∈ nets, _))
 
-/-- **Same-level tunnels, for any inner networks.** If each inner gateway follows the plan, then every inner gateway has a tunnel set up with every inner gateway
-of the same level at another site — however many sites, levels and inner networks there are,
-and whatever other devices the network has. -/
+/-- **Same-level tunnels, for any inner networks.** If each inner gateway follows the plan,
+then every inner gateway has a tunnel set up with every inner gateway of the same level at
+another site, however many sites, levels and inner networks there are, and whatever other
+devices the network has. -/
 theorem sameLevelTunnels_of_follows (P : Plan Site Level) {configs : Array Configuration}
     {nets : List (InnerNetwork Site Level)}
     (hP : P.Agreed nets)

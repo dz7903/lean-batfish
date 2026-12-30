@@ -142,6 +142,9 @@ structure Route where
   /-- A generated (aggregate) route (`GeneratedRoute`): it carries BGP-like attributes in
   `bgp` but is not a BGP route. -/
   generated : Bool := false
+  /-- An IS-IS level-1 default route that a level-1-2 router originates for its level-1
+  neighbors (the *attached* bit, `IsisRoute.getAttach`). -/
+  isisAttach : Bool := false
   deriving DecidableEq, Hashable, Inhabited, Repr
 
 namespace Route

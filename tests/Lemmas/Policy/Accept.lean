@@ -1,4 +1,4 @@
-import LeanBatfish.Reasoning.Accept
+import LeanBatfishLib.Lemmas.Policy.Accept
 
 namespace Tests.Reasoning
 open LeanBatfish Policy

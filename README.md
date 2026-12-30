@@ -11,8 +11,8 @@ repository runs a network to its converged data plane and answers the same quest
 Batfish answers: the main routing tables (`routes`), the forwarding tables (`fibs`), the
 BGP tables (`bgpRib`), and the IPsec sessions (`ipsecSessionStatus`, `ipsecEdges`). The
 answers are compared with Batfish's for the same network (differential testing). On every
-network inside the modeled subset (connected, static and aggregate routes, OSPF, BGP with
-route reflection, communities, AS-path policies, multipath, add-path and aggregation, and
+network inside the modeled subset (connected, static and aggregate routes, OSPF, IS-IS, BGP
+with route reflection, communities, AS-path policies, multipath, add-path and aggregation, and
 IPsec and GRE tunnels, on Cisco, Juniper and Arista), the answers match.
 
 The library also gives the network a *dynamic* semantics, after Daggitt and Griffin. Each
@@ -68,9 +68,9 @@ routing tables, so every way they may forward at any time can be enumerated, whi
 other routers are only assumed not to change packets; a property checked on all those ways
 holds at every time.
 
-`networks/ipsec-levels` tags inner networks with security levels, and proves, from the
+`networks/ipsec-levels` (described in `docs/security-levels.pdf`) tags inner networks with security levels, and proves, from the
 configurations, that every inner gateway has an IPsec tunnel set up with every inner gateway of
-the same level at another site (`LeanBatfish/Reasoning/SecurityLevels.lean` states it):
+the same level at another site (`LeanBatfish/Semantics/SecurityLevels.lean` states it):
 
 * for one level: sites A and E of `networks/ipsec-vpn2`;
 * for two sites and two levels: `networks/ipsec-levels/Properties.lean`, with nested tunnels; at
@@ -85,11 +85,33 @@ addresses, keys and algorithms.
 
 ## How it is organized
 
-- `LeanBatfish` is the library: the IR types, the strict JSON decoder, and the semantics
-  (routing policies, routing tables, OSPF, BGP, forwarding). `Theory/` formalizes routing
-  dynamics in general (schedules, routing systems, stable states, invariants, data planes);
-  `Model/` makes a snapshot such a system; `Reasoning/` holds what is proved about the
-  semantics and the model.
+- `LeanBatfish` is the specification: the IR types, the strict JSON decoder, and the
+  semantics (routing policies, routing tables, OSPF, IS-IS, BGP, forwarding, IPsec). `Theory/`
+  defines routing dynamics in general (schedules and link failures, routing systems,
+  protocols given by transfer and merge (and every routing system as one), runs, stable states, invariants and eventually
+  stable properties, data planes); `Model/` makes a snapshot such
+  a system. It holds definitions only, so that properties can be stated against it without
+  any proof machinery.
+- `LeanBatfishLib` is what is proved, in three parts:
+  - `Lemmas/` states what the definitions do, organized like `LeanBatfish`: routing policies
+    (`Policy/`: they keep the network, never fail when checked, leave distances and marks
+    alone; a sound acceptance analysis), how routes move and are selected (`Routing/`: BGP
+    import, export and best-route selection, IS-IS spreading and distances), next-hop
+    resolution and forwarding actions (`Forwarding/`), one router's update (`Model/`: it
+    succeeds, keeps routes in blocks or ranges, its parts), and runs and data planes
+    (`Theory/`: the induction principle for invariants, stable states, paths and checks of
+    forwarding by computation).
+  - `CBGraph/` holds converges-before graphs, for eventually stable properties of protocols,
+    also when links fail: `Indexed`, with several converged predicates per router, such as
+    one per prefix; `Chains`, fault tolerance from a certificate of disjoint chains (the easy
+    direction of Menger's theorem), checked by `decide` or `native_decide`; and `System`,
+    CB-graphs whose conditions are stated on a routing system's update, such as a network's,
+    through the system's protocol (`System.toProtocol`).
+  - `Methods/` holds the other methods for proving properties of whole networks: routing
+    algebras and shortest paths, and invariants of every run computed and checked on a network
+    (`BlockSets`, `Confinement`, `Forwarding`), every way static routers may forward at any
+    time (`AnyTime`), and tunnels between inner networks from a plan their gateways follow
+    (`SecurityLevels`).
 - `LeanBatfishSim` is the simulator, an executable of the semantics, with the
   `lean-batfish-sim` command.
 - `tests/` holds the unit tests (`lake test`).
@@ -105,7 +127,10 @@ addresses, keys and algorithms.
 The decoder is strict. It understands a chosen subset of Batfish's model, and it rejects
 any input that uses something outside that subset, naming the feature. A network is
 therefore either simulated with the modeled semantics or refused; it is never simulated
-as if an unmodeled feature were absent.
+as if an unmodeled feature were absent. The one exception is explicit: a snapshot's
+`abstractions.json` may name features to leave out (rib groups, forwarding-table export
+policies, VRRP, additional ARP addresses, static routes into other VRFs; see
+`LeanBatfish.Decode.Abstraction`), for networks whose studied VRF they do not affect.
 
 ## Setup
 
@@ -169,6 +194,14 @@ which reads the export next to it when the file is built and defines the snapsho
 network (`network.system`, `network.dataPlane`) and its converged state. Since the exports
 are tracked, building the models needs neither Batfish nor Docker. Proofs about a
 concrete network evaluate the semantics with `native_decide`.
+
+Ask what the network sends to BGP peers outside it, or what each router does with a packet,
+at the fixed point of the dynamics:
+
+```sh
+.lake/build/bin/lean-batfish-sim exports <export-dir> <prefix>
+.lake/build/bin/lean-batfish-sim forward <export-dir> <ip>
+```
 
 See which exported snapshots are inside the modeled subset, and why the others are not:
 

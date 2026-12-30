@@ -47,10 +47,11 @@ def cmpLowerIp (a b : Ip) : Int := cmpLower a.bits.toNat b.bits.toNat
 def _root_.LeanBatfish.BgpAttrs.isTrackableLocal (a : BgpAttrs) : Bool :=
   a.originMechanism == .network || a.originMechanism == .redistribute
 
-private def aggregatePreference (p : RoutingProtocol) : Nat := if p == .aggregate then 1 else 0
+/-- Aggregates are preferred to other routes (larger is better). -/
+def aggregatePreference (p : RoutingProtocol) : Nat := if p == .aggregate then 1 else 0
 
 /-- Aggregates over eBGP over iBGP (`BgpRib.getTypeCost`, larger is better). -/
-private def typeCost (p : RoutingProtocol) : Nat :=
+def typeCost (p : RoutingProtocol) : Nat :=
   match p with
   | .aggregate => 2
   | .bgp => 1

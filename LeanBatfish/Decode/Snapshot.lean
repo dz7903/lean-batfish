@@ -8,7 +8,8 @@ import LeanBatfish.IR.Snapshot
 
 Reads a snapshot from the files `tools/export.py` writes for it: `viModel.json`,
 `layer3Edges.json`, `ospfEdges.json`, `bgpEdges.json`, and
-`external_bgp_announcements.json` when the snapshot has one.
+`external_bgp_announcements.json` when the snapshot has one. An `abstractions.json` file
+beside them names features to leave out (see `LeanBatfish.Decode.Abstraction`).
 -/
 
 namespace LeanBatfish.Decode
@@ -40,7 +41,16 @@ private def readEdges (path : System.FilePath) (decode : Json → Except String 
 
 /-- Read the snapshot exported in `dir`. -/
 def snapshot (dir : System.FilePath) : IO (Except SnapshotError Snapshot) := ExceptT.run do
-  let configs ← match network (← readJson (dir / "viModel.json")) with
+  let absFile := dir / "abstractions.json"
+  let abstracted ← if ← absFile.pathExists then
+      match (← readJson absFile).getArr? with
+      | .ok names => names.toList.mapM fun n =>
+          match (n.getStr?.toOption).bind (Abstraction.names.lookup ·) with
+          | some a => pure a
+          | none => throw (.failed s!"{absFile}: unknown abstraction {n.compress}")
+      | .error e => throw (.failed s!"{absFile}: {e}")
+    else pure []
+  let configs ← match network (← readJson (dir / "viModel.json")) abstracted with
     | .ok cs => pure cs
     | .error r => throw (.rejected r)
   let layer3 ← readEdges (dir / "layer3Edges.json") layer3Edges

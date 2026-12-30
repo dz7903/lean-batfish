@@ -1,5 +1,5 @@
 import networks.«ipsec-vpn».Model
-import LeanBatfish.Reasoning.Forwarding
+import LeanBatfishLib.Methods.AnyTime
 
 /-!
 # Properties of the `ipsec-vpn` network
