@@ -11,7 +11,7 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 <style>
 @page { margin: 0 }
 @page one { size: 1400px 2375px }
-@page two { size: 1400px 1855px }
+@page two { size: 1400px 2115px }
 @page three { size: 1400px 1335px }
 .one { page: one } .two { page: two } .three { page: three }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
@@ -238,9 +238,19 @@ for every inner gateway there is one at another site, of the same level, with wh
   level : Level</pre><div>An inner network has an inner gateway and two labels. Sites and levels can be any names. The labels come from a person: no configuration contains them.</div>
 </div>
 
+<h3>What a site is</h3>
+<p>The word comes from the sentence, and from the NSA's <i>Multi-Site Connectivity Capability Package</i> (v1.3.0), which uses it without defining it. We read it as follows:
+a site is one physical location. It has one or more inner networks, each with its own inner gateway, and the inner gateways reach the rest of the world through
+the outer gateways of the site. Traffic between two sites has to cross the untrusted network, which is why it needs tunnels.</p>
+<ul>
+<li>In <code>ipsec-levels</code>, site A is <code>ha1</code>, <code>ha2</code>, <code>ia1</code>, <code>ia2</code> and <code>oa</code>. The router <code>core</code> is the untrusted network, and is at no site.</li>
+<li>A site is not a level: it can have inner networks at several levels, and a level can be at several sites.</li>
+<li>In Lean a site is only a label, like the level. Nothing checks it against the topology, so a wrong label can make the property hold or fail wrongly.</li>
+</ul>
+
 <h3>Why “some”, and not “every”</h3>
 <p>“<i>The</i> inner gateway at <i>the</i> other site” sounds as if there is exactly one. With labels and more sites there may be several, and the property asks for a tunnel with
-one of them. Asking for more would be too strong, by the NSA's <i>Multi-Site Connectivity Capability Package</i> (v1.3.0):</p>
+one of them. Asking for more would be too strong, by the Capability Package:</p>
 <ul>
 <li><b>Not every gateway of the level.</b> In its Figure 5, two sites each have two networks, all at one level, and the two networks are kept apart on purpose.
 <code>ipsec-levels</code> becomes this case if we tag all its inner networks <code>s1</code>: <code>ia1</code> has a tunnel with <code>ib1</code> but not with
