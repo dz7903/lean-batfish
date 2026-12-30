@@ -11,7 +11,7 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 <style>
 @page { margin: 0 }
 @page one { size: 1400px 2375px }
-@page two { size: 1400px 2135px }
+@page two { size: 1400px 1855px }
 @page three { size: 1400px 1335px }
 .one { page: one } .two { page: two } .three { page: three }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
@@ -57,6 +57,8 @@ td.n, th.n { text-align: right; padding-right: 40px }
 .par > pre:first-child, .par > pre:first-child + div { border-top: 0 }
 .par > .gap { height: 5px; padding: 0; background: #dfe5ee; border-color: #dfe5ee }
 .par pre i { font-style: normal; font-weight: 600; color: #a5620f } .par pre a { color: #5b3fae; text-decoration: none; font-weight: 600 }
+.lean { width: fit-content; margin: 6px 0 14px; padding: 9px 16px; background: #fff; border: 1px solid #cfd6e0; border-radius: 7px; font: 13px/21px "IBM Plex Mono", monospace }
+.lean i { font-style: normal; font-weight: 600; color: #a5620f }
 .p3 { grid-template-columns: 52px 720px 1fr } .par > .pc { padding: 0; display: flex; flex-direction: column; border-right: 1px solid #cfd6e0; background: #eef1f6 }
 .pc b { flex: 1; padding: 5px 0; text-align: center; line-height: 21px } .par > .pc:first-child ~ pre:nth-child(2), .p3 > pre:nth-child(2) + div { border-top: 0 }
 h3.def { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 8px } .def code { font-size: 16.5px; font-weight: 600 }
@@ -250,22 +252,15 @@ level is at one site only, it fails, because its gateway has no partner. The gen
 <p>The property says which tunnels must exist, not which must not. That gateways of <i>different</i> levels have no tunnel is another statement, and does not follow from it.</p>
 
 <h3 id="p2">What “has an IPsec tunnel set up with” means</h3>
-<p>Piece 2 is a sentence of its own, <code>TunnelSetup</code>:</p>
-<p class="sub"><span class="k1"><b>2a</b> Two tunnel ends, one on each gateway, name each other's address</span>, and <span class="k2"><b>2b</b> whichever of them starts</span>, <span class="k3"><b>2c</b> the negotiation succeeds</span> and <span class="k4"><b>2d</b> the tunnel encrypts</span>.</p><div class="par p3">
-<div class="pc"></div><pre><i>def</i> TunnelSetup (configs : Array Configuration) (g h : String) : Prop :=</pre><div>The two gateways are <i>g</i> and <i>h</i>.</div>
-<div class="pc"><b class="k1">2a</b></div><pre>  ∃ e ∈ <a href="#p2a">topology</a> configs, ∃ f ∈ <a href="#p2a">topology</a> configs,
-    e.initiator.host = g ∧ e.responder.host = h ∧</pre><div><code>topology</code> lists the pairs of ends where one <span class="ph k1">names the other's address</span>. In the pair <i>e</i>, an end on <i>g</i> names one on <i>h</i>.</div>
-<div class="pc"><b class="k2">2b</b></div><pre>    f.initiator = e.responder ∧ f.responder = e.initiator ∧</pre><div><span class="ph k2">whichever of them starts</span>: <i>f</i> is the same two ends, the other way round.</div>
-<div class="pc"><b class="k3">2c</b><b class="k4">2d</b></div><pre>    e.session.protects = true ∧ f.session.protects = true</pre><div>In both directions, <span class="ph k3">the negotiation succeeds</span> and <span class="ph k4">the tunnel encrypts</span>.</div>
-</div>
-<p>Piece 2b asks for the <i>same</i> two ends: from three sites on, a gateway has several ends at one address, and one direction alone could succeed with an end meant for a third gateway. The other three
-follow Batfish's rules, written out in <code>LeanBatfish/Semantics/Ipsec.lean</code>:</p>
-<table>
-<tr><th>Piece</th><th>Holds when</th><th>In Lean</th></tr>
-<tr id="p2a"><td><b class="chip k1">2a</b> name each other's address</td><td>the destination of each end is the address of the other</td><td><code>topology</code></td></tr>
-<tr><td><b class="chip k3">2c</b> the negotiation succeeds</td><td>the ends have a common IKE proposal, matching keys, a common group for forward secrecy, and a common IPsec proposal</td><td><code>session</code>, <code>established</code></td></tr>
-<tr><td><b class="chip k4">2d</b> the tunnel encrypts</td><td>that IPsec proposal is ESP with a real cipher</td><td><code>encrypts</code></td></tr>
-</table>
+<p>Two gateways <i>g</i> and <i>h</i> have a tunnel set up, <code>TunnelSetup</code>, if each has a tunnel end that names the other's address, and the
+negotiation between these two ends succeeds, whichever of them starts, with an encryption that is not null.</p>
+<pre class="lean"><i>def</i> TunnelSetup (configs : Array Configuration) (g h : String) : Prop :=
+  ∃ e ∈ topology configs, ∃ f ∈ topology configs,
+    e.initiator.host = g ∧ e.responder.host = h ∧
+    f.initiator = e.responder ∧ f.responder = e.initiator ∧
+    e.session.protects = true ∧ f.session.protects = true</pre>
+<p><code>topology</code> follows Batfish's rules: it lists the pairs of ends where one names the other's address, with the outcome of their negotiation. This succeeds if the
+ends have a common IKE proposal, matching keys, a common group for forward secrecy and a common IPsec proposal. The pair <code>f</code> is <code>e</code> the other way round.</p>
 
 <h3>What is proved</h3>
 <p>The definition is the same in every case. Only the configurations and the labels change.</p>
@@ -325,7 +320,7 @@ faster: 56 ms and not 4.2 s for 100 gateways.</li>
 <table>
 <tr><th>Step</th><th>Who</th><th>How we know it is right</th></tr>
 <tr><td>State the property and label the inner networks</td><td><span class="pill g3">person</span></td><td>Nothing can check this. It includes the choice of “some” over “every”.</td></tr>
-<tr><td>Write the Lean definitions</td><td><span class="pill g1">agent</span> <span class="pill g3">person reviews</span></td><td>Evaluate them on good and broken networks. This is how we found piece 2b.</td></tr>
+<tr><td>Write the Lean definitions</td><td><span class="pill g1">agent</span> <span class="pill g3">person reviews</span></td><td>Evaluate them on good and broken networks. This showed that one direction is not enough.</td></tr>
 <tr><td>Prove it for a given network</td><td><span class="pill g2">automatic</span></td><td>Lean evaluates it, trusting its compiler.</td></tr>
 <tr><td>Find the plan, and prove the general theorem</td><td><span class="pill g1">agent</span></td><td>Lean checks the proof. It uses only Lean's standard axioms.</td></tr>
 <tr><td>Apply it to another network with such a plan</td><td><span class="pill g2">can be automatic</span></td><td>The plan can be read off the configurations. We tried this on <code>ipsec-levels3</code>; there is no tool yet.</td></tr>
