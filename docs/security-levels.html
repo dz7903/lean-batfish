@@ -11,7 +11,7 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 <style>
 @page { margin: 0 }
 @page one { size: 1400px 2600px }
-@page two { size: 1400px 6010px }
+@page two { size: 1400px 7060px }
 @page three { size: 1400px 2870px }
 .one { page: one } .two { page: two } .three { page: three }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
@@ -44,9 +44,18 @@ td.n, th.n { text-align: right; padding-right: 40px }
 .pill { display: inline-block; white-space: nowrap; border: 1px solid; border-radius: 11px; font-size: 13px; line-height: 20px; padding: 0 9px }
 .g1 { color: #0f7566 } .g2 { color: #566172 } .g3 { color: #a5620f } .g4 { color: #b3261e }
 .s1 { color: #0f7566 } .s2 { color: #1d5fb8 } .s3 { color: #b02a72 } .o { color: #5b3fae }
-.quote { font-size: 20px; line-height: 2.1; max-width: 1180px; margin: 8px 0 18px }
-.quote span { padding: 3px 7px; border-radius: 5px; background: #e6ebf4; box-decoration-break: clone; -webkit-box-decoration-break: clone }
-.quote sup, .no { font: 700 12px "IBM Plex Mono", monospace; color: #5b3fae } .quote sup { margin-left: 4px }
+.quote { font-size: 20px; line-height: 2.1; max-width: 1240px; margin: 8px 0 14px }
+.sub { font-size: 17px; line-height: 1.95; max-width: 1240px; margin: 4px 0 10px }
+.quote span, .sub span, .back span { padding: 3px 7px; border-radius: 5px; box-decoration-break: clone; -webkit-box-decoration-break: clone }
+.quote span b, .sub span b, .back span b, .chip, .pc b { font: 700 12.5px "IBM Plex Mono", monospace }
+.k1 { background: #ffe9a3 } .k2 { background: #dccffa } .k3 { background: #ffd3ba } .k4 { background: #bfe9ee } .k5 { background: #d6e8a6 }
+.chip { padding: 2px 7px; border-radius: 5px } .def .chip { font-size: 15px }
+.ph { padding: 1px 4px; border-radius: 4px }
+.map { display: grid; grid-template-columns: 570px 1fr; max-width: 1120px; border: 1px solid #cfd6e0; border-radius: 7px; overflow: hidden; background: #fff }
+.map pre { margin: 0; font: 14px/30px "IBM Plex Mono", monospace; padding: 0 14px } .map > pre { border-left: 1px solid #cfd6e0 }
+.map .ml { display: flex; align-items: center; gap: 8px; padding-left: 14px; font-size: 15.5px; line-height: 30px } .map .ml pre { padding: 0 }
+.map a { color: #5b3fae; text-decoration: none } .map .chip { line-height: 18px }
+.map .mh { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #566172; background: #eef1f6; padding: 5px 14px } .map .mh + .mh { border-left: 1px solid #cfd6e0 }
 .par { display: grid; grid-template-columns: 770px 1fr; border: 1px solid #cfd6e0; border-radius: 7px; overflow: hidden; margin: 6px 0 12px }
 .par > pre { margin: 0; padding: 5px 14px; background: #fff; border-right: 1px solid #cfd6e0; font: 13px/21px "IBM Plex Mono", monospace; border-top: 1px solid #edf0f4 }
 .par > div { padding: 5px 16px; font-size: 15px; line-height: 21px; border-top: 1px solid #e3e7ee }
@@ -54,12 +63,12 @@ td.n, th.n { text-align: right; padding-right: 40px }
 .par > .gap { height: 5px; padding: 0; background: #dfe5ee; border-color: #dfe5ee }
 .par .lb { background: #eef1f6; font-weight: 600; font-size: 12.5px; color: #566172 } .par pre.lb { border-right-color: #eef1f6 }
 .par pre i { font-style: normal; font-weight: 600; color: #a5620f } .par pre a { color: #5b3fae; text-decoration: none; font-weight: 600 }
-.tree > pre { font-size: 14.5px; line-height: 25px; padding: 2px 14px; border-top: 0 } .tree > div { line-height: 25px; padding: 2px 16px; border-top: 0 }
-.tree { grid-template-columns: 330px 1fr; max-width: 1000px } .tree .no { font-size: 13px; margin-right: 8px }
-h3.def { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 8px } .def .no { font-size: 20px } .def .nm { font: 600 17px "IBM Plex Mono", monospace }
-.def .gl { font-weight: 400; font-size: 16px } .def .fi { margin-left: auto; font: 12.5px "IBM Plex Mono", monospace; color: #566172 }
-.lab { display: grid; grid-template-columns: 900px 1fr; column-gap: 40px; align-items: center } .lab .par { grid-template-columns: 560px 1fr }
-.back { max-width: 1000px; padding: 12px 18px; background: #e6ebf4; border-radius: 7px; font-size: 17px }
+.p3 { grid-template-columns: 52px 720px 1fr } .par > .pc { padding: 0; display: flex; flex-direction: column; border-right: 1px solid #cfd6e0; background: #eef1f6 }
+.pc b { flex: 1; padding: 5px 0; text-align: center; line-height: 21px } .par > .pc:first-child ~ pre:nth-child(2), .p3 > pre:nth-child(2) + div { border-top: 0 }
+h3.def { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 8px } .def code { font-size: 16.5px; font-weight: 600 }
+.def .fi { margin-left: auto; font: 12.5px "IBM Plex Mono", monospace; color: #566172 }
+.lab { display: grid; grid-template-columns: 900px 1fr; column-gap: 40px; align-items: center } .lab .par { grid-template-columns: 20px 540px 1fr }
+.back { max-width: 1150px; font-size: 17px; line-height: 2 }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px }
 .two-col p { max-width: none }
 .rts { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.25fr 1.1fr; text-align: center; font: 12.5px/17px "IBM Plex Mono", monospace; margin: 14px 0 4px }
@@ -232,31 +241,33 @@ network of a site. Algorithms are as in the first network, and every pair of gat
 
 <div class="page two">
 <h2>2. The property, formally and in words</h2>
-<p>We start from this sentence, for two sites. The numbers say which definitions below make a part of it precise.</p>
-<p class="quote"><span>Every inner gateway<sup>1</sup></span> <span>at a security level on one site<sup>1 2</sup></span> has <span>an IPsec tunnel<sup>3 4</sup></span>
-<span>set up<sup>5 6</sup></span> with <span>the inner gateway at the same security level at the other site<sup>1 7</sup></span>.</p>
-<p>The specification is unfolded from the top: first the property, then the definitions it uses, then the ones those use. On
-the left is the Lean code; on the right, next to each line, is what it says. The code is the
-repository's, without its comments and with some lines broken differently. A linked name leads to its definition.</p>
-<div class="par tree"><pre><a href="#d1">SameLevelTunnels</a></pre><div><span class="no">1</span> Inner networks at different sites, at the same level, have a tunnel.</div><pre>├─ <a href="#d2">InnerNetwork</a></pre><div><span class="no">2</span> An inner network has an inner gateway, a site and a level.</div><pre>└─ <a href="#d3">TunnelSetup</a></pre><div><span class="no">3</span> Two gateways have a tunnel if they can negotiate it, whichever starts.</div><pre>   ├─ <a href="#d4">topology</a></pre><div><span class="no">4</span> Two ends negotiate if one names the other's address.</div><pre>   │  └─ <a href="#d5">session</a></pre><div><span class="no">5</span> They agree if their IKE proposals, keys, groups and IPsec proposals match.</div><pre>   └─ <a href="#d6">protects</a></pre><div><span class="no">6</span> The agreement counts if it is complete, and encrypts.</div></div>
-<h3 class="def" id="d1"><span class="no">1</span> <span class="nm">SameLevelTunnels</span> <span class="gl">the property</span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><div class="par">
-<pre><i>def</i> SameLevelTunnels (configs : Array Configuration)
-    (nets : List (<a href="#d2">InnerNetwork</a> Site Level)) : Prop :=</pre><div>Given the configurations of all devices, and a list of labelled inner networks, the property says:</div>
-<pre>  ∀ a ∈ nets, ∀ b ∈ nets,</pre><div>for every two inner networks <i>a</i> and <i>b</i> of the list,</div>
-<pre>    a.site ≠ b.site →</pre><div>if they are at different sites</div>
-<pre>    a.level = b.level →</pre><div>and at the same level,</div>
-<pre>      <a href="#d3">TunnelSetup</a> configs a.gateway b.gateway</pre><div>then their inner gateways have a tunnel set up (3).</div>
-</div><p class="cap">Sites and levels only matter here: <code>TunnelSetup</code> is about two devices, and does not see the labels.</p>
-<h3 class="def" id="d2"><span class="no">2</span> <span class="nm">InnerNetwork</span> <span class="gl">an inner network and its labels</span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><div class="par">
-<pre><i>structure</i> InnerNetwork (Site Level : Type) <i>where</i></pre><div>An inner network is described by three things. What sites and levels are is left open: any names will do.</div>
-<pre>  gateway : String</pre><div>The device that is its inner gateway.</div>
-<pre>  site : Site</pre><div>The site it is at.</div>
-<pre>  level : Level</pre><div>Its security level.</div>
-<pre>  <i>deriving</i> DecidableEq, Repr</pre><div>We can tell whether two of them are equal.</div>
-</div><p class="cap">The labels come from a person, since no configuration contains them. Here they are for <code>ipsec-levels3</code>, with the pairs that need a tunnel by definition 1: seven, each seen from both sides. The grey blocks are pairs at the same site.</p><div class="lab"><div class="par"><pre><i>def</i> innerNetworks : List (InnerNetwork Site Level) :=</pre><div>The inner networks of <code>ipsec-levels3</code> are</div>
-<pre>  [⟨&quot;ia1&quot;, .A, .s1⟩, ⟨&quot;ia2&quot;, .A, .s2⟩, ⟨&quot;ia3&quot;, .A, .s3⟩,</pre><div>at A: one at each of <code class=s1>s1</code>, <code class=s2>s2</code>, <code class=s3>s3</code>;</div>
-<pre>   ⟨&quot;ib1&quot;, .B, .s1⟩, ⟨&quot;ib2&quot;, .B, .s2⟩,</pre><div>at B: one at <code class=s1>s1</code>, one at <code class=s2>s2</code>;</div>
-<pre>   ⟨&quot;ic1&quot;, .C, .s1⟩, ⟨&quot;ic2&quot;, .C, .s1⟩, ⟨&quot;ic3&quot;, .C, .s3⟩]</pre><div>at C: two at <code class=s1>s1</code>, one at <code class=s3>s3</code>.</div></div><svg viewBox="0 0 372 342" width="372" height="342" role="img" aria-label="Which pairs of inner gateways of ipsec-levels3 need a tunnel">
+<p>We start from this sentence, for two sites, and cut it into five pieces.</p>
+<p class="quote"><span class="k1"><b>1</b> Every inner gateway at a security level on one site</span> <span class="k2"><b>2</b> has an IPsec tunnel set up with</span> <span class="k3"><b>3</b> the inner gateway</span> <span class="k4"><b>4</b> at the same security level</span> <span class="k5"><b>5</b> at the other site</span>.</p>
+<p>Each piece has its own counterpart in Lean. Piece 2 says more than it seems to, so it is a sentence of its own, with four
+pieces. The rest of this part goes through the table from the top.</p>
+<div class="map"><div class="mh">Piece of the sentence</div><div class="mh">In Lean</div><div class="ml"><pre></pre><span>The whole sentence</span></div><pre><a href="#p0">SameLevelTunnels</a></pre><div class="ml"><pre>├─ </pre><b class="chip k1">1</b> <span>Every inner gateway at a security level on one site</span></div><pre><a href="#p1">∀ a ∈ nets</a></pre><div class="ml"><pre>├─ </pre><b class="chip k2">2</b> <span>has an IPsec tunnel set up with</span></div><pre><a href="#p2">TunnelSetup configs a.gateway b.gateway</a></pre><div class="ml"><pre>│  ├─ </pre><b class="chip k1">2a</b> <span>two tunnel ends name each other's address</span></div><pre><a href="#p2a">e ∈ topology configs, f ∈ topology configs</a></pre><div class="ml"><pre>│  ├─ </pre><b class="chip k2">2b</b> <span>whichever of them starts</span></div><pre><a href="#p2">f.initiator = e.responder ∧ f.responder = e.initiator</a></pre><div class="ml"><pre>│  ├─ </pre><b class="chip k3">2c</b> <span>the negotiation succeeds</span></div><pre><a href="#p2c">e.session.established</a></pre><div class="ml"><pre>│  └─ </pre><b class="chip k4">2d</b> <span>the tunnel encrypts</span></div><pre><a href="#p2d">(·.encrypts)</a></pre><div class="ml"><pre>├─ </pre><b class="chip k3">3</b> <span>the inner gateway</span></div><pre><a href="#p3">∀ b ∈ nets</a></pre><div class="ml"><pre>├─ </pre><b class="chip k4">4</b> <span>at the same security level</span></div><pre><a href="#p0">a.level = b.level</a></pre><div class="ml"><pre>└─ </pre><b class="chip k5">5</b> <span>at the other site</span></div><pre><a href="#p0">a.site ≠ b.site</a></pre></div>
+<p style="margin-top:22px">Every step below has the same form: a sentence cut into pieces, then the Lean definition, and next to each line, the piece
+it stands for. Lines without a number only introduce names or data. A piece that is unfolded later gets longer numbers: 2 is cut into 2a to 2d, and
+2c into 2c.1 to 2c.5. The colors start again in each sentence. The code is the repository's, without its comments and with some lines broken differently.</p>
+<h3 class="def" id="p0"> <span>The whole sentence: <code>SameLevelTunnels</code></span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><p class="sub"><span class="k1"><b>1</b> Every inner gateway at a security level on one site</span> <span class="k2"><b>2</b> has an IPsec tunnel set up with</span> <span class="k3"><b>3</b> the inner gateway</span> <span class="k4"><b>4</b> at the same security level</span> <span class="k5"><b>5</b> at the other site</span>.</p><div class="par p3">
+<div class="pc"></div><pre><i>def</i> SameLevelTunnels (configs : Array Configuration)
+    (nets : List (<a href="#p1">InnerNetwork</a> Site Level)) : Prop :=</pre><div>We are given the configurations of all devices, and a list of labelled inner networks.</div>
+<div class="pc"><b class="k1">1</b></div><pre>  ∀ a ∈ nets,</pre><div><span class="ph k1">Every inner gateway at a security level on one site</span>: <i>a</i> is any inner network of the list. Its gateway, level and site are <code>a.gateway</code>, <code>a.level</code> and <code>a.site</code>.</div>
+<div class="pc"><b class="k3">3</b></div><pre>  ∀ b ∈ nets,</pre><div><span class="ph k3">the inner gateway</span>: <i>b</i> is any inner network too. The next two lines say which ones count.</div>
+<div class="pc"><b class="k5">5</b></div><pre>    a.site ≠ b.site →</pre><div><span class="ph k5">at the other site</span>: <i>b</i> is not at the site of <i>a</i>. With more than two sites, this means any other site.</div>
+<div class="pc"><b class="k4">4</b></div><pre>    a.level = b.level →</pre><div><span class="ph k4">at the same security level</span></div>
+<div class="pc"><b class="k2">2</b></div><pre>      <a href="#p2">TunnelSetup</a> configs a.gateway b.gateway</pre><div><span class="ph k2">has an IPsec tunnel set up with</span>: this holds between the two gateways.</div>
+</div><p class="cap">Pieces 4 and 5 are complete: they only compare labels. Pieces 1 and 3 need to know what an inner network is, and piece 2 what a tunnel is.</p>
+<h3 class="def" id="p1"><b class="chip k1">1</b> <b class="chip k3">3</b> <span>What is an inner network? <code>InnerNetwork</code></span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><p class="sub">An inner network has <span class="k1"><b>1a</b> an inner gateway</span>, <span class="k2"><b>1b</b> a site</span> and <span class="k3"><b>1c</b> a security level</span>.</p><div class="par p3">
+<div class="pc"></div><pre><i>structure</i> InnerNetwork (Site Level : Type) <i>where</i></pre><div>What sites and levels are is left open: any names will do.</div>
+<div class="pc"><b class="k1">1a</b></div><pre>  gateway : String</pre><div><span class="ph k1">an inner gateway</span>: the name of the device.</div>
+<div class="pc"><b class="k2">1b</b></div><pre>  site : Site</pre><div><span class="ph k2">a site</span></div>
+<div class="pc"><b class="k3">1c</b></div><pre>  level : Level</pre><div><span class="ph k3">a security level</span></div>
+<div class="pc"></div><pre>  <i>deriving</i> DecidableEq, Repr</pre><div>We can tell whether two of them are equal.</div>
+</div><p class="cap">The labels come from a person, since no configuration contains them. Here they are for <code>ipsec-levels3</code>. The table shows the pairs that pieces 4 and 5 select: seven, each seen from both sides. The grey blocks are pairs at the same site.</p><div class="lab"><div class="par p3"><div class="pc"></div><pre><i>def</i> innerNetworks : List (InnerNetwork Site Level) :=</pre><div>The inner networks are</div>
+<div class="pc"></div><pre>  [⟨&quot;ia1&quot;, .A, .s1⟩, ⟨&quot;ia2&quot;, .A, .s2⟩, ⟨&quot;ia3&quot;, .A, .s3⟩,</pre><div>at A: one at each of <code class=s1>s1</code>, <code class=s2>s2</code>, <code class=s3>s3</code>;</div>
+<div class="pc"></div><pre>   ⟨&quot;ib1&quot;, .B, .s1⟩, ⟨&quot;ib2&quot;, .B, .s2⟩,</pre><div>at B: one at <code class=s1>s1</code>, one at <code class=s2>s2</code>;</div>
+<div class="pc"></div><pre>   ⟨&quot;ic1&quot;, .C, .s1⟩, ⟨&quot;ic2&quot;, .C, .s1⟩, ⟨&quot;ic3&quot;, .C, .s3⟩]</pre><div>at C: two at <code class=s1>s1</code>, one at <code class=s3>s3</code>.</div></div><svg viewBox="0 0 372 342" width="372" height="342" role="img" aria-label="Which pairs of inner gateways of ipsec-levels3 need a tunnel">
 <text x="109.0" y="38" class="mn" text-anchor="middle">ia1</text>
 <text x="109.0" y="53" class="ad" text-anchor="middle" style="fill:#0f7566">s1</text>
 <text x="52" y="84" class="mn" text-anchor="end">ia1</text>
@@ -376,126 +387,128 @@ repository's, without its comments and with some lines broken differently. A lin
 <path d="M364,62 V334" class="g"/>
 <path d="M92,334 H364" class="g"/>
 </svg></div>
-<h3 class="def" id="d3"><span class="no">3</span> <span class="nm">TunnelSetup</span> <span class="gl">two gateways have a tunnel set up</span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><div class="par">
-<pre><i>def</i> TunnelSetup (configs : Array Configuration) (g h : String) : Prop :=</pre><div>Devices <i>g</i> and <i>h</i> have a tunnel set up if</div>
-<pre>  ∃ e ∈ <a href="#d4">topology</a> configs, ∃ f ∈ <a href="#d4">topology</a> configs,</pre><div>among the negotiations that the configurations allow (4), there are two, <i>e</i> and <i>f</i>, such that</div>
-<pre>    e.initiator.host = g ∧ e.responder.host = h ∧</pre><div><i>e</i> is started by <i>g</i> and answered by <i>h</i>;</div>
-<pre>    f.initiator = e.responder ∧ f.responder = e.initiator ∧</pre><div><i>f</i> goes the other way, between the same two ends;</div>
-<pre>    <a href="#d6">e.session.protects</a> = true ∧ <a href="#d6">f.session.protects</a> = true</pre><div>and both succeed, and agree to encrypt (6).</div>
-</div><p class="cap">Why the same two ends? In <code>ipsec-levels3</code>, <code>ib1</code> has an end for <code>ia1</code> and others for <code>ic1</code> and <code>ic2</code>, all at one address, and Batfish pairs <code>ia1</code>'s end with all three. If the pairs shared one key, <code>ia1</code> could succeed with an end that is meant for <code>ic1</code>.</p>
-<h3 class="def" id="d4"><span class="no">4</span> <span class="nm">topology</span> <span class="gl">who negotiates with whom</span><span class="fi">LeanBatfish/Semantics/Ipsec.lean</span></h3><div class="par">
-<pre><i>structure</i> PeerId <i>where</i>
+<h3 class="def" id="p3"><b class="chip k3">3</b> <span>Is there always such a gateway? <code>LevelsEverywhere</code></span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><p>“<i>The</i> inner gateway” sounds as if there were exactly one. <code>∀ b</code> covers several, and asks for nothing where there is none. That there is at least one is a separate condition, on the labels:</p><p class="sub"><span class="k1"><b>3a</b> For any level in use</span> and <span class="k2"><b>3b</b> any site</span>, <span class="k3"><b>3c</b> the site has an inner network at that level</span>.</p><div class="par p3">
+<div class="pc"></div><pre><i>def</i> LevelsEverywhere (nets : List (<a href="#p1">InnerNetwork</a> Site Level)) : Prop :=</pre><div>The list of inner networks is given.</div>
+<div class="pc"><b class="k1">3a</b></div><pre>  ∀ a ∈ nets,</pre><div><span class="ph k1">For any level in use</span>: that of some inner network <i>a</i>,</div>
+<div class="pc"><b class="k2">3b</b></div><pre>  ∀ b ∈ nets,</pre><div><span class="ph k2">any site</span>: that of some inner network <i>b</i>,</div>
+<div class="pc"><b class="k3">3c</b></div><pre>    ∃ c ∈ nets, c.site = b.site ∧ c.level = a.level</pre><div><span class="ph k3">the site has an inner network at that level</span>: call it <i>c</i>.</div>
+</div><p class="cap">It is true of <code>ipsec-levels</code>, and false of <code>ipsec-levels3</code>, since B has no network at <code class=s3>s3</code>. With it, every inner gateway has a tunnel to every other site (<code>SameLevelTunnels.exists_peer</code>).</p>
+<h3 class="def" id="p2"><b class="chip k2">2</b> <span>What does “has an IPsec tunnel set up with” mean? <code>TunnelSetup</code></span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><p class="sub"><span class="k1"><b>2a</b> Two tunnel ends, one on each gateway, name each other's address</span>, and <span class="k2"><b>2b</b> whichever of them starts</span>, <span class="k3"><b>2c</b> the negotiation succeeds</span> and <span class="k4"><b>2d</b> the tunnel encrypts</span>.</p><div class="par p3">
+<div class="pc"></div><pre><i>def</i> TunnelSetup (configs : Array Configuration) (g h : String) : Prop :=</pre><div>The two gateways are <i>g</i> and <i>h</i>.</div>
+<div class="pc"><b class="k1">2a</b></div><pre>  ∃ e ∈ <a href="#p2a">topology</a> configs, ∃ f ∈ <a href="#p2a">topology</a> configs,</pre><div><span class="ph k1">name each other's address</span>: <code>topology</code> lists the pairs of ends in which the first, the initiator, names the address of the second, the responder. Take two such pairs, <i>e</i> and <i>f</i>.</div>
+<div class="pc"><b class="k1">2a</b></div><pre>    e.initiator.host = g ∧ e.responder.host = h ∧</pre><div><span class="ph k1">one on each gateway</span>: <i>e</i> goes from an end on <i>g</i> to an end on <i>h</i>.</div>
+<div class="pc"><b class="k2">2b</b></div><pre>    f.initiator = e.responder ∧ f.responder = e.initiator ∧</pre><div><span class="ph k2">whichever of them starts</span>: <i>f</i> is the same two ends, the other way round.</div>
+<div class="pc"><b class="k3">2c</b><b class="k4">2d</b></div><pre>    e.session.protects = true ∧ f.session.protects = true</pre><div><span class="ph k3">the negotiation succeeds</span> and <span class="ph k4">the tunnel encrypts</span>, in both directions. The next definition separates the two.</div>
+<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
+<div class="pc"></div><pre><i>def</i> Session.protects (s : Session) : Bool :=</pre><div>For the outcome <i>s</i> of a negotiation:</div>
+<div class="pc"><b class="k3">2c</b></div><pre>  <a href="#p2c">s.established</a></pre><div><span class="ph k3">the negotiation succeeds</span>, with an IPsec proposal as its result,</div>
+<div class="pc"><b class="k4">2d</b></div><pre>    .any (·.<a href="#p2d">encrypts</a>)</pre><div>and with that proposal, <span class="ph k4">the tunnel encrypts</span>.</div>
+</div><p class="cap">Piece 2b asks for the <i>same</i> two ends. In <code>ipsec-levels3</code>, <code>ib1</code> has an end for <code>ia1</code> and others for <code>ic1</code> and <code>ic2</code>, all at one address, and Batfish pairs <code>ia1</code>'s end with all three. If the pairs shared one key, <code>ia1</code> could succeed with an end that is meant for <code>ic1</code>.</p>
+<h3 class="def" id="p2a"><b class="chip k1">2a</b> <span>Which ends name each other's address? <code>topology</code></span><span class="fi">LeanBatfish/Semantics/Ipsec.lean</span></h3><p class="sub">Take <span class="k1"><b>2a.1</b> every tunnel end</span>. If it <span class="k2"><b>2a.2</b> names a destination address</span>, pair it with <span class="k3"><b>2a.3</b> every other end that has this address</span>, <span class="k4"><b>2a.4</b> if both are tunnel interfaces or neither is</span>, and <span class="k5"><b>2a.5</b> let the two negotiate</span>.</p><div class="par p3">
+<div class="pc"></div><pre><i>def</i> topology (configs : Array Configuration) : Array Edge :=</pre><div>The result is a list of pairs of ends.</div>
+<div class="pc"><b class="k1">2a.1</b></div><pre>  <i>let</i> all := peers configs
+  all.flatMap <i>fun</i> (iId, ic, i) =&gt;</pre><div><span class="ph k1">every tunnel end</span>: call it <i>i</i>.</div>
+<div class="pc"><b class="k2">2a.2</b></div><pre>    <i>match</i> i.kind <i>with</i>
+    | .static (some dst) _ =&gt;</pre><div><span class="ph k2">names a destination address</span>: call it <i>dst</i>.</div>
+<div class="pc"><b class="k3">2a.3</b></div><pre>      (all.filter <i>fun</i> (rId, _, r) =&gt;
+          r.localAddress == dst &amp;&amp; rId != iId &amp;&amp;</pre><div><span class="ph k3">every other end that has this address</span>: call it <i>r</i>.</div>
+<div class="pc"><b class="k4">2a.4</b></div><pre>          i.tunnelInterface.isSome == r.tunnelInterface.isSome)</pre><div><span class="ph k4">if both are tunnel interfaces or neither is</span></div>
+<div class="pc"><b class="k5">2a.5</b></div><pre>        |&gt;.map <i>fun</i> (rId, rc, r) =&gt;
+          { initiator := iId, responder := rId, <a href="#p2c">session</a> := <a href="#p2c">session</a> ic rc i r }</pre><div><span class="ph k5">let the two negotiate</span>: record the two ends, and the outcome, which piece 2c explains.</div>
+<div class="pc"><b class="k2">2a.2</b></div><pre>    | _ =&gt; #[]</pre><div>An end without a destination address starts nothing.</div>
+<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
+<div class="pc"><b class="k1">2a.1</b></div><pre><i>def</i> peers (configs : Array Configuration) :
+    Array (PeerId × Configuration × IpsecPeerConfig) :=
+  configs.flatMap <i>fun</i> c =&gt; c.ipsecPeerConfigs.map <i>fun</i> (name, p) =&gt;
+    ({ host := c.hostname, name }, c, p)</pre><div>All tunnel ends: go through the devices, and through the peer configurations of each. In our networks these are the <code>Tunnel</code> interfaces.</div>
+<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
+<div class="pc"></div><pre><i>structure</i> PeerId <i>where</i>
   host : String
-  name : String</pre><div>An end of a tunnel: the device, and the name of the peer configuration on it, here a <code>Tunnel</code> interface.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre><i>structure</i> Edge <i>where</i>
+  name : String</pre><div>An end is identified by its device and its name there.</div>
+<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
+<div class="pc"></div><pre><i>structure</i> Edge <i>where</i>
   initiator : PeerId
   responder : PeerId
-  <a href="#d5">session</a> : Session</pre><div>A negotiation: the end that starts it, the end that answers, and what they agree on.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre><i>def</i> peers (configs : Array Configuration) :
-    Array (PeerId × Configuration × IpsecPeerConfig) :=</pre><div>All ends in the network, each with its device's configuration and its own:</div>
-<pre>  configs.flatMap <i>fun</i> c =&gt; c.ipsecPeerConfigs.map <i>fun</i> (name, p) =&gt;
-    ({ host := c.hostname, name }, c, p)</pre><div>go through the devices, and through the peer configurations of each.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre><i>def</i> topology (configs : Array Configuration) : Array Edge :=</pre><div>The negotiations that the configurations allow:</div>
-<pre>  <i>let</i> all := peers configs
-  all.flatMap <i>fun</i> (iId, ic, i) =&gt;</pre><div>take every end <i>i</i>.</div>
-<pre>    <i>match</i> i.kind <i>with</i>
-    | .static (some dst) _ =&gt;</pre><div>If <i>i</i> names a destination address <i>dst</i>,</div>
-<pre>      (all.filter <i>fun</i> (rId, _, r) =&gt;
-          r.localAddress == dst &amp;&amp;</pre><div>it negotiates with every end <i>r</i> whose own address is <i>dst</i>,</div>
-<pre>          rId != iId &amp;&amp;</pre><div>except itself,</div>
-<pre>          i.tunnelInterface.isSome == r.tunnelInterface.isSome)</pre><div>if both are tunnel interfaces or neither is;</div>
-<pre>        |&gt;.map <i>fun</i> (rId, rc, r) =&gt;
-          { initiator := iId, responder := rId, <a href="#d5">session</a> := <a href="#d5">session</a> ic rc i r }</pre><div>for each such <i>r</i>, record the two ends and the outcome of their negotiation (5).</div>
-<pre>    | _ =&gt; #[]</pre><div>An end without a destination address starts none.</div>
+  <a href="#p2c">session</a> : Session</pre><div>A pair of ends, with the outcome of their negotiation.</div>
 </div>
-<h3 class="def" id="d5"><span class="no">5</span> <span class="nm">session</span> <span class="gl">what two ends agree on</span><span class="fi">LeanBatfish/Semantics/Ipsec.lean</span></h3><div class="par">
-<pre><i>def</i> session (ic rc : Configuration) (i r : IpsecPeerConfig) : Session := Id.run <i>do</i></pre><div>End <i>i</i>, on the device configured by <i>ic</i>, negotiates with end <i>r</i>, on the one configured by <i>rc</i>. The result says how far they get.</div>
-<pre>  <i>let</i> .static _ iPolicyName := i.kind | <i>return</i> {}
+<h3 class="def" id="p2c"><b class="chip k3">2c</b> <span>When does the negotiation succeed? <code>session</code>, <code>established</code></span><span class="fi">LeanBatfish/Semantics/Ipsec.lean</span></h3><p class="sub">In phase 1 the two ends <span class="k1"><b>2c.1</b> find their IKE policies</span>, <span class="k2"><b>2c.2</b> have a common IKE proposal</span> and <span class="k3"><b>2c.3</b> have matching keys</span>. In phase 2 they <span class="k4"><b>2c.4</b> share a group for forward secrecy</span> and <span class="k5"><b>2c.5</b> have a common IPsec proposal</span>.</p><div class="par p3">
+<div class="pc"></div><pre><i>def</i> session (ic rc : Configuration) (i r : IpsecPeerConfig) : Session := Id.run <i>do</i></pre><div>End <i>i</i>, on the device configured by <i>ic</i>, negotiates with end <i>r</i>, on the one configured by <i>rc</i>. The outcome says how far they get.</div>
+<div class="pc"><b class="k1">2c.1</b></div><pre>  <i>let</i> .static _ iPolicyName := i.kind | <i>return</i> {}
   <i>let</i> (some iPolicy, some rPolicy) :=
       (iPolicyName.bind ic.ikePhase1Policies.find?,
         responderPolicy rc r i.localAddress)
-    | <i>return</i> {}</pre><div>Phase 1. Look up the IKE policy that each end uses for the other. If one is missing, they agree on nothing.</div>
-<pre>  <i>let</i> ikeProposal := matchingIkeProposal ic rc
-    iPolicy.ikePhase1Proposals rPolicy.ikePhase1Proposals</pre><div>Find an IKE proposal that both policies allow.</div>
-<pre>  <i>let</i> keyMatches := ikeProposal.isSome &amp;&amp;
+    | <i>return</i> {}</pre><div><span class="ph k1">find their IKE policies</span>, each the one it uses for the other. If one is missing, stop.</div>
+<div class="pc"><b class="k2">2c.2</b></div><pre>  <i>let</i> ikeProposal := matchingIkeProposal ic rc
+    iPolicy.ikePhase1Proposals rPolicy.ikePhase1Proposals</pre><div><span class="ph k2">have a common IKE proposal</span></div>
+<div class="pc"><b class="k3">2c.3</b></div><pre>  <i>let</i> keyMatches := ikeProposal.isSome &amp;&amp;
     <i>match</i> iPolicy.ikePhase1Key, rPolicy.ikePhase1Key <i>with</i>
     | some a, some b =&gt; keysMatch a b
     | _, _ =&gt; false
-  <i>if</i> !keyMatches <i>then</i> <i>return</i> { ikeProposal }</pre><div>If there is one, compare the keys of the two policies. If they do not match, stop here.</div>
-<pre>  <i>let</i> (some iP2, some rP2) :=
+  <i>if</i> !keyMatches <i>then</i> <i>return</i> { ikeProposal }</pre><div><span class="ph k3">have matching keys</span>, in those policies. If not, or if there was no common proposal, stop.</div>
+<div class="pc"><b class="k4">2c.4</b></div><pre>  <i>let</i> (some iP2, some rP2) :=
       (i.ipsecPolicy.bind ic.ipsecPhase2Policies.find?,
         r.ipsecPolicy.bind rc.ipsecPhase2Policies.find?)
-    | <i>return</i> { ikeProposal, keyMatches }</pre><div>Phase 2. Look up the IPsec policy of each end. If one is missing, stop.</div>
-<pre>  <i>if</i> !iP2.pfsKeyGroups.any (rP2.pfsKeyGroups.contains ·)
-    <i>then</i> <i>return</i> { ikeProposal, keyMatches }</pre><div>The policies must share a group for forward secrecy. If not, stop.</div>
-<pre>  <i>return</i> { ikeProposal, keyMatches,
+    | <i>return</i> { ikeProposal, keyMatches }
+  <i>if</i> !iP2.pfsKeyGroups.any (rP2.pfsKeyGroups.contains ·)
+    <i>then</i> <i>return</i> { ikeProposal, keyMatches }</pre><div><span class="ph k4">share a group for forward secrecy</span>, in their IPsec policies. If a policy is missing or there is no such group, stop.</div>
+<div class="pc"><b class="k5">2c.5</b></div><pre>  <i>return</i> { ikeProposal, keyMatches,
            ipsecProposal := matchingIpsecProposal ic rc
-             iP2.proposals rP2.proposals }</pre><div>Find an IPsec proposal that both have.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre><i>def</i> responderPolicy (rc : Configuration) (r : IpsecPeerConfig) (initiatorIp : Ip) :
+             iP2.proposals rP2.proposals }</pre><div><span class="ph k5">have a common IPsec proposal</span>, in the same policies.</div>
+<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
+<div class="pc"></div><pre><i>def</i> Session.established (s : Session) : Option IpsecPhase2Proposal :=</pre><div>The negotiation with outcome <i>s</i> succeeds if</div>
+<div class="pc"><b class="k2">2c.2</b></div><pre>  <i>if</i> s.ikeProposal.isSome</pre><div>they <span class="ph k2">have a common IKE proposal</span>,</div>
+<div class="pc"><b class="k3">2c.3</b></div><pre>    &amp;&amp; s.keyMatches</pre><div>they <span class="ph k3">have matching keys</span>,</div>
+<div class="pc"><b class="k5">2c.5</b></div><pre>  <i>then</i> s.ipsecProposal <i>else</i> none</pre><div>and they <span class="ph k5">have a common IPsec proposal</span>, which is the result. It is only there if the other steps went well.</div>
+</div><p>The rules that <code>session</code> uses, piece by piece:</p><div class="par p3">
+<div class="pc"><b class="k1">2c.1</b></div><pre><i>def</i> responderPolicy (rc : Configuration) (r : IpsecPeerConfig) (initiatorIp : Ip) :
     Option IkePhase1Policy :=
   <i>match</i> r.kind <i>with</i>
-  | .static _ policy =&gt; policy.bind rc.ikePhase1Policies.find?</pre><div>The answering end's IKE policy: if it names a destination, the policy it is configured with;</div>
-<pre>  | .dynamic policies =&gt;
+  | .static _ policy =&gt; policy.bind rc.ikePhase1Policies.find?</pre><div>The responder's IKE policy: if it names a destination, the policy it is configured with;</div>
+<div class="pc"><b class="k1">2c.1</b></div><pre>  | .dynamic policies =&gt;
     (policies.filterMap rc.ikePhase1Policies.find?).find? <i>fun</i> p =&gt;
       <i>match</i> p.remoteIdentity <i>with</i>
       | some s =&gt; s.containsIp #[] initiatorIp ipSpaceFuel
-      | none =&gt; false</pre><div>if not, the first of its policies that accepts the starting end's address.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre><i>def</i> matchingIkeProposal (ic rc : Configuration) (mine theirs : Array String) :
+      | none =&gt; false</pre><div>if not, the first of its policies that accepts the initiator's address.</div>
+<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
+<div class="pc"><b class="k2">2c.2</b></div><pre><i>def</i> matchingIkeProposal (ic rc : Configuration) (mine theirs : Array String) :
     Option IkePhase1Proposal :=
   <i>let</i> mine := mine.filterMap ic.ikePhase1Proposals.find?
   <i>let</i> theirs := theirs.filterMap rc.ikePhase1Proposals.find?
-  mine.find? <i>fun</i> a =&gt; theirs.any (ikeCompatible a)</pre><div>The common IKE proposal: the first of the starting end's that is compatible with one of the other's.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre><i>def</i> ikeCompatible (a b : IkePhase1Proposal) : Bool :=
+  mine.find? <i>fun</i> a =&gt; theirs.any (ikeCompatible a)</pre><div>The common IKE proposal: the first of the initiator's that is compatible with one of the responder's.</div>
+<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
+<div class="pc"><b class="k2">2c.2</b></div><pre><i>def</i> ikeCompatible (a b : IkePhase1Proposal) : Bool :=
   a.authenticationMethod == b.authenticationMethod &amp;&amp;
   a.diffieHellmanGroup == b.diffieHellmanGroup &amp;&amp;
-  a.encryptionAlgorithm == b.encryptionAlgorithm &amp;&amp; a.hashingAlgorithm == b.hashingAlgorithm</pre><div>Two IKE proposals are compatible if they have the same authentication method, Diffie–Hellman group, cipher and hash. Lifetimes may differ.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre><i>def</i> keysMatch (a b : IkePhase1Key) : Bool :=
+  a.encryptionAlgorithm == b.encryptionAlgorithm &amp;&amp;
+  a.hashingAlgorithm == b.hashingAlgorithm</pre><div>Compatible means the same authentication method, Diffie–Hellman group, cipher and hash. Lifetimes may differ.</div>
+<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
+<div class="pc"><b class="k3">2c.3</b></div><pre><i>def</i> keysMatch (a b : IkePhase1Key) : Bool :=
   <i>match</i> a.keyHash, b.keyHash <i>with</i>
   | some ha, some hb =&gt;</pre><div>Two keys match if both are given, and</div>
-<pre>    <i>if</i> a.keyType == &quot;PRE_SHARED_KEY_UNENCRYPTED&quot; &amp;&amp; b.keyType == &quot;PRE_SHARED_KEY_UNENCRYPTED&quot;
+<div class="pc"><b class="k3">2c.3</b></div><pre>    <i>if</i> a.keyType == &quot;PRE_SHARED_KEY_UNENCRYPTED&quot; &amp;&amp;
+       b.keyType == &quot;PRE_SHARED_KEY_UNENCRYPTED&quot;
     <i>then</i> ha == hb</pre><div>for shared keys written in plain text, as here: they are equal;</div>
-<pre>    <i>else</i> (isPreSharedKey a.keyType &amp;&amp; isPreSharedKey b.keyType) ||
+<div class="pc"><b class="k3">2c.3</b></div><pre>    <i>else</i> (isPreSharedKey a.keyType &amp;&amp; isPreSharedKey b.keyType) ||
       (a.keyType == &quot;RSA_PUB_KEY&quot; &amp;&amp; b.keyType == &quot;RSA_PUB_KEY&quot;)</pre><div>for others, which Batfish cannot compare: they are of the same kind.</div>
-<pre>  | _, _ =&gt; false</pre><div>A missing key matches nothing.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre><i>def</i> matchingIpsecProposal (ic rc : Configuration) (mine theirs : Array String) :
+<div class="pc"><b class="k3">2c.3</b></div><pre>  | _, _ =&gt; false</pre><div>A missing key matches nothing.</div>
+<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
+<div class="pc"><b class="k5">2c.5</b></div><pre><i>def</i> matchingIpsecProposal (ic rc : Configuration) (mine theirs : Array String) :
     Option IpsecPhase2Proposal :=
   <i>let</i> mine := mine.filterMap ic.ipsecPhase2Proposals.find?
   <i>let</i> theirs := theirs.filterMap rc.ipsecPhase2Proposals.find?
-  mine.find? (theirs.contains ·)</pre><div>The common IPsec proposal: the first of the starting end's that the other has too, exactly the same.</div>
-</div><p class="cap">These are Batfish's rules, written out in Lean and compared with its answers. An example: if <code>ib2</code> has another key, <code>keysMatch</code> fails between <code>ia2</code> and <code>ib2</code>, so level <code class=s2>s2</code> has no tunnel set up, and level <code class=s1>s1</code> keeps its own (<code>miskeyed_s2</code> in <code>ipsec-levels</code>).</p>
-<h3 class="def" id="d6"><span class="no">6</span> <span class="nm">protects</span> <span class="gl">the negotiation succeeds, and the tunnel encrypts</span><span class="fi">LeanBatfish/Semantics/Ipsec.lean · SecurityLevels.lean</span></h3><div class="par">
-<pre><i>def</i> Session.protects (s : Session) : Bool :=
-  s.established.any (·.encrypts)</pre><div>A session protects its packets if it is established, on a proposal that encrypts.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre><i>def</i> Session.established (s : Session) : Option IpsecPhase2Proposal :=
-  <i>if</i> s.ikeProposal.isSome &amp;&amp; s.keyMatches</pre><div>A session is established if phase 1 found a common proposal and the keys match,</div>
-<pre>  <i>then</i> s.ipsecProposal <i>else</i> none</pre><div>and phase 2 found a common proposal. The result is that proposal.</div>
-<pre class="gap"></pre><div class="gap"></div>
-<pre><i>def</i> IpsecPhase2Proposal.encrypts (p : IpsecPhase2Proposal) : Bool :=
-  p.protocols.contains &quot;ESP&quot; &amp;&amp;</pre><div>A proposal encrypts if it uses ESP (the alternative, AH, only authenticates)</div>
-<pre>    <i>match</i> p.encryptionAlgorithm <i>with</i>
+  mine.find? (theirs.contains ·)</pre><div>The common IPsec proposal: the first of the initiator's that the responder has too, exactly the same.</div>
+</div><p class="cap">These are Batfish's rules, written out in Lean and compared with its answers. An example: if <code>ib2</code> has another key, piece 2c.3 fails between <code>ia2</code> and <code>ib2</code>, so level <code class=s2>s2</code> has no tunnel set up, and level <code class=s1>s1</code> keeps its own (<code>miskeyed_s2</code> in <code>ipsec-levels</code>).</p>
+<h3 class="def" id="p2d"><b class="chip k4">2d</b> <span>When does the tunnel encrypt? <code>encrypts</code></span><span class="fi">LeanBatfish/Semantics/Ipsec.lean</span></h3><p class="sub">The proposal <span class="k1"><b>2d.1</b> uses ESP</span> <span class="k2"><b>2d.2</b> with a real cipher</span>.</p><div class="par p3">
+<div class="pc"></div><pre><i>def</i> IpsecPhase2Proposal.encrypts (p : IpsecPhase2Proposal) : Bool :=</pre><div>For the IPsec proposal <i>p</i> that the ends agreed on:</div>
+<div class="pc"><b class="k1">2d.1</b></div><pre>  p.protocols.contains &quot;ESP&quot; &amp;&amp;</pre><div>it <span class="ph k1">uses ESP</span> (the alternative, AH, only authenticates)</div>
+<div class="pc"><b class="k2">2d.2</b></div><pre>    <i>match</i> p.encryptionAlgorithm <i>with</i>
     | some c =&gt; c != &quot;NULL&quot;
-    | none =&gt; false</pre><div>with a real cipher: not <code>NULL</code>, and not none at all.</div>
+    | none =&gt; false</pre><div><span class="ph k2">with a real cipher</span>: not <code>NULL</code>, and not none at all.</div>
 </div>
-<h3 class="def" id="d7"><span class="no">7</span> <span class="nm">LevelsEverywhere</span> <span class="gl">a separate condition, on the labels</span><span class="fi">LeanBatfish/Semantics/SecurityLevels.lean</span></h3><div class="par">
-<pre><i>def</i> LevelsEverywhere (nets : List (<a href="#d2">InnerNetwork</a> Site Level)) : Prop :=
-  ∀ a ∈ nets, ∀ b ∈ nets,</pre><div>For every two inner networks <i>a</i> and <i>b</i>,</div>
-<pre>    ∃ c ∈ nets, c.site = b.site ∧ c.level = a.level</pre><div>the site of <i>b</i> has an inner network at the level of <i>a</i>. So every site has every level that is in use.</div>
-</div><p class="cap">The sentence says “<i>the</i> inner gateway at the other site”, as if there were always exactly one. <code>SameLevelTunnels</code> covers several, and asks for nothing where there is none. With this condition there is always at least one (<code>SameLevelTunnels.exists_peer</code>). It is true of <code>ipsec-levels</code> and false of <code>ipsec-levels3</code>, since B has no network at <code class=s3>s3</code>.</p>
 
 <h3>Read back in words</h3>
-<p>Substituting the right-hand sides into each other gives the whole specification:</p>
-<p class="back">For every two inner networks in the list that are at different sites and at the same level, the inner gateway of one has a tunnel end that names the
-address of an end on the other's gateway, and that end names the address of the first. Whichever of the two ends starts, they find a
-common IKE proposal, their keys match, they share a group for forward secrecy, and they agree on an IPsec proposal, which is ESP with a real cipher.</p>
+<p>Putting the pieces back together gives the whole specification:</p>
+<p class="back">For <span class="k1"><b>1</b> every inner network</span> and <span class="k3"><b>3</b> every inner network</span> <span class="k5"><b>5</b> at another site</span> and <span class="k4"><b>4</b> at the same level</span>, <span class="k1"><b>2a</b> the first one's gateway has a tunnel end that names the address of an end on the second one's gateway, and that end names the address of the first</span>. <span class="k2"><b>2b</b> Whichever of the two ends starts</span>, <span class="k3"><b>2c</b> they find a common IKE proposal, their keys match, they share a group for forward secrecy, and they have a common IPsec proposal</span>, and <span class="k4"><b>2d</b> that proposal is ESP with a real cipher</span>.</p>
 <p>Compared with the first sentence, it covers any number of sites and any number of inner networks at one level, and says what
 “set up” means.</p>
 
@@ -503,25 +516,25 @@ common IKE proposal, their keys match, they share a group for forward secrecy, a
 <p>The definition is the same in every case. Only the configurations and the list of inner networks change. These are the statements, without their proofs.</p>
 <div class="par">
 <pre class="lb">networks/ipsec-vpn2 · two sites, one level</pre><div class="lb"></div><pre><i>theorem</i> same_level_tunnels :
-    <a href="#d1">Ipsec.SameLevelTunnels</a> snapshot.configs innerNetworks</pre><div>In <code>ipsec-vpn2</code>, with <code>gwa</code> and <code>gwe</code> labelled <code class=s1>s1</code>, the property holds.</div>
+    <a href="#p0">Ipsec.SameLevelTunnels</a> snapshot.configs innerNetworks</pre><div>In <code>ipsec-vpn2</code>, with <code>gwa</code> and <code>gwe</code> labelled <code class=s1>s1</code>, the property holds.</div>
 <pre class="gap"></pre><div class="gap"></div>
 <pre class="lb">networks/ipsec-levels · two sites, two levels</pre><div class="lb"></div><pre><i>theorem</i> same_level_tunnels {s t : Site} (hst : s ≠ t) (l : Level) :</pre><div>For two different sites <i>s</i> and <i>t</i>, and any level <i>l</i>,</div>
-<pre>    <a href="#d3">TunnelSetup</a> snapshot.configs (innerGateway s l) (innerGateway t l)</pre><div>the inner gateways of level <i>l</i> at the two sites have a tunnel set up.</div>
+<pre>    <a href="#p2">TunnelSetup</a> snapshot.configs (innerGateway s l) (innerGateway t l)</pre><div>the inner gateways of level <i>l</i> at the two sites have a tunnel set up.</div>
 <pre class="gap"></pre><div class="gap"></div>
 <pre class="lb">networks/ipsec-levels3 · three sites, three levels, unevenly tagged</pre><div class="lb"></div><pre><i>theorem</i> same_level_tunnels :
-    <a href="#d1">SameLevelTunnels</a> snapshot.configs innerNetworks</pre><div>In <code>ipsec-levels3</code>, with the labels above, the property holds.</div>
+    <a href="#p0">SameLevelTunnels</a> snapshot.configs innerNetworks</pre><div>In <code>ipsec-levels3</code>, with the labels above, the property holds.</div>
 <pre class="gap"></pre><div class="gap"></div>
-<pre class="lb">networks/ipsec-levels/Family.lean · any inner networks, any labels</pre><div class="lb"></div><pre><i>theorem</i> tunnels {configs : Array Configuration} (hesp : <a href="#d6">P.esp.encrypts</a> = true)</pre><div>Take a plan <i>P</i> of addresses, keys and algorithms (part 3), whose IPsec proposal encrypts,</div>
+<pre class="lb">networks/ipsec-levels/Family.lean · any inner networks, any labels</pre><div class="lb"></div><pre><i>theorem</i> tunnels {configs : Array Configuration} (hesp : <a href="#p2d">P.esp.encrypts</a> = true)</pre><div>Take a plan <i>P</i> of addresses, keys and algorithms (part 3), whose IPsec proposal encrypts,</div>
 <pre>    (hkey : ∀ b ∈ nets, ∀ c ∈ nets, P.key b c = P.key c b)</pre><div>with one key for each pair of inner networks;</div>
 <pre>    (hdistinct : ∀ b ∈ nets, ∀ c ∈ nets, b.gateway = c.gateway → b = c)</pre><div>suppose no two inner networks share a gateway,</div>
 <pre>    (hconfigs : ∀ b ∈ nets, ∃ c ∈ configs, ipsecPart c = gateway P nets b) :</pre><div>and every inner gateway has the IPsec configuration of our template.</div>
-<pre>    <a href="#d1">SameLevelTunnels</a> configs nets</pre><div>Then the property holds, whatever the list of inner networks is.</div>
+<pre>    <a href="#p0">SameLevelTunnels</a> configs nets</pre><div>Then the property holds, whatever the list of inner networks is.</div>
 <pre class="gap"></pre><div class="gap"></div>
-<pre class="lb">networks/ipsec-levels/Family.lean · S sites, L levels</pre><div class="lb"></div><pre><i>theorem</i> grid_tunnels (S L : Nat) (P : Plan (Fin S) (Fin L)) (hesp : <a href="#d6">P.esp.encrypts</a> = true)
+<pre class="lb">networks/ipsec-levels/Family.lean · S sites, L levels</pre><div class="lb"></div><pre><i>theorem</i> grid_tunnels (S L : Nat) (P : Plan (Fin S) (Fin L)) (hesp : <a href="#p2d">P.esp.encrypts</a> = true)
     (hkey : ∀ b c, P.key b c = P.key c b) {configs : Array Configuration}
     (hconfigs : ∀ b ∈ grid S L, ∃ c ∈ configs, ipsecPart c = gateway P (grid S L) b)</pre><div>The same, for <i>S</i> sites with one inner network at each of <i>L</i> levels:</div>
 <pre>    {s t : Fin S} (hst : s ≠ t) (l : Fin L) :
-    <a href="#d3">TunnelSetup</a> configs (gridGateway s l) (gridGateway t l)</pre><div>at any two sites, the inner gateways of each level have a tunnel set up.</div>
+    <a href="#p2">TunnelSetup</a> configs (gridGateway s l) (gridGateway t l)</pre><div>at any two sites, the inner gateways of each level have a tunnel set up.</div>
 </div>
 
 <h3>What it does not say</h3>
@@ -607,7 +620,7 @@ to review the statement, not the proofs.</p>
 <tr><th>Step</th><th>Who</th><th>What tells us it is right</th></tr>
 <tr><td>1. State the property in words, and label the inner networks</td><td><span class="pill g3">person</span></td><td>Nothing else can: a wrong label gives a true theorem about the wrong thing.</td></tr>
 <tr><td>2. Write the definitions of part 2</td><td><span class="pill g1">agent</span> <span class="pill g3">person reviews</span></td><td>They are about 60 lines with comments, on top of Batfish's negotiation rules, which are compared with Batfish's own answers.</td></tr>
-<tr><td>3. Evaluate them on examples, good and broken</td><td><span class="pill g1">agent</span></td><td>True on the networks; false with a wrong key. Trying three sites showed that success in one direction was not enough (definition 3 of part 2).</td></tr>
+<tr><td>3. Evaluate them on examples, good and broken</td><td><span class="pill g1">agent</span></td><td>True on the networks; false with a wrong key. Trying three sites showed that success in one direction was not enough (piece 2b of part 2).</td></tr>
 <tr><td>4. Find the local condition: the plan</td><td><span class="pill g1">agent</span></td><td>Evaluate it on the examples before proving anything. This is the step that needs an idea.</td></tr>
 <tr><td>5. Prove the lemmas of the figure, from left to right</td><td><span class="pill g1">agent</span></td><td>Lean. A failed attempt shows the goal that is left, which is what the agent works from.</td></tr>
 <tr><td>6. Audit</td><td><span class="pill g1">agent</span> <span class="pill g3">person</span></td><td><code>#print axioms</code>: the general theorems use only Lean's standard axioms; the ones about given networks also trust Lean's compiler, through <code>native_decide</code>.</td></tr>
