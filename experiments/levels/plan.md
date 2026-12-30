@@ -77,7 +77,7 @@ agents with one variable (`2xL`, `Sx1`) prove more than asked.
 
 ## Amendment, after the first seven trials
 
-Written on 2026-12-29 at 21:50, when `1x1` to `16x16` and `2xL` had been run once, and all were accepted. The first
+Written on 2026-12-29 at 21:37, when `1x1` to `16x16` and `2xL` had been run once, and all were accepted. The first
 trials were short (minutes) and the agents went from direct evaluation to a faster check at 4 × 4 already. Between `16x16` and
 `SxL` two things change: the size becomes a variable, and the network is given as functions in Lean
 and not as Batfish's data. Three more cells separate them. They give the network by the same
