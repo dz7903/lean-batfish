@@ -22,8 +22,8 @@ by `tools/ipsec_levels.py`.
 What is proved:
 
 * From the configurations: every inner gateway has an IPsec tunnel set up with the inner gateway
-  of the same level at the other site (`same_level_tunnels`), and with no other inner gateway
-  (`tunnels_exactly`).
+  of the same level at the other site (`same_level_tunnels`, `level_tunnel`), and with no other
+  inner gateway (`tunnels_exactly`).
 * At convergence these tunnels are up (`tunnels_up`).
 * The inner gateways follow the plan of `Family.lean`, whose theorems are for any number of sites
   and levels, so the tunnels also follow from those (`gateways_follow`,
@@ -32,6 +32,10 @@ What is proved:
 
 The property depends on both ends: with another key on `ib2`, level `s2` has no tunnel, while
 level `s1` keeps its own (`miskeyed_s2`).
+
+It also holds if all four inner networks are at one level, although `ia1` has no tunnel with `ib2`
+(`one_level`): the property asks for a tunnel with some gateway of the level at the other site, not
+with every one.
 -/
 
 namespace Networks.IpsecLevels
@@ -67,9 +71,13 @@ theorem tunnels_exactly : ∀ a ∈ innerNetworks, ∀ b ∈ innerNetworks,
       a.site ≠ b.site ∧ a.level = b.level := by
   native_decide
 
-/-- Every inner gateway, of any level at any site, has an IPsec tunnel set up with the inner
-gateway of the same level at the other site. -/
-theorem same_level_tunnels {s t : Site} (hst : s ≠ t) (l : Level) :
+/-- Every inner gateway has an IPsec tunnel set up with an inner gateway of the same level at the
+other site. -/
+theorem same_level_tunnels : SameLevelTunnels snapshot.configs innerNetworks :=
+  .of_all fun a ha b hb hs hl => (tunnels_exactly a ha b hb).mpr ⟨hs, hl⟩
+
+/-- There is only one such gateway: `same_level_tunnels` with the gateways named. -/
+theorem level_tunnel {s t : Site} (hst : s ≠ t) (l : Level) :
     TunnelSetup snapshot.configs (innerGateway s l) (innerGateway t l) :=
   (tunnels_exactly _ (mem_innerNetworks s l) _ (mem_innerNetworks t l)).mpr ⟨hst, rfl⟩
 
@@ -116,6 +124,18 @@ def miskeyed : Array Configuration :=
 
 /-- Then the gateways of level `s2` have no tunnel set up; those of level `s1` still do. -/
 theorem miskeyed_s2 : ¬ TunnelSetup miskeyed "ia2" "ib2" ∧ TunnelSetup miskeyed "ia1" "ib1" := by
+  native_decide
+
+/-! ## With one level for all the inner networks -/
+
+/-- The same inner networks, all at level `s1`. This is the case of Figure 5 of the NSA's
+*Multi-Site Connectivity Capability Package* (v1.3.0): each site has two networks of one level,
+which are kept apart. -/
+def oneLevel : List (InnerNetwork Site Level) := innerNetworks.map ({ · with level := .s1 })
+
+/-- The inner gateways are still joined level by level, though not every two of them are. -/
+theorem one_level : SameLevelTunnels snapshot.configs oneLevel ∧
+    ¬ TunnelSetup snapshot.configs "ia1" "ib2" := by
   native_decide
 
 end Networks.IpsecLevels

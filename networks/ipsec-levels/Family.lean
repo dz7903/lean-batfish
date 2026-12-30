@@ -11,7 +11,8 @@ site. The list `nets` is any list of inner networks with any sites and levels, a
 gives the addresses, the keys and the algorithms.
 
 `tunnels` proves that these gateways are joined level by level, whatever `nets` is, in every
-network that contains them; `grid_tunnels` is the case of `S` sites with `L` levels each. They
+network that contains them (`tunnels_all` says that every two of a level are, not just one at each
+site); `grid_tunnels` is the case of `S` sites with `L` levels each. They
 are proved for all sizes at once, without evaluating any network. `networks/ipsec-levels` and
 `networks/ipsec-levels3` check that the gateways Batfish exports are exactly these.
 -/
@@ -163,17 +164,18 @@ theorem gateway_follows (hesp : P.esp.encrypts = true)
     simp [gateway, NameMap.find?] at hq
     exact hq ▸ hesp
 
-/-- **Any number of sites, levels and inner networks.** Take any list of inner networks, tagged
+/-- Take any list of inner networks, tagged
 with any sites and levels, whose gateways are different devices; and any plan with one key for
 each pair of them and an IPsec proposal that encrypts. In every network whose inner gateways have
-the IPsec configuration of `gateway`, every inner gateway has a tunnel set up with every inner
-gateway of the same level at another site. -/
-theorem tunnels {configs : Array Configuration} (hesp : P.esp.encrypts = true)
+the IPsec configuration of `gateway`, every two inner gateways of the same level at different sites
+have a tunnel set up. -/
+theorem tunnels_all {configs : Array Configuration} (hesp : P.esp.encrypts = true)
     (hkey : ∀ b ∈ nets, ∀ c ∈ nets, P.key b c = P.key c b)
     (hdistinct : ∀ b ∈ nets, ∀ c ∈ nets, b.gateway = c.gateway → b = c)
     (hconfigs : ∀ b ∈ nets, ∃ c ∈ configs, ipsecPart c = gateway P nets b) :
-    SameLevelTunnels configs nets := by
-  refine sameLevelTunnels_of_follows P
+    ∀ a ∈ nets, ∀ b ∈ nets, a.site ≠ b.site → a.level = b.level →
+      TunnelSetup configs a.gateway b.gateway := by
+  refine tunnelSetup_of_follows P
     (fun b hb c hc hsite _ => ⟨fun h => hsite (hdistinct b hb c hc h ▸ rfl), hkey b hb c hc⟩)
     fun b hb => ?_
   obtain ⟨c, hc, hcb⟩ := hconfigs b hb
@@ -183,6 +185,15 @@ theorem tunnels {configs : Array Configuration} (hesp : P.esp.encrypts = true)
   refine ⟨hname, fun d hd hsite hlevel => ?_⟩
   obtain ⟨np, hnp, h1, h2, h3⟩ := h d hd hsite hlevel
   exact ⟨np, hnp, h1, h2, h3.phase1, h3.phase2⟩
+
+/-- **Any number of sites, levels and inner networks.** With the same assumptions, the inner
+gateways are joined level by level. -/
+theorem tunnels {configs : Array Configuration} (hesp : P.esp.encrypts = true)
+    (hkey : ∀ b ∈ nets, ∀ c ∈ nets, P.key b c = P.key c b)
+    (hdistinct : ∀ b ∈ nets, ∀ c ∈ nets, b.gateway = c.gateway → b = c)
+    (hconfigs : ∀ b ∈ nets, ∃ c ∈ configs, ipsecPart c = gateway P nets b) :
+    SameLevelTunnels configs nets :=
+  .of_all (tunnels_all hesp hkey hdistinct hconfigs)
 
 /-! ## `S` sites with `L` levels each -/
 
@@ -241,7 +252,7 @@ theorem grid_tunnels (S L : Nat) (P : Plan (Fin S) (Fin L)) (hesp : P.esp.encryp
     (hconfigs : ∀ b ∈ grid S L, ∃ c ∈ configs, ipsecPart c = gateway P (grid S L) b)
     {s t : Fin S} (hst : s ≠ t) (l : Fin L) :
     TunnelSetup configs (gridGateway s l) (gridGateway t l) :=
-  tunnels hesp (fun b _ c _ => hkey b c) grid_distinct hconfigs
+  tunnels_all hesp (fun b _ c _ => hkey b c) grid_distinct hconfigs
     ⟨gridGateway s l, s, l⟩ (mem_grid.mpr rfl) ⟨gridGateway t l, t, l⟩ (mem_grid.mpr rfl) hst rfl
 
 /-- Such networks exist for all `S` and `L`: the inner gateways themselves are one. -/

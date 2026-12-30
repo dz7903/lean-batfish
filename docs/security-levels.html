@@ -11,8 +11,8 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 <style>
 @page { margin: 0 }
 @page one { size: 1400px 2375px }
-@page two { size: 1400px 2442px }
-@page three { size: 1400px 1312px }
+@page two { size: 1400px 2215px }
+@page three { size: 1400px 1335px }
 .one { page: one } .two { page: two } .three { page: three }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
 body { margin: 0; width: 1400px; color: #1c2430; font: 16px/1.6 "IBM Plex Sans", sans-serif }
@@ -218,16 +218,17 @@ have the same level but no tunnel with each other, because they are at the same 
 
 <div class="page two">
 <h2>2. The property, in words and in Lean</h2>
-<p>We cut the sentence into five pieces. Each has its counterpart in the Lean definition, <code>SameLevelTunnels</code>.</p>
+<p>We cut the sentence into five pieces. Each has its counterpart in the Lean definition, <code>SameLevelTunnels</code>. In short, it is a <code>∀∃</code> statement:
+for every inner gateway and every other site with its level, there is a gateway of that level to which it has a tunnel.</p>
 <p class="quote"><span class="k1"><b>1</b> Every inner gateway at a security level on one site</span> <span class="k2"><b>2</b> has an IPsec tunnel set up with</span> <span class="k3"><b>3</b> the inner gateway</span> <span class="k4"><b>4</b> at the same security level</span> <span class="k5"><b>5</b> at the other site</span>.</p>
 <div class="par p3">
 <div class="pc"></div><pre><i>def</i> SameLevelTunnels (configs : Array Configuration)
     (nets : List (InnerNetwork Site Level)) : Prop :=</pre><div>We are given the configurations of all devices, and a list of labelled inner networks.</div>
 <div class="pc"><b class="k1">1</b></div><pre>  ∀ a ∈ nets,</pre><div><span class="ph k1">Every inner gateway at a security level on one site</span>: <i>a</i> is any inner network of the list.</div>
-<div class="pc"><b class="k3">3</b></div><pre>  ∀ b ∈ nets,</pre><div><span class="ph k3">the inner gateway</span>: <i>b</i> is any inner network such that</div>
-<div class="pc"><b class="k5">5</b></div><pre>    a.site ≠ b.site →</pre><div>it is <span class="ph k5">at the other site</span>, or at any other site if there are more than two,</div>
-<div class="pc"><b class="k4">4</b></div><pre>    a.level = b.level →</pre><div>and <span class="ph k4">at the same security level</span>.</div>
-<div class="pc"><b class="k2">2</b></div><pre>      <a href="#p2">TunnelSetup</a> configs a.gateway b.gateway</pre><div>The gateway of <i>a</i> <span class="ph k2">has an IPsec tunnel set up with</span> the gateway of <i>b</i>.</div>
+<div class="pc"><b class="k5">5</b></div><pre>  ∀ b ∈ nets, a.site ≠ b.site → a.level = b.level →</pre><div><span class="ph k5">the other site</span>: that of <i>b</i>. It can be any other site that has an inner network at the level of <i>a</i>. This is all that <i>b</i> is for.</div>
+<div class="pc"><b class="k3">3</b></div><pre>    ∃ c ∈ nets, c.site = b.site ∧</pre><div><span class="ph k3">the inner gateway</span>: that of some inner network <i>c</i> at that site,</div>
+<div class="pc"><b class="k4">4</b></div><pre>      c.level = a.level ∧</pre><div>which is <span class="ph k4">at the same security level</span> as <i>a</i>.</div>
+<div class="pc"><b class="k2">2</b></div><pre>      <a href="#p2">TunnelSetup</a> configs a.gateway c.gateway</pre><div>The gateway of <i>a</i> <span class="ph k2">has an IPsec tunnel set up with</span> the gateway of <i>c</i>.</div>
 <div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
 <div class="pc"></div><pre><i>structure</i> InnerNetwork (Site Level : Type) <i>where</i>
   gateway : String
@@ -235,27 +236,18 @@ have the same level but no tunnel with each other, because they are at the same 
   level : Level</pre><div>An inner network has an inner gateway and two labels. Sites and levels can be any names. The labels come from a person: no configuration contains them.</div>
 </div>
 
-<h3>Another reading of “the inner gateway”</h3>
-<p>“<i>The</i> inner gateway at the other site” assumes that there is exactly one. If there may be none or several, piece 3 can be read in two ways. The definition
-above says <i>every</i> such gateway, <code>∀ a, ∀ b</code>. The alternative says that there is <i>some</i> such gateway, <code>∀ a, ∃ c</code>:</p>
-<p class="sub"><span class="k5"><b>5</b> For every other site</span>, <span class="k1"><b>1</b> every inner gateway at a security level on one site</span> <span class="k2"><b>2</b> has an IPsec tunnel set up with</span> <span class="k3"><b>3</b> some inner gateway</span> <span class="k4"><b>4</b> at the same security level</span> there.</p><div class="par p3">
-<div class="pc"><b class="k1">1</b></div><pre>  ∀ a ∈ nets,</pre><div><span class="ph k1">every inner gateway at a security level on one site</span>: <i>a</i>, as before.</div>
-<div class="pc"><b class="k5">5</b></div><pre>  ∀ b ∈ nets, a.site ≠ b.site →</pre><div><span class="ph k5">For every other site</span>: that of any inner network <i>b</i> not at the site of <i>a</i>.</div>
-<div class="pc"><b class="k3">3</b></div><pre>    ∃ c ∈ nets, c.site = b.site ∧</pre><div><span class="ph k3">some inner gateway</span> at that site: that of <i>c</i>, which has to exist.</div>
-<div class="pc"><b class="k4">4</b></div><pre>      c.level = a.level ∧</pre><div><i>c</i> is <span class="ph k4">at the same security level</span> as <i>a</i>.</div>
-<div class="pc"><b class="k2">2</b></div><pre>        <a href="#p2">TunnelSetup</a> configs a.gateway c.gateway</pre><div>The gateway of <i>a</i> <span class="ph k2">has an IPsec tunnel set up with</span> the gateway of <i>c</i>.</div>
-</div>
+<h3>Why “some gateway”, and not “every gateway”</h3>
+<p>“<i>The</i> inner gateway” sounds as if each site has exactly one at each level. With labels there may be none, or several:</p>
 <table>
-<tr><th>At another site, the level has</th><th>∀∀: a tunnel with every one</th><th>∀∃: a tunnel with some one</th></tr>
-<tr><td>exactly one inner network</td><td>needs that tunnel</td><td>needs that tunnel</td></tr>
-<tr><td>none</td><td>asks for nothing</td><td><b>false</b></td></tr>
-<tr><td>several</td><td><b>needs all the tunnels</b></td><td>one tunnel is enough</td></tr>
-<tr><td><code>ipsec-levels</code></td><td>true</td><td>true</td></tr>
-<tr><td><code>ipsec-levels3</code></td><td>true</td><td>false: <code>ia3</code> has no counterpart at B</td></tr>
+<tr><th>At another site, the gateway's level has</th><th>The property asks for</th></tr>
+<tr><td>exactly one inner network</td><td>a tunnel with its gateway, as in the sentence</td></tr>
+<tr><td>several</td><td>a tunnel with at least one of their gateways</td></tr>
+<tr><td>none</td><td>nothing. To rule this out, add <code>LevelsEverywhere</code>: every site has every level that is in use</td></tr>
 </table>
-<p>So ∀∀ is about completeness and ∀∃ about existence. We use ∀∀, because a site may have several inner networks at one level, and each needs its
-own tunnels. If a missing level should count as an error, add the condition <code>LevelsEverywhere</code>: every site has every level that is in use. Together
-they imply ∀∃ (<code>SameLevelTunnels.exists_peer</code>), which has no definition of its own in the repository.</p>
+<p>Asking for a tunnel with <i>every</i> such gateway would be too strong. In Figure 5 of the NSA's <i>Multi-Site Connectivity Capability Package</i> (v1.3.0), two sites each have
+two networks, all at one level, and the two networks are kept apart on purpose. <code>ipsec-levels</code> becomes this case if we tag all its inner networks <code>s1</code>.
+Then <code>ia1</code> has a tunnel with <code>ib1</code> but not with <code>ib2</code>, and the property still holds (<code>one_level</code>).</p>
+<p>The property says which tunnels must exist, not which must not. That gateways of <i>different</i> levels have no tunnel is another statement, and does not follow from it.</p>
 
 <h3 id="p2">What “has an IPsec tunnel set up with” means</h3>
 <p>Piece 2 is a sentence of its own, <code>TunnelSetup</code>:</p>
@@ -284,8 +276,8 @@ follow Batfish's rules, written out in <code>LeanBatfish/Semantics/Ipsec.lean</c
 <tr><td>Three sites, three levels, unevenly tagged</td><td><code>same_level_tunnels</code></td><td><code>networks/ipsec-levels3</code></td></tr>
 <tr><td>Any number of sites and levels, any labels</td><td><code>tunnels</code>, <code>grid_tunnels</code></td><td><code>networks/ipsec-levels/Family.lean</code></td></tr>
 </table>
-<p>The property is about configurations. For the two example networks we also prove that the tunnels come up (<code>tunnels_up</code>), and that
-no other inner gateways have a tunnel (<code>tunnels_exactly</code>). We do not prove that traffic uses the tunnels.</p>
+<p>The property is about configurations. For the two example networks we also prove that the tunnels come up (<code>tunnels_up</code>), and that two inner gateways have a tunnel
+<i>exactly</i> when they are at the same level and at different sites (<code>tunnels_exactly</code>). This says more than the property: every such pair has one, and no other pair has. We do not prove that traffic uses the tunnels.</p>
 </div>
 
 <div class="page three">
@@ -308,8 +300,8 @@ algorithms. A gateway <i>follows the plan</i> if, toward each inner gateway of i
 <rect x="10" y="150" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="150.0" y="172" class="rn" text-anchor="middle" style="fill:#1c2430">gateway_follows</text><text x="150.0" y="191" class="cs" text-anchor="middle">the configuration template</text><text x="150.0" y="207" class="cs" text-anchor="middle">follows the plan</text>
 <rect x="365" y="40" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="505.0" y="62" class="rn" text-anchor="middle" style="fill:#1c2430">mem_topology</text><text x="505.0" y="81" class="cs" text-anchor="middle">two peer configurations that name each</text><text x="505.0" y="97" class="cs" text-anchor="middle">other are paired by Batfish, both ways</text>
 <rect x="365" y="150" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="505.0" y="172" class="rn" text-anchor="middle" style="fill:#1c2430">protects_of_offers</text><text x="505.0" y="191" class="cs" text-anchor="middle">two equal offers negotiate a session</text><text x="505.0" y="207" class="cs" text-anchor="middle">that encrypts</text>
-<rect x="710" y="95" width="280" height="66" rx="7" class="r" style="stroke:#0f7566"/><text x="850.0" y="117" class="rn" text-anchor="middle" style="fill:#0f7566">sameLevelTunnels_of_follows</text><text x="850.0" y="136" class="cs" text-anchor="middle">if every gateway follows the plan,</text><text x="850.0" y="152" class="cs" text-anchor="middle">SameLevelTunnels holds</text>
-<rect x="710" y="205" width="280" height="66" rx="7" class="r" style="stroke:#0f7566"/><text x="850.0" y="227" class="rn" text-anchor="middle" style="fill:#0f7566">tunnels</text><text x="850.0" y="246" class="cs" text-anchor="middle">it holds for the template,</text><text x="850.0" y="262" class="cs" text-anchor="middle">for any labels</text>
+<rect x="710" y="95" width="280" height="66" rx="7" class="r" style="stroke:#0f7566"/><text x="850.0" y="117" class="rn" text-anchor="middle" style="fill:#0f7566">tunnelSetup_of_follows</text><text x="850.0" y="136" class="cs" text-anchor="middle">if every gateway follows the plan, every</text><text x="850.0" y="152" class="cs" text-anchor="middle">two of a level at different sites have a tunnel</text>
+<rect x="710" y="205" width="280" height="66" rx="7" class="r" style="stroke:#0f7566"/><text x="850.0" y="227" class="rn" text-anchor="middle" style="fill:#0f7566">tunnels_all, tunnels</text><text x="850.0" y="246" class="cs" text-anchor="middle">so for the template, with any labels,</text><text x="850.0" y="262" class="cs" text-anchor="middle">SameLevelTunnels holds</text>
 <rect x="1055" y="95" width="275" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="1192.5" y="117" class="rn" text-anchor="middle" style="fill:#1c2430">grid_distinct</text><text x="1192.5" y="136" class="cs" text-anchor="middle">different sites or levels have</text><text x="1192.5" y="152" class="cs" text-anchor="middle">different gateway names</text>
 <rect x="1055" y="205" width="275" height="66" rx="7" class="r" style="stroke:#0f7566"/><text x="1192.5" y="227" class="rn" text-anchor="middle" style="fill:#0f7566">grid_tunnels</text><text x="1192.5" y="246" class="cs" text-anchor="middle">any two sites have a tunnel</text><text x="1192.5" y="262" class="cs" text-anchor="middle">at every level</text>
 <path d="M150,106 L150,148" class="a" marker-end="url(#ah)"/>
@@ -324,7 +316,7 @@ algorithms. A gateway <i>follows the plan</i> if, toward each inner gateway of i
 <ol>
 <li>If two gateways follow the plan, their ends name each other's address, so Batfish pairs them in both directions.</li>
 <li>They offer the same algorithms and the same key, so both negotiations succeed, and the tunnel encrypts.</li>
-<li>This holds for any two gateways of the list, so the property holds, whatever the number of sites and levels.</li>
+<li>So any two gateways of a level at different sites have a tunnel, whatever the number of sites and levels. This is more than the property asks for: one at each site is enough.</li>
 <li>That a gateway follows the plan is proved for our configuration template, and checked by evaluation for an existing network. This is also
 faster: 56 ms and not 4.2 s for 100 gateways.</li>
 </ol>
@@ -332,7 +324,7 @@ faster: 56 ms and not 4.2 s for 100 gateways.</li>
 <h3>What agents do, and what is automatic</h3>
 <table>
 <tr><th>Step</th><th>Who</th><th>How we know it is right</th></tr>
-<tr><td>State the property and label the inner networks</td><td><span class="pill g3">person</span></td><td>Nothing can check this. It includes the choice between ∀∀ and ∀∃.</td></tr>
+<tr><td>State the property and label the inner networks</td><td><span class="pill g3">person</span></td><td>Nothing can check this. It includes the choice of “some gateway” over “every gateway”.</td></tr>
 <tr><td>Write the Lean definitions</td><td><span class="pill g1">agent</span> <span class="pill g3">person reviews</span></td><td>Evaluate them on good and broken networks. This is how we found piece 2b.</td></tr>
 <tr><td>Prove it for a given network</td><td><span class="pill g2">automatic</span></td><td>Lean evaluates it, trusting its compiler.</td></tr>
 <tr><td>Find the plan, and prove the general theorem</td><td><span class="pill g1">agent</span></td><td>Lean checks the proof. It uses only Lean's standard axioms.</td></tr>

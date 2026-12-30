@@ -10,6 +10,8 @@ Two ways to prove `SameLevelTunnels` (`LeanBatfish/Semantics/SecurityLevels.lean
   alone (`sameLevelTunnels_of_follows`): that the gateway follows a common plan (`Plan`), which
   fixes the gateways' addresses, the key of each pair of them, and the algorithms. Nothing is
   assumed of the other devices of the network, or of what else the gateways are configured with.
+  The plan joins every two inner gateways of a level at different sites, which is more than
+  `SameLevelTunnels` asks for (`tunnelSetup_of_follows`).
 -/
 
 namespace LeanBatfish.Ipsec
@@ -34,13 +36,22 @@ instance [DecidableEq Site] [DecidableEq Level] (nets : List (InnerNetwork Site 
     Decidable (LevelsEverywhere nets) :=
   inferInstanceAs (Decidable (∀ a ∈ nets, ∀ b ∈ nets, ∃ c ∈ nets, _))
 
+/-- It is enough that every two inner gateways of a level at different sites have a tunnel. -/
+theorem SameLevelTunnels.of_all {configs : Array Configuration}
+    {nets : List (InnerNetwork Site Level)}
+    (h : ∀ a ∈ nets, ∀ b ∈ nets, a.site ≠ b.site → a.level = b.level →
+      TunnelSetup configs a.gateway b.gateway) : SameLevelTunnels configs nets :=
+  fun a ha b hb hs hl => ⟨b, hb, rfl, hl.symm, h a ha b hb hs hl⟩
+
+/-- When every site has every level, each inner gateway has a tunnel to every other site. -/
 theorem SameLevelTunnels.exists_peer {configs : Array Configuration}
     {nets : List (InnerNetwork Site Level)} (h : SameLevelTunnels configs nets)
     (hl : LevelsEverywhere nets) {a b : InnerNetwork Site Level} (ha : a ∈ nets) (hb : b ∈ nets)
     (hab : a.site ≠ b.site) :
     ∃ c ∈ nets, c.site = b.site ∧ c.level = a.level ∧ TunnelSetup configs a.gateway c.gateway := by
   obtain ⟨c, hc, hs, hlc⟩ := hl a ha b hb
-  exact ⟨c, hc, hs, hlc, h a ha c hc (hs ▸ hab) hlc.symm⟩
+  obtain ⟨d, hd, hds, hdl, ht⟩ := h a ha c hc (hs ▸ hab) hlc.symm
+  exact ⟨d, hd, hds.trans hs, hdl, ht⟩
 
 /-! ## The topology's edges -/
 
@@ -151,8 +162,7 @@ structure Plan (Site Level : Type) where
   pfs : String
   esp : IpsecPhase2Proposal
 
-/-- The plan makes sense for the inner networks `nets`: where a tunnel is needed, the two
-gateways are different devices and have one key for each other. -/
+/-- The plan makes sense for the inner networks `nets`: where it has a tunnel, the two gateways are different devices and have one key for each other. -/
 def Plan.Agreed (P : Plan Site Level) (nets : List (InnerNetwork Site Level)) : Prop :=
   ∀ a ∈ nets, ∀ b ∈ nets, a.site ≠ b.site → a.level = b.level →
     a.gateway ≠ b.gateway ∧ P.key a b = P.key b a
@@ -182,14 +192,14 @@ instance [DecidableEq Site] [DecidableEq Level] (P : Plan Site Level)
     (nets : List (InnerNetwork Site Level)) : Decidable (P.Agreed nets) :=
   inferInstanceAs (Decidable (∀ a ∈ nets, ∀ b ∈ nets, _))
 
-/-- **Same-level tunnels, for any inner networks.** If each inner gateway follows the plan,
-then every inner gateway has a tunnel set up with every inner gateway of the same level at
-another site, however many sites, levels and inner networks there are, and whatever other
-devices the network has. -/
-theorem sameLevelTunnels_of_follows (P : Plan Site Level) {configs : Array Configuration}
+/-- If each inner gateway follows the plan, then every two inner gateways of the same level at
+different sites have a tunnel set up. -/
+theorem tunnelSetup_of_follows (P : Plan Site Level) {configs : Array Configuration}
     {nets : List (InnerNetwork Site Level)}
     (hP : P.Agreed nets)
-    (hfollow : ∀ a ∈ nets, ∃ c ∈ configs, P.Follows nets c a) : SameLevelTunnels configs nets := by
+    (hfollow : ∀ a ∈ nets, ∃ c ∈ configs, P.Follows nets c a) :
+    ∀ a ∈ nets, ∀ b ∈ nets, a.site ≠ b.site → a.level = b.level →
+      TunnelSetup configs a.gateway b.gateway := by
   intro a ha b hb hsite hlevel
   obtain ⟨c, hc, hca, hcm⟩ := hfollow a ha
   obtain ⟨d, hd, hdb, hdm⟩ := hfollow b hb
@@ -208,5 +218,14 @@ theorem sameLevelTunnels_of_follows (P : Plan Site Level) {configs : Array Confi
     _, mem_topology hd hc hq hp (hpl ▸ hqk) (fun h => hne (congrArg PeerId.host h))
       (hqt.trans hpt.symm),
     hca, hdb, rfl, rfl, protects_of_offers hpo hqo, protects_of_offers hqo hpo⟩
+
+/-- **Same-level tunnels, for any inner networks.** If each inner gateway follows the plan, then
+the inner gateways are joined level by level, however many sites, levels and inner networks there
+are, and whatever other devices the network has. -/
+theorem sameLevelTunnels_of_follows (P : Plan Site Level) {configs : Array Configuration}
+    {nets : List (InnerNetwork Site Level)}
+    (hP : P.Agreed nets)
+    (hfollow : ∀ a ∈ nets, ∃ c ∈ configs, P.Follows nets c a) : SameLevelTunnels configs nets :=
+  .of_all (tunnelSetup_of_follows P hP hfollow)
 
 end LeanBatfish.Ipsec

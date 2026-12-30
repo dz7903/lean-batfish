@@ -69,8 +69,8 @@ other routers are only assumed not to change packets; a property checked on all 
 holds at every time.
 
 `networks/ipsec-levels` (described in `docs/security-levels.pdf`) tags inner networks with security levels, and proves, from the
-configurations, that every inner gateway has an IPsec tunnel set up with every inner gateway of
-the same level at another site (`LeanBatfish/Semantics/SecurityLevels.lean` states it):
+configurations, that every inner gateway has an IPsec tunnel set up with an inner gateway of the
+same level at each other site that has one (`LeanBatfish/Semantics/SecurityLevels.lean` states it):
 
 * for one level: sites A and E of `networks/ipsec-vpn2`;
 * for two sites and two levels: `networks/ipsec-levels/Properties.lean`, with nested tunnels; at

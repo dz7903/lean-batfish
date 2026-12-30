@@ -8,8 +8,12 @@ at a security level. The level is a label: a site may have several inner network
 level or at different ones, and need not have every level. This file says, of the devices'
 configurations, that the inner gateways are joined level by level:
 
-> Every inner gateway has an IPsec tunnel set up with every inner gateway of the same level at
-> another site (`SameLevelTunnels`).
+> Every inner gateway has an IPsec tunnel set up with an inner gateway of the same level at each
+> other site that has one (`SameLevelTunnels`).
+
+One such gateway at each site is enough. Two inner networks of one level may be kept apart on
+purpose, as in Figure 5 of the NSA's *Multi-Site Connectivity Capability Package* (v1.3.0), so
+the property does not ask for a tunnel between every two gateways of a level.
 
 A tunnel is *set up* (`TunnelSetup`) when two peer configurations, one on each gateway, name
 each other and Batfish's negotiation (`Ipsec.topology`) succeeds from both ends on a proposal
@@ -48,14 +52,15 @@ structure InnerNetwork (Site Level : Type) where
 
 variable {Site Level : Type}
 
-/-- Every inner gateway has an IPsec tunnel set up with every inner gateway of the same level at
-another site. -/
+/-- Every inner gateway has an IPsec tunnel set up with an inner gateway of the same level at each
+other site that has one. Here `b` only says which site: one with an inner network at the level of
+`a`. The tunnel may be with the gateway of another such network of that site, `c`. -/
 def SameLevelTunnels (configs : Array Configuration) (nets : List (InnerNetwork Site Level)) : Prop :=
   ∀ a ∈ nets, ∀ b ∈ nets, a.site ≠ b.site → a.level = b.level →
-    TunnelSetup configs a.gateway b.gateway
+    ∃ c ∈ nets, c.site = b.site ∧ c.level = a.level ∧ TunnelSetup configs a.gateway c.gateway
 
 /-- Every site has an inner network at every level that some site has. Then `SameLevelTunnels`
-gives each inner gateway a tunnel to each other site. -/
+gives each inner gateway a tunnel to every other site. -/
 def LevelsEverywhere (nets : List (InnerNetwork Site Level)) : Prop :=
   ∀ a ∈ nets, ∀ b ∈ nets, ∃ c ∈ nets, c.site = b.site ∧ c.level = a.level
 

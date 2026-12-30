@@ -20,8 +20,9 @@ every two outer gateways.
 
 Two inner gateways have a tunnel set up exactly when they are at different sites and at the same
 level (`tunnels_exactly`); so `ia1` has one with each of `ib1`, `ic1` and `ic2`, and `ic1` and
-`ic2` have none with each other. The tunnels are up at convergence (`tunnels_up`). They also
-follow from the general theorem (`same_level_tunnels`), and the gateways' IPsec configurations are
+`ic2` have none with each other. The tunnels are up at convergence (`tunnels_up`). That every
+inner gateway has a tunnel to each other site with its level also follows from the general theorem
+(`same_level_tunnels`), and the gateways' IPsec configurations are
 those of `Networks.IpsecLevels.Family` (`gateways_match`).
 -/
 
@@ -75,8 +76,8 @@ theorem gateways_follow : plan.Agreed innerNetworks ∧
     ∀ a ∈ innerNetworks, ∃ c ∈ snapshot.configs, plan.Follows innerNetworks c a := by
   native_decide
 
-/-- Every inner gateway has an IPsec tunnel set up with every inner gateway of the same level at
-another site. -/
+/-- Every inner gateway has an IPsec tunnel set up with an inner gateway of the same level at each
+other site that has one. -/
 theorem same_level_tunnels : SameLevelTunnels snapshot.configs innerNetworks :=
   sameLevelTunnels_of_follows plan gateways_follow.1 gateways_follow.2
 
