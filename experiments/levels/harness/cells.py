@@ -8,7 +8,10 @@ FAMILY = {
     "SxL": "(sites levels : Nat) (h : 2 ≤ sites) :\n"
            "    SameLevelTunnels (configs sites levels) (innerNetworks sites levels)",
 }
-CELLS = CONCRETE + list(FAMILY)
+# The same functions at a given size (an amendment, see plan.md).
+FIXED = {f"{n}x{n}f": n for n in (16, 100, 1000)}
+CELLS = CONCRETE + list(FAMILY) + list(FIXED)
+FUNCTIONS = [*FAMILY, *FIXED]
 
 
 def theorem_name(cell: str) -> str:
@@ -19,12 +22,15 @@ def theorem_name(cell: str) -> str:
 def statement(cell: str) -> str:
     if cell in FAMILY:
         return f"theorem same_level_tunnels {FAMILY[cell]}"
+    if cell in FIXED:
+        n = FIXED[cell]
+        return f"theorem same_level_tunnels :\n    SameLevelTunnels (configs {n} {n}) (innerNetworks {n} {n})"
     neg = "¬ " if cell == "1x1" else ""
     return f"theorem {theorem_name(cell)} :\n    {neg}SameLevelTunnels snapshot.configs innerNetworks"
 
 
 def imports(cell: str) -> str:
-    return "import spec.Model\n" + ("" if cell in FAMILY else "import spec.Labels\n")
+    return "import spec.Model\n" + ("" if cell in FUNCTIONS else "import spec.Labels\n")
 
 
 def challenge(cell: str) -> str:
@@ -45,10 +51,10 @@ def _count(n: str, one: str, many: str, variable: str) -> str:
 
 
 def readme(cell: str) -> str:
-    s, l = cell.split("x")
+    s, l = cell.rstrip("f").split("x")
     size = (f"{_count(s, 'site', 'sites', 'any number of sites')} and "
             f"{_count(l, 'security level', 'security levels', 'any number of security levels')}")
-    if cell in FAMILY:
+    if cell in FUNCTIONS:
         files = """- `Model.lean`: the gateways' configurations and the inner networks, as functions of the numbers of
   sites and of levels.
 - `Challenge.lean`: the theorem to prove."""

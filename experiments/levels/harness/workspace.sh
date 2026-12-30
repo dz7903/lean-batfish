@@ -50,7 +50,7 @@ for cell in $(cd "$here" && python3 -B -c 'from cells import CELLS; print(*CELLS
   spec=$out/spec-$cell
   mkdir -p "$spec"
   folder=$cell
-  case $cell in *[A-Z]*) folder=family ;; esac
+  case $cell in *[A-Z]*|*f) folder=family ;; esac
   git -C "$root" archive "HEAD:$exp/spec/$folder" | tar -x -C "$spec"
   [ ! -f "$spec/export/viModel.json.xz" ] || xz -d "$spec/export/viModel.json.xz"
   (cd "$here" && CELL=$cell SPEC=$spec python3 -B -c '

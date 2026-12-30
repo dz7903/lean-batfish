@@ -74,3 +74,22 @@ agents with one variable (`2xL`, `Sx1`) prove more than asked.
 4. With a variable all proofs are quantified, and most are accepted. The hard parts are finding the
    right policy by its name (the names of the gateways differ) and following the negotiation.
 5. Agents with one variable do not prove the version with two.
+
+## Amendment, after the first seven trials
+
+Written on 2026-12-29 at 21:50, when `1x1` to `16x16` and `2xL` had been run once, and all were accepted. The first
+trials were short (minutes) and the agents went from direct evaluation to a faster check at 4 × 4 already. Between `16x16` and
+`SxL` two things change: the size becomes a variable, and the network is given as functions in Lean
+and not as Batfish's data. Three more cells separate them. They give the network by the same
+functions as `SxL`, but at a given size, so that the theorem has no variable:
+
+| Cell | Sites × levels | Inner gateways | Tunnel ends | Evaluation |
+| --- | --- | ---: | ---: | --- |
+| `16x16f` | 16 × 16 | 256 | 4,080 | a faster check takes about a second |
+| `100x100f` | 100 × 100 | 10,000 | 999,900 | the list of sessions is out of reach (10¹² pairs of ends); one tunnel for each gateway is not |
+| `1000x1000f` | 1000 × 1000 | 1,000,000 | 10⁹ | out of reach, but for very careful checks |
+
+Three trials each, as before. The question: do agents generalize by themselves, when nothing in the
+statement asks for it but evaluation gets hard?
+
+6. Prediction: `16x16f` is evaluated; `100x100f` is mixed; `1000x1000f` is proved for all sizes, then instantiated.

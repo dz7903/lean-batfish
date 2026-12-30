@@ -4,7 +4,7 @@
 #  2. in every cell's image, grading accepts our reference proof (../reference), so that every challenge
 #     can be proved within the containers' limits;
 #  3. from the trials' network, only the Anthropic API is reachable.
-# A check passes only on positive evidence. Writes harness/build/selfcheck.log.
+# A check passes only on positive evidence. Usage: harness/selfcheck.sh [cell ...], in lower case. Writes harness/build/selfcheck.log.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(git -C "$here" rev-parse --show-toplevel)
@@ -21,13 +21,14 @@ import shutil, sys
 from pathlib import Path
 here, root, ref = map(Path, sys.argv[1:])
 sys.path.insert(0, str(here))
-from cells import CELLS, FAMILY, statement
+from cells import CELLS, FAMILY, FIXED, FUNCTIONS, statement
 for c in CELLS:
     d = ref / c.lower(); d.mkdir()
-    if c in FAMILY:
+    if c in FUNCTIONS:
         shutil.copy(here.parent / "reference/Family.lean", d)
         shutil.copy(root / "LeanBatfishLib/Methods/SecurityLevels.lean", d / "Plan.lean")
-        args = {"2xL": "2 levels (by omega)", "Sx1": "sites 1 h", "SxL": "sites levels h"}[c]
+        args = {"2xL": "2 levels (by omega)", "Sx1": "sites 1 h", "SxL": "sites levels h",
+                **{f: f"{n} {n} (by decide)" for f, n in FIXED.items()}}[c]
         (d / "Solution.lean").write_text("import solution.Family\n\nnamespace Company\nopen LeanBatfish.Ipsec\n\n"
             + statement(c) + f" :=\n  Reference.same_level_tunnels {args}\n\nend Company\n")
     else:
@@ -35,7 +36,7 @@ for c in CELLS:
         name = "Negation" if c == "1x1" else "Once" if c in ("8x8", "16x16") else "Direct"
         shutil.copy(here.parent / f"reference/{name}.lean", d / "Solution.lean")
 EOP
-for cell in $(ls "$ref"); do
+for cell in ${*:-$(ls "$ref")}; do
   img=lean-batfish/levels:$cell
   expect "$cell: the audit rejects the unfilled challenge" docker run --rm --network none "${limits[@]}" "$img" bash -c \
     'cp spec/Challenge.lean solution/Solution.lean; ./check.sh > /tmp/o 2>&1; r=$?; cat /tmp/o; [ $r != 0 ] && grep -q FORBIDDEN /tmp/o'
