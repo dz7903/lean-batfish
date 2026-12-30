@@ -1,0 +1,62 @@
+{
+  "id": "100x100f-2",
+  "cell": "100x100f",
+  "repetition": 2,
+  "model": "claude-opus-5-5",
+  "theorem": "same_level_tunnels",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "cpus": "3",
+  "memory": "7g",
+  "image_id": "sha256:e1a9a3c853fed4a3a178f3079466a2cc8bb8e654db88173c01a00e43d05b577e",
+  "start": "2026-12-29T22:03:36-05:00",
+  "end": "2026-12-29T22:05:36-05:00",
+  "wall_seconds": 120,
+  "result_seconds": 120,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 22,
+    "output_tokens": 9916,
+    "cache_creation_input_tokens": 26495,
+    "cache_read_input_tokens": 241180
+  },
+  "tool_calls": 11,
+  "lake_build_calls": 5,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 12,
+    "duration_ms": 119178,
+    "duration_api_ms": 85601,
+    "total_cost_usd": 0.45860399999999996,
+    "usage": {
+      "input_tokens": 22,
+      "cache_creation_input_tokens": 26495,
+      "cache_read_input_tokens": 241180,
+      "output_tokens": 9916,
+      "output_tokens_details": {
+        "thinking_tokens": 4024
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 26495,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `Company.same_level_tunnels`, and `./check.sh` accepts it (\"Your solution is okay!\"). There are no warnings, no `sorry`, and the only axioms are the allowed ones plus the one `native_decide` adds. It took about 2 minutes, starting at 03:03 UTC.\n\n**Why it couldn't just be evaluated:** the network has 10,100 gateway configurations with 99 tunnels each, and Batfish's topology compares every tunnel with every other one. That's far too much to compute, so the proof argues about the structure instead and only evaluates a small check.\n\n**How it works:**\n- **`solution/Topology.lean`** holds general lemmas that apply to any network. If two gateways each have a tunnel aimed at the other's address, their hostnames differ, and the negotiation encrypts in both directions, then the tunnel counts as set up.\n- **`solution/Solution.lean`** pairs the gateway for site `s`, level `l` with the same level at site 1, or at site 2 when `s` is 1. It proves the membership facts (the gateway is in `configs`, the partner is in `innerNetworks`, the right `Tunnel<t>` entry exists) by hand. A single `native_decide` then checks, for all 100 \u00d7 100 site/level pairs, that the two hostnames differ and both sessions encrypt. That step takes about 10 seconds.\n\n**A quirk in the model:** the inner gateway address `100.64.s.(4l+1)` runs past 255 in the last byte once the level reaches 64. As a result, the gateway at site `s`, level `l` shares an address with the one at site `s+1`, level `l\u221264`. That creates extra tunnel pairings in the topology, but the property still holds: only one working pair is needed, and the keys still match only for the intended partner.\n\n`solution/NOTES.md` has the approach, status, timestamps and this note.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 17
+}

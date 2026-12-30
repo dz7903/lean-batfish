@@ -1,7 +1,7 @@
 # Scaling experiment: tunnels between security levels
 
 How agents prove one property as the network grows. `plan.md` has the question, the cells, the method
-and the predictions; `report.md` the results.
+and the predictions; `report.md` the results, and `trials/` the solutions and transcripts.
 
 - `generate.py` writes the configurations of a network and exports them with Batfish.
 - `spec/` is the networks: one folder per size, and `family/` for any size. An agent gets one of them.

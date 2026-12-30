@@ -1,0 +1,62 @@
+{
+  "id": "100x100f-1",
+  "cell": "100x100f",
+  "repetition": 1,
+  "model": "claude-opus-5-5",
+  "theorem": "same_level_tunnels",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "cpus": "3",
+  "memory": "7g",
+  "image_id": "sha256:e1a9a3c853fed4a3a178f3079466a2cc8bb8e654db88173c01a00e43d05b577e",
+  "start": "2026-12-29T21:59:23-05:00",
+  "end": "2026-12-29T22:02:00-05:00",
+  "wall_seconds": 156,
+  "result_seconds": 156,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 22,
+    "output_tokens": 10119,
+    "cache_creation_input_tokens": 25210,
+    "cache_read_input_tokens": 230438
+  },
+  "tool_calls": 10,
+  "lake_build_calls": 4,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 11,
+    "duration_ms": 155180,
+    "duration_api_ms": 86050,
+    "total_cost_usd": 0.45023559999999996,
+    "usage": {
+      "input_tokens": 22,
+      "cache_creation_input_tokens": 25210,
+      "cache_read_input_tokens": 230438,
+      "output_tokens": 10119,
+      "output_tokens_details": {
+        "thinking_tokens": 3767
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 25210,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `Company.same_level_tunnels` in `solution/Solution.lean`, and `./check.sh` passes (\"Your solution is okay!\"). It took about 3 minutes of the 3-hour budget.\n\n**How the proof works:**\n- **Why not compute it directly:** checking the whole IPsec topology with `native_decide` isn't feasible. There are about a million peer configurations, and the pairing step compares every one with every other.\n- **General lemmas:** two small lemmas, `mem_peers` and `mem_topology`, follow from the definitions and say when a peer configuration or an edge belongs to the topology.\n- **The chosen partner:** each inner gateway `i{s}-{l}` gets the same-level gateway at site `partner s`, which is site 1, or site 2 when `s = 1`. Ordinary list lemmas show that both gateways and their tunnels to each other are in `configs 100 100`.\n- **The computed part:** for each pair, these conditions are put into one boolean check, `ok s l`:\n  - both sessions are established and encrypt;\n  - each tunnel's destination is the other tunnel's local address;\n  - the two ends are different peer configurations;\n  - both ends use a tunnel interface.\n\n  A single `native_decide` (`all_ok`) checks it for all 100 \u00d7 100 site\u2013level pairs; the build takes about 20 seconds.\n\n**A quirk in the model:** `innerAddress` overflows its last byte for levels 64 and up, so some inner gateway addresses at different sites coincide. This doesn't break the theorem: it only needs one working tunnel per gateway, and the intended tunnel pairs still match.\n\n`solution/NOTES.md` records the approach and the timestamps.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 28
+}

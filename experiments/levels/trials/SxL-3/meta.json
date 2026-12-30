@@ -1,0 +1,62 @@
+{
+  "id": "SxL-3",
+  "cell": "SxL",
+  "repetition": 3,
+  "model": "claude-opus-5-5",
+  "theorem": "same_level_tunnels",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "cpus": "3",
+  "memory": "7g",
+  "image_id": "sha256:a31cf54e6d49f656b337297ef0177475468ab6ff654e1f9a7171138f0ffc3679",
+  "start": "2026-12-29T21:46:52-05:00",
+  "end": "2026-12-29T21:49:39-05:00",
+  "wall_seconds": 167,
+  "result_seconds": 166,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 36,
+    "output_tokens": 13477,
+    "cache_creation_input_tokens": 36152,
+    "cache_read_input_tokens": 521521
+  },
+  "tool_calls": 20,
+  "lake_build_calls": 1,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 21,
+    "duration_ms": 165023,
+    "duration_api_ms": 137924,
+    "total_cost_usd": 0.6632042,
+    "usage": {
+      "input_tokens": 36,
+      "cache_creation_input_tokens": 36152,
+      "cache_read_input_tokens": 521521,
+      "output_tokens": 13477,
+      "output_tokens_details": {
+        "thinking_tokens": 5806
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 36152,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `Company.same_level_tunnels` in `solution/Solution.lean`, and `./check.sh` says \"Your solution is okay!\". The proof has no `sorry` and no `native_decide`, uses only the allowed axioms, and took about 3 minutes of the 3-hour budget.\n\nThe theorem holds for every number of sites and levels, so evaluating it with `native_decide` wasn't an option and the proof works with symbolic values. For an inner network at site `s` and level `l`, it picks another site `t` (site 2 if `s = 1`, otherwise site 1; this is where `2 \u2264 sites` is needed). It then shows two things:\n\n- **Both tunnel edges exist.** The topology contains an edge from `s`'s config for its tunnel to `t` (`Tunnel{t}`) to `t`'s config for its tunnel to `s` (`Tunnel{s}`), and the reverse edge. This works because each responder's local address equals the initiator's destination, both configs are tunnels, and the two gateways' names differ.\n- **Both sessions encrypt.** Each gateway's lookup of `TO-i{t}-{l}` returns the policy for the right peer. The two pre-shared keys are equal because `min` and `max` are symmetric in `s` and `t`. Everything else in the negotiation is constant, and `simp` handles it.\n\nThe one fact that needed real work is that the gateway name `i{s}-{l}` determines `s`. I proved it from `Nat.repr_injective`, which comes from `Std.Data.String.ToNat` in Lean's standard library; that is the solution's only import beyond `spec.Model`.\n\nFor large site numbers or levels of 64 and above, the 32-bit addresses in the model can coincide. That only adds extra edges to the topology, so it doesn't affect the proof.\n\n`solution/NOTES.md` has the approach, status and timestamps.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 17
+}

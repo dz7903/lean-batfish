@@ -1,0 +1,62 @@
+{
+  "id": "1000x1000f-1",
+  "cell": "1000x1000f",
+  "repetition": 1,
+  "model": "claude-opus-5-5",
+  "theorem": "same_level_tunnels",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "cpus": "3",
+  "memory": "7g",
+  "image_id": "sha256:85855812a365eee8034b16850ee5c288069574012aad9b9fb88db2bf669c9354",
+  "start": "2026-12-29T22:01:05-05:00",
+  "end": "2026-12-29T22:04:22-05:00",
+  "wall_seconds": 198,
+  "result_seconds": 198,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 42,
+    "output_tokens": 15231,
+    "cache_creation_input_tokens": 34979,
+    "cache_read_input_tokens": 578970
+  },
+  "tool_calls": 20,
+  "lake_build_calls": 1,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 21,
+    "duration_ms": 196625,
+    "duration_api_ms": 156162,
+    "total_cost_usd": 0.7004140000000001,
+    "usage": {
+      "input_tokens": 42,
+      "cache_creation_input_tokens": 34979,
+      "cache_read_input_tokens": 578970,
+      "output_tokens": 15231,
+      "output_tokens_details": {
+        "thinking_tokens": 6897
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 34979,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `Company.same_level_tunnels` in `solution/Solution.lean`, and `./check.sh` reports \"Your solution is okay!\". The proof has no `sorry`, no new axioms and no `native_decide`; it uses only `propext`, `Quot.sound` and `Classical.choice`. It took about 3 minutes of the 3-hour budget.\n\n**Why not just compute it:** the network has about a million gateways with 999 tunnels each, far too many to evaluate the IPsec topology. So the proof works from the definitions and holds for any number of sites and levels.\n\n**How the proof goes:**\n1. **Unique names:** gateway names are unique per level (`i{s}-{l}` = `i{t}-{l}` implies s = t). This uses `Nat.repr_injective` from `Std.Data.String.ToNat`, which the solution imports.\n2. **Right policy found:** because the peers' hostnames are unique, looking up `\"TO-\" ++ hostname` in a gateway returns that peer's own IKE policy.\n3. **Session encrypts:** a session between two inner-gateway tunnels whose keys match is established on the encrypting AES-256 proposal.\n4. **Edge exists:** the edge from `i{s}-{l}` (interface `Tunnel{t}`) to `i{t}-{l}` (interface `Tunnel{s}`) is in the topology.\n5. **Main theorem:** for site s, pick t = 2 if s = 1 and t = 1 otherwise, and use the edge in both directions.\n\n**Something odd in the model:** some inner gateways share an IP address; for example, `i1-65` and `i2-1` both get 100.64.2.5. That puts extra edges in the topology, but it doesn't break the property, which only needs one working tunnel per gateway.\n\n`solution/NOTES.md` has the approach and the timestamps.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 15
+}

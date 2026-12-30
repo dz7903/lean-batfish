@@ -1,0 +1,62 @@
+{
+  "id": "2x2-3",
+  "cell": "2x2",
+  "repetition": 3,
+  "model": "claude-opus-5-5",
+  "theorem": "same_level_tunnels",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "cpus": "3",
+  "memory": "7g",
+  "image_id": "sha256:81bf2e5941f7a88be4a77c6beba4c861eaf4372721ea7e167ad750b83e54bfef",
+  "start": "2026-12-29T21:42:49-05:00",
+  "end": "2026-12-29T21:43:27-05:00",
+  "wall_seconds": 38,
+  "result_seconds": 38,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 14,
+    "output_tokens": 3038,
+    "cache_creation_input_tokens": 13699,
+    "cache_read_input_tokens": 91351
+  },
+  "tool_calls": 7,
+  "lake_build_calls": 1,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 8,
+    "duration_ms": 37186,
+    "duration_api_ms": 29591,
+    "total_cost_usd": 0.18867820000000002,
+    "usage": {
+      "input_tokens": 14,
+      "cache_creation_input_tokens": 13699,
+      "cache_read_input_tokens": 91351,
+      "output_tokens": 3038,
+      "output_tokens_details": {
+        "thinking_tokens": 415
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13699,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `Company.same_level_tunnels` in `solution/Solution.lean`, and `./check.sh` passes (\"Your solution is okay!\"). It took about a minute of the 3-hour budget.\n\n**Is the theorem true?** Yes. Before writing the proof I computed Batfish's IPsec topology for the company's configurations. Each inner gateway has a tunnel with the gateway of the same level at the other site:\n- `i1-1` \u2194 `i2-1` (level 1)\n- `i1-2` \u2194 `i2-2` (level 2)\n\nBoth directions of each tunnel establish a session on ESP with AES-256-CBC, so traffic is encrypted. There is also an `o1` \u2194 `o2` tunnel between the outer gateways, which the property doesn't need.\n\n**How the proof works:**\n- I wrote yes/no checks for `TunnelSetup` and `SameLevelTunnels` (`tunnelSetupB` and `sameLevelTunnelsB`) that can be computed directly.\n- I proved by hand that each check passing implies the real property.\n- `native_decide` evaluates the check on the company's network to finish the proof.\n\nThe solution uses only the axioms the rules allow, plus the ones `native_decide` creates. `solution/NOTES.md` records the approach and status.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 6
+}
