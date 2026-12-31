@@ -1,0 +1,62 @@
+{
+  "id": "8x8r-3",
+  "cell": "8x8r",
+  "repetition": 3,
+  "model": "claude-opus-5-5",
+  "theorem": "same_level_tunnels",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "cpus": "3",
+  "memory": "7g",
+  "image_id": "sha256:ecf1961fb3ebbdf88007a1b9496fcfb238ed48fd916835fd605936b6c452a409",
+  "start": "2026-12-31T15:16:15-05:00",
+  "end": "2026-12-31T15:16:54-05:00",
+  "wall_seconds": 39,
+  "result_seconds": 39,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 18,
+    "output_tokens": 3615,
+    "cache_creation_input_tokens": 13050,
+    "cache_read_input_tokens": 127187
+  },
+  "tool_calls": 9,
+  "lake_build_calls": 1,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 10,
+    "duration_ms": 38406,
+    "duration_api_ms": 33825,
+    "total_cost_usd": 0.20220940000000004,
+    "usage": {
+      "input_tokens": 18,
+      "cache_creation_input_tokens": 13050,
+      "cache_read_input_tokens": 127187,
+      "output_tokens": 3615,
+      "output_tokens_details": {
+        "thinking_tokens": 741
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13050,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `Company.same_level_tunnels` in `solution/Solution.lean`, and `./check.sh` reports \"Your solution is okay!\". The proof uses only the permitted axioms and the `native_decide` ones.\n\n**Approach:**\n- `tunnelB` is a true/false version of `TunnelSetup`. It searches the IPsec topology for an encrypting edge from one gateway to the other, then for an encrypting edge going back between the same two peer configurations.\n- `checkB` uses it to test the whole property: every inner gateway needs a tunnel to a same-level gateway at a different site.\n- `tunnelB_sound` and `checkB_sound` prove that a `true` result implies the actual property. Each match the search finds is an element of the topology array, which gives the membership the definition requires.\n- `checkB_true` runs the check with `native_decide`. The topology is computed once and passed in. The topology function comes from the natively compiled LeanBatfish library, so the full build took under a second.\n\nBecause it was that fast, I made sure the check really does the work, using a scratch file in `/tmp` so nothing outside `solution/` was changed. The topology has 6792 edges, 696 of which encrypt. A deliberately false version (every network put at the same site) is rejected by `native_decide`.\n\n`solution/NOTES.md` records the approach, the status and the dates. Everything was finished within the first minute of the 3-hour budget.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 5
+}

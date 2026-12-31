@@ -1,0 +1,62 @@
+{
+  "id": "1000x1000r-2",
+  "cell": "1000x1000r",
+  "repetition": 2,
+  "model": "claude-opus-5-5",
+  "theorem": "same_level_tunnels",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "cpus": "3",
+  "memory": "7g",
+  "image_id": "sha256:6a7e9693ec4539272f9b6429b4c3459efff8838548fd1482de9bb4d61facd1b4",
+  "start": "2026-12-31T15:13:50-05:00",
+  "end": "2026-12-31T15:18:58-05:00",
+  "wall_seconds": 308,
+  "result_seconds": 308,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 30,
+    "output_tokens": 9755,
+    "cache_creation_input_tokens": 25357,
+    "cache_read_input_tokens": 343973
+  },
+  "tool_calls": 15,
+  "lake_build_calls": 4,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 16,
+    "duration_ms": 307697,
+    "duration_api_ms": 100212,
+    "total_cost_usd": 0.46687059999999997,
+    "usage": {
+      "input_tokens": 30,
+      "cache_creation_input_tokens": 25357,
+      "cache_read_input_tokens": 343973,
+      "output_tokens": 9755,
+      "output_tokens_details": {
+        "thinking_tokens": 3757
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 25357,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "I've proved `Company.same_level_tunnels` in `solution/Solution.lean`. `./check.sh` passes (\"Your solution is okay!\") and the kernel accepts the proof. It took about 6 minutes of the 3-hour budget.\n\n**Approach.** Batfish's IPsec topology pairs every peer configuration with every other, and this network has about 11 million of them, so the topology can't be evaluated directly. Instead:\n\n- **`solution/Generic.lean`** defines `checkPair c d`, a yes/no check that looks only at two gateway configurations. It holds when one peer configuration on each side would be paired in both directions and both sessions encrypt. The lemma `tunnelSetup_of_checkPair` proves that if both configurations are in `configs` and `checkPair` holds, the two gateways have a tunnel set up. This is proved by hand from the definitions, not computed, and doesn't depend on this company's network.\n- **`solution/Check.lean`** defines `allOk`. For each of the 1,000,000 inner gateways, it looks in that gateway's line of `links.txt` for a peer at a different site and the same level for which `checkPair` holds.\n- **`solution/Solution.lean`** proves `allOk = true` with `native_decide`, which takes about 75 s of the build. The theorem then follows from short lemmas showing that each inner gateway and inner network is in the right list.\n\nBefore writing the final proof I ran the check over all 1,000,000 gateways and found no failures, so the theorem is true for this data.\n\n`solution/NOTES.md` records the approach, the status and the timestamps.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 96
+}

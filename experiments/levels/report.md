@@ -1,7 +1,9 @@
 # Report: how agents prove `SameLevelTunnels` as the network grows
 
 **First part**, networks that have the property: 36 trials in 12 cells on 2026-12-29 (27 planned, 9 from the amendment in `plan.md`), all accepted. The
-**second part**, networks with a fault, is [below](#second-part-networks-that-violate-the-property). The solutions are in `trials/<cell>-<repetition>/`, the transcripts in `trials/transcripts.tar.xz`.
+**second part**, networks with a fault, is [below](#second-part-networks-that-violate-the-property), and so is the
+**third part**, networks with [random connections](#third-part-random-connections). Compared with these, the networks of the first two parts are *trivial*: every two sites
+have a tunnel at every level. The solutions are in `trials/<cell>-<repetition>/`, the transcripts in `trials/transcripts.tar.xz`.
 
 ## Results
 
@@ -143,3 +145,59 @@ inner tunnel have different keys; `label`, one network has a level that no other
 - One fault per network, of three kinds that violate the property, and they are part of the rule that builds the symbolic networks,
   where an agent can read them (`if s = 3 ∧ l = 2`). A fault in a large concrete network is another matter.
 - As in the first part: one model, one regular design, and no concrete network above 16 × 16.
+
+# Third part: random connections
+
+15 trials in 5 cells on 2026-12-31, three per cell, all accepted (5.68 dollars in all). An inner gateway has tunnels to ten others, drawn at random from
+all sites and levels, of which at least one is a gateway of its level at another site. Transcripts: `trials/transcripts-random.tar.xz`.
+
+## Results
+
+| Cell | Strategy | How the partner is found | What is evaluated | Time | Output tokens | Lines of Lean |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| `4x4r` | faster check: 3 | search over all gateways | the whole network | 29–51 s | 2,700–4,100 | 29–31 |
+| `8x8r` | faster check: 3 | search over all gateways | the whole network | 39–224 s | 3,600–9,700 | 29–49 |
+| `16x16r` | faster check: 3 | search over all gateways (2), over all tunnels (1) | the whole network | 43–62 s | 3,000–4,400 | 32–43 |
+| `100x100r` | split: 3 | **lookup** among the gateway's own ten peers | one pair for each of 10,000 gateways | 104–114 s | 8,900–10,100 | 94–119 |
+| `1000x1000r` | split: 3 | **lookup** among the gateway's own ten peers | one pair for each of 1,000,000 gateways | 282–359 s | 9,800–19,700 | 85–103 |
+
+At `4x4r` two of the three checks (`-1`, `-2`) do not keep the list of sessions. `8x8r-1` spent four minutes waiting for a first, slow evaluation.
+
+## What the agents do
+
+- **No agent writes a function `partner`, and none writes the partners down.** All six solutions at 100 × 100 and 1000 × 1000 have the
+  same idea instead: the partner must be one of the gateway's own ten peers, as it has a tunnel with it. So the check of a gateway goes through its ten peers and
+  asks for one of the same level at another site, with sessions that encrypt in both directions. For example (`100x100r-3`):
+
+  ```lean
+  def checkGw (s l : Nat) : Bool :=
+    (peersOf s l).any fun (t, m) =>
+      m == l && t != s && (numbers sites).contains t && checkPair (innerGateway s l) (innerGateway t m)
+  ```
+
+  The agent writes *where to look*, and Lean finds the partner. The proof takes it from the fact that the check says yes (`List.any_eq_true`); it never has a name.
+- **The check is enumerative at 1000 × 1000 too.** In the trivial network of this size all three proofs were quantified and evaluated nothing about the
+  gateways. Here all three evaluate a check of the million gateways (56–75 s of `native_decide`). The functions are of the same kind, but they read a table, and nothing can be said about a line of a random
+  table without reading it. So it is regularity that a quantified proof needs, and not only functions.
+- **What is proved with variables is the same as before:** the two gateways are in the network, and two ends that name each other's address are paired by `topology`. Five of the
+  six prove this for any two configurations that pass the check, not only for this company's; `1000x1000r-3` uses the form of the inner gateways.
+- **They look at the data first.** All six run the check, or a part of it, on all gateways before the proof. In the trivial networks none of the agents at 100 × 100 and 1000 × 1000 had
+  run anything on the network before it chose the partner: there the partner could be read off the functions.
+- **Up to 16 × 16 nothing changes.** The solutions are those of the trivial networks. A search over all gateways does not depend on the topology.
+- **The cost.** 100 × 100 costs as much as in the trivial network (8,500–10,100 tokens there), 1000 × 1000 less in two of three trials (15,200–17,600 there),
+  as the negotiation is evaluated and not proved. The long one, `1000x1000r-3`, fought with Lean's recursion limit.
+
+## Predictions
+
+13. *`4x4r` as stated, `8x8r` and `16x16r` by a faster check*: wrong for `4x4r`, where all three write their own check; right for the others.
+14. *Lookup in all trials at 100 × 100 and 1000 × 1000, partner evaluated for all gateways*: right.
+15. *The negotiation evaluated at 1000 × 1000*: right.
+16. *All accepted*: right.
+
+## Limits
+
+- One random network for each size, and three trials per cell.
+- We put a partner among the ten peers of every gateway, as otherwise the property would be false for the large networks. An agent could not know this but from the theorem.
+- At 100 × 100 and 1000 × 1000 the functions have the peers of a gateway by site and level (`peersOf`), so the lookup is easy to find. In Batfish's model a peer is only an address,
+  and one would first have to find its gateway.
+- `TunnelSetup` needs a direct tunnel, so ten candidates are enough for each gateway. A property about paths of several tunnels would need a real search.

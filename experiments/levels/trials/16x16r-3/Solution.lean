@@ -1,0 +1,13 @@
+import spec.Model
+import spec.Labels
+import solution.Check
+
+namespace Company
+
+open LeanBatfish.Ipsec
+
+theorem same_level_tunnels :
+    SameLevelTunnels snapshot.configs innerNetworks :=
+  Check.check_sound (by native_decide)
+
+end Company
