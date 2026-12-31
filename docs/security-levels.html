@@ -11,9 +11,9 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 <style>
 @page { margin: 0 }
 @page one { size: 1400px 2573px }
-@page two { size: 1400px 2115px }
+@page two { size: 1400px 1511px }
 @page three { size: 1400px 1335px }
-@page four { size: 1400px 3504px }
+@page four { size: 1400px 3618px }
 .one { page: one } .two { page: two } .three { page: three } .four { page: four }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
 body { margin: 0; width: 1400px; color: #1c2430; font: 16px/1.6 "IBM Plex Sans", sans-serif }
@@ -68,6 +68,12 @@ h3.def { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 8px } .
 .rts b { font: 600 11.5px/22px "IBM Plex Sans", sans-serif; letter-spacing: .06em; display: block }
 .dots { letter-spacing: 3px; font-size: 17px; line-height: 1 } .res td { padding-top: 6px; padding-bottom: 6px }
 .flt td:first-child[rowspan] { width: 300px } .flt td b, .flt code, .flt .n { white-space: nowrap }
+.pn { border-left: 5px solid; border-radius: 3px 8px 8px 3px; padding: 14px 20px 6px; background: #fff } .pn h3, .pn h4 { margin: 0 0 8px } .pn h4 { font-size: 17px }
+.pn h3 code, .pn h4 code { font-size: 16.5px; font-weight: 600 } .pn .lean { background: #fff }
+.p2.pn { border-color: #a98cf0; background: #f6f2fe; margin-top: 28px } .p2 .lean { border-color: #cbb8f7 }
+.p4.pn { border-color: #5cc0cb; background: #eef9fa } .p4 .lean { border-color: #a5dce2 }
+.p5.pn { border-color: #a9c65a; background: #f5f9e8 } .p5 .lean { border-color: #cbdd95 }
+.two2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0 } .two2 p { margin: 0 0 8px }
 </style>
 </head>
 <body>
@@ -219,7 +225,7 @@ default route <code>0/0 → core</code> would send the packets across the core w
 <div><b>IA1'S ROUTES</b><span class="s1">10.2.1/24 → Tunnel1 (ib1)<br>10.3.1/24 → Tunnel2 (ic1)<br>10.3.2/24 → Tunnel3 (ic2)</span></div>
 <div><b>IA2'S ROUTES</b><span class="s2">10.2.2/24 → Tunnel4 (ib2)</span></div>
 <div><b>IA3'S ROUTES</b><span class="s3">10.3.3/24 → Tunnel5 (ic3)</span></div>
-<div><b>EACH ALSO HAS</b>its tunnel routes → Null0 (fallback)<br>its own network → its router<br>100.64/16 → oa</div>
+<div><b>IA1, IA2 AND IA3</b>tunnel routes again → Null0 (fallback)<br>own network → its router<br>100.64/16 → oa</div>
 <div><b>OA'S ROUTES</b><span class="o">100.64.2/24 → Tunnel8 (ob)<br>100.64.3/24 → Tunnel9 (oc)</span><br>the same → Null0 (fallback)<br>0/0 → core</div>
 </div>
 <p class="cap">Dashed lines are tunnels, colored by level; purple ones join outer gateways. <code>ic1</code> and <code>ic2</code>
@@ -228,8 +234,7 @@ have the same level but no tunnel with each other, because they are at the same 
 
 <div class="page two">
 <h2>2. The property, in words and in Lean</h2>
-<p>We cut the sentence into five pieces. Each has its counterpart in the Lean definition, <code>SameLevelTunnels</code>. In short, it is a <code>∀∃</code> statement:
-for every inner gateway there is one at another site, of the same level, with which it has a tunnel.</p>
+<p>We cut the sentence into five pieces. Each has its counterpart in the Lean definition, <code>SameLevelTunnels</code>.</p>
 <p class="quote"><span class="k1"><b>1</b> Every inner gateway at a security level on one site</span> <span class="k2"><b>2</b> has an IPsec tunnel set up with</span> <span class="k3"><b>3</b> the inner gateway</span> <span class="k4"><b>4</b> at the same security level</span> <span class="k5"><b>5</b> at the other site</span>.</p>
 <div class="par p3">
 <div class="pc"></div><pre><i>def</i> SameLevelTunnels (configs : Array Configuration)
@@ -239,37 +244,34 @@ for every inner gateway there is one at another site, of the same level, with wh
 <div class="pc"><b class="k5">5</b></div><pre>    b.site ≠ a.site ∧</pre><div><span class="ph k5">at the other site</span>, or at some other site if there are more than two,</div>
 <div class="pc"><b class="k4">4</b></div><pre>    b.level = a.level ∧</pre><div>and <span class="ph k4">at the same security level</span>.</div>
 <div class="pc"><b class="k2">2</b></div><pre>    <a href="#p2">TunnelSetup</a> configs a.gateway b.gateway</pre><div>The gateway of <i>a</i> <span class="ph k2">has an IPsec tunnel set up with</span> the gateway of <i>b</i>.</div>
-<div class="gap"></div><pre class="gap"></pre><div class="gap"></div>
-<div class="pc"></div><pre><i>structure</i> InnerNetwork (Site Level : Type) <i>where</i>
-  gateway : String
-  site : Site
-  level : Level</pre><div>An inner network has an inner gateway and two labels. Sites and levels can be any names. The labels come from a person: no configuration contains them.</div>
 </div>
 
-<h3>What a site is</h3>
-<p>The word comes from the sentence, and from the NSA's <i>Multi-Site Connectivity Capability Package</i> (v1.3.0), which uses it without defining it. We read it as follows:
-a site is one physical location. It has one or more inner networks, each with its own inner gateway, and the inner gateways reach the rest of the world through
-the outer gateways of the site. Traffic between two sites has to cross the untrusted network, which is why it needs tunnels.</p>
-<ul>
-<li>In <code>ipsec-levels</code>, site A is <code>ha1</code>, <code>ha2</code>, <code>ia1</code>, <code>ia2</code> and <code>oa</code>. The router <code>core</code> is the untrusted network, and is at no site.</li>
-<li>A site is not a level: it can have inner networks at several levels, and a level can be at several sites.</li>
-<li>In Lean a site is only a label, like the level. Nothing checks it against the topology, so a wrong label can make the property hold or fail wrongly.</li>
-</ul>
+<p><b>Why ∀∃, and not ∀∀.</b> Our first version was <code>∀ a, ∀ b</code>: any two inner gateways of one level at different sites have a tunnel. This is too strong. In the
+NSA's <i>Multi-Site Connectivity Capability Package</i> (v1.3.0), networks of one level may be kept apart on purpose (Figure 5), and not all sites need to communicate. So for each <i>a</i>, one <i>b</i> is enough.</p>
 
-<h3>Why “some”, and not “every”</h3>
-<p>“<i>The</i> inner gateway at <i>the</i> other site” sounds as if there is exactly one. With labels and more sites there may be several, and the property asks for a tunnel with
-one of them. Asking for more would be too strong, by the Capability Package:</p>
-<ul>
-<li><b>Not every gateway of the level.</b> In its Figure 5, two sites each have two networks, all at one level, and the two networks are kept apart on purpose.
-<code>ipsec-levels</code> becomes this case if we tag all its inner networks <code>s1</code>: <code>ia1</code> has a tunnel with <code>ib1</code> but not with
-<code>ib2</code>, and the property still holds (<code>one_level</code>).</li>
-<li><b>Not every site.</b> It speaks of “sites that need to communicate”, and does not ask that all do.</li>
-</ul>
-<p>So with more than two sites, the property does not say that a level is connected as a whole: with tunnels only between A and B and between C and D, it holds. And if a
-level is at one site only, it fails, because its gateway has no partner. The general theorem therefore assumes <code>LevelsShared</code>: every level is at two sites or more.</p>
-<p>The property says which tunnels must exist, not which must not. That gateways of <i>different</i> levels have no tunnel is another statement, and does not follow from it.</p>
+<h3><span class="ph k5">Site</span> and <span class="ph k4">Level</span></h3>
+<div class="par p3">
+<div class="pc"></div><pre><i>structure</i> InnerNetwork (Site Level : Type) <i>where</i>
+  gateway : String</pre><div>An inner network has an inner gateway, given by its name, and two labels:</div>
+<div class="pc"><b class="k5">5</b></div><pre>  site : Site</pre><div>the <span class="ph k5">site</span> where it is,</div>
+<div class="pc"><b class="k4">4</b></div><pre>  level : Level</pre><div>and its <span class="ph k4">security level</span>.</div>
+</div>
+<div class="two2">
+<div class="pn p5"><h4><code>Site</code></h4>
+<pre class="lean"><i>inductive</i> Site | A | B</pre>
+<p><b>In words:</b> a site is one physical location. Traffic between two sites crosses the untrusted network, so it needs a tunnel.</p>
+<p><b>In Lean:</b> a type with one name for each site. The property only asks if two sites differ: <code>b.site ≠ a.site</code>.</p>
+<p><b>In the example:</b> site A is <code>ha1</code>, <code>ha2</code>, <code>ia1</code>, <code>ia2</code> and <code>oa</code>. The router <code>core</code> is at no site.</p></div>
+<div class="pn p4"><h4><code>Level</code></h4>
+<pre class="lean"><i>inductive</i> Level | s1 | s2</pre>
+<p><b>In words:</b> a level says how sensitive an inner network is. A site can have several levels, and a level can be at several sites.</p>
+<p><b>In Lean:</b> a type with one name for each level. The property only asks if two levels are equal: <code>b.level = a.level</code>. There is no order, so <code>s2</code> is not “higher” than <code>s1</code>.</p>
+<p><b>In the example:</b> <code>ia1</code> and <code>ib1</code> are at <code>s1</code>, <code>ia2</code> and <code>ib2</code> at <code>s2</code>.</p></div>
+</div>
+<p>A person gives both labels; no configuration contains them. Nothing checks them, so a wrong label can make the property hold or fail wrongly.</p>
 
-<h3 id="p2">What “has an IPsec tunnel set up with” means</h3>
+<div class="pn p2" id="p2">
+<h3><span class="ph k2">has an IPsec tunnel set up with</span> <code>TunnelSetup</code></h3>
 <p>Two gateways <i>g</i> and <i>h</i> have a tunnel set up, <code>TunnelSetup</code>, if each has a tunnel end that names the other's address, and the
 negotiation between these two ends succeeds, whichever of them starts, with an encryption that is not null.</p>
 <pre class="lean"><i>def</i> TunnelSetup (configs : Array Configuration) (g h : String) : Prop :=
@@ -279,18 +281,8 @@ negotiation between these two ends succeeds, whichever of them starts, with an e
     e.session.protects = true ∧ f.session.protects = true</pre>
 <p><code>topology</code> follows Batfish's rules: it lists the pairs of ends where one names the other's address, with the outcome of their negotiation. This succeeds if the
 ends have a common IKE proposal, matching keys, a common group for forward secrecy and a common IPsec proposal. The pair <code>f</code> is <code>e</code> the other way round.</p>
+</div>
 
-<h3>What is proved</h3>
-<p>The definition is the same in every case. Only the configurations and the labels change.</p>
-<table>
-<tr><th>Case</th><th>Theorem</th><th>In</th></tr>
-<tr><td>Two sites, one level</td><td><code>same_level_tunnels</code></td><td><code>networks/ipsec-vpn2</code></td></tr>
-<tr><td>Two sites, two levels</td><td><code>same_level_tunnels</code></td><td><code>networks/ipsec-levels</code></td></tr>
-<tr><td>Three sites, three levels, unevenly tagged</td><td><code>same_level_tunnels</code></td><td><code>networks/ipsec-levels3</code></td></tr>
-<tr><td>Any number of sites and levels, any labels with every level at two sites or more</td><td><code>tunnels</code>, <code>grid_tunnels</code></td><td><code>networks/ipsec-levels/Family.lean</code></td></tr>
-</table>
-<p>The property is about configurations. For the two example networks we also prove that the tunnels come up (<code>tunnels_up</code>), and that two inner gateways have a tunnel
-<i>exactly</i> when they are at the same level and at different sites (<code>tunnels_exactly</code>). This says more than the property: every such pair has one, and no other pair has. We do not prove that traffic uses the tunnels.</p>
 </div>
 
 <div class="page three">
@@ -337,7 +329,7 @@ faster: 56 ms and not 4.2 s for 100 gateways.</li>
 <h3>What agents do, and what is automatic</h3>
 <table>
 <tr><th>Step</th><th>Who</th><th>How we know it is right</th></tr>
-<tr><td>State the property and label the inner networks</td><td><span class="pill g3">person</span></td><td>Nothing can check this. It includes the choice of “some” over “every”.</td></tr>
+<tr><td>State the property and label the inner networks</td><td><span class="pill g3">person</span></td><td>Nothing can check this. It includes the choice of ∀∃ over ∀∀.</td></tr>
 <tr><td>Write the Lean definitions</td><td><span class="pill g1">agent</span> <span class="pill g3">person reviews</span></td><td>Evaluate them on good and broken networks. This showed that one direction is not enough.</td></tr>
 <tr><td>Prove it for a given network</td><td><span class="pill g2">automatic</span></td><td>Lean evaluates it, trusting its compiler.</td></tr>
 <tr><td>Find the plan, and prove the general theorem</td><td><span class="pill g1">agent</span></td><td>Lean checks the proof. It uses only Lean's standard axioms.</td></tr>
@@ -355,9 +347,13 @@ gateway of <i>any</i> site <code>s</code> and level <code>l</code>. Every networ
 isolated container, with the Lean definitions and the network, but without our proofs, other sizes or hints about a method. In the first 36 trials the network has the property; in 24 more it has a fault, and
 the agent must find out whether the property holds (below). All 60 trials succeeded, all but one in under five minutes.</p>
 
+<p><b>Computing and reasoning.</b> For one fixed network, the property is a yes-or-no question, and Lean can run the definitions like a program to answer it. If the answer is yes, that is the
+proof (<code>by native_decide</code>). We call this <i>computing</i>. It gets slower as the network grows, and is impossible if the number of sites is a variable. The other way is
+<i>reasoning</i>: proof steps that hold for all values of a variable.</p>
+
 <h3>Four strategies</h3>
 <table>
-<tr><th>Strategy</th><th>What Lean evaluates</th><th>What the agent proves</th></tr>
+<tr><th>Strategy</th><th>What Lean computes</th><th>What the agent proves by reasoning</th></tr>
 <tr><td><span class="pill g2">direct</span></td><td>The property as stated: <code>by native_decide</code></td><td>Nothing</td></tr>
 <tr><td><span class="pill s2">faster check</span></td><td>A check of the whole network that computes the tunnels only once</td><td>If the check says yes, the property holds, for any configurations</td></tr>
 <tr><td><span class="pill g3">split</span></td><td>Facts about single gateways or pairs</td><td>These facts give the property</td></tr>
@@ -366,7 +362,7 @@ the agent must find out whether the property holds (below). All 60 trials succee
 
 <h3>Which strategy at which size</h3>
 <table class="res">
-<tr><th>Sites × levels</th><th>Configurations</th><th>Direct</th><th>Faster check</th><th>Split</th><th>Quantified</th><th>What is evaluated</th><th class="n">Tokens written</th></tr>
+<tr><th>Sites × levels</th><th>Configurations</th><th>Direct</th><th>Faster check</th><th>Split</th><th>Quantified</th><th>What Lean computes</th><th class="n">Tokens written</th></tr>
 <tr><td><b>2 × 1</b></td><td>concrete</td><td><span class="g2 dots">●●</span></td><td></td><td><span class="g3 dots">●</span></td><td></td><td>the property, or its two halves</td><td class="n">1,400–2,700</td></tr>
 <tr><td><b>2 × 2</b></td><td>concrete</td><td><span class="g2 dots">●●</span></td><td><span class="s2 dots">●</span></td><td></td><td></td><td>the property, or a check</td><td class="n">2,000–3,000</td></tr>
 <tr><td><b>4 × 4</b></td><td>concrete</td><td><span class="g2 dots">●</span></td><td><span class="s2 dots">●●</span></td><td></td><td></td><td>the property, or a check</td><td class="n">1,800–3,500</td></tr>
@@ -386,9 +382,9 @@ the agent must find out whether the property holds (below). All 60 trials succee
 <p>All twelve quantified proofs in the table (and those for networks with a fault, below) are about configurations given as a function, <code>configs sites levels</code>, which builds the gateway of site <code>s</code> and level <code>l</code> by one rule
 for all <code>s</code> and <code>l</code>. The agents reason about this rule, and never look at the million gateways of 1000 × 1000.</p>
 <ul>
-<li><b>Concrete configurations have no such rule.</b> Any of them could have a typo, so a proof must look at each at least once. All 15 proofs of the property for concrete networks evaluate
+<li><b>Concrete configurations have no such rule.</b> Any of them could have a typo, so a proof must look at each at least once. All 15 proofs of the property for concrete networks compute on
 the network, and none is quantified.</li>
-<li><b>A symbolic configuration is not enough by itself.</b> At 16 × 16 and 100 × 100 agents still evaluate, because they can.</li>
+<li><b>A symbolic configuration is not enough by itself.</b> At 16 × 16 and 100 × 100 agents still compute, because they can.</li>
 <li><b>We did not try concrete networks above 16 × 16.</b> So we do not know what agents do when the network is concrete and too large for the faster check. Section 3 shows one
 way: check that each gateway follows the plan, one by one, and apply a general theorem.</li>
 </ul>
@@ -398,7 +394,7 @@ way: check that each gateway follows the plan, one by one, and apply a general t
 <li><b>They compute as long as they can.</b> Up to 16 × 16 no agent uses the regularity of the network. What changes is only the check: as stated, the property computes all
 tunnels again and again, which takes over 10 minutes at 8 × 8. One of the three agents there tried that first, and then changed; the others wrote the faster check at once.</li>
 <li><b>At 100 × 100 they reason about the structure, and compute the rest.</b> The list of tunnels is out of reach. All three agents prove, for variables <code>s</code> and <code>l</code>, that the two tunnel ends
-exist and are paired, and evaluate only the negotiation, gateway by gateway.</li>
+exist and are paired, and compute only the negotiation, gateway by gateway.</li>
 <li><b>At 1000 × 1000 they turn to quantified reasoning by themselves.</b> The theorem has only fixed numbers, but the configurations are symbolic, and all three prove their lemmas for any <code>s</code> and <code>l</code>. One
 states the theorem for all sizes, and applies it to 1000 × 1000.</li>
 <li><b>With a variable there is no choice,</b> and all nine agents find a quantified proof.</li>
@@ -419,7 +415,7 @@ more levels do not: <code>l</code> is only carried along. Our own proof (Section
 <h3>When the network violates the property</h3>
 <p>Here we put one fault into the network. The agent gets the property and its negation, is not told which one is true, and proves one of them. All 24 trials proved the right one.</p>
 <table class="res flt">
-<tr><th>Fault</th><th>Sites × levels</th><th>Configurations</th><th>Property</th><th>What is evaluated</th><th class="n">Tokens written</th></tr>
+<tr><th>Fault</th><th>Sites × levels</th><th>Configurations</th><th>Property</th><th>What Lean computes</th><th class="n">Tokens written</th></tr>
 <tr><td rowspan="6"><b>One bad gateway:</b> <code>i3-2</code> offers another Diffie–Hellman group, so all its tunnels fail</td><td><b>4 × 4</b></td><td>concrete</td><td>violated</td><td>that no session of <code>i3-2</code> encrypts</td><td class="n">2,600–3,700</td></tr>
 <tr><td><b>16 × 16</b></td><td>concrete</td><td>violated</td><td>the same</td><td class="n">5,300–5,600</td></tr>
 <tr><td><b>100 × 100</b></td><td class="s1">symbolic</td><td>violated</td><td>facts about each of 10,100 gateways</td><td class="n">11,600–12,500</td></tr>
@@ -436,12 +432,12 @@ more levels do not: <code>l</code> is only carried along. Our own proof (Section
 <p class="cap">Two trials for each row. The harmless fault is a control: without it, “violated” would always be the right answer. “Any” is a variable in the theorem, with at least
 two or three sites, as the fault needs. The two such rows for the bad gateway are two theorems: “every size with this gateway violates the property”, and the weaker “not every size has it”.</p>
 <ul>
-<li><b>For a concrete network, one bad gateway is enough.</b> The agents compute the tunnels, or compare the configuration files, to find a gateway without a tunnel. The proof evaluates only that
+<li><b>For a concrete network, one bad gateway is enough.</b> The agents compute the tunnels, or compare the configuration files, to find a gateway without a tunnel. The proof computes only that
 none of its sessions encrypts. This is a small check, so the proofs for 4 × 4 and 16 × 16 are the same.</li>
 <li><b>For symbolic networks the change is as before:</b> partly computed at 100 × 100, almost only reasoning at 1000 × 1000, only reasoning for any size.</li>
 <li><b>The quantified proof is a different one.</b> To prove the property one shows that <i>one</i> tunnel exists. To refute it one shows that <i>no</i> tunnel does: every session that encrypts has
 two ends with the same group and the same key, and <code>i3-2</code> agrees with no other gateway.</li>
-<li><b>A false claim about all sizes needs only one size.</b> For the weaker theorem both agents evaluate the smallest network with the bad gateway, and nothing more is needed.</li>
+<li><b>A false claim about all sizes needs only one size.</b> For the weaker theorem both agents compute only on the smallest network with the bad gateway, and nothing more is needed.</li>
 <li><b>A harmless fault only changes the choice of the partner.</b> The proof is the one above, with a partner that avoids the broken tunnel.</li>
 </ul>
 
