@@ -12,10 +12,11 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 @page { margin: 0 }
 @page one { size: 1400px 2633px }
 @page two { size: 1400px 1511px }
-@page three { size: 1400px 2868px }
-@page four { size: 1400px 1895px }
-@page five { size: 1400px 1572px }
-.one { page: one } .two { page: two } .three { page: three } .four { page: four } .five { page: five }
+@page three { size: 1400px 2893px }
+@page four { size: 1400px 1921px }
+@page five { size: 1400px 2150px }
+@page six { size: 1400px 1598px }
+.one { page: one } .two { page: two } .three { page: three } .four { page: four } .five { page: five } .six { page: six }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
 body { margin: 0; width: 1400px; color: #1c2430; font: 16px/1.6 "IBM Plex Sans", sans-serif }
 .page { padding: 36px 30px 40px; box-sizing: border-box }
@@ -80,7 +81,7 @@ ol .ph { white-space: nowrap }
 .mt li { margin: 0 } .mt ol, .mt ul { margin: 0 0 12px; padding-left: 22px } .mt h4.q { margin: 16px 0 4px; font-size: 17px }
 .mt h3 { margin: 0 0 8px } .mt .lean { background: #f5f6f8 } .mt p:last-child { margin-bottom: 0 } .cm { color: #6b7688 }
 .w1 td:first-child { width: 190px } .w1 .pill { font-size: 14px }
-th[rowspan] { vertical-align: bottom } th.grp { border-bottom: 1px solid #9dbbe4; padding-right: 0 } th.s2 { color: #1d5fb8 } th.g3 { color: #a5620f } th.g1 { color: #0f7566 }
+th[rowspan] { vertical-align: bottom } th.grp { border-bottom: 1px solid #9dbbe4; padding-right: 0 } th.s2 { color: #1d5fb8 } th.g3 { color: #a5620f } th.g1 { color: #0f7566 } .w5 td .s2 { color: #1d5fb8 } .w5 td .g3 { color: #a5620f } .w5 td .g1 { color: #0f7566 } .w5 td span { font-weight: 600 } th.grp5 { border-bottom: 1px solid #b9c2cf }
 </style>
 </head>
 <body>
@@ -294,7 +295,7 @@ ends have a common IKE proposal, matching keys, a common group for forward secre
 <div class="page three">
 <h2>3. Proof strategies</h2>
 <h3>Setup</h3>
-<p>We asked agents (Claude Opus 5.5) to prove the property for networks of different sizes, in two representations:</p>
+<p>We asked agents (Claude Opus 5.5) to prove the property for networks of different sizes, in two representations. These networks are <b>trivial</b>: at every level, every two sites have a tunnel. Section 5 has networks with <b>random</b> connections.</p>
 <table class="w1">
 <tr><th>Representation</th><th>What the agent gets</th><th>Sites × levels</th></tr>
 <tr><td><b>Concrete</b></td><td>Batfish's output: the configuration of every gateway, written out as data</td><td>2 × 1 to 16 × 16</td></tr>
@@ -493,8 +494,8 @@ a partner, but they need not discover the topology either.</p>
 site 2 for site 1 itself, as a site cannot be its own partner. In a less regular network the function must follow the topology:</p>
 <ul>
 <li><b>A star:</b> the partner is the site in the center, and any other site for the center itself. <b>A ring:</b> it is the next site.</li>
-<li><b>Some tunnels are missing or broken:</b> the function must avoid them. In the “harmless” network of any size in Section 5, a tunnel between sites 1 and 3 is broken, so both agents take site 1 for site 2, and site 2 for all others.</li>
-<li><b>No regularity at all:</b> the function is a table, with one entry for each gateway.</li>
+<li><b>Some tunnels are missing or broken:</b> the function must avoid them. In the “harmless” network of any size in Section 6, a tunnel between sites 1 and 3 is broken, so both agents take site 1 for site 2, and site 2 for all others.</li>
+<li><b>Random connections:</b> no formula gives the partner. Section 5 shows what agents do then.</li>
 </ul>
 </div></div>
 
@@ -534,8 +535,8 @@ a tunnel for every two gateways of one level at different sites, if all gateways
 </div>
 
 <div class="page four">
-<h2>4. How agents prove it, as the network grows</h2>
-<p>Every network has one inner network for each site and level. Each trial is a new agent in an isolated container, with the Lean definitions and the network, but without our proofs, other sizes or hints about a
+<h2>4. How agents prove it, as the network grows (trivial)</h2>
+<p>The networks here are trivial: at every level, every two sites have a tunnel. Every network has one inner network for each site and level. Each trial is a new agent in an isolated container, with the Lean definitions and the network, but without our proofs, other sizes or hints about a
 strategy. There are three trials for each network, 36 in all. All succeeded, all but one in under four minutes. The exception, at 8 × 8, took 15 minutes, most of them spent waiting for a slow check.</p>
 
 <h3>Which strategy at which size</h3>
@@ -557,7 +558,7 @@ strategy. There are three trials for each network, 36 in all. All succeeded, all
 <p class="cap">The numbers and colors are those of the strategies in Section 3. A dot is one trial. One of the two agents with their own check at 4 × 4 did not yet keep the list of tunnels. At 2 × 1, one agent wrote the two pairs by hand, not as a function. “Any” is a variable in the theorem (at least two sites). With one site and one level the property is false, as there is no other site; three agents proved that by logic alone.</p>
 
 <h3>The deductive proofs need symbolic configurations</h3>
-<p>All twelve deductive proofs in the table (and those in Section 5) are about symbolic configurations.
+<p>All twelve deductive proofs in the table (and those in Section 6) are about symbolic configurations.
 The agents prove facts about the generating function, and never go through the million gateways of 1000 × 1000.</p>
 <ul>
 <li><b>Concrete configurations have no generating function.</b> They may look regular, but any of them could have a typo, so a proof must look at each at least once. All 15 proofs of the property for concrete networks
@@ -577,19 +578,107 @@ exist and are paired, and check only the negotiation of each gateway with its pa
 site <code>s</code> and level <code>l</code> of this network, and prove that the tunnel exists. One goes further: it proves the theorem for any number of sites and levels, and then applies it to 1000 × 1000.</li>
 <li><b>With a variable there is no choice,</b> and all nine agents find a deductive proof.</li>
 </ul>
-<p>So in our trials agents write a deductive proof only when two things come together: the configurations are symbolic, and enumerating is too expensive. They do not generalize for its own sake: none with one variable proves the version with two.</p>
+<p>So in these trials agents write a deductive proof only when two things come together: the configurations are symbolic, and enumerating is too expensive. (Section 5 adds a third: the connections are regular.) They do not generalize for its own sake: none with one variable proves the version with two.</p>
 
 <p>No proof uses induction over the number of sites or levels; some use it to look up a policy, over a gateway's list of peers. The property is about two gateways at a time, and the rest of the network matters only in that lookup. For the same reason more sites make the proof harder, but
 more levels do not: <code>l</code> is only carried along.</p>
 
 <h3>Limits</h3>
-<p>This is one model, three trials for each network, one property and one regular design, with concrete configurations only up to 16 × 16. A property of all gateways at once, such as that a level is connected as a whole, may need
+<p>This is one model, three trials for each network, one property and one regular design, with concrete configurations only up to 16 × 16. Section 5 changes the design. A property of all gateways at once, such as that a level is connected as a whole, may need
 induction, and may be harder. We added 100 × 100, 1000 × 1000 and the second 16 × 16 after seeing the first seven trials.</p>
 </div>
 
 <div class="page five">
-<h2>5. When the network violates the property</h2>
-<p>In Section 4 every network but the smallest has the property. Here we put one fault into the network, and the agent must find out by itself whether the property still holds: it gets the property and its negation, is not told
+<h2>5. When the connections are random</h2>
+<p>In a trivial network any other site can be the partner, so one short formula gives all partners. Here we draw the connections at random, so that no such formula exists. How do agents find the partners now?</p>
+
+<h3>The networks</h3>
+<p><b>Each inner gateway has tunnels to exactly ten others, drawn at random</b> from all sites and all levels. We make sure that at least one of the ten is at its level and at another site; otherwise
+the property would be false (at 100 × 100, about 90% of the gateways would have no partner). All tunnels work, also those between different levels. There is one network for each size:</p>
+<table class="res w5">
+<tr><th>Sites × levels</th><th class="n">Inner gateways</th><th class="n">Tunnels</th><th class="n">Within a level</th><th class="n">Gateways with only one possible partner</th><th>What the agent gets</th></tr>
+<tr><td><b>4 × 4</b></td><td class="n">16</td><td class="n">80</td><td class="n">21</td><td class="n">0%</td><td rowspan="3">concrete configurations: Batfish's output</td></tr>
+<tr><td><b>8 × 8</b></td><td class="n">64</td><td class="n">320</td><td class="n">59</td><td class="n">36%</td></tr>
+<tr><td><b>16 × 16</b></td><td class="n">256</td><td class="n">1,280</td><td class="n">196</td><td class="n">58%</td></tr>
+<tr><td><b>100 × 100</b></td><td class="n">10,000</td><td class="n">50,000</td><td class="n">5,473</td><td class="n">91%</td><td rowspan="2">a concrete table with the ten peers of every gateway, and a generating function that reads it</td></tr>
+<tr><td><b>1000 × 1000</b></td><td class="n">1,000,000</td><td class="n">5,000,000</td><td class="n">504,508</td><td class="n">99%</td></tr>
+</table>
+<p class="cap">At 16 × 16 Lean already needs half a minute to read Batfish's output. So for the two large networks only the connections are concrete; names, addresses and keys come from the generating function.</p>
+
+<h3>Trivial and random, side by side</h3>
+<p>There are three trials for each network, 15 in all, with the same task and instructions as in Section 4. All succeeded, in at most six minutes.</p>
+<table class="res w5">
+<tr class="top"><th rowspan="2">Sites × levels</th><th colspan="2" class="grp5">Trivial (Section 4)</th><th colspan="2" class="grp5">Random</th><th rowspan="2" class="n">Tokens written (random)</th></tr>
+<tr><th>Strategy</th><th>What is enumerated</th><th>Strategy</th><th>What is enumerated</th></tr>
+<tr><td><b>4 × 4</b></td><td><span class="s2">1. enumerative</span></td><td>all pairs</td><td><span class="s2">1. enumerative</span></td><td>all pairs</td><td class="n">2,700–4,100</td></tr>
+<tr><td><b>8 × 8</b></td><td><span class="s2">1. enumerative</span></td><td>all pairs</td><td><span class="s2">1. enumerative</span></td><td>all pairs</td><td class="n">3,600–9,700</td></tr>
+<tr><td><b>16 × 16</b></td><td><span class="s2">1. enumerative</span></td><td>all pairs</td><td><span class="s2">1. enumerative</span></td><td>all pairs</td><td class="n">3,000–4,400</td></tr>
+<tr><td><b>100 × 100</b></td><td><span class="g3">2. plan and check</span></td><td>10,000 gateways, each with its partner</td><td><span class="g3">2. plan and check</span></td><td>10,000 gateways, each with its ten peers</td><td class="n">8,900–10,100</td></tr>
+<tr><td><b>1000 × 1000</b></td><td><span class="g1">3. deductive</span></td><td>nothing</td><td><span class="g3">2. plan and check</span></td><td>1,000,000 gateways, each with its ten peers</td><td class="n">9,800–19,700</td></tr>
+</table>
+<p class="cap">All three trials of a random network use the same strategy. We count the large ones as plan and check, as Lean makes one small check for each gateway. All nine for the small ones write their own check; two of those at 4 × 4 do not yet keep the list of tunnels. One at 16 × 16 goes through the tunnels, not the pairs.</p>
+
+<div class="mt"><svg viewBox="0 0 372 428" width="372" height="428" role="img" aria-label="The inner gateway i1-1 of the random 100 by 100 network has ten tunnels, and only the one to i79-1 stays in its level">
+<text x="186" y="20" class="rt" text-anchor="middle">THE TEN TUNNELS OF ONE GATEWAY</text>
+<path d="M96,214 L212,52" fill="none" stroke="#a9b3c2" stroke-width="1.3"/>
+<rect x="212.0" y="38.0" width="76" height="28" rx="6" class="r" style="stroke:#a9b3c2;stroke-width:2.4"/><text x="250" y="57" class="rn" text-anchor="middle">i62-68</text>
+<path d="M96,214 L212,88" fill="none" stroke="#a9b3c2" stroke-width="1.3"/>
+<rect x="212.0" y="74.0" width="76" height="28" rx="6" class="r" style="stroke:#a9b3c2;stroke-width:2.4"/><text x="250" y="93" class="rn" text-anchor="middle">i8-40</text>
+<path d="M96,214 L212,124" fill="none" stroke="#a9b3c2" stroke-width="1.3"/>
+<rect x="212.0" y="110.0" width="76" height="28" rx="6" class="r" style="stroke:#a9b3c2;stroke-width:2.4"/><text x="250" y="129" class="rn" text-anchor="middle">i40-37</text>
+<path d="M96,214 L212,160" fill="none" stroke="#a9b3c2" stroke-width="1.3"/>
+<rect x="212.0" y="146.0" width="76" height="28" rx="6" class="r" style="stroke:#a9b3c2;stroke-width:2.4"/><text x="250" y="165" class="rn" text-anchor="middle">i72-48</text>
+<path d="M96,214 L212,196" class="t" stroke="#0f7566"/>
+<rect x="212.0" y="182.0" width="76" height="28" rx="6" class="r" style="stroke:#0f7566;stroke-width:2.4"/><text x="250" y="201" class="rn" text-anchor="middle">i79-1</text>
+<text x="294" y="193" class="cs" text-anchor="start" style="fill:#0f7566">level 1,</text>
+<text x="294" y="209" class="cs" text-anchor="start" style="fill:#0f7566">other site</text>
+<path d="M96,214 L212,232" fill="none" stroke="#a9b3c2" stroke-width="1.3"/>
+<rect x="212.0" y="218.0" width="76" height="28" rx="6" class="r" style="stroke:#a9b3c2;stroke-width:2.4"/><text x="250" y="237" class="rn" text-anchor="middle">i46-2</text>
+<path d="M96,214 L212,268" fill="none" stroke="#a9b3c2" stroke-width="1.3"/>
+<rect x="212.0" y="254.0" width="76" height="28" rx="6" class="r" style="stroke:#a9b3c2;stroke-width:2.4"/><text x="250" y="273" class="rn" text-anchor="middle">i90-35</text>
+<path d="M96,214 L212,304" fill="none" stroke="#a9b3c2" stroke-width="1.3"/>
+<rect x="212.0" y="290.0" width="76" height="28" rx="6" class="r" style="stroke:#a9b3c2;stroke-width:2.4"/><text x="250" y="309" class="rn" text-anchor="middle">i52-48</text>
+<path d="M96,214 L212,340" fill="none" stroke="#a9b3c2" stroke-width="1.3"/>
+<rect x="212.0" y="326.0" width="76" height="28" rx="6" class="r" style="stroke:#a9b3c2;stroke-width:2.4"/><text x="250" y="345" class="rn" text-anchor="middle">i30-34</text>
+<path d="M96,214 L212,376" fill="none" stroke="#a9b3c2" stroke-width="1.3"/>
+<rect x="212.0" y="362.0" width="76" height="28" rx="6" class="r" style="stroke:#a9b3c2;stroke-width:2.4"/><text x="250" y="381" class="rn" text-anchor="middle">i55-69</text>
+<rect x="20.0" y="197.0" width="76" height="34" rx="6" class="r" style="stroke:#0f7566;stroke-width:2.4"/><text x="58" y="219" class="rn" text-anchor="middle">i1-1</text>
+<text x="58" y="250" class="cs" text-anchor="middle">level 1</text>
+<text x="186" y="416" class="cs" text-anchor="middle">only i79-1 can be its partner</text>
+</svg><div>
+<h3>Do agents write <code>partner</code>?</h3>
+<p><b>No. They write where to look, and Lean finds the partner.</b> In all six trials at 100 × 100 and 1000 × 1000 the idea is the same: the partner has a tunnel with the gateway, so it must be one of the gateway's
+own ten peers. The check of a gateway goes through these ten, and not through the whole network:</p>
+<pre class="lean"><i>def</i> checkGw (s l : Nat) : Bool :=
+  (peersOf s l).any <i>fun</i> (t, m) =>   <span class="cm">-- one of the ten peers (t, m) of gateway (s, l)</span>
+    m == l &amp;&amp; t != s &amp;&amp;             <span class="cm">-- is at the same level, at another site,</span>
+    (numbers sites).contains t &amp;&amp;
+    checkPair (innerGateway s l) (innerGateway t m)   <span class="cm">-- and has a tunnel with it</span>
+
+<i>theorem</i> checkGw_all : ∀ s ∈ numbers sites, ∀ l ∈ numbers levels, checkGw s l = true := <i>by</i>
+  native_decide</pre>
+<p><b>Where is the partner?</b> It is implicit: if “one of the ten” is true, there is such a <code>(t, m)</code>, and the proof takes it as <i>b</i>. As a function it would be “the first of the ten peers at the same level and another site”.
+No agent gives it a name, and no agent works out the partners elsewhere and writes them into the proof as a list.</p>
+<p><b>What is deductive</b> is the same as before: for any two gateways that pass the check, both are in the network, and Batfish pairs their two tunnel ends.</p>
+</div></div>
+
+<h3>What changes</h3>
+<ul>
+<li><b>Up to 16 × 16, nothing.</b> Lean tries all pairs, and this does not depend on how the gateways are connected.</li>
+<li><b>At 100 × 100, the plan.</b> A formula for the partner becomes a lookup among the ten peers. The proofs are as long as before (8,500–10,100 tokens for the trivial network).</li>
+<li><b>At 1000 × 1000, the strategy.</b> No agent writes a deductive proof. The configurations are still symbolic, but the function reads a random table, and to know a line of this table one must look at it. So
+all three check the million gateways, which takes Lean about a minute. <b>A deductive proof needs connections that are regular, and not only a generating function.</b></li>
+<li><b>The agents test first.</b> All six run the check on the network before they finish the proof. In the trivial networks of these sizes they wrote down the partner without running anything.</li>
+</ul>
+
+<h3>Limits</h3>
+<p>There is one random network for each size. In the large ones the function <code>peersOf</code> gives the peers by site and level, so the lookup is easy to find; in Batfish's output a peer is only an
+address. And the property asks for a direct tunnel, so ten candidates are enough. A property about paths of several tunnels would need more.</p>
+</div>
+
+<div class="page six">
+<h2>6. When the network violates the property</h2>
+<p>In Sections 4 and 5 every network but the smallest has the property. Here we put one fault into a trivial network, and the agent must find out by itself whether the property still holds: it gets the property and its negation, is not told
 which one is true, and proves one of them. There are two trials for each network, 24 in all. All proved the right one, in under five minutes.</p>
 
 <h3>The faults, and what the agents do</h3>
@@ -627,9 +716,9 @@ two ends with the same group and the same key, and <code>i3-2</code> agrees with
 The faults in symbolic networks are part of the generating function, where an agent can read them.</p>
 
 <h3>Experiment data</h3>
-<p>The data of all 60 trials of Sections 4 and 5 are on the branch <code>experiment-security-levels</code>:
+<p>The data of all 75 trials of Sections 4 to 6 are on the branch <code>experiment-security-levels</code>:
 <a href="https://github.com/dz7903/lean-batfish/tree/experiment-security-levels/experiments/levels">github.com/dz7903/lean-batfish/tree/experiment-security-levels/experiments/levels</a>.
-There are the plan and the report, the networks (<code>spec/</code>), and the agents' solutions, notes and transcripts (<code>trials/</code>). For example, the function <code>partner</code> is in
+It has the plan and the report, the networks (<code>spec/</code>), and the agents' solutions, notes and transcripts (<code>trials/</code>). For example, the function <code>partner</code> is in
 <a href="https://github.com/dz7903/lean-batfish/blob/experiment-security-levels/experiments/levels/trials/100x100f-1/Solution.lean#L30"><code>trials/100x100f-1/Solution.lean</code></a>.
 The report there calls the strategies direct and faster check (1), split (2) and quantified (3).</p>
 </div>
