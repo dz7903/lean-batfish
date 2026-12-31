@@ -42,7 +42,7 @@ Five were written for this repository, to study IPsec:
 | `ipsec-levels3` | the same with three sites, three levels and eight inner networks, unevenly tagged: a site may have several inner networks at one level, or none |
 
 The last two are written by `tools/ipsec_levels.py`, and described in
-`docs/security-levels.pdf`: the networks, the property in Lean and in words, the strategies by which agents prove it, and which one they use as the network grows.
+`docs/security-levels.pdf`: the networks, the property in Lean and in words, the strategies by which agents prove it, which one they use as the network grows, and how they prove that a network violates the property.
 
 The Batfish sources are from commit `3af8938` of the Batfish repository; the notebooks
 are the ones shipped in the `batfish/allinone:test-2026.10.22.3852` image.

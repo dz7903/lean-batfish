@@ -10,11 +10,12 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=block">
 <style>
 @page { margin: 0 }
-@page one { size: 1400px 2607px }
+@page one { size: 1400px 2633px }
 @page two { size: 1400px 1511px }
 @page three { size: 1400px 2495px }
-@page four { size: 1400px 2942px }
-.one { page: one } .two { page: two } .three { page: three } .four { page: four }
+@page four { size: 1400px 1870px }
+@page five { size: 1400px 1403px }
+.one { page: one } .two { page: two } .three { page: three } .four { page: four } .five { page: five }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
 body { margin: 0; width: 1400px; color: #1c2430; font: 16px/1.6 "IBM Plex Sans", sans-serif }
 .page { padding: 36px 30px 40px; box-sizing: border-box }
@@ -87,7 +88,7 @@ th[rowspan] { vertical-align: bottom } th.grp { border-bottom: 1px solid #9dbbe4
 <div class="page one">
 <h1>Tunnels between security levels</h1>
 <p>Inner networks at several sites are tagged with security levels. We want to know that the inner gateways of each level are
-joined by IPsec tunnels. This document shows two example networks, states the property in words and in Lean, explains the strategies by which agents prove it, and reports which strategy they use as the network grows.</p>
+joined by IPsec tunnels. This document shows two example networks, states the property in words and in Lean, explains the strategies by which agents prove it, reports which strategy they use as the network grows, and shows how they prove that a faulty network violates the property.</p>
 
 <h2>1. Two networks</h2>
 <p>An inner network has a router (<code>ha1</code>) and an inner gateway (<code>ia1</code>), with a tunnel to each inner gateway of its
@@ -524,7 +525,7 @@ a tunnel for every two gateways of one level at different sites, if all gateways
 <div class="page four">
 <h2>4. How agents prove it, as the network grows</h2>
 <p>Every network has one inner network for each site and level. Each trial is a new agent in an isolated container, with the Lean definitions and the network, but without our proofs, other sizes or hints about a
-strategy. In the first 36 trials the network has the property; in 24 more it has a fault, and the agent must find out whether the property holds (below). All 60 trials succeeded, all but one in under five minutes.</p>
+strategy. There are three trials for each network, 36 in all. All succeeded, all but one in under four minutes.</p>
 
 <h3>Which strategy at which size</h3>
 <table class="res">
@@ -545,7 +546,7 @@ strategy. In the first 36 trials the network has the property; in 24 more it has
 <p class="cap">The numbers and colors are those of the strategies in Section 3. A dot is one trial. One of the two agents with their own check at 4 × 4 did not yet keep the list of tunnels. At 2 × 1, one agent wrote the two pairs by hand, not as a function. “Any” is a variable in the theorem (at least two sites). With one site and one level the property is false, as there is no other site; three agents proved that by logic alone.</p>
 
 <h3>The deductive proofs need symbolic configurations</h3>
-<p>All twelve deductive proofs in the table (and those for networks with a fault, below) are about symbolic configurations.
+<p>All twelve deductive proofs in the table (and those in Section 5) are about symbolic configurations.
 The agents argue about the rule, and never look at the million gateways of 1000 × 1000.</p>
 <ul>
 <li><b>Concrete configurations have no such rule.</b> Any of them could have a typo, so a proof must look at each at least once. All 15 proofs of the property for concrete networks
@@ -570,8 +571,18 @@ states the theorem for all sizes, and applies it to 1000 × 1000.</li>
 <p>No proof uses induction over the number of sites or levels; some use it to look up a policy, over a gateway's list of peers. The property is about two gateways at a time, and the rest of the network matters only in that lookup. For the same reason more sites make the proof harder, but
 more levels do not: <code>l</code> is only carried along.</p>
 
-<h3>When the network violates the property</h3>
-<p>Here we put one fault into the network. The agent gets the property and its negation, is not told which one is true, and proves one of them. All 24 trials proved the right one.</p>
+<h3>Limits</h3>
+<p>This is one model, three trials for each network, one property and one regular design, with concrete configurations only up to 16 × 16. A property of all gateways at once, such as that a level is connected as a whole, may need
+induction, and may be harder. We added 100 × 100, 1000 × 1000 and the second 16 × 16 after seeing the first seven trials. The solutions and transcripts are on the branch
+<code>experiment-security-levels</code>, in <code>experiments/levels</code>; there the strategies are called direct, faster check, split and quantified.</p>
+</div>
+
+<div class="page five">
+<h2>5. When the network violates the property</h2>
+<p>In Section 4 every network but the smallest has the property. Here we put one fault into the network, and the agent must find out by itself whether the property still holds: it gets the property and its negation, is not told
+which one is true, and proves one of them. There are two trials for each network, 24 in all. All proved the right one, in under five minutes.</p>
+
+<h3>The faults, and what the agents do</h3>
 <table class="res flt">
 <tr><th>Fault</th><th>Sites × levels</th><th>Configurations</th><th>Property</th><th>What is enumerated</th><th class="n">Tokens written</th></tr>
 <tr><td rowspan="6"><b>One bad gateway:</b> <code>i3-2</code> offers another Diffie–Hellman group, so all its tunnels fail</td><td><b>4 × 4</b></td><td>concrete</td><td>violated</td><td>the sessions of <code>i3-2</code>: none encrypts</td><td class="n">2,600–3,700</td></tr>
@@ -587,12 +598,14 @@ more levels do not: <code>l</code> is only carried along.</p>
 <tr><td rowspan="2"><b>Harmless:</b> only the tunnel between <code>i1-2</code> and <code>i3-2</code> fails</td><td><b>4 × 4</b></td><td>concrete</td><td><b>holds</b></td><td>all pairs</td><td class="n">2,900–3,800</td></tr>
 <tr><td><b>any × any</b></td><td class="s1">symbolic</td><td><b>holds, at every size</b></td><td>nothing: deductive</td><td class="n">15,600–17,300</td></tr>
 </table>
-<p class="cap">Two trials for each row. The harmless fault is a control: without it, “violated” would always be the right answer. “Any” is a variable in the theorem, with at least
+<p class="cap">The harmless fault is a control: without it, “violated” would always be the right answer. “Any” is a variable in the theorem, with at least
 two or three sites, as the fault needs. The two such rows for the bad gateway are two theorems: “every size with this gateway violates the property”, and the weaker “not every size has it”.</p>
+
+<h3>How a violation is proved</h3>
 <ul>
 <li><b>For a concrete network, one bad gateway is enough.</b> The agents list the tunnels, or compare the configuration files, to find a gateway without a tunnel. The proof checks only that
 none of its sessions encrypts. This is a small check, so the proofs for 4 × 4 and 16 × 16 are the same.</li>
-<li><b>For symbolic networks the change is as before:</b> partly enumerative at 100 × 100, almost only deductive at 1000 × 1000, only deductive for any size.</li>
+<li><b>For symbolic networks the strategy changes with the size, as in Section 4:</b> partly enumerative at 100 × 100, almost only deductive at 1000 × 1000, only deductive for any size.</li>
 <li><b>The deductive proof is a different one.</b> To prove the property one shows that <i>one</i> tunnel exists. To refute it one shows that <i>no</i> tunnel does: every session that encrypts has
 two ends with the same group and the same key, and <code>i3-2</code> agrees with no other gateway.</li>
 <li><b>A false claim about all sizes needs only one size.</b> For the weaker theorem both agents check only the smallest network with the bad gateway, and nothing more is needed.</li>
@@ -600,9 +613,8 @@ two ends with the same group and the same key, and <code>i3-2</code> agrees with
 </ul>
 
 <h3>Limits</h3>
-<p>This is one model, three trials for each network (two for those with a fault), one property and one regular design, with concrete configurations only up to 16 × 16. The faults in symbolic networks are part of the rule, where an agent can read them. A property of all gateways at once, such as that a level is connected as a whole, may need
-induction, and may be harder. We added 100 × 100, 1000 × 1000 and the second 16 × 16 after seeing the first seven trials. The solutions and transcripts are on the branch
-<code>experiment-security-levels</code>, in <code>experiments/levels</code>; there the strategies are called direct, faster check, split and quantified.</p>
+<p>Those of Section 4 apply here too, and with two trials for each network, small differences mean nothing. The agents know that one of the two theorems holds; we did not try to ask only for the property when it fails.
+The faults in symbolic networks are part of the rule, where an agent can read them.</p>
 </div>
 </body>
 </html>
