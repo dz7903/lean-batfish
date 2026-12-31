@@ -10,10 +10,10 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=block">
 <style>
 @page { margin: 0 }
-@page one { size: 1400px 2573px }
+@page one { size: 1400px 2607px }
 @page two { size: 1400px 1511px }
-@page three { size: 1400px 1335px }
-@page four { size: 1400px 3618px }
+@page three { size: 1400px 1983px }
+@page four { size: 1400px 3504px }
 .one { page: one } .two { page: two } .three { page: three } .four { page: four }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
 body { margin: 0; width: 1400px; color: #1c2430; font: 16px/1.6 "IBM Plex Sans", sans-serif }
@@ -64,7 +64,7 @@ td.n, th.n { text-align: right; padding-right: 40px }
 .pc b { flex: 1; padding: 5px 0; text-align: center; line-height: 21px } .par > .pc:first-child ~ pre:nth-child(2), .p3 > pre:nth-child(2) + div { border-top: 0 }
 h3.def { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 8px } .def code { font-size: 16.5px; font-weight: 600 }
 .def .fi { margin-left: auto; font: 12.5px "IBM Plex Mono", monospace; color: #566172 }
-.rts { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.25fr 1.1fr; text-align: center; font: 12.5px/17px "IBM Plex Mono", monospace; margin: 14px 0 4px }
+.rts { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; font: 12.5px/17px "IBM Plex Mono", monospace; margin: 14px 0 4px }
 .rts b { font: 600 11.5px/22px "IBM Plex Sans", sans-serif; letter-spacing: .06em; display: block }
 .dots { letter-spacing: 3px; font-size: 17px; line-height: 1 } .res td { padding-top: 6px; padding-bottom: 6px }
 .flt td:first-child[rowspan] { width: 300px } .flt td b, .flt code, .flt .n { white-space: nowrap }
@@ -74,6 +74,9 @@ h3.def { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 8px } .
 .p4.pn { border-color: #5cc0cb; background: #eef9fa } .p4 .lean { border-color: #a5dce2 }
 .p5.pn { border-color: #a9c65a; background: #f5f9e8 } .p5 .lean { border-color: #cbdd95 }
 .two2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0 } .two2 p { margin: 0 0 8px }
+.mt { display: grid; grid-template-columns: 372px 1fr; gap: 34px; align-items: center; margin: 22px 0; padding: 18px 22px; background: #fff; border: 1px solid #cfd6e0; border-radius: 8px }
+ol .ph { white-space: nowrap }
+.mt h3 { margin: 0 0 8px } .mt .lean { background: #f5f6f8 } .mt p:last-child { margin-bottom: 0 } .cm { color: #6b7688 }
 </style>
 </head>
 <body>
@@ -222,10 +225,9 @@ default route <code>0/0 → core</code> would send the packets across the core w
 <rect x="639.0" y="821.0" width="62" height="34" rx="6" class="r"/><text x="670" y="843" class="rn" text-anchor="middle">core</text>
 </svg>
 <div class="rts">
-<div><b>IA1'S ROUTES</b><span class="s1">10.2.1/24 → Tunnel1 (ib1)<br>10.3.1/24 → Tunnel2 (ic1)<br>10.3.2/24 → Tunnel3 (ic2)</span></div>
-<div><b>IA2'S ROUTES</b><span class="s2">10.2.2/24 → Tunnel4 (ib2)</span></div>
-<div><b>IA3'S ROUTES</b><span class="s3">10.3.3/24 → Tunnel5 (ic3)</span></div>
-<div><b>IA1, IA2 AND IA3</b>tunnel routes again → Null0 (fallback)<br>own network → its router<br>100.64/16 → oa</div>
+<div><b>IA1'S ROUTES</b><span class="s1">10.2.1/24 → Tunnel1 (ib1)<br>10.3.1/24 → Tunnel2 (ic1)<br>10.3.2/24 → Tunnel3 (ic2)</span><br>the same → Null0 (fallback)<br>10.1.1/24 → ha1<br>100.64/16 → oa</div>
+<div><b>IA2'S ROUTES</b><span class="s2">10.2.2/24 → Tunnel4 (ib2)</span><br>the same → Null0 (fallback)<br>10.1.2/24 → ha2<br>100.64/16 → oa</div>
+<div><b>IA3'S ROUTES</b><span class="s3">10.3.3/24 → Tunnel5 (ic3)</span><br>the same → Null0 (fallback)<br>10.1.3/24 → ha3<br>100.64/16 → oa</div>
 <div><b>OA'S ROUTES</b><span class="o">100.64.2/24 → Tunnel8 (ob)<br>100.64.3/24 → Tunnel9 (oc)</span><br>the same → Null0 (fallback)<br>0/0 → core</div>
 </div>
 <p class="cap">Dashed lines are tunnels, colored by level; purple ones join outer gateways. <code>ic1</code> and <code>ic2</code>
@@ -268,7 +270,7 @@ NSA's <i>Multi-Site Connectivity Capability Package</i> (v1.3.0), networks of on
 <p><b>In Lean:</b> a type with one name for each level. The property only asks if two levels are equal: <code>b.level = a.level</code>. There is no order, so <code>s2</code> is not “higher” than <code>s1</code>.</p>
 <p><b>In the example:</b> <code>ia1</code> and <code>ib1</code> are at <code>s1</code>, <code>ia2</code> and <code>ib2</code> at <code>s2</code>.</p></div>
 </div>
-<p>A person gives both labels; no configuration contains them. Nothing checks them, so a wrong label can make the property hold or fail wrongly.</p>
+<p><b>Sites and levels are given by the user, and trusted.</b> No configuration contains them, so nothing can check them. A wrong list of <code>InnerNetwork</code>s leads to a wrong property to prove.</p>
 
 <div class="pn p2" id="p2">
 <h3><span class="ph k2">has an IPsec tunnel set up with</span> <code>TunnelSetup</code></h3>
@@ -288,68 +290,211 @@ ends have a common IKE proposal, matching keys, a common group for forward secre
 <div class="page three">
 <h2>3. How it is proved</h2>
 
-<h3>One network: automatic</h3>
-<p>The definitions can be evaluated, so for given configurations and labels the proof is one line, <code>by native_decide</code>. When the property fails, evaluating it pair by
-pair shows which gateways are at fault.</p>
+<p>There are three methods. They differ in what Lean <i>computes</i> and what we prove by <i>reasoning</i>. <b>Computing:</b> for a fixed network the property is a yes-or-no question, and
+Lean runs the definitions like a program to answer it. If the answer is yes, that is the proof (<code>by native_decide</code>). <b>Reasoning:</b> proof steps about variables, which hold for all their values.</p>
 
-<h3>Any number of sites and levels: from a plan</h3>
-<p>Here there is nothing to evaluate. The idea is to replace a property of pairs of gateways by a condition on each one. The gateways agree on a <i>plan</i>: the address of each, one key for each pair, and the
-algorithms. A gateway <i>follows the plan</i> if, toward each inner gateway of its level at another site, it has a tunnel end with the plan's addresses, key and algorithms.</p>
-<svg viewBox="0 0 1340 280" width="1340" height="280" role="img" aria-label="How the lemmas of the general proof depend on each other">
-<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1c2430"/></marker></defs>
-<text x="150" y="20" class="rt" text-anchor="middle">ONE GATEWAY</text>
-<text x="505" y="20" class="rt" text-anchor="middle">TWO GATEWAYS</text>
-<text x="850" y="20" class="rt" text-anchor="middle">ANY LIST OF GATEWAYS</text>
-<text x="1185" y="20" class="rt" text-anchor="middle">S SITES, L LEVELS</text>
-<rect x="10" y="40" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="150.0" y="62" class="rn" text-anchor="middle" style="fill:#1c2430">find_ikePolicy</text><text x="150.0" y="81" class="cs" text-anchor="middle">looking a policy up by its peer's name</text><text x="150.0" y="97" class="cs" text-anchor="middle">finds the policy for that peer</text>
-<rect x="10" y="150" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="150.0" y="172" class="rn" text-anchor="middle" style="fill:#1c2430">gateway_follows</text><text x="150.0" y="191" class="cs" text-anchor="middle">the configuration template</text><text x="150.0" y="207" class="cs" text-anchor="middle">follows the plan</text>
-<rect x="365" y="40" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="505.0" y="62" class="rn" text-anchor="middle" style="fill:#1c2430">mem_topology</text><text x="505.0" y="81" class="cs" text-anchor="middle">two peer configurations that name each</text><text x="505.0" y="97" class="cs" text-anchor="middle">other are paired by Batfish, both ways</text>
-<rect x="365" y="150" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="505.0" y="172" class="rn" text-anchor="middle" style="fill:#1c2430">protects_of_offers</text><text x="505.0" y="191" class="cs" text-anchor="middle">two equal offers negotiate a session</text><text x="505.0" y="207" class="cs" text-anchor="middle">that encrypts</text>
-<rect x="710" y="95" width="280" height="66" rx="7" class="r" style="stroke:#0f7566"/><text x="850.0" y="117" class="rn" text-anchor="middle" style="fill:#0f7566">tunnelSetup_of_follows</text><text x="850.0" y="136" class="cs" text-anchor="middle">if every gateway follows the plan, every</text><text x="850.0" y="152" class="cs" text-anchor="middle">two of a level at different sites have a tunnel</text>
-<rect x="710" y="205" width="280" height="66" rx="7" class="r" style="stroke:#0f7566"/><text x="850.0" y="227" class="rn" text-anchor="middle" style="fill:#0f7566">tunnels_all, tunnels</text><text x="850.0" y="246" class="cs" text-anchor="middle">so for the template, with any labels,</text><text x="850.0" y="262" class="cs" text-anchor="middle">SameLevelTunnels holds</text>
-<rect x="1055" y="95" width="275" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="1192.5" y="117" class="rn" text-anchor="middle" style="fill:#1c2430">grid_distinct</text><text x="1192.5" y="136" class="cs" text-anchor="middle">different sites or levels have</text><text x="1192.5" y="152" class="cs" text-anchor="middle">different gateway names</text>
-<rect x="1055" y="205" width="275" height="66" rx="7" class="r" style="stroke:#0f7566"/><text x="1192.5" y="227" class="rn" text-anchor="middle" style="fill:#0f7566">grid_tunnels</text><text x="1192.5" y="246" class="cs" text-anchor="middle">any two sites have a tunnel</text><text x="1192.5" y="262" class="cs" text-anchor="middle">at every level</text>
-<path d="M150,106 L150,148" class="a" marker-end="url(#ah)"/>
-<path d="M645,73 L708,118" class="a" marker-end="url(#ah)"/>
-<path d="M645,183 L708,138" class="a" marker-end="url(#ah)"/>
-<path d="M850,161 L850,203" class="a" marker-end="url(#ah)"/>
-<path d="M1192,161 L1192,203" class="a" marker-end="url(#ah)"/>
-<path d="M990,238 L1053,238" class="a" marker-end="url(#ah)"/>
-<path d="M150,216 L150,246 L708,246" class="a" marker-end="url(#ah)"/>
-</svg>
-<p class="cap">An arrow means “is used in”.</p>
+<div class="mt"><svg viewBox="0 0 372 342" width="372" height="342" role="img" aria-label="The pairs of inner gateways of ipsec-levels3; a dot is a pair with a tunnel">
+<text x="109.0" y="38" class="mn" text-anchor="middle">ia1</text>
+<text x="109.0" y="53" class="ad" text-anchor="middle" style="fill:#0f7566">s1</text>
+<text x="52" y="84" class="mn" text-anchor="end">ia1</text>
+<text x="82" y="84" class="ad" text-anchor="end" style="fill:#0f7566">s1</text>
+<rect x="92" y="62" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="126" y="62" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="160" y="62" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="194" y="62" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
+<circle cx="211.0" cy="79.0" r="6.5" fill="#0f7566"/>
+<rect x="228" y="62" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="262" y="62" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
+<circle cx="279.0" cy="79.0" r="6.5" fill="#0f7566"/>
+<rect x="296" y="62" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
+<circle cx="313.0" cy="79.0" r="6.5" fill="#0f7566"/>
+<rect x="330" y="62" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<text x="143.0" y="38" class="mn" text-anchor="middle">ia2</text>
+<text x="143.0" y="53" class="ad" text-anchor="middle" style="fill:#1d5fb8">s2</text>
+<text x="52" y="118" class="mn" text-anchor="end">ia2</text>
+<text x="82" y="118" class="ad" text-anchor="end" style="fill:#1d5fb8">s2</text>
+<rect x="92" y="96" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="126" y="96" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="160" y="96" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="194" y="96" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="228" y="96" width="34" height="34" fill="#dce8f8" stroke="#cfd6e0" stroke-width=".8"/>
+<circle cx="245.0" cy="113.0" r="6.5" fill="#1d5fb8"/>
+<rect x="262" y="96" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="296" y="96" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="330" y="96" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<text x="177.0" y="38" class="mn" text-anchor="middle">ia3</text>
+<text x="177.0" y="53" class="ad" text-anchor="middle" style="fill:#b02a72">s3</text>
+<text x="52" y="152" class="mn" text-anchor="end">ia3</text>
+<text x="82" y="152" class="ad" text-anchor="end" style="fill:#b02a72">s3</text>
+<rect x="92" y="130" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="126" y="130" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="160" y="130" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="194" y="130" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="228" y="130" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="262" y="130" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="296" y="130" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="330" y="130" width="34" height="34" fill="#f8dfeb" stroke="#cfd6e0" stroke-width=".8"/>
+<circle cx="347.0" cy="147.0" r="6.5" fill="#b02a72"/>
+<text x="211.0" y="38" class="mn" text-anchor="middle">ib1</text>
+<text x="211.0" y="53" class="ad" text-anchor="middle" style="fill:#0f7566">s1</text>
+<text x="52" y="186" class="mn" text-anchor="end">ib1</text>
+<text x="82" y="186" class="ad" text-anchor="end" style="fill:#0f7566">s1</text>
+<rect x="92" y="164" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
+<circle cx="109.0" cy="181.0" r="6.5" fill="#0f7566"/>
+<rect x="126" y="164" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="160" y="164" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="194" y="164" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="228" y="164" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="262" y="164" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
+<circle cx="279.0" cy="181.0" r="6.5" fill="#0f7566"/>
+<rect x="296" y="164" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
+<circle cx="313.0" cy="181.0" r="6.5" fill="#0f7566"/>
+<rect x="330" y="164" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<text x="245.0" y="38" class="mn" text-anchor="middle">ib2</text>
+<text x="245.0" y="53" class="ad" text-anchor="middle" style="fill:#1d5fb8">s2</text>
+<text x="52" y="220" class="mn" text-anchor="end">ib2</text>
+<text x="82" y="220" class="ad" text-anchor="end" style="fill:#1d5fb8">s2</text>
+<rect x="92" y="198" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="126" y="198" width="34" height="34" fill="#dce8f8" stroke="#cfd6e0" stroke-width=".8"/>
+<circle cx="143.0" cy="215.0" r="6.5" fill="#1d5fb8"/>
+<rect x="160" y="198" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="194" y="198" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="228" y="198" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="262" y="198" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="296" y="198" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="330" y="198" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<text x="279.0" y="38" class="mn" text-anchor="middle">ic1</text>
+<text x="279.0" y="53" class="ad" text-anchor="middle" style="fill:#0f7566">s1</text>
+<text x="52" y="254" class="mn" text-anchor="end">ic1</text>
+<text x="82" y="254" class="ad" text-anchor="end" style="fill:#0f7566">s1</text>
+<rect x="92" y="232" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
+<circle cx="109.0" cy="249.0" r="6.5" fill="#0f7566"/>
+<rect x="126" y="232" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="160" y="232" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="194" y="232" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
+<circle cx="211.0" cy="249.0" r="6.5" fill="#0f7566"/>
+<rect x="228" y="232" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="262" y="232" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="296" y="232" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="330" y="232" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<text x="313.0" y="38" class="mn" text-anchor="middle">ic2</text>
+<text x="313.0" y="53" class="ad" text-anchor="middle" style="fill:#0f7566">s1</text>
+<text x="52" y="288" class="mn" text-anchor="end">ic2</text>
+<text x="82" y="288" class="ad" text-anchor="end" style="fill:#0f7566">s1</text>
+<rect x="92" y="266" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
+<circle cx="109.0" cy="283.0" r="6.5" fill="#0f7566"/>
+<rect x="126" y="266" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="160" y="266" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="194" y="266" width="34" height="34" fill="#d9efe8" stroke="#cfd6e0" stroke-width=".8"/>
+<circle cx="211.0" cy="283.0" r="6.5" fill="#0f7566"/>
+<rect x="228" y="266" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="262" y="266" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="296" y="266" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="330" y="266" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<text x="347.0" y="38" class="mn" text-anchor="middle">ic3</text>
+<text x="347.0" y="53" class="ad" text-anchor="middle" style="fill:#b02a72">s3</text>
+<text x="52" y="322" class="mn" text-anchor="end">ic3</text>
+<text x="82" y="322" class="ad" text-anchor="end" style="fill:#b02a72">s3</text>
+<rect x="92" y="300" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="126" y="300" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="160" y="300" width="34" height="34" fill="#f8dfeb" stroke="#cfd6e0" stroke-width=".8"/>
+<circle cx="177.0" cy="317.0" r="6.5" fill="#b02a72"/>
+<rect x="194" y="300" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="228" y="300" width="34" height="34" fill="#fff" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="262" y="300" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="296" y="300" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<rect x="330" y="300" width="34" height="34" fill="#e9ecf1" stroke="#cfd6e0" stroke-width=".8"/>
+<path d="M92,62 V334" class="g"/>
+<path d="M92,62 H364" class="g"/>
+<path d="M194,62 V334" class="g"/>
+<path d="M92,164 H364" class="g"/>
+<path d="M262,62 V334" class="g"/>
+<path d="M92,232 H364" class="g"/>
+<path d="M364,62 V334" class="g"/>
+<path d="M92,334 H364" class="g"/>
+</svg><div>
+<h3>1. Compute everything</h3>
+<p><b>Key idea: enumerate the pairs of gateways.</b> For each gateway <i>a</i>, Lean tries the gateways <i>b</i>, until it finds one at another site, of the same level, that has a tunnel with <i>a</i>.
+In the picture, every row needs a dot (gray: same site).</p>
+<pre class="lean"><i>theorem</i> same_level_tunnels :
+    SameLevelTunnels snapshot.configs innerNetworks := <i>by</i> native_decide</pre>
+<p>There is nothing to prove by hand, and it works for any fixed network. But it says something about that network only, and it is slow: for each pair, Lean computes all tunnels of the network again.
+With 64 gateways this takes 31 seconds; computing the tunnels once and keeping the list takes 0.05 seconds.</p>
+</div></div>
+
+<div class="mt"><svg viewBox="0 0 372 334" width="372" height="334" role="img" aria-label="Each gateway of ipsec-levels3 is compared with the plan">
+<defs><marker id="ah2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1c2430"/></marker></defs>
+<rect x="25.0" y="11.0" width="70" height="30" rx="6" class="r" style="stroke:#0f7566;stroke-width:2.4"/><text x="60" y="31" class="rn" text-anchor="middle">ia1</text>
+<path d="M96,26 L232,132.5" class="a" marker-end="url(#ah2)"/>
+<rect x="25.0" y="51.0" width="70" height="30" rx="6" class="r" style="stroke:#1d5fb8;stroke-width:2.4"/><text x="60" y="71" class="rn" text-anchor="middle">ia2</text>
+<path d="M96,66 L232,143.5" class="a" marker-end="url(#ah2)"/>
+<rect x="25.0" y="91.0" width="70" height="30" rx="6" class="r" style="stroke:#b02a72;stroke-width:2.4"/><text x="60" y="111" class="rn" text-anchor="middle">ia3</text>
+<path d="M96,106 L232,154.5" class="a" marker-end="url(#ah2)"/>
+<rect x="25.0" y="131.0" width="70" height="30" rx="6" class="r" style="stroke:#0f7566;stroke-width:2.4"/><text x="60" y="151" class="rn" text-anchor="middle">ib1</text>
+<path d="M96,146 L232,165.5" class="a" marker-end="url(#ah2)"/>
+<rect x="25.0" y="171.0" width="70" height="30" rx="6" class="r" style="stroke:#1d5fb8;stroke-width:2.4"/><text x="60" y="191" class="rn" text-anchor="middle">ib2</text>
+<path d="M96,186 L232,176.5" class="a" marker-end="url(#ah2)"/>
+<rect x="25.0" y="211.0" width="70" height="30" rx="6" class="r" style="stroke:#0f7566;stroke-width:2.4"/><text x="60" y="231" class="rn" text-anchor="middle">ic1</text>
+<path d="M96,226 L232,187.5" class="a" marker-end="url(#ah2)"/>
+<rect x="25.0" y="251.0" width="70" height="30" rx="6" class="r" style="stroke:#0f7566;stroke-width:2.4"/><text x="60" y="271" class="rn" text-anchor="middle">ic2</text>
+<path d="M96,266 L232,198.5" class="a" marker-end="url(#ah2)"/>
+<rect x="25.0" y="291.0" width="70" height="30" rx="6" class="r" style="stroke:#b02a72;stroke-width:2.4"/><text x="60" y="311" class="rn" text-anchor="middle">ic3</text>
+<path d="M96,306 L232,209.5" class="a" marker-end="url(#ah2)"/>
+<rect x="236" y="114" width="118" height="112" rx="8" fill="#fdf6e3" stroke="#b5701a" stroke-width="1.5"/><text x="295" y="140" class="rn" text-anchor="middle" style="fill:#a5620f">plan</text><text x="295" y="166" class="cs" text-anchor="middle">addresses</text><text x="295" y="186" class="cs" text-anchor="middle">keys</text><text x="295" y="206" class="cs" text-anchor="middle">algorithms</text>
+</svg><div>
+<h3>2. Check each gateway against a plan</h3>
+<p><b>Key idea: enumerate the gateways, not the pairs.</b> The gateways are configured from one common <i>plan</i>: the address of each, one key for each pair, and the algorithms. Lean compares each
+configuration with the plan, without looking at the other configurations. A theorem, proved once, says that this is enough.</p>
+<pre class="lean"><i>theorem</i> same_level_tunnels : SameLevelTunnels snapshot.configs innerNetworks :=
+  sameLevelTunnels_of_follows plan …   <span class="cm">-- “every gateway follows the plan”, by native_decide</span></pre>
+<p>If one gateway changes and the plan does not, only that gateway has to be compared again. But this too is about one network, and the plan must be known.</p>
+</div></div>
+
+<div class="mt"><svg viewBox="0 0 372 300" width="372" height="300" role="img" aria-label="Any one gateway is shown to follow the plan">
+<defs><marker id="ah3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1c2430"/></marker></defs>
+<rect x="41" y="89" width="142" height="74" rx="8" fill="#fff" stroke="#a9b3c2"/>
+<rect x="32" y="98" width="142" height="74" rx="8" fill="#fff" stroke="#a9b3c2"/>
+<rect x="23" y="107" width="142" height="74" rx="8" fill="#fff" stroke="#a9b3c2"/>
+<rect x="14" y="116" width="142" height="74" rx="8" fill="#fff" stroke="#0f7566" stroke-width="2.4"/>
+<text x="85" y="146" class="rn" text-anchor="middle" style="fill:#0f7566">gateway a</text>
+<text x="85" y="169" class="cs" text-anchor="middle">any site, any level</text>
+<path d="M186,153 L232,153" class="a" marker-end="url(#ah3)"/>
+<rect x="236" y="97" width="118" height="112" rx="8" fill="#fdf6e3" stroke="#b5701a" stroke-width="1.5"/><text x="295" y="123" class="rn" text-anchor="middle" style="fill:#a5620f">plan</text><text x="295" y="149" class="cs" text-anchor="middle">addresses</text><text x="295" y="169" class="cs" text-anchor="middle">keys</text><text x="295" y="189" class="cs" text-anchor="middle">algorithms</text>
+</svg><div>
+<h3>3. Reason about any gateway</h3>
+<p><b>Key idea: enumerate nothing.</b> Here the configurations are not data, but a rule: a function <code>gateway P nets a</code>, which writes the configuration of the gateway of <i>a</i>
+from the plan <code>P</code>. We take <i>any</i> gateway, and prove from the rule that it follows the plan. The theorem of method 2 does the rest.</p>
+<pre class="lean"><i>theorem</i> tunnels … (hconfigs : ∀ b ∈ nets, ∃ c ∈ configs, ipsecPart c = gateway P nets b) :
+    SameLevelTunnels configs nets</pre>
+<p>This holds for any number of sites and levels. But it is about networks that are built by this rule. That Batfish's output for our two example networks agrees with the rule is again
+checked by computing.</p>
+</div></div>
+
+<h3>Why following the plan is enough</h3>
+<p>Methods 2 and 3 share this argument. It proves the property piece by piece:</p>
 <ol>
-<li>If two gateways follow the plan, their ends name each other's address, so Batfish pairs them in both directions.</li>
-<li>They offer the same algorithms and the same key, so both negotiations succeed, and the tunnel encrypts.</li>
-<li>So any two gateways of a level at different sites have a tunnel, whatever the number of sites and levels. If every level is at two sites or more, each gateway has such a partner, and the property holds.</li>
-<li>That a gateway follows the plan is proved for our configuration template, and checked by evaluation for an existing network. This is also
-faster: 56 ms and not 4.2 s for 100 gateways.</li>
+<li><b>Take any gateway</b> <i>a</i>. We assume that every level is at two sites or more, so there is a gateway <i>b</i> <span class="ph k5">at another site</span>, <span class="ph k4">at the same level</span>.</li>
+<li><b>They name each other.</b> Both follow the plan, so each has a tunnel end with the other's address, and Batfish pairs the two ends, in both directions.</li>
+<li><b>They agree.</b> Both offer the plan's algorithms and the key of this pair, so both negotiations succeed, with encryption. So <i>a</i> <span class="ph k2">has an IPsec tunnel set up with</span> <i>b</i>.</li>
 </ol>
 
-<h3>What agents do, and what is automatic</h3>
+<h3>The three methods side by side</h3>
 <table>
-<tr><th>Step</th><th>Who</th><th>How we know it is right</th></tr>
-<tr><td>State the property and label the inner networks</td><td><span class="pill g3">person</span></td><td>Nothing can check this. It includes the choice of ∀∃ over ∀∀.</td></tr>
-<tr><td>Write the Lean definitions</td><td><span class="pill g1">agent</span> <span class="pill g3">person reviews</span></td><td>Evaluate them on good and broken networks. This showed that one direction is not enough.</td></tr>
-<tr><td>Prove it for a given network</td><td><span class="pill g2">automatic</span></td><td>Lean evaluates it, trusting its compiler.</td></tr>
-<tr><td>Find the plan, and prove the general theorem</td><td><span class="pill g1">agent</span></td><td>Lean checks the proof. It uses only Lean's standard axioms.</td></tr>
-<tr><td>Apply it to another network with such a plan</td><td><span class="pill g2">can be automatic</span></td><td>The plan can be read off the configurations. We tried this on <code>ipsec-levels3</code>; there is no tool yet.</td></tr>
-<tr><td>Extend it to another template or kind of tunnel</td><td><span class="pill g1">agent</span></td><td>Lean checks the proof. For another template, most lemmas are reused.</td></tr>
+<tr><th></th><th>1. Compute everything</th><th>2. Check each gateway</th><th>3. Reason about any gateway</th></tr>
+<tr><td><b>Lean enumerates</b></td><td>pairs of gateways</td><td>gateways</td><td>nothing</td></tr>
+<tr><td><b>We prove by reasoning</b></td><td>nothing</td><td>following the plan is enough</td><td>the same, and that every gateway follows the plan</td></tr>
+<tr><td><b>Configurations</b></td><td>any, but fixed</td><td>fixed, and made from a plan</td><td>symbolic: given by a rule</td></tr>
+<tr><td><b>Holds for</b></td><td>one network</td><td>one network</td><td>any number of sites and levels</td></tr>
+<tr><td><b>In Section 4, close to</b></td><td><span class="pill g2">direct</span> <span class="pill s2">faster check</span></td><td><span class="pill g3">split</span></td><td><span class="pill g1">quantified</span></td></tr>
 </table>
-<p>Lean's own automation does not find the general proof: of 13 lemmas, <code>grind</code> and <code>simp</code> solved 3 at once and 6 with a few steps by hand, but not the other 4,
-such as the one that follows the whole negotiation.</p>
 </div>
 
 <div class="page four">
 <h2>4. How agents prove it, as the network grows</h2>
-<p>We gave the property to agents (Claude Opus 5.5) for networks of growing size, to see if and when they turn from computing to <i>quantified reasoning</i>: a proof about the
+<p>We gave the property to agents (Claude Opus 5.5) for networks of growing size, to see if and when they turn from computing to reasoning (Section 3), that is, to a <i>quantified</i> proof about the
 gateway of <i>any</i> site <code>s</code> and level <code>l</code>. Every network has one inner network for each site and level. Each trial is a new agent in an
 isolated container, with the Lean definitions and the network, but without our proofs, other sizes or hints about a method. In the first 36 trials the network has the property; in 24 more it has a fault, and
 the agent must find out whether the property holds (below). All 60 trials succeeded, all but one in under five minutes.</p>
-
-<p><b>Computing and reasoning.</b> For one fixed network, the property is a yes-or-no question, and Lean can run the definitions like a program to answer it. If the answer is yes, that is the
-proof (<code>by native_decide</code>). We call this <i>computing</i>. It gets slower as the network grows, and is impossible if the number of sites is a variable. The other way is
-<i>reasoning</i>: proof steps that hold for all values of a variable.</p>
 
 <h3>Four strategies</h3>
 <table>
