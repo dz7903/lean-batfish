@@ -63,6 +63,10 @@ Strategies are those of `plan.md`, read from the solutions by one reader. Ranges
 
 ## Limits
 
+- **All twelve quantified proofs are about symbolic configurations**: a Lean function that builds the gateway of any site
+  and level by one rule. The concrete networks (Batfish's data) stop at 16 × 16, and all 15 proofs of the property for them
+  evaluate the network. For concrete data a proof must look at every gateway at least once. We did not try a
+  concrete network that is too large for the faster check, so we do not know what agents would do there.
 - One model, three trials per cell, and one property with one regular design. An irregular network has no
   quantified proof of this kind.
 - The property needs one partner for each gateway. One that needs all gateways at once (that a level is
