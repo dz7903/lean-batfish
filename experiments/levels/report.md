@@ -177,11 +177,11 @@ At `4x4r` two of the three checks (`-1`, `-2`) do not keep the list of sessions.
 
   The agent writes *where to look*, and Lean finds the partner. The proof takes it from the fact that the check says yes (`List.any_eq_true`); it never has a name.
 - **The check is enumerative at 1000 × 1000 too.** In the trivial network of this size all three proofs were quantified and evaluated nothing about the
-  gateways. Here all three evaluate a check of the million gateways (56–75 s of `native_decide`). The functions are of the same kind, but they read a table, and nothing can be said about a line of a random
+  gateways. Here all three evaluate a check of the million gateways (55–86 s of the build). The functions are of the same kind, but they read a table, and nothing can be said about a line of a random
   table without reading it. So it is regularity that a quantified proof needs, and not only functions.
 - **What is proved with variables is the same as before:** the two gateways are in the network, and two ends that name each other's address are paired by `topology`. Five of the
   six prove this for any two configurations that pass the check, not only for this company's; `1000x1000r-3` uses the form of the inner gateways.
-- **They look at the data first.** All six run the check, or a part of it, on all gateways before the proof. In the trivial networks none of the agents at 100 × 100 and 1000 × 1000 had
+- **They look at the data first.** All six run the check, or a part of it, on all gateways before the proof is finished. In the trivial networks none of the agents at 100 × 100 and 1000 × 1000 had
   run anything on the network before it chose the partner: there the partner could be read off the functions.
 - **Up to 16 × 16 nothing changes.** The solutions are those of the trivial networks. A search over all gateways does not depend on the topology.
 - **The cost.** 100 × 100 costs as much as in the trivial network (8,500–10,100 tokens there), 1000 × 1000 less in two of three trials (15,200–17,600 there),
