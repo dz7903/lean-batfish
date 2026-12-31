@@ -12,7 +12,7 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 @page { margin: 0 }
 @page one { size: 1400px 2607px }
 @page two { size: 1400px 1511px }
-@page three { size: 1400px 2216px }
+@page three { size: 1400px 2281px }
 @page four { size: 1400px 2858px }
 .one { page: one } .two { page: two } .three { page: three } .four { page: four }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
@@ -78,6 +78,7 @@ h3.def { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 8px } .
 ol .ph { white-space: nowrap }
 .mt li { margin: 0 } .mt ol { margin: 0 0 12px; padding-left: 22px }
 .mt h3 { margin: 0 0 8px } .mt .lean { background: #f5f6f8 } .mt p:last-child { margin-bottom: 0 } .cm { color: #6b7688 }
+.w1 td:first-child { width: 190px } .w1 .pill { font-size: 14px }
 </style>
 </head>
 <body>
@@ -290,14 +291,23 @@ ends have a common IKE proposal, matching keys, a common group for forward secre
 
 <div class="page three">
 <h2>3. Proof strategies</h2>
-<p>We ran agents (Claude Opus 5.5) on networks of different sizes, from 1 site with 1 level to 1000 sites with 1000 levels, and also with the size left as a variable. Each agent had to prove the property
-for its network, or its negation where it fails. The networks came in two representations:</p>
-<ul>
-<li><b>Concrete:</b> Batfish's output. The configuration of every gateway is written out as data.</li>
-<li><b>Symbolic:</b> a Lean function, <code>configs sites levels</code>. One rule describes the gateway of any site <code>s</code> and level <code>l</code>.</li>
-</ul>
-<p>For the property we observed three strategies. They combine two kinds of proof. An <b>enumerative</b> proof lets Lean go through all cases and check each of them (<code>native_decide</code>). A <b>deductive</b> proof
-argues about an arbitrary gateway, with variables for its site and level, and so covers all cases at once. The code below is from the agents' solutions. Section 4 shows which strategy they use when.</p>
+<h3>Setup</h3>
+<p>We asked agents (Claude Opus 5.5) to prove the property for networks of different sizes, in two representations:</p>
+<table class="w1">
+<tr><th>Representation</th><th>What the agent gets</th><th>Sites × levels</th></tr>
+<tr><td><b>Concrete</b></td><td>Batfish's output: the configuration of every gateway, written out as data</td><td>2 × 1 to 16 × 16</td></tr>
+<tr><td><b>Symbolic</b></td><td>A Lean function, <code>configs sites levels</code>: one rule for the gateway of any site <code>s</code> and level <code>l</code></td><td>16 × 16, 100 × 100, 1000 × 1000, and any size (variables)</td></tr>
+</table>
+
+<h3>Three strategies</h3>
+<p>The property is ∀ <i>a</i>, ∃ <i>b</i>. So a proof has two parts: find a partner <i>b</i> for each gateway <i>a</i>, and show that the two have a tunnel. The strategies we observed differ in how they do each part:</p>
+<table class="w1">
+<tr><th>Strategy</th><th>Find the partner <span style="text-transform:none">b</span></th><th>Show the tunnel</th><th>Result holds for</th></tr>
+<tr><td><span class="pill g2">1. enumerative</span></td><td><b>Enumeratively:</b> Lean tries every <i>b</i></td><td><b>Enumeratively:</b> Lean checks each pair it tries</td><td>one network</td></tr>
+<tr><td><span class="pill g3">2. plan and check</span></td><td><b>Symbolically:</b> the agent writes <i>b</i> as a function of <i>a</i></td><td><b>Enumeratively:</b> Lean checks one pair for each <i>a</i></td><td>one network</td></tr>
+<tr><td><span class="pill g1">3. deductive</span></td><td><b>Symbolically:</b> the same function</td><td><b>Deductively:</b> the agent proves it for variables <code>s</code> and <code>l</code></td><td>any number of sites and levels</td></tr>
+</table>
+<p><i>Enumeratively</i> means that Lean goes through all cases (<code>native_decide</code>). <i>Deductively</i> means that one proof about variables covers all cases. The code below is from the agents' solutions.</p>
 
 <div class="mt"><svg viewBox="0 0 372 342" width="372" height="342" role="img" aria-label="The pairs of inner gateways of ipsec-levels3; a dot is a pair with a tunnel">
 <text x="109.0" y="38" class="mn" text-anchor="middle">ia1</text>
@@ -419,8 +429,8 @@ argues about an arbitrary gateway, with variables for its site and level, and so
 <path d="M364,62 V334" class="g"/>
 <path d="M92,334 H364" class="g"/>
 </svg><div>
-<h3>1. Enumerative: check all pairs</h3>
-<p><b>Key idea: go through all pairs of gateways.</b> For each gateway <i>a</i>, Lean tries the gateways <i>b</i>, until it finds one at another site, of the same level, that has a tunnel with <i>a</i>.
+<h3>1. Enumerative</h3>
+<p><b>Key idea: let Lean find and check the pairs.</b> For each gateway <i>a</i>, Lean tries the gateways <i>b</i>, until it finds one at another site, of the same level, that has a tunnel with <i>a</i>.
 In the picture (<code>ipsec-levels3</code>), every row needs a dot. Gray pairs are at the same site.</p>
 <pre class="lean"><i>theorem</i> same_level_tunnels : SameLevelTunnels snapshot.configs innerNetworks := <i>by</i>
   unfold SameLevelTunnels TunnelSetup
@@ -454,9 +464,9 @@ In the picture (<code>ipsec-levels3</code>), every row needs a dot. Gray pairs a
 <text x="186" y="22" class="rt" text-anchor="middle">THE PLAN: AN ARROW GOES TO THE PARTNER</text>
 <text x="186" y="348" class="cs" text-anchor="middle">⋮  the same at every level</text>
 </svg><div>
-<h3>2. Plan, then check each gateway</h3>
-<p><b>Key idea: choose the <i>b</i> for each <i>a</i> first, then check only these pairs.</b> The property is ∀ <i>a</i>, ∃ <i>b</i>. A <i>plan</i> settles the ∃ in advance: it gives each gateway one partner. Then one
-check for each gateway is enough: for 100 × 100, that is 10,000 checks, and not 10,000² pairs.</p>
+<h3>2. Plan and check</h3>
+<p><b>Key idea: write the pairs symbolically, then check them enumeratively.</b> The <i>plan</i> is a function that gives each gateway its partner. So Lean need not search: one
+check for each gateway is enough. For 100 × 100, that is 10,000 checks, and not 10,000² pairs.</p>
 <p><b>The plan in words:</b> a gateway at site 1 gets the gateway of its level at site 2. Every other gateway gets the one of its level at site 1.</p>
 <p><b>The plan in Lean,</b> and the check:</p>
 <pre class="lean"><i>def</i> partner (s : Nat) : Nat := <i>if</i> s = 1 <i>then</i> 2 <i>else</i> 1
@@ -464,7 +474,7 @@ check for each gateway is enough: for 100 × 100, that is 10,000 checks, and not
 <span class="cm">-- check s l: gateway (s, l) and gateway (partner s, l) negotiate successfully, in both directions</span>
 <i>theorem</i> check_all : (numbers 100).all (<i>fun</i> s => (numbers 100).all (check s)) = true := <i>by</i>
   native_decide</pre>
-<p>The rest is deductive: for any <code>s</code> and <code>l</code>, the partner is in the network, at another site and at the same level, and Batfish pairs their two tunnel ends. With the check, this gives the property.</p>
+<p>A small part is already deductive: for any <code>s</code> and <code>l</code>, the partner is in the network, at another site and at the same level, and Batfish pairs their two tunnel ends. With the check, this gives the property.</p>
 <p><b>Who makes the plan?</b> The agent. We gave no hint, and all three agents at this size wrote exactly this function, after reading the rule for the configurations. The plan need not be trusted: with a bad plan the check
 fails, and there is no proof.</p>
 </div></div>
@@ -486,8 +496,8 @@ fails, and there is no proof.</p>
 <text x="188" y="124" class="cs" text-anchor="middle">tunnel</text>
 <text x="186" y="206" class="cs" text-anchor="middle">same key and algorithms, by the rule</text>
 </svg><div>
-<h3>3. Deductive: argue about any gateway</h3>
-<p><b>Key idea: the same plan, but the check is also replaced by a proof.</b> Nothing is enumerated. The site <code>s</code> and the level <code>l</code> stay variables, and the agent shows from the rule for the
+<h3>3. Deductive</h3>
+<p><b>Key idea: write the pairs symbolically, then prove the tunnels deductively.</b> The plan is the same, but nothing is enumerated. The site <code>s</code> and the level <code>l</code> stay variables, and the agent shows from the rule for the
 configurations that gateway <code>(s, l)</code> and its partner have a tunnel.</p>
 <pre class="lean"><i>theorem</i> same_level_tunnels (sites levels : Nat) (h : 2 ≤ sites) :
     SameLevelTunnels (configs sites levels) (innerNetworks sites levels)</pre>
@@ -500,15 +510,7 @@ configurations that gateway <code>(s, l)</code> and its partner have a tunnel.</
 <p>This covers any number of sites and levels, but it needs symbolic configurations: with concrete ones there is no rule to argue about.</p>
 </div></div>
 
-<h3>Side by side</h3>
-<table>
-<tr><th>Strategy</th><th>What is enumerated</th><th>What is deduced</th><th>What the agent must find</th><th>Holds for</th></tr>
-<tr><td><span class="pill g2">enumerative</span></td><td>all pairs of gateways</td><td>nothing</td><td>nothing</td><td>one network</td></tr>
-<tr><td><span class="pill s2">enumerative, faster check</span></td><td>all pairs, with the tunnels listed once</td><td>a “yes” of the check implies the property</td><td>the check</td><td>one network</td></tr>
-<tr><td><span class="pill g3">plan and check</span></td><td>the gateways, each with its partner</td><td>the plan and the checks imply the property</td><td>the plan</td><td>one network</td></tr>
-<tr><td><span class="pill g1">deductive</span></td><td>nothing</td><td>everything</td><td>the plan, and why the negotiation succeeds</td><td>any number of sites and levels</td></tr>
-</table>
-<p>Our own library also has a deductive proof, for any labels (<code>networks/ipsec-levels/Family.lean</code>). It was written by an agent too, but outside this experiment. It does not choose one partner: it shows
+<p><b>Our own proof.</b> Our library also has a deductive proof, for any labels (<code>networks/ipsec-levels/Family.lean</code>). It was written by an agent too, but outside this experiment. It does not choose one partner: it shows
 a tunnel for every two gateways of one level at different sites, if all gateways are configured with the same scheme of addresses, keys and algorithms.</p>
 </div>
 
