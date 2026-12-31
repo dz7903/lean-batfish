@@ -1,0 +1,62 @@
+{
+  "id": "1000x1000f-group-2",
+  "cell": "1000x1000f-group",
+  "repetition": 2,
+  "model": "claude-opus-5-5",
+  "theorem": "no_same_level_tunnels",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "cpus": "3",
+  "memory": "7g",
+  "image_id": "sha256:3e18a7d4eb730598511f987bd35327b0df5b3ae4e62c7fa93ac55085170717e0",
+  "start": "2026-12-30T23:01:40-05:00",
+  "end": "2026-12-30T23:04:09-05:00",
+  "wall_seconds": 150,
+  "result_seconds": 149,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 32,
+    "output_tokens": 16727,
+    "cache_creation_input_tokens": 34439,
+    "cache_read_input_tokens": 439063
+  },
+  "tool_calls": 15,
+  "lake_build_calls": 9,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 16,
+    "duration_ms": 149038,
+    "duration_api_ms": 143712,
+    "total_cost_usd": 0.6979926,
+    "usage": {
+      "input_tokens": 32,
+      "cache_creation_input_tokens": 34439,
+      "cache_read_input_tokens": 439063,
+      "output_tokens": 16727,
+      "output_tokens_details": {
+        "thinking_tokens": 8945
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 34439,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "The network does not have the property: `Company.no_same_level_tunnels` is the theorem that holds. It is proved in `solution/Solution.lean`, and `./check.sh` reports \"Your solution is okay!\" with the default Lean kernel. The solution contains only that theorem, and the whole thing took about 3 minutes.\n\n**Why it fails:** the inner gateway `i3-2` (site 3, level 2) is set up with Diffie\u2013Hellman group GROUP5 in its only IKE proposal (`innerGroup` in `spec/Model.lean`). Every other gateway uses GROUP14. So every IKE negotiation that `i3-2` starts finds no compatible proposal, none of its sessions is established, and it has no tunnel set up with any other gateway, including those at its own level.\n\n**How the proof goes:**\n- **Failed negotiation:** a general lemma shows that when the initiator only offers GROUP5 and the responder only offers GROUP14, no IKE proposal is agreed and the session doesn't encrypt.\n- **Every edge from `i3-2` fails:** a second lemma, stated for any list of configurations, shows this from four facts:\n  - only one configuration has the hostname `i3-2`;\n  - every other configuration offers GROUP14 only;\n  - all of `i3-2`'s tunnels start from its own address;\n  - none of its tunnels points at that address, so it never pairs with itself.\n- **Checking those facts for 1000 sites and 1000 levels:** the GROUP14 fact is proved directly from how the configurations are built. The other three are checked by `native_decide`: that hostnames are unique over all sites and levels, and the address facts over `i3-2`'s 999 tunnels.\n- **Main theorem:** apply that to the inner network `i3-2` to contradict `SameLevelTunnels`.\n\n`solution/NOTES.md` has the approach and the timestamps.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 3
+}

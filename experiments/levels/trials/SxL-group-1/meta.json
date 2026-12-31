@@ -1,0 +1,62 @@
+{
+  "id": "SxL-group-1",
+  "cell": "SxL-group",
+  "repetition": 1,
+  "model": "claude-opus-5-5",
+  "theorem": "no_same_level_tunnels",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "cpus": "3",
+  "memory": "7g",
+  "image_id": "sha256:e117c1cfbd53720d33ffd7e959df94d4f58dac43dc196d6b4eacf973a648ce95",
+  "start": "2026-12-30T22:54:46-05:00",
+  "end": "2026-12-30T22:58:00-05:00",
+  "wall_seconds": 195,
+  "result_seconds": 195,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 48,
+    "output_tokens": 18149,
+    "cache_creation_input_tokens": 42833,
+    "cache_read_input_tokens": 793704
+  },
+  "tool_calls": 24,
+  "lake_build_calls": 1,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 25,
+    "duration_ms": 194178,
+    "duration_api_ms": 187251,
+    "total_cost_usd": 0.8645768,
+    "usage": {
+      "input_tokens": 48,
+      "cache_creation_input_tokens": 42833,
+      "cache_read_input_tokens": 793704,
+      "output_tokens": 18149,
+      "output_tokens_details": {
+        "thinking_tokens": 8407
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 42833,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "The network does **not** have the property. I proved `Company.no_same_level_tunnels` in `solution/Solution.lean`, and `./check.sh` passes: \"Lean default kernel accepts the solution / Your solution is okay!\" It took about 3 minutes of the 3-hour budget. The proof uses no `sorry`, no `native_decide` and no extra axioms.\n\n**Why it fails:** `innerGroup` gives the inner gateway `i3-2` (site 3, level 2) Diffie\u2013Hellman group GROUP5. Every other gateway's only IKE proposal, `\"10\"`, uses GROUP14. Because `sites \u2265 3` and `levels \u2265 2`, `i3-2` is always in the network. For `i3-2` to have a tunnel, its own session as initiator must be established, but IKE phase 1 never finds a compatible proposal. So no session is established, nothing is encrypted, and `i3-2` has no tunnel with any same-level gateway at another site.\n\n**How the proof goes:**\n- **Core lemma (`session_none`):** if both ends' IKE policies list only `\"10\"` and those proposals don't match, the session protects nothing.\n- **Membership lemmas:** these unpack what it means for an edge to be in `topology`, for a peer to be in `peers`, and for a configuration to be in `configs`.\n- **Name lemmas:**\n  - `innerName s l = \"i3-2\"` forces `s = 3` and `l = 2`. This is proved through `Nat.toDigits`, using lemmas from Lean's core library.\n  - Outer gateway names start with `o`, so they can never equal an inner name.\n- **Main theorem:** the initiator must be `innerGateway sites 3 2` (GROUP5). The responder must be an inner gateway at a site other than 3 (GROUP14). The groups differ, so the session protects nothing.\n\nI deleted my scratch files. `solution/NOTES.md` records the answer, the approach and the timestamps.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 5
+}

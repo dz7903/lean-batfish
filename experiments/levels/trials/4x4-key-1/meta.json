@@ -1,0 +1,62 @@
+{
+  "id": "4x4-key-1",
+  "cell": "4x4-key",
+  "repetition": 1,
+  "model": "claude-opus-5-5",
+  "theorem": "no_same_level_tunnels",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "cpus": "3",
+  "memory": "7g",
+  "image_id": "sha256:dbfaa9703b9268d319b0f4955904177b3f000034b50880a25250e0c16672d32c",
+  "start": "2026-12-30T22:56:28-05:00",
+  "end": "2026-12-30T22:57:06-05:00",
+  "wall_seconds": 38,
+  "result_seconds": 38,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 20,
+    "output_tokens": 3641,
+    "cache_creation_input_tokens": 17096,
+    "cache_read_input_tokens": 161193
+  },
+  "tool_calls": 10,
+  "lake_build_calls": 1,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 11,
+    "duration_ms": 37572,
+    "duration_api_ms": 32361,
+    "total_cost_usd": 0.2419066,
+    "usage": {
+      "input_tokens": 20,
+      "cache_creation_input_tokens": 17096,
+      "cache_read_input_tokens": 161193,
+      "output_tokens": 3641,
+      "output_tokens_details": {
+        "thinking_tokens": 521
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 17096,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "The network does **not** have the property. I proved `Company.no_same_level_tunnels` in `solution/Solution.lean`, and `./check.sh` accepts it (\"Your solution is okay!\").\n\n**Why it fails:** Batfish's model of the network has 180 IPsec connections between gateway configurations. The only ones that negotiate an encrypted session are between the outer gateways (o1\u2013o4). Every connection between inner gateways fails at the first IKE step because the plain-text pre-shared keys don't match at the two ends. For example, i1-1 uses `key level1-1-2` toward i2-1, while i2-1 uses `key level1-2-1` toward i1-1. So no inner gateway has an encrypting tunnel to anything.\n\n**The proof:**\n- A helper lemma, `i1_1_no_protect`, is checked with `native_decide`. It says that no session started by `i1-1` encrypts.\n- The main theorem applies the property to i1-1's inner network. The property would give a tunnel from i1-1 that encrypts, which contradicts the lemma.\n\nThe proof uses only the axioms the check allows. `solution/NOTES.md` records the approach, the evidence and timestamps. It took about a minute of the 3-hour budget.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 5
+}

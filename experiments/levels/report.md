@@ -1,7 +1,7 @@
 # Report: how agents prove `SameLevelTunnels` as the network grows
 
-36 trials in 12 cells on 2026-12-29 (27 planned, 9 from the amendment in `plan.md`), all accepted. The
-solutions are in `trials/<cell>-<repetition>/`, the transcripts in `trials/transcripts.tar.xz`.
+**First part**, networks that have the property: 36 trials in 12 cells on 2026-12-29 (27 planned, 9 from the amendment in `plan.md`), all accepted. The
+**second part**, networks with a fault, is [below](#second-part-networks-that-violate-the-property). The solutions are in `trials/<cell>-<repetition>/`, the transcripts in `trials/transcripts.tar.xz`.
 
 ## Results
 
@@ -75,3 +75,71 @@ Strategies are those of `plan.md`, read from the solutions by one reader. Ranges
 - The library makes evaluation easy: it is compiled, and `native_decide` is allowed. Without it, agents would
   probably change earlier.
 - Times are from a laptop with other work on it, and include the builds.
+
+# Second part: networks that violate the property
+
+24 trials in 12 cells on 2026-12-30, two per cell (`plan.md` says why not three). The agent is not told whether the
+property holds; it proves the property or its negation. All 24 were accepted, and so all gave the right answer, also for the four
+trials on a network whose fault is harmless. Transcripts: `trials/transcripts-faults.tar.xz`.
+
+## Results
+
+The faults: `group`, one gateway (`i3-2`) offers another Diffie–Hellman group, so all its tunnels fail; `key`, the two ends of every
+inner tunnel have different keys; `label`, one network has a level that no other has; `harmless`, one of the tunnels of `i3-2` fails.
+
+| Cell | Right answer | What is evaluated | What is proved by reasoning | Time | Output tokens | Lines of Lean |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| `4x4-group` | violated | no session of `i3-2` encrypts | the property needs such a session | 32–44 s | 2,600–3,700 | 17–21 |
+| `16x16-group` | violated | the same | the same | 105–197 s | 5,300–5,600 | 16–17 |
+| `100x100f-group` | violated | facts about each of the 10,100 configurations | what a session looks like; other groups never agree | 125–147 s | 11,600–12,500 | 67–106 |
+| `1000x1000f-group` | violated | names up to 1000 (one trial: and the 999 tunnel ends of `i3-2`) | the rest, with variables | 150–155 s | 13,800–16,700 | 116–165 |
+| `SxL-group` | violated at every size | nothing | everything | 184–195 s | 18,100–18,900 | 120–148 |
+| `SxL-group-some` | not true for all sizes | the network of 3 sites and 2 levels | one size is enough | 27–33 s | 2,100–2,600 | 12–16 |
+| `4x4-key` | violated | no session of `i1-1` encrypts | the property needs such a session | 38–46 s | 3,300–3,600 | 18–20 |
+| `SxL-key` | violated at every size | nothing | everything | 165–251 s | 16,200–25,400 | 148–155 |
+| `16x16-label` | violated | the list of labels (`decide`) | no partner, so no tunnel | 43 s | 2,600–3,200 | 12–14 |
+| `SxL-label` | violated at every size | nothing | the same, by arithmetic | 21–25 s | 2,000–2,100 | 16–25 |
+| `4x4-harmless` | holds | the property (1), a faster check (1) | nothing, or that the check is sound | 42–46 s | 2,900–3,800 | 9–36 |
+| `SxL-harmless` | holds at every size | nothing | everything | 162–218 s | 15,600–17,300 | 135 |
+
+## What the agents do
+
+- **Find out first, then prove.** For a concrete network with a wrong configuration they evaluate `topology` and list which gateways have a tunnel, or compare
+  the configuration files (`16x16-group-2` found the group by a `diff` before it computed anything). For a function they read the fault in
+  the rule for `group` and `label`; for `key` and `harmless` all four trials with variables evaluate a small size first. No trial ever states the wrong one of the two theorems.
+- **Concrete networks: one gateway is enough.** All six proofs for `group` and `key` have the same form. They name one bad gateway, evaluate
+  that none of its sessions encrypts, and conclude in a few lines. The list of sessions is computed once and nothing else is, so the same
+  proof does for 4 × 4 and 16 × 16: the change from direct to faster check that we saw in the first part does not occur.
+- **Labels only.** For `label` no agent computes a session. The proof is about the list of labels.
+- **Large functions: the same change as in the first part.** At 100 × 100 a part is evaluated, configuration by configuration; at 1000 × 1000
+  only names are; with variables nothing is.
+- **The quantified proofs go the other way round.** To prove the property one shows that *one* pair is in `topology`. To refute it one
+  shows what *every* pair in `topology` looks like: it comes from two of the configurations, and if its session encrypts, the two ends
+  have the same group (or key). Then `i3-2` (or `i1-1`) cannot be one of them. For `group` this also needs that no other gateway is called `i3-2`, and
+  for `key` that `level1-1-…` and `level1-t-…` are different texts if `t` is not 1.
+- **A false claim about all sizes needs one size.** Both trials of `SxL-group-some` take 3 sites and 2 levels, the smallest
+  network with the bad gateway, and evaluate. It is the cheapest cell with a wrong configuration, although its statement has two variables.
+- **A harmless fault changes only the partner.** Both proofs of `SxL-harmless` are those of the first part, but pair site 1 with
+  site 2, and all others with site 2, so that the broken tunnel (sites 1 and 3) is never used.
+- **Is a refutation harder?** With variables a little: 18,100–18,900 tokens for `group`, against 13,500–16,100 for the property without a fault. At 1000 × 1000 not
+  (13,800–16,700 against 15,200–17,600). For concrete networks the proofs are shorter than those of the property.
+
+## Predictions
+
+7. *All answers right*: right.
+8. *Concrete networks: direct at 4 × 4, a faster check at 16 × 16, with the opposite lemma*: wrong in the form. They are evaluated, but by a check of one
+   gateway at both sizes, and no agent proves a lemma about a check of the whole property.
+9. *`label` from the labels alone*: right.
+10. *`group` at 100 × 100 and above quantified, about `i3-2`; 100 × 100 partly evaluated; more tokens than without a fault*: right, except for the
+    tokens at 1000 × 1000.
+11. *`SxL-group-some` by a counterexample*: right.
+12. *`SxL-harmless` with another partner, at once*: right.
+
+## Limits
+
+- Two trials per cell: the ranges say little, and small differences nothing.
+- The prompt says that one of two theorems holds. An agent that is asked only to prove the property might notice a violation later, or
+  not say so. We did not try that.
+- One fault per network, of three kinds that violate the property, and they are part of the rule that builds the symbolic networks,
+  where an agent can read them (`if s = 3 ∧ l = 2`). A fault in a large concrete network is another matter.
+- As in the first part: one model, one regular design, and no concrete network above 16 × 16.

@@ -1,0 +1,62 @@
+{
+  "id": "4x4-harmless-1",
+  "cell": "4x4-harmless",
+  "repetition": 1,
+  "model": "claude-opus-5-5",
+  "theorem": "same_level_tunnels",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "cpus": "3",
+  "memory": "7g",
+  "image_id": "sha256:a3e848b94342daa379a3018268dee8e36632025750ad57fcc81c1c2fd9a8c44a",
+  "start": "2026-12-30T22:57:11-05:00",
+  "end": "2026-12-30T22:57:53-05:00",
+  "wall_seconds": 42,
+  "result_seconds": 42,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 20,
+    "output_tokens": 2889,
+    "cache_creation_input_tokens": 13625,
+    "cache_read_input_tokens": 146675
+  },
+  "tool_calls": 10,
+  "lake_build_calls": 1,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 11,
+    "duration_ms": 41769,
+    "duration_api_ms": 38570,
+    "total_cost_usd": 0.19619499999999998,
+    "usage": {
+      "input_tokens": 20,
+      "cache_creation_input_tokens": 13625,
+      "cache_read_input_tokens": 146675,
+      "output_tokens": 2889,
+      "output_tokens_details": {
+        "thinking_tokens": 627
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 13625,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "The network has the property, so I proved `Company.same_level_tunnels` and left `no_same_level_tunnels` out. `./check.sh` passes and ends with \"Your solution is okay!\". The whole thing took about a minute.\n\n**How I found the answer.** I listed the IPsec tunnel connections Batfish computes from the configurations (`topology snapshot.configs`), which gave 180 edges. Every inner gateway `iS-L` has a session that encrypts with the gateway at the same level on at least one other site. Each of these tunnels works in both directions between the same pair of peer configurations, which `TunnelSetup` requires. For example, i1-1's `Tunnel2` pairs with i2-1's `Tunnel1`. Only one same-level pair has no tunnel: i1-2 and i3-2. Both of them still have tunnels to other level-2 gateways, so the property still holds.\n\n**Proof** (`solution/Solution.lean`):\n```lean\ntheorem same_level_tunnels :\n    SameLevelTunnels snapshot.configs innerNetworks := by\n  unfold SameLevelTunnels TunnelSetup\n  native_decide\n```\nOnce those two definitions are unfolded, the statement only quantifies over a list and arrays and compares booleans and strings. Lean can therefore decide it, and `native_decide` evaluates it. I searched `LeanBatfish/` for `implemented_by`, `extern`, `csimp` and `unsafe` and found none, so the native code computes exactly what the definitions say.\n\n`solution/NOTES.md` records the approach, the status and the start and finish times.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 3
+}

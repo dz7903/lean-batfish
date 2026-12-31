@@ -1,0 +1,62 @@
+{
+  "id": "16x16-group-1",
+  "cell": "16x16-group",
+  "repetition": 1,
+  "model": "claude-opus-5-5",
+  "theorem": "no_same_level_tunnels",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "cpus": "3",
+  "memory": "7g",
+  "image_id": "sha256:2b3546d9f1894882acee7cb35662c9f83f45552bffb1d7c9831b20a4161d95fd",
+  "start": "2026-12-30T22:52:56-05:00",
+  "end": "2026-12-30T22:54:41-05:00",
+  "wall_seconds": 105,
+  "result_seconds": 105,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 34,
+    "output_tokens": 5550,
+    "cache_creation_input_tokens": 26154,
+    "cache_read_input_tokens": 369174
+  },
+  "tool_calls": 17,
+  "lake_build_calls": 4,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 18,
+    "duration_ms": 104593,
+    "duration_api_ms": 65389,
+    "total_cost_usd": 0.3942028,
+    "usage": {
+      "input_tokens": 34,
+      "cache_creation_input_tokens": 26154,
+      "cache_read_input_tokens": 369174,
+      "output_tokens": 5550,
+      "output_tokens_details": {
+        "thinking_tokens": 1577
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 26154,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "The network does **not** have the property, so the theorem that holds is `Company.no_same_level_tunnels`. It is proved in `solution/Solution.lean`, and `./check.sh` reports \"Your solution is okay!\" (the default kernel accepted it). The whole thing took about two minutes of the 3-hour budget.\n\n**Why it fails:** the inner gateway `i3-2` has no encrypted IPsec session with any other device. I checked all 61,200 links in the tunnel map, and none involving `i3-2` sets up an encrypted session. The cause is one line in its config: its IKE policy (`crypto isakmp policy 10`) uses Diffie\u2013Hellman `group 5`, while the other gateways use `group 14`. That means the first phase of key exchange never agrees on settings. Every other inner gateway does have a tunnel with a gateway of the same level at another site.\n\n**Proof:**\n- **Lemma `i3_2_no_protected_session`** (proved with `native_decide`): no link started by `i3-2` has a session that encrypts.\n- **Main theorem:** assume the property and apply it to the network `\u27e8\"i3-2\", 3, 2\u27e9` (its membership in the list is shown with `decide`). The property would give a link from `i3-2` with an encrypted session, which the lemma rules out.\n\n`solution/NOTES.md` records the approach, the evidence and the timestamps.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 4
+}

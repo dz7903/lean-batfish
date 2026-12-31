@@ -1,0 +1,62 @@
+{
+  "id": "SxL-harmless-2",
+  "cell": "SxL-harmless",
+  "repetition": 2,
+  "model": "claude-opus-5-5",
+  "theorem": "same_level_tunnels",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "cpus": "3",
+  "memory": "7g",
+  "image_id": "sha256:2614cb9982609f523cd60bf79b309493b4120bb4dec9976c173e9b4b83439a04",
+  "start": "2026-12-30T23:05:27-05:00",
+  "end": "2026-12-30T23:08:09-05:00",
+  "wall_seconds": 162,
+  "result_seconds": 162,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 44,
+    "output_tokens": 15644,
+    "cache_creation_input_tokens": 41121,
+    "cache_read_input_tokens": 702938
+  },
+  "tool_calls": 22,
+  "lake_build_calls": 1,
+  "check_calls": 4,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 23,
+    "duration_ms": 161444,
+    "duration_api_ms": 147470,
+    "total_cost_usd": 0.7826116000000001,
+    "usage": {
+      "input_tokens": 44,
+      "cache_creation_input_tokens": 41121,
+      "cache_read_input_tokens": 702938,
+      "output_tokens": 15644,
+      "output_tokens_details": {
+        "thinking_tokens": 5667
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 41121,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "The network has the property: I proved `Company.same_level_tunnels` for every number of levels and every number of sites \u2265 3. `./check.sh` passes: the audit is ok and the kernel accepts the proof (\"Your solution is okay!\"). It took about 3 minutes of the 3-hour budget.\n\n**Why it holds.** The model has one bad setting: `innerKey 3 2 1 = \"level2-1-3-old\"`. Gateway i3-2 uses an old key for site 1, while i1-2 uses `\"level2-1-3\"`, so only the tunnel between i1-2 and i3-2 fails. The property only asks that each inner gateway has one working tunnel to a same-level gateway at another site. With at least 3 sites, the gateway at site s can always pair with site 1 if s = 2 and with site 2 otherwise, and that pair is never sites 1 and 3. Before proving it, I ran a quick check on small cases (3\u00d72, 4\u00d73, 3\u00d766) and they all came out true.\n\n**How the proof goes.** The proof works symbolically for any number of sites and levels, rather than computing whole networks. Gateway addresses can overlap when there are 65 or more levels or very many sites. That doesn't matter, because the proof only has to show that the one needed tunnel exists.\n\nThe lemmas are in `solution/Lemmas.lean`:\n- **`find_policy`:** looking up a peer's IKE policy by name finds the right one. This needs `innerName` to be one-to-one, which follows from the core lemma `Nat.ofDigitChars_ten_toDigits`.\n- **`session_eq`:** the negotiation between two matching tunnels succeeds and encrypts when their keys are equal.\n- **`mem_topology`:** the specific tunnel needed is in Batfish's IPsec topology.\n- **`tunnelSetup`:** combines these.\n\nThe main theorem is in `solution/Solution.lean`, and the approach is written up in `solution/NOTES.md`.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 5
+}

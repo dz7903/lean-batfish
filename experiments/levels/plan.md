@@ -143,3 +143,7 @@ Predictions:
     networks without a fault; `100x100f-group` partly evaluated.
 11. `SxL-group-some`: a counterexample, evaluated at a small size; no quantified reasoning.
 12. `SxL-harmless`: the proof of the first part with another partner for `i3-2` and `i1-2`, found without a failed attempt.
+
+**Change during the run** (2026-12-30): two trials per cell instead of three, 24 in all, because 36 was found to be too many.
+The trials run in rounds over all cells, so the two full rounds count. The third round was stopped, and its five trials do
+not count: `4x4-group-3` and `16x16-group-3` had finished and were accepted, the other three were stopped on the way.

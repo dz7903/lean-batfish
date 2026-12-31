@@ -1,0 +1,62 @@
+{
+  "id": "1000x1000f-group-1",
+  "cell": "1000x1000f-group",
+  "repetition": 1,
+  "model": "claude-opus-5-5",
+  "theorem": "no_same_level_tunnels",
+  "limit_hours": 3,
+  "limit_tokens": 40000000,
+  "cpus": "3",
+  "memory": "7g",
+  "image_id": "sha256:3e18a7d4eb730598511f987bd35327b0df5b3ae4e62c7fa93ac55085170717e0",
+  "start": "2026-12-30T22:53:33-05:00",
+  "end": "2026-12-30T22:56:08-05:00",
+  "wall_seconds": 155,
+  "result_seconds": 155,
+  "exit_code": 0,
+  "stop_reason": "agent stopped",
+  "tokens": {
+    "input_tokens": 42,
+    "output_tokens": 13839,
+    "cache_creation_input_tokens": 34873,
+    "cache_read_input_tokens": 600973
+  },
+  "tool_calls": 24,
+  "lake_build_calls": 10,
+  "check_calls": 3,
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 25,
+    "duration_ms": 154662,
+    "duration_api_ms": 146571,
+    "total_cost_usd": 0.6761265999999999,
+    "usage": {
+      "input_tokens": 42,
+      "cache_creation_input_tokens": 34873,
+      "cache_read_input_tokens": 600973,
+      "output_tokens": 13839,
+      "output_tokens_details": {
+        "thinking_tokens": 6236
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 34873,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    }
+  },
+  "final_message": "The network does **not** have the property. I proved `Company.no_same_level_tunnels` in `solution/Solution.lean`, and `./check.sh` accepts it (\"Your solution is okay!\"). It took about 3 minutes of the 3-hour budget.\n\n**Why it fails.** The inner gateway `i3-2` (site 3, level 2) offers only Diffie\u2013Hellman group GROUP5 for IKE (the key-exchange step that starts a tunnel). Every other gateway offers only GROUP14. When `i3-2` starts a session, no pair of proposals matches, so the session never forms an encrypted tunnel. A tunnel counts as set up only if both ends can start it, so `i3-2` has no tunnel with any gateway of its level at another site. I checked this first on a small copy of the network (4 sites, 3 levels), where none of `i3-2`'s sessions encrypts.\n\n**How the proof works.** The full network has about 10\u2079 tunnel pairings, too many to compute, so the proof reasons about their structure instead:\n- **Session lemma:** if the two ends each have a single IKE proposal and their groups differ, the session never encrypts.\n- **Membership lemmas:** any tunnel pairing comes from two peer configurations, each of which belongs to one of the configured gateways.\n- **Groups:** every gateway has exactly one IKE proposal, and its group is GROUP5 exactly when the hostname is `i3-2`. This is checked with `native_decide` over all 1000\u00d71000 inner gateways and 1000 outer gateways.\n- **Main theorem:** apply the property to `i3-2`. The tunnel it claims must start on `i3-2` (GROUP5) and end on a gateway of level 2 at another site (GROUP14), so it cannot encrypt, which is a contradiction.\n\nThe approach and timestamps are recorded in `solution/NOTES.md`.",
+  "collected": true,
+  "accepted": true,
+  "check_exit_code": 0,
+  "check_seconds": 5
+}
