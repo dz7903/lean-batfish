@@ -1,5 +1,6 @@
 import LeanBatfish
 import spec.FamilyModel
+-- For a network with a fault: `import` the model of `spec/family-<fault>` instead, and change the last lines.
 
 /-! `configs S L` of `spec/family/Model.lean` is the IPsec part of the exported network with `S`
 sites and `L` levels: the same gateways, each with the same settings, up to the order of the

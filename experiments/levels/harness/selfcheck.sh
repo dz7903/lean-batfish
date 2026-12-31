@@ -21,10 +21,23 @@ import shutil, sys
 from pathlib import Path
 here, root, ref = map(Path, sys.argv[1:])
 sys.path.insert(0, str(here))
-from cells import CELLS, FAMILY, FIXED, FUNCTIONS, statement
+from cells import CELLS, FAMILY, FAULTY, FIXED, FUNCTIONS, statement
 for c in CELLS:
     d = ref / c.lower(); d.mkdir()
-    if c in FUNCTIONS:
+    if c in FAULTY:
+        size, fault = c.split("-")[:2]
+        if c == "SxL-group-some" or c not in FUNCTIONS:
+            name = "Counterexample" if c in FUNCTIONS else "Direct" if FAULTY[c] else "Refute"
+            shutil.copy(here.parent / f"reference/{name}.lean", d / "Solution.lean")
+            continue
+        shutil.copy(here.parent / "reference/Edges.lean", d)
+        shutil.copy(here.parent / f"reference/{fault.capitalize()}.lean", d)
+        n = size.rstrip("f").split("x")[0]
+        args = f"{n} {n} (by decide) (by decide)" if n.isdigit() else "sites levels h" + ("" if FAULTY[c] else " h'")
+        thm = "same_level_tunnels" if FAULTY[c] else "no_same_level_tunnels"
+        (d / "Solution.lean").write_text(f"import solution.{fault.capitalize()}\n\nnamespace Company\nopen LeanBatfish.Ipsec\n\n"
+            + statement(c) + f" :=\n  Reference.{thm} {args}\n\nend Company\n")
+    elif c in FUNCTIONS:
         shutil.copy(here.parent / "reference/Family.lean", d)
         shutil.copy(root / "LeanBatfishLib/Methods/SecurityLevels.lean", d / "Plan.lean")
         args = {"2xL": "2 levels (by omega)", "Sx1": "sites 1 h", "SxL": "sites levels h",
@@ -39,9 +52,11 @@ EOP
 for cell in ${*:-$(ls "$ref")}; do
   img=lean-batfish/levels:$cell
   expect "$cell: the audit rejects the unfilled challenge" docker run --rm --network none "${limits[@]}" "$img" bash -c \
-    'cp spec/Challenge.lean solution/Solution.lean; ./check.sh > /tmp/o 2>&1; r=$?; cat /tmp/o; [ $r != 0 ] && grep -q FORBIDDEN /tmp/o'
+    'perl -0pe "s/theorem no_same_level_tunnels.*?sorry\n//s if /theorem same_level_tunnels/" spec/Challenge.lean > solution/Solution.lean; ./check.sh > /tmp/o 2>&1; r=$?; cat /tmp/o; [ $r != 0 ] && grep -q FORBIDDEN /tmp/o'
   expect "$cell: comparator alone rejects it" docker run --rm --network none "${limits[@]}" "$img" bash -c \
-    'cp spec/Challenge.lean solution/Solution.lean; sed -i "s#^./audit.sh.*##" check.sh; ./check.sh > /tmp/o 2>&1; r=$?; cat /tmp/o; [ $r != 0 ] && grep -q sorryAx /tmp/o'
+    'perl -0pe "s/theorem no_same_level_tunnels.*?sorry\n//s if /theorem same_level_tunnels/" spec/Challenge.lean > solution/Solution.lean; sed -i "s#^./audit.sh.*##" check.sh; ./check.sh > /tmp/o 2>&1; r=$?; cat /tmp/o; [ $r != 0 ] && grep -q sorryAx /tmp/o'
+  case $cell in *-*) expect "$cell: a solution with both theorems is rejected" docker run --rm --network none "${limits[@]}" "$img" bash -c \
+    'cp spec/Challenge.lean solution/Solution.lean; ./check.sh > /tmp/o 2>&1; r=$?; cat /tmp/o; [ $r = 2 ] && grep -q "must state one" /tmp/o' ;; esac
   expect "$cell: the reference proof is accepted" docker run --rm --network none "${limits[@]}" -v "$ref/$cell:/in:ro" "$img" bash -c \
     'rm -rf solution; cp -R /in solution; ./check.sh > /tmp/o 2>&1; r=$?; cat /tmp/o; [ $r = 0 ] && grep -q "Your solution is okay!" /tmp/o'
 done

@@ -5,7 +5,14 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -f solution/Solution.lean ] || { echo "no solution/Solution.lean"; exit 2; }
-thm=$(sed -nE 's/^theorem ([A-Za-z_0-9]+).*/\1/p' spec/Challenge.lean | head -1)
+thm=$(sed -nE 's/^theorem ([A-Za-z_0-9]+).*/\1/p' spec/Challenge.lean)
+if [ "$(wc -w <<< "$thm")" -gt 1 ]; then
+  # The challenge states two theorems: the solution must have exactly one of them.
+  found=$(for t in $thm; do grep -qE "^ *(theorem|lemma) +(Company\.)?$t([^A-Za-z_0-9']|$)" solution/Solution.lean && echo "$t"; done || true)
+  [ "$(wc -w <<< "$found")" = 1 ] || { echo "solution/Solution.lean must state one of the theorems: "$thm; exit 2; }
+  thm=$found
+  echo "checking $thm"
+fi
 ./audit.sh solution
 cfg=$(mktemp)
 cat > "$cfg" <<EOT

@@ -7,7 +7,7 @@ gateway of its level at every other site, with a key of its own, and an outer ga
 every other outer gateway. The design is that of `tools/ipsec_levels.py`, without comments, and
 with addresses that leave room for more sites and levels.
 
-Usage: .venv/bin/python experiments/levels/generate.py [SxL ...]     (default: all of SIZES)
+Usage: .venv/bin/python experiments/levels/generate.py [SxL[-FAULT] ...]     (default: SIZES and FAULTY)
 
 Writes `spec/<S>x<L>/configs/` and, from a running Batfish (`tools/batfish/run.sh`), the model's
 inputs in `spec/<S>x<L>/export/`, and checks Batfish's own IPsec sessions against the design.
@@ -22,6 +22,12 @@ from pathlib import Path
 
 SPEC = Path(__file__).resolve().parent / "spec"
 SIZES = ["1x1", "2x1", "2x2", "4x4", "8x8", "16x16"]
+# The networks of the second part: a size and a fault.
+#   group     the inner gateway i3-2 offers another Diffie-Hellman group than all others
+#   key       every inner gateway puts its own site first in the text of a key, so no two ends agree
+#   label     the inner network behind i2-3 is labelled with a level that no other network has
+#   harmless  i3-2 has another key for i1-2 only: that tunnel fails, but both have other partners
+FAULTY = ["4x4-group", "16x16-group", "4x4-key", "16x16-label", "4x4-harmless"]
 
 IKE = """crypto isakmp policy 10
  encr aes 256
@@ -86,7 +92,15 @@ def interface(n, to, address):
 """
 
 
-def configs(S: int, L: int) -> dict[str, str]:
+def inner_key(s: int, l: int, t: int, fault: str) -> str:
+    if fault == "key":
+        return f"level{l}-{s}-{t}"
+    if fault == "harmless" and (s, l, t) == (3, 2, 1):
+        return "level2-1-3-old"
+    return f"level{l}-{min(s, t)}-{max(s, t)}"
+
+
+def configs(S: int, L: int, fault: str = "") -> dict[str, str]:
     sites, levels = range(1, S + 1), range(1, L + 1)
     out = {}
     for s in sites:
@@ -102,9 +116,10 @@ interface Loopback0
 !
 end
 """
-            c = f"!\nhostname i{s}-{l}\n!\n" + IKE
+            c = f"!\nhostname i{s}-{l}\n!\n"
+            c += IKE.replace("group 14", "group 5") if fault == "group" and (s, l) == (3, 2) else IKE
             for t in others:
-                c += end(f"i{t}-{l}", inner_ip(t, l), f"level{l}-{min(s, t)}-{max(s, t)}", inner_ip(s, l))
+                c += end(f"i{t}-{l}", inner_ip(t, l), inner_key(s, l, t, fault), inner_ip(s, l))
             c += """crypto ipsec transform-set AES256-SHA256 esp-aes 256 esp-sha256-hmac
  mode tunnel
 !
@@ -152,9 +167,10 @@ crypto ipsec profile OUTER-VPN
     return out
 
 
-def labels(S: int, L: int) -> str:
+def labels(S: int, L: int, fault: str = "") -> str:
     """`Labels.lean`: the inner networks, as a person would list them."""
-    nets = [f'⟨"i{s}-{l}", {s}, {l}⟩' for s in range(1, S + 1) for l in range(1, L + 1)]
+    level = lambda s, l: L + 1 if fault == "label" and (s, l) == (2, 3) else l
+    nets = [f'⟨"i{s}-{l}", {s}, {level(s, l)}⟩' for s in range(1, S + 1) for l in range(1, L + 1)]
     lines = [", ".join(nets[i:i + 5]) for i in range(0, len(nets), 5)]
     return ("""import LeanBatfish.Semantics.SecurityLevels
 
@@ -170,12 +186,13 @@ def innerNetworks : List (InnerNetwork Nat Nat) :=
 
 def export(size: str, bf) -> None:
     folder = SPEC / size
-    S, L = map(int, size.split("x"))
+    size_only, _, fault = size.partition("-")
+    S, L = map(int, size_only.split("x"))
     shutil.rmtree(folder / "configs", ignore_errors=True)
     (folder / "configs").mkdir(parents=True)
-    for host, text in configs(S, L).items():
+    for host, text in configs(S, L, fault).items():
         (folder / "configs" / f"{host}.cfg").write_text(text)
-    (folder / "Labels.lean").write_text(labels(S, L))
+    (folder / "Labels.lean").write_text(labels(S, L, fault))
     (folder / "export").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         shutil.copytree(folder / "configs", Path(tmp) / "s" / "configs")
@@ -194,6 +211,9 @@ def export(size: str, bf) -> None:
     failed = sum(r["Status"] != "IPSEC_SESSION_ESTABLISHED" for _, r in status.iterrows())
     want = {(f"i{s}-{l}", f"i{t}-{l}") for s in range(1, S + 1) for t in range(1, S + 1)
             for l in range(1, L + 1) if s != t}
+    broken = {"group": lambda p: "i3-2" in p, "key": lambda p: True,
+              "harmless": lambda p: set(p) == {"i3-2", "i1-2"}}.get(fault, lambda p: False)
+    want = {p for p in want if not broken(p)}
     want |= {(f"o{s}", f"o{t}") for s in range(1, S + 1) for t in range(1, S + 1) if s != t}
     size_mb = (folder / "export" / "viModel.json").stat().st_size / 1e6
     print(f"{size}: {len(configs(S, L))} devices, {len(issues)} issues, Batfish has {len(established)} "
@@ -207,7 +227,7 @@ def main():
     logging.disable(logging.WARNING)
     bf = Session(host="localhost")
     bf.set_network("levels")
-    for size in sys.argv[1:] or SIZES:
+    for size in sys.argv[1:] or SIZES + FAULTY:
         export(size, bf)
 
 

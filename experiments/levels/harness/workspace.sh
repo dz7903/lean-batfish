@@ -14,7 +14,7 @@ out=$here/build
 rm -rf "$out"/ws "$out"/spec-*
 mkdir -p "$out/ws/solution"
 git -C "$root" archive HEAD lean-toolchain LeanBatfish.lean LeanBatfish | tar -x -C "$out/ws"
-git -C "$root" rev-parse HEAD > "$out/ws/.commit"
+git -C "$root" rev-parse HEAD:LeanBatfish > "$out/ws/.commit"  # the library's, so that its layer is reused
 cat > "$out/ws/lake-manifest.json" <<'EOT'
 {"version": "1.3.0",
  "packagesDir": ".lake/packages",
@@ -49,8 +49,7 @@ cp "$here/comparator-native-decide.patch" "$out/"
 for cell in $(cd "$here" && python3 -B -c 'from cells import CELLS; print(*CELLS)'); do
   spec=$out/spec-$cell
   mkdir -p "$spec"
-  folder=$cell
-  case $cell in *[A-Z]*|*f) folder=family ;; esac
+  folder=$(cd "$here" && python3 -B -c 'import sys; from cells import folder; print(folder(sys.argv[1]))' "$cell")
   git -C "$root" archive "HEAD:$exp/spec/$folder" | tar -x -C "$spec"
   [ ! -f "$spec/export/viModel.json.xz" ] || xz -d "$spec/export/viModel.json.xz"
   (cd "$here" && CELL=$cell SPEC=$spec python3 -B -c '

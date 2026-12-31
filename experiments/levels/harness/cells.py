@@ -10,16 +10,58 @@ FAMILY = {
 }
 # The same functions at a given size (an amendment, see plan.md).
 FIXED = {f"{n}x{n}f": n for n in (16, 100, 1000)}
-CELLS = CONCRETE + list(FAMILY) + list(FIXED)
-FUNCTIONS = [*FAMILY, *FIXED]
+# The second part (plan.md): networks with a fault, `<size>-<fault>`. The challenge states the property
+# and its negation, and the agent proves the one that holds. `False`: the property does not hold.
+FAULTY = {
+    "4x4-group": False, "16x16-group": False, "100x100f-group": False, "1000x1000f-group": False,
+    "SxL-group": False, "SxL-group-some": False,
+    "16x16-label": False, "SxL-label": False, "4x4-key": False, "SxL-key": False,
+    "4x4-harmless": True, "SxL-harmless": True,
+}
+# The variables and assumptions of the theorems about any size.
+VARIABLES = {
+    "SxL-group": "(sites levels : Nat) (h : 3 ≤ sites) (h' : 2 ≤ levels)",
+    "SxL-label": "(sites levels : Nat) (h : 2 ≤ sites) (h' : 3 ≤ levels)",
+    "SxL-key": "(sites levels : Nat) (h : 2 ≤ sites) (h' : 1 ≤ levels)",
+    "SxL-harmless": "(sites levels : Nat) (h : 3 ≤ sites)",
+}
+CELLS = CONCRETE + list(FAMILY) + list(FIXED) + list(FAULTY)
+FUNCTIONS = [*FAMILY, *FIXED, *(c for c in FAULTY if c.startswith("SxL") or c.split("-")[0].endswith("f"))]
+
+
+def folder(cell: str) -> str:
+    """The folder of `spec/` with the cell's network."""
+    if cell not in FUNCTIONS:
+        return cell
+    return "family" if cell not in FAULTY else "family-" + cell.split("-")[1]
 
 
 def theorem_name(cell: str) -> str:
+    if cell in FAULTY:
+        return "same_level_tunnels or no_same_level_tunnels"
     # With one site there is no other site to have a tunnel with: the property is false.
     return "no_same_level_tunnels" if cell == "1x1" else "same_level_tunnels"
 
 
+def statements(cell: str) -> tuple[str, str]:
+    """The property and its negation, for a cell of the second part."""
+    size = cell.split("-")[0]
+    binders, prop = "", "SameLevelTunnels snapshot.configs innerNetworks"
+    if cell in VARIABLES:
+        binders, prop = VARIABLES[cell] + " ", "SameLevelTunnels (configs sites levels) (innerNetworks sites levels)"
+    elif cell == "SxL-group-some":
+        prop = ("∀ sites levels : Nat, 2 ≤ sites →\n"
+                "      SameLevelTunnels (configs sites levels) (innerNetworks sites levels)")
+    elif cell in FUNCTIONS:
+        n = size.rstrip("f").split("x")[0]
+        prop = f"SameLevelTunnels (configs {n} {n}) (innerNetworks {n} {n})"
+    neg = f"¬ ({prop})" if cell == "SxL-group-some" else f"¬ {prop}"
+    return (f"theorem same_level_tunnels {binders}:\n    {prop}", f"theorem no_same_level_tunnels {binders}:\n    {neg}")
+
+
 def statement(cell: str) -> str:
+    if cell in FAULTY:  # the one that holds
+        return statements(cell)[0 if FAULTY[cell] else 1]
     if cell in FAMILY:
         return f"theorem same_level_tunnels {FAMILY[cell]}"
     if cell in FIXED:
@@ -34,12 +76,13 @@ def imports(cell: str) -> str:
 
 
 def challenge(cell: str) -> str:
+    theorems = " := by\n  sorry\n\n".join(statements(cell) if cell in FAULTY else [statement(cell)])
     return f"""{imports(cell)}
 namespace Company
 
 open LeanBatfish.Ipsec
 
-{statement(cell)} := by
+{theorems} := by
   sorry
 
 end Company
@@ -51,13 +94,16 @@ def _count(n: str, one: str, many: str, variable: str) -> str:
 
 
 def readme(cell: str) -> str:
-    s, l = cell.rstrip("f").split("x")
+    s, l = cell.split("-")[0].rstrip("f").split("x")
+    if cell == "16x16-label":
+        l = "17"
+    theorem = "the theorem to prove" if cell not in FAULTY else "the two theorems, of which one is to be proved"
     size = (f"{_count(s, 'site', 'sites', 'any number of sites')} and "
             f"{_count(l, 'security level', 'security levels', 'any number of security levels')}")
     if cell in FUNCTIONS:
         files = """- `Model.lean`: the gateways' configurations and the inner networks, as functions of the numbers of
   sites and of levels.
-- `Challenge.lean`: the theorem to prove."""
+- `Challenge.lean`: """ + theorem + "."""
     else:
         files = """- `configs/`: the routers' configurations (Cisco IOS).
 - `export/`: Batfish's model of them, in JSON.
@@ -65,7 +111,7 @@ def readme(cell: str) -> str:
   devices' configurations.
 - `Labels.lean`: the company's inner networks (`Company.innerNetworks`), each with its inner gateway,
   its site and its security level.
-- `Challenge.lean`: the theorem to prove."""
+- `Challenge.lean`: """ + theorem + "."""
     return f"""# The company's network
 
 The company has {size}. An inner network is behind an inner gateway

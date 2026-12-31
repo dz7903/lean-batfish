@@ -19,6 +19,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -280,6 +281,8 @@ def run(cell: str, rep: int, hours: float, tokens: int) -> dict:
             (out / "check.log").write_text(r.stdout + "\n--- stderr ---\n" + r.stderr)
             meta["accepted"] = r.returncode == 0 and "Your solution is okay!" in r.stdout
             meta["check_exit_code"] = r.returncode
+            if proved := re.search(r"^checking (\w+)$", r.stdout, flags=re.M):
+                meta["theorem"] = proved[1]
         except subprocess.TimeoutExpired:
             meta["accepted"] = False
             meta["check_exit_code"] = "timeout"

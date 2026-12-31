@@ -93,3 +93,53 @@ Three trials each, as before. The question: do agents generalize by themselves, 
 statement asks for it but evaluation gets hard?
 
 6. Prediction: `16x16f` is evaluated; `100x100f` is mixed; `1000x1000f` is proved for all sizes, then instantiated.
+
+## Second part: networks that violate the property
+
+Written on 2026-12-30, after the first part was finished and before any trial of this part. In the first
+part every network but `1x1` has the property, and the agents were told what to prove. Here a network has a fault, and
+the agent finds out by itself whether the property holds.
+
+- **Task.** `Challenge.lean` states the property and its negation (`same_level_tunnels`, `no_same_level_tunnels`); the
+  agent proves the one that holds. The prompt says neither which one nor that there may be a fault. The rest of the prompt, the
+  isolation, the model, the budget and the grading are as before; grading takes a proof of exactly one of the two.
+- **Faults.** The design is as before, up to one change:
+
+| Fault | Change | Property |
+| --- | --- | --- |
+| `group` | the gateway `i3-2` offers another Diffie–Hellman group in IKE, so all its tunnels fail | violated by one gateway |
+| `label` | the network behind `i2-3` is labelled with a level that no other network has | violated, by the labels alone |
+| `key` | each gateway writes its own site first in a key, so the two ends of a tunnel never agree | violated by every gateway |
+| `harmless` | `i3-2` has a wrong key for `i1-2` only | **holds**: both have other partners |
+
+  `harmless` is a control: without it, "it does not hold" would always be the right answer.
+
+| Cell | Given as | Statement |
+| --- | --- | --- |
+| `4x4-group`, `16x16-group` | Batfish's model | the network violates it |
+| `100x100f-group`, `1000x1000f-group` | functions | the network violates it |
+| `SxL-group` | functions | every size from 3 × 2 on violates it |
+| `SxL-group-some` | functions | not all sizes from 2 × any on have it |
+| `16x16-label`, `SxL-label` | Batfish's model; functions | the network, or every size, violates it |
+| `4x4-key`, `SxL-key` | Batfish's model; functions | the network, or every size, violates it |
+| `4x4-harmless`, `SxL-harmless` | Batfish's model; functions | the network, or every size, has it |
+
+- Three trials per cell, 36 in all.
+- **Why a violation is another problem.** To prove the property for a gateway one shows *one* tunnel. To refute it one
+  takes one gateway and shows that it has *no* tunnel with *any* gateway of its level: one needs to know what every
+  session in `topology` looks like, and not only that one is there. On the other hand, one gateway is enough. And to refute a
+  statement about all sizes, one size is enough.
+- **What is recorded**, besides the above: which theorem is proved, how the agent finds the fault (by evaluating or by
+  reading), and the strategy, with one more: **Counterexample**, evaluating one small size to refute a
+  statement about all.
+
+Predictions:
+
+7. All agents give the right answer, also for `harmless`.
+8. Concrete networks: evaluated, directly at 4 × 4 and by a faster check at 16 × 16, with the opposite lemma (if the property
+   holds, the check says yes).
+9. `label`: proved from the labels alone, without the configurations, at both sizes.
+10. `100x100f-group`, `1000x1000f-group`, `SxL-group`: quantified, about the gateway `i3-2` and any partner, with more tokens than for the
+    networks without a fault; `100x100f-group` partly evaluated.
+11. `SxL-group-some`: a counterexample, evaluated at a small size; no quantified reasoning.
+12. `SxL-harmless`: the proof of the first part with another partner for `i3-2` and `i1-2`, found without a failed attempt.
