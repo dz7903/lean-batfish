@@ -24,11 +24,20 @@ variable {Site Level : Type} [DecidableEq Site] [DecidableEq Level]
 
 /-! ## The configuration of an inner gateway -/
 
-/-- The inner networks that the gateway of `a` has a tunnel to, with their positions in `nets`,
-which number the tunnels. -/
+/-- The tunnels between the gateways of `nets`: every two of the same level at different sites. -/
+def tunnelsOf : List (InnerNetwork Site Level) →
+    List (InnerNetwork Site Level × InnerNetwork Site Level)
+  | [] => []
+  | a :: nets => (nets.filter fun b => a.site ≠ b.site ∧ a.level = b.level).map (a, ·) ++ tunnelsOf nets
+
+/-- The number of the tunnel between `a` and `b`, the same at both ends: 1 for the first. -/
+def tunnelNumber (nets : List (InnerNetwork Site Level)) (a b : InnerNetwork Site Level) : Nat :=
+  (tunnelsOf nets).findIdx (fun t => t = (a, b) ∨ t = (b, a)) + 1
+
+/-- The inner networks that the gateway of `a` has a tunnel to, with the numbers of the tunnels. -/
 def peersOf (nets : List (InnerNetwork Site Level)) (a : InnerNetwork Site Level) :
     List (InnerNetwork Site Level × Nat) :=
-  nets.zipIdx.filter fun (b, _) => a.site ≠ b.site ∧ a.level = b.level
+  (nets.filter fun b => a.site ≠ b.site ∧ a.level = b.level).map fun b => (b, tunnelNumber nets a b)
 
 variable (P : Plan Site Level) (nets : List (InnerNetwork Site Level)) (a : InnerNetwork Site Level)
 
@@ -120,9 +129,7 @@ variable {P nets a}
 
 theorem mem_peersOf {b : InnerNetwork Site Level} (hb : b ∈ nets) (hsite : a.site ≠ b.site)
     (hlevel : a.level = b.level) : ∃ n, (b, n) ∈ peersOf nets a := by
-  obtain ⟨n, hn, rfl⟩ := List.mem_iff_getElem.mp hb
-  exact ⟨n, List.mem_filter.mpr
-    ⟨by simp [List.mem_zipIdx_iff_getElem?], by simpa using ⟨hsite, hlevel⟩⟩⟩
+  exact ⟨_, List.mem_map.mpr ⟨b, List.mem_filter.mpr ⟨hb, by simpa using ⟨hsite, hlevel⟩⟩, rfl⟩⟩
 
 /-- Looking up the IKE policy toward `b` finds it: the policies are named after the gateways. -/
 theorem find_ikePolicy (hdistinct : ∀ b ∈ nets, ∀ c ∈ nets, b.gateway = c.gateway → b = c)
@@ -138,8 +145,10 @@ theorem find_ikePolicy (hdistinct : ∀ b ∈ nets, ∀ c ∈ nets, b.gateway = 
   obtain ⟨⟨c, m⟩, hc⟩ := Option.isSome_iff_exists.mp hs
   have hname := Array.find?_some hc
   have hmem := Array.mem_of_find?_eq_some hc
-  simp only [peersOf, List.mem_toArray, List.mem_filter] at hmem
-  have hcn : c ∈ nets := (List.mem_zipIdx hmem.1).2.2 ▸ List.getElem_mem _
+  have hcn : c ∈ nets := by
+    simp only [peersOf, List.mem_toArray, List.mem_map, List.mem_filter] at hmem
+    obtain ⟨d, hd, he⟩ := hmem
+    exact (Prod.mk.inj he).1 ▸ hd.1
   simp only [Function.comp, beq_iff_eq, String.append_right_inj] at hname
   obtain rfl := hdistinct c hcn b hb hname
   simp [hc]

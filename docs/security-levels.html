@@ -10,10 +10,11 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=block">
 <style>
 @page { margin: 0 }
-@page one { size: 1400px 2375px }
+@page one { size: 1400px 2573px }
 @page two { size: 1400px 2115px }
-@page three { size: 1400px 2056px }
-.one { page: one } .two { page: two } .three { page: three }
+@page three { size: 1400px 1335px }
+@page four { size: 1400px 2056px }
+.one { page: one } .two { page: two } .three { page: three } .four { page: four }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
 body { margin: 0; width: 1400px; color: #1c2430; font: 16px/1.6 "IBM Plex Sans", sans-serif }
 .page { padding: 36px 30px 40px; box-sizing: border-box }
@@ -73,7 +74,7 @@ h3.def { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 8px } .
 <div class="page one">
 <h1>Tunnels between security levels</h1>
 <p>Inner networks at several sites are tagged with security levels. We want to know that the inner gateways of each level are
-joined by IPsec tunnels. This document shows two example networks, states the property in words and in Lean, and reports how agents prove it as the network grows.</p>
+joined by IPsec tunnels. This document shows two example networks, states the property in words and in Lean, explains how it is proved, and reports how agents prove it as the network grows.</p>
 
 <h2>1. Two networks</h2>
 <p>An inner network has a router (<code>ha1</code>) and an inner gateway (<code>ia1</code>), with a tunnel to each inner gateway of its
@@ -82,10 +83,10 @@ ones across the untrusted core, as in <code>ipsec-vpn2</code>. All routing is st
 
 <h3 class="mono">networks/ipsec-levels</h3>
 <p>Two sites and two levels, with one inner network for each.</p>
-<svg viewBox="0 0 1340 656" width="1340" height="656" role="img" aria-label="Topology of ipsec-levels">
-<rect x="8" y="8" width="486" height="640" rx="9" class="site"/><text x="24" y="32" class="ct" text-anchor="start">SITE A</text><text x="24" y="50" class="cs" text-anchor="start">10.1.0.0/16 · static</text>
-<rect x="514" y="8" width="312" height="640" rx="9" class="zone"/><text x="530" y="32" class="ct cw" text-anchor="start">CORE</text><text x="530" y="50" class="cs" text-anchor="start">untrusted · one router</text>
-<rect x="846" y="8" width="486" height="640" rx="9" class="site"/><text x="862" y="32" class="ct" text-anchor="start">SITE B</text><text x="862" y="50" class="cs" text-anchor="start">10.2.0.0/16 · static</text>
+<svg viewBox="0 0 1340 740" width="1340" height="740" role="img" aria-label="Topology of ipsec-levels">
+<rect x="8" y="8" width="486" height="724" rx="9" class="site"/><text x="24" y="32" class="ct" text-anchor="start">SITE A</text><text x="24" y="50" class="cs" text-anchor="start">10.1.0.0/16 · static</text>
+<rect x="514" y="8" width="312" height="724" rx="9" class="zone"/><text x="530" y="32" class="ct cw" text-anchor="start">CORE</text><text x="530" y="50" class="cs" text-anchor="start">untrusted · one router</text>
+<rect x="846" y="8" width="486" height="724" rx="9" class="site"/><text x="862" y="32" class="ct" text-anchor="start">SITE B</text><text x="862" y="50" class="cs" text-anchor="start">10.2.0.0/16 · static</text>
 <rect x="27" y="228" width="156" height="72" rx="7" fill="#d9efe8" stroke="#0f7566" stroke-width="1.1"/><text x="37" y="245" class="lv" text-anchor="start" style="fill:#0f7566">s1</text><text x="174" y="245" class="ad" text-anchor="end">10.1.1.0/24</text>
 <polyline class="l" points="105,274 290,274"/>
 <polyline class="l" points="290,274 440,330"/>
@@ -120,23 +121,28 @@ ones across the untrusted core, as in <code>ipsec-vpn2</code>. All routing is st
 <path d="M290,257 C290,120 1050,120 1050,257" class="t" stroke="#0f7566"/>
 <path d="M290,439 C290,540 1050,540 1050,439" class="t" stroke="#1d5fb8"/>
 <path d="M440,313 C440,240 900,240 900,313" class="t" stroke="#5b3fae"/>
-<text x="670" y="90" class="tl" text-anchor="middle" style="fill:#0f7566">Inner tunnel, level s1</text>
+<text x="670" y="90" class="tl" text-anchor="middle" style="fill:#0f7566">Tunnel1: inner, level s1</text>
 <text x="670" y="109" class="ad" text-anchor="middle" style="fill:#0f7566">100.64.1.5 ↔ 100.64.2.5</text>
 <text x="670" y="127" class="cs" text-anchor="middle">ESP AES-256 / SHA-256 · key s1-a1-b1</text>
-<text x="670" y="203" class="tl" text-anchor="middle" style="fill:#5b3fae">Outer tunnel</text>
+<text x="670" y="203" class="tl" text-anchor="middle" style="fill:#5b3fae">Tunnel3: outer</text>
 <text x="670" y="221" class="ad" text-anchor="middle" style="fill:#5b3fae">203.0.113.5 ↔ 203.0.113.9</text>
 <text x="670" y="239" class="cs" text-anchor="middle">ESP AES-128 / SHA-1 · key outer-a-b</text>
-<text x="670" y="452" class="tl" text-anchor="middle" style="fill:#1d5fb8">Inner tunnel, level s2</text>
+<text x="670" y="452" class="tl" text-anchor="middle" style="fill:#1d5fb8">Tunnel2: inner, level s2</text>
 <text x="670" y="470" class="ad" text-anchor="middle" style="fill:#1d5fb8">100.64.1.9 ↔ 100.64.2.9</text>
 <text x="670" y="488" class="cs" text-anchor="middle">ESP AES-256 / SHA-256 · key s2-a2-b2</text>
-<text x="150" y="558" class="rt" text-anchor="middle">IA1'S ROUTES</text><text x="150" y="578" class="ro" text-anchor="middle" style="fill:#0f7566">10.2.1/24 → Tunnel2</text><text x="150" y="595" class="ro" text-anchor="middle">10.2.1/24 → Null0, 250</text><text x="150" y="612" class="ro" text-anchor="middle">10.1.1/24 → ha1</text><text x="150" y="629" class="ro" text-anchor="middle">100.64/16 → oa</text>
-<text x="360" y="558" class="rt" text-anchor="middle">OA'S ROUTES</text><text x="360" y="578" class="ro" text-anchor="middle" style="fill:#5b3fae">100.64.2/24 → Tunnel2</text><text x="360" y="595" class="ro" text-anchor="middle">100.64.2/24 → Null0, 250</text><text x="360" y="612" class="ro" text-anchor="middle">0/0 → core</text>
-<text x="1190" y="558" class="rt" text-anchor="middle">IB1'S ROUTES</text><text x="1190" y="578" class="ro" text-anchor="middle" style="fill:#0f7566">10.1.1/24 → Tunnel0</text><text x="1190" y="595" class="ro" text-anchor="middle">10.1.1/24 → Null0, 250</text><text x="1190" y="612" class="ro" text-anchor="middle">10.2.1/24 → hb1</text><text x="1190" y="629" class="ro" text-anchor="middle">100.64/16 → ob</text>
-<text x="980" y="558" class="rt" text-anchor="middle">OB'S ROUTES</text><text x="980" y="578" class="ro" text-anchor="middle" style="fill:#5b3fae">100.64.1/24 → Tunnel1</text><text x="980" y="595" class="ro" text-anchor="middle">100.64.1/24 → Null0, 250</text><text x="980" y="612" class="ro" text-anchor="middle">0/0 → core</text>
+<text x="128" y="558" class="rt" text-anchor="middle">IA1'S ROUTES</text><text x="128" y="578" class="ro" text-anchor="middle" style="fill:#0f7566">10.2.1/24 → Tunnel1</text><text x="128" y="595" class="ro" text-anchor="middle">10.2.1/24 → Null0 (fallback)</text><text x="128" y="612" class="ro" text-anchor="middle">10.1.1/24 → ha1</text><text x="128" y="629" class="ro" text-anchor="middle">100.64/16 → oa</text>
+<text x="364" y="558" class="rt" text-anchor="middle">IA2'S ROUTES</text><text x="364" y="578" class="ro" text-anchor="middle" style="fill:#1d5fb8">10.2.2/24 → Tunnel2</text><text x="364" y="595" class="ro" text-anchor="middle">10.2.2/24 → Null0 (fallback)</text><text x="364" y="612" class="ro" text-anchor="middle">10.1.2/24 → ha2</text><text x="364" y="629" class="ro" text-anchor="middle">100.64/16 → oa</text>
+<text x="246" y="658" class="rt" text-anchor="middle">OA'S ROUTES</text><text x="246" y="678" class="ro" text-anchor="middle" style="fill:#5b3fae">100.64.2/24 → Tunnel3</text><text x="246" y="695" class="ro" text-anchor="middle">100.64.2/24 → Null0 (fallback)</text><text x="246" y="712" class="ro" text-anchor="middle">0/0 → core</text>
+<text x="976" y="558" class="rt" text-anchor="middle">IB1'S ROUTES</text><text x="976" y="578" class="ro" text-anchor="middle" style="fill:#0f7566">10.1.1/24 → Tunnel1</text><text x="976" y="595" class="ro" text-anchor="middle">10.1.1/24 → Null0 (fallback)</text><text x="976" y="612" class="ro" text-anchor="middle">10.2.1/24 → hb1</text><text x="976" y="629" class="ro" text-anchor="middle">100.64/16 → ob</text>
+<text x="1212" y="558" class="rt" text-anchor="middle">IB2'S ROUTES</text><text x="1212" y="578" class="ro" text-anchor="middle" style="fill:#1d5fb8">10.1.2/24 → Tunnel2</text><text x="1212" y="595" class="ro" text-anchor="middle">10.1.2/24 → Null0 (fallback)</text><text x="1212" y="612" class="ro" text-anchor="middle">10.2.2/24 → hb2</text><text x="1212" y="629" class="ro" text-anchor="middle">100.64/16 → ob</text>
+<text x="1094" y="658" class="rt" text-anchor="middle">OB'S ROUTES</text><text x="1094" y="678" class="ro" text-anchor="middle" style="fill:#5b3fae">100.64.1/24 → Tunnel3</text><text x="1094" y="695" class="ro" text-anchor="middle">100.64.1/24 → Null0 (fallback)</text><text x="1094" y="712" class="ro" text-anchor="middle">0/0 → core</text>
 <text x="670" y="558" class="rt" text-anchor="middle">CORE'S ROUTES</text><text x="670" y="578" class="ro" text-anchor="middle">only its links to oa and ob</text>
 </svg>
-<p class="cap"><code>ia1</code> and <code>ia2</code> share an outer gateway, but have no tunnel, key or route to each other's level. If a
-tunnel is down, the <code>Null0</code> route drops its packets.</p>
+<p class="cap"><code>ia1</code> and <code>ia2</code> share an outer gateway, but have no tunnel, key or route to each other's level. <code>Tunnel1</code> to
+<code>Tunnel3</code> are the interfaces where the tunnels start; each tunnel has the same number at both ends.</p>
+<p><b>Why there are routes to <code>Null0</code>.</b> Each is the fallback of a tunnel route. While the tunnel is up, the router ignores it, as its priority (250) is worse than the
+tunnel route's (1). When the tunnel is down, the tunnel route disappears, and the fallback drops the packets. <code>oa</code> and <code>ob</code> need this: without it, their
+default route <code>0/0 → core</code> would send the packets across the core without the outer encryption. The inner gateways have no default route, so there it is only a precaution.</p>
 
 <h3 class="mono">networks/ipsec-levels3</h3>
 <p>Three sites and three levels, tagged unevenly: C has two inner networks at <code>s1</code>, B has none at <code>s3</code> and C none at <code>s2</code>.</p>
@@ -209,11 +215,11 @@ tunnel is down, the <code>Null0</code> route drops its packets.</p>
 <rect x="639.0" y="821.0" width="62" height="34" rx="6" class="r"/><text x="670" y="843" class="rn" text-anchor="middle">core</text>
 </svg>
 <div class="rts">
-<div><b>IA1'S ROUTES</b><span class="s1">10.2.1/24 → Tunnel3 (ib1)<br>10.3.1/24 → Tunnel5 (ic1)<br>10.3.2/24 → Tunnel6 (ic2)</span></div>
+<div><b>IA1'S ROUTES</b><span class="s1">10.2.1/24 → Tunnel1 (ib1)<br>10.3.1/24 → Tunnel2 (ic1)<br>10.3.2/24 → Tunnel3 (ic2)</span></div>
 <div><b>IA2'S ROUTES</b><span class="s2">10.2.2/24 → Tunnel4 (ib2)</span></div>
-<div><b>IA3'S ROUTES</b><span class="s3">10.3.3/24 → Tunnel7 (ic3)</span></div>
-<div><b>EACH ALSO HAS</b>its tunnel routes → Null0, 250<br>its own network → its router<br>100.64/16 → oa</div>
-<div><b>OA'S ROUTES</b><span class="o">100.64.2/24 → Tunnel2 (ob)<br>100.64.3/24 → Tunnel3 (oc)</span><br>the same → Null0, 250<br>0/0 → core</div>
+<div><b>IA3'S ROUTES</b><span class="s3">10.3.3/24 → Tunnel5 (ic3)</span></div>
+<div><b>EACH ALSO HAS</b>its tunnel routes → Null0 (fallback)<br>its own network → its router<br>100.64/16 → oa</div>
+<div><b>OA'S ROUTES</b><span class="o">100.64.2/24 → Tunnel8 (ob)<br>100.64.3/24 → Tunnel9 (oc)</span><br>the same → Null0 (fallback)<br>0/0 → core</div>
 </div>
 <p class="cap">Dashed lines are tunnels, colored by level; purple ones join outer gateways. <code>ic1</code> and <code>ic2</code>
 have the same level but no tunnel with each other, because they are at the same site.</p>
@@ -287,7 +293,62 @@ ends have a common IKE proposal, matching keys, a common group for forward secre
 </div>
 
 <div class="page three">
-<h2>3. How agents prove it, as the network grows</h2>
+<h2>3. How it is proved</h2>
+
+<h3>One network: automatic</h3>
+<p>The definitions can be evaluated, so for given configurations and labels the proof is one line, <code>by native_decide</code>. When the property fails, evaluating it pair by
+pair shows which gateways are at fault.</p>
+
+<h3>Any number of sites and levels: from a plan</h3>
+<p>Here there is nothing to evaluate. The idea is to replace a property of pairs of gateways by a condition on each one. The gateways agree on a <i>plan</i>: the address of each, one key for each pair, and the
+algorithms. A gateway <i>follows the plan</i> if, toward each inner gateway of its level at another site, it has a tunnel end with the plan's addresses, key and algorithms.</p>
+<svg viewBox="0 0 1340 280" width="1340" height="280" role="img" aria-label="How the lemmas of the general proof depend on each other">
+<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1c2430"/></marker></defs>
+<text x="150" y="20" class="rt" text-anchor="middle">ONE GATEWAY</text>
+<text x="505" y="20" class="rt" text-anchor="middle">TWO GATEWAYS</text>
+<text x="850" y="20" class="rt" text-anchor="middle">ANY LIST OF GATEWAYS</text>
+<text x="1185" y="20" class="rt" text-anchor="middle">S SITES, L LEVELS</text>
+<rect x="10" y="40" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="150.0" y="62" class="rn" text-anchor="middle" style="fill:#1c2430">find_ikePolicy</text><text x="150.0" y="81" class="cs" text-anchor="middle">looking a policy up by its peer's name</text><text x="150.0" y="97" class="cs" text-anchor="middle">finds the policy for that peer</text>
+<rect x="10" y="150" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="150.0" y="172" class="rn" text-anchor="middle" style="fill:#1c2430">gateway_follows</text><text x="150.0" y="191" class="cs" text-anchor="middle">the configuration template</text><text x="150.0" y="207" class="cs" text-anchor="middle">follows the plan</text>
+<rect x="365" y="40" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="505.0" y="62" class="rn" text-anchor="middle" style="fill:#1c2430">mem_topology</text><text x="505.0" y="81" class="cs" text-anchor="middle">two peer configurations that name each</text><text x="505.0" y="97" class="cs" text-anchor="middle">other are paired by Batfish, both ways</text>
+<rect x="365" y="150" width="280" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="505.0" y="172" class="rn" text-anchor="middle" style="fill:#1c2430">protects_of_offers</text><text x="505.0" y="191" class="cs" text-anchor="middle">two equal offers negotiate a session</text><text x="505.0" y="207" class="cs" text-anchor="middle">that encrypts</text>
+<rect x="710" y="95" width="280" height="66" rx="7" class="r" style="stroke:#0f7566"/><text x="850.0" y="117" class="rn" text-anchor="middle" style="fill:#0f7566">tunnelSetup_of_follows</text><text x="850.0" y="136" class="cs" text-anchor="middle">if every gateway follows the plan, every</text><text x="850.0" y="152" class="cs" text-anchor="middle">two of a level at different sites have a tunnel</text>
+<rect x="710" y="205" width="280" height="66" rx="7" class="r" style="stroke:#0f7566"/><text x="850.0" y="227" class="rn" text-anchor="middle" style="fill:#0f7566">tunnels_all, tunnels</text><text x="850.0" y="246" class="cs" text-anchor="middle">so for the template, with any labels,</text><text x="850.0" y="262" class="cs" text-anchor="middle">SameLevelTunnels holds</text>
+<rect x="1055" y="95" width="275" height="66" rx="7" class="r" style="stroke:#1c2430"/><text x="1192.5" y="117" class="rn" text-anchor="middle" style="fill:#1c2430">grid_distinct</text><text x="1192.5" y="136" class="cs" text-anchor="middle">different sites or levels have</text><text x="1192.5" y="152" class="cs" text-anchor="middle">different gateway names</text>
+<rect x="1055" y="205" width="275" height="66" rx="7" class="r" style="stroke:#0f7566"/><text x="1192.5" y="227" class="rn" text-anchor="middle" style="fill:#0f7566">grid_tunnels</text><text x="1192.5" y="246" class="cs" text-anchor="middle">any two sites have a tunnel</text><text x="1192.5" y="262" class="cs" text-anchor="middle">at every level</text>
+<path d="M150,106 L150,148" class="a" marker-end="url(#ah)"/>
+<path d="M645,73 L708,118" class="a" marker-end="url(#ah)"/>
+<path d="M645,183 L708,138" class="a" marker-end="url(#ah)"/>
+<path d="M850,161 L850,203" class="a" marker-end="url(#ah)"/>
+<path d="M1192,161 L1192,203" class="a" marker-end="url(#ah)"/>
+<path d="M990,238 L1053,238" class="a" marker-end="url(#ah)"/>
+<path d="M150,216 L150,246 L708,246" class="a" marker-end="url(#ah)"/>
+</svg>
+<p class="cap">An arrow means “is used in”.</p>
+<ol>
+<li>If two gateways follow the plan, their ends name each other's address, so Batfish pairs them in both directions.</li>
+<li>They offer the same algorithms and the same key, so both negotiations succeed, and the tunnel encrypts.</li>
+<li>So any two gateways of a level at different sites have a tunnel, whatever the number of sites and levels. If every level is at two sites or more, each gateway has such a partner, and the property holds.</li>
+<li>That a gateway follows the plan is proved for our configuration template, and checked by evaluation for an existing network. This is also
+faster: 56 ms and not 4.2 s for 100 gateways.</li>
+</ol>
+
+<h3>What agents do, and what is automatic</h3>
+<table>
+<tr><th>Step</th><th>Who</th><th>How we know it is right</th></tr>
+<tr><td>State the property and label the inner networks</td><td><span class="pill g3">person</span></td><td>Nothing can check this. It includes the choice of “some” over “every”.</td></tr>
+<tr><td>Write the Lean definitions</td><td><span class="pill g1">agent</span> <span class="pill g3">person reviews</span></td><td>Evaluate them on good and broken networks. This showed that one direction is not enough.</td></tr>
+<tr><td>Prove it for a given network</td><td><span class="pill g2">automatic</span></td><td>Lean evaluates it, trusting its compiler.</td></tr>
+<tr><td>Find the plan, and prove the general theorem</td><td><span class="pill g1">agent</span></td><td>Lean checks the proof. It uses only Lean's standard axioms.</td></tr>
+<tr><td>Apply it to another network with such a plan</td><td><span class="pill g2">can be automatic</span></td><td>The plan can be read off the configurations. We tried this on <code>ipsec-levels3</code>; there is no tool yet.</td></tr>
+<tr><td>Extend it to another template or kind of tunnel</td><td><span class="pill g1">agent</span></td><td>Lean checks the proof. For another template, most lemmas are reused.</td></tr>
+</table>
+<p>Lean's own automation does not find the general proof: of 13 lemmas, <code>grind</code> and <code>simp</code> solved 3 at once and 6 with a few steps by hand, but not the other 4,
+such as the one that follows the whole negotiation.</p>
+</div>
+
+<div class="page four">
+<h2>4. How agents prove it, as the network grows</h2>
 <p>We gave the property to agents (Claude Opus 5.5) for networks of growing size, to see if and when they turn from computing to <i>quantified reasoning</i>: a proof about the
 gateway of <i>any</i> site <code>s</code> and level <code>l</code>. Every network has one inner network for each site and level. Each trial is a new agent in an
 isolated container, with the Lean definitions and the network, but without our proofs, other sizes or hints about a method. All 36 trials
@@ -340,7 +401,7 @@ states the theorem for all sizes, and applies it to 1000 × 1000.</li>
 <li><b>Show that <code>topology</code> has the two ends as a pair,</b> in both directions.</li>
 </ol>
 <p>No proof uses induction over the number of sites or levels; some use it in step 2, over a gateway's list of peers. The property is about two gateways at a time, and the rest of the network matters only in that step. For the same reason more sites make the proof harder, but
-more levels do not: <code>l</code> is only carried along. Our own proof (<code>Family.lean</code>) uses the same steps, but allows any labels.</p>
+more levels do not: <code>l</code> is only carried along. Our own proof (Section 3) uses the same ideas, but allows any labels.</p>
 
 <h3>Limits</h3>
 <p>This is one model, three trials for each network, one property and one regular design. A property of all gateways at once, such as that a level is connected as a whole, may need

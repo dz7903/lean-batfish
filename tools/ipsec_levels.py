@@ -11,6 +11,9 @@ outer gateways meet at one core router (`core`). There are two layers of tunnels
 
 An inner gateway routes nothing else: it has no route to the networks of other levels.
 
+Each tunnel has one number, and is `Tunnel<number>` at both of its ends: 1, 2, ... for the inner
+tunnels, in the order of the inner networks, and the numbers after those for the outer ones.
+
 Addresses: inner network K of site S is 10.S.K.0/24; the inner gateways of site S are in
 100.64.S.0/24; the outer gateways are in 203.0.113.0/24. All routing is static.
 
@@ -84,6 +87,15 @@ def interface(n: int, description: str, ip: str) -> str:
 def configs(networks: list[tuple[str, int, str]]) -> dict[str, str]:
     sites = sorted({s for s, _, _ in networks})
     out = {}
+    inner = [(i, j) for i, (s, _, l) in enumerate(networks)
+             for j, (t, _, m) in enumerate(networks) if i < j and s != t and l == m]
+    outer = [(s, t) for s in sites for t in sites if s < t]
+
+    def inner_number(i, j):
+        return inner.index((min(i, j), max(i, j))) + 1
+
+    def outer_number(s, t):
+        return len(inner) + outer.index((min(s, t), max(s, t))) + 1
 
     def inner_ip(s, k):
         return f"100.64.{number(s)}.{4 * k + 1}"
@@ -130,7 +142,7 @@ crypto ipsec profile INNER-VPN
 """
         for j, t, m in peers:
             lo, hi = min(i, j), max(i, j)
-            c += tunnel(j, f"i{t}{m}", f"172.16.{16 * lo + hi}.{1 if i < j else 2}", inner_ip(s, k),
+            c += tunnel(inner_number(i, j), f"i{t}{m}", f"172.16.{16 * lo + hi}.{1 if i < j else 2}", inner_ip(s, k),
                         inner_ip(t, m), "INNER-VPN")
         c += interface(0, f"the outer gateway (o{s})", inner_ip(s, k))
         c += interface(1, f"the inner network (h{s}{k})", f"{net}.253")
@@ -140,8 +152,8 @@ ip route {net}.0 255.255.255.0 {net}.254
 ip route 100.64.0.0 255.255.0.0 100.64.{number(s)}.{4 * k + 2}
 """
         for j, t, m in peers:
-            c += f"""! {t.upper()}{m}, through the tunnel; never in the clear.
-ip route 10.{number(t)}.{m}.0 255.255.255.0 Tunnel{j}
+            c += f"""! {t.upper()}{m}, through the tunnel; never in the clear, even when it is down.
+ip route 10.{number(t)}.{m}.0 255.255.255.0 Tunnel{inner_number(i, j)}
 ip route 10.{number(t)}.{m}.0 255.255.255.0 Null0 250
 """
         out[f"i{s}{k}"] = c + "!\nend\n"
@@ -167,7 +179,7 @@ crypto ipsec profile OUTER-VPN
 """
         for t in others:
             lo, hi = sorted((number(s), number(t)))
-            c += tunnel(number(t), f"o{t}", f"172.17.{16 * lo + hi}.{1 if s < t else 2}",
+            c += tunnel(outer_number(s, t), f"o{t}", f"172.17.{16 * lo + hi}.{1 if s < t else 2}",
                         outer_ip(s), outer_ip(t), "OUTER-VPN")
         c += interface(0, "the core (core)", outer_ip(s))
         for t, k, _ in networks:
@@ -175,8 +187,8 @@ crypto ipsec profile OUTER-VPN
                 c += interface(k, f"i{s}{k}", f"100.64.{number(s)}.{4 * k + 2}")
         c += f"! Everything else goes to the core.\nip route 0.0.0.0 0.0.0.0 203.0.113.{4 * number(s) + 2}\n"
         for t in others:
-            c += f"""! Site {t.upper()}'s inner gateways, through the tunnel; never to the core as they are.
-ip route 100.64.{number(t)}.0 255.255.255.0 Tunnel{number(t)}
+            c += f"""! Site {t.upper()}'s inner gateways, through the tunnel; never to the core by the default route.
+ip route 100.64.{number(t)}.0 255.255.255.0 Tunnel{outer_number(s, t)}
 ip route 100.64.{number(t)}.0 255.255.255.0 Null0 250
 """
         out[f"o{s}"] = c + "!\nend\n"

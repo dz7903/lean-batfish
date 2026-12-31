@@ -168,14 +168,14 @@
     {
      "Interface": {
       "hostname": "ia1",
-      "interface": "Tunnel2"
+      "interface": "Tunnel1"
      },
      "IPs": [
       "172.16.2.1"
      ],
      "Remote_Interface": {
       "hostname": "ib1",
-      "interface": "Tunnel0"
+      "interface": "Tunnel1"
      },
      "Remote_IPs": [
       "172.16.2.2"
@@ -216,14 +216,14 @@
     {
      "Interface": {
       "hostname": "ia2",
-      "interface": "Tunnel3"
+      "interface": "Tunnel2"
      },
      "IPs": [
       "172.16.19.1"
      ],
      "Remote_Interface": {
       "hostname": "ib2",
-      "interface": "Tunnel1"
+      "interface": "Tunnel2"
      },
      "Remote_IPs": [
       "172.16.19.2"
@@ -264,14 +264,14 @@
     {
      "Interface": {
       "hostname": "ib1",
-      "interface": "Tunnel0"
+      "interface": "Tunnel1"
      },
      "IPs": [
       "172.16.2.2"
      ],
      "Remote_Interface": {
       "hostname": "ia1",
-      "interface": "Tunnel2"
+      "interface": "Tunnel1"
      },
      "Remote_IPs": [
       "172.16.2.1"
@@ -312,14 +312,14 @@
     {
      "Interface": {
       "hostname": "ib2",
-      "interface": "Tunnel1"
+      "interface": "Tunnel2"
      },
      "IPs": [
       "172.16.19.2"
      ],
      "Remote_Interface": {
       "hostname": "ia2",
-      "interface": "Tunnel3"
+      "interface": "Tunnel2"
      },
      "Remote_IPs": [
       "172.16.19.1"
@@ -376,14 +376,14 @@
     {
      "Interface": {
       "hostname": "oa",
-      "interface": "Tunnel2"
+      "interface": "Tunnel3"
      },
      "IPs": [
       "172.17.18.1"
      ],
      "Remote_Interface": {
       "hostname": "ob",
-      "interface": "Tunnel1"
+      "interface": "Tunnel3"
      },
      "Remote_IPs": [
       "172.17.18.2"
@@ -440,14 +440,14 @@
     {
      "Interface": {
       "hostname": "ob",
-      "interface": "Tunnel1"
+      "interface": "Tunnel3"
      },
      "IPs": [
       "172.17.18.2"
      ],
      "Remote_Interface": {
       "hostname": "oa",
-      "interface": "Tunnel2"
+      "interface": "Tunnel3"
      },
      "Remote_IPs": [
       "172.17.18.1"

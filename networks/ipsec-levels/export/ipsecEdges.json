@@ -39,73 +39,55 @@
    "rows": [
     {
      "Source_Interface": {
-      "hostname": "ib1",
-      "interface": "GigabitEthernet0/0"
-     },
-     "Tunnel_Interface": {
-      "hostname": "ib1",
-      "interface": "Tunnel0"
-     },
-     "Remote_Source_Interface": {
-      "hostname": "ia1",
-      "interface": "GigabitEthernet0/0"
-     },
-     "Remote_Tunnel_Interface": {
-      "hostname": "ia1",
-      "interface": "Tunnel2"
-     }
-    },
-    {
-     "Source_Interface": {
-      "hostname": "ob",
-      "interface": "GigabitEthernet0/0"
-     },
-     "Tunnel_Interface": {
-      "hostname": "ob",
-      "interface": "Tunnel1"
-     },
-     "Remote_Source_Interface": {
-      "hostname": "oa",
-      "interface": "GigabitEthernet0/0"
-     },
-     "Remote_Tunnel_Interface": {
-      "hostname": "oa",
-      "interface": "Tunnel2"
-     }
-    },
-    {
-     "Source_Interface": {
-      "hostname": "oa",
-      "interface": "GigabitEthernet0/0"
-     },
-     "Tunnel_Interface": {
-      "hostname": "oa",
-      "interface": "Tunnel2"
-     },
-     "Remote_Source_Interface": {
-      "hostname": "ob",
-      "interface": "GigabitEthernet0/0"
-     },
-     "Remote_Tunnel_Interface": {
-      "hostname": "ob",
-      "interface": "Tunnel1"
-     }
-    },
-    {
-     "Source_Interface": {
-      "hostname": "ib2",
-      "interface": "GigabitEthernet0/0"
-     },
-     "Tunnel_Interface": {
-      "hostname": "ib2",
-      "interface": "Tunnel1"
-     },
-     "Remote_Source_Interface": {
       "hostname": "ia2",
       "interface": "GigabitEthernet0/0"
      },
-     "Remote_Tunnel_Interface": {
+     "Tunnel_Interface": {
       "hostname": "ia2",
+      "interface": "Tunnel2"
+     },
+     "Remote_Source_Interface": {
+      "hostname": "ib2",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Remote_Tunnel_Interface": {
+      "hostname": "ib2",
+      "interface": "Tunnel2"
+     }
+    },
+    {
+     "Source_Interface": {
+      "hostname": "oa",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Tunnel_Interface": {
+      "hostname": "oa",
+      "interface": "Tunnel3"
+     },
+     "Remote_Source_Interface": {
+      "hostname": "ob",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Remote_Tunnel_Interface": {
+      "hostname": "ob",
+      "interface": "Tunnel3"
+     }
+    },
+    {
+     "Source_Interface": {
+      "hostname": "ob",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Tunnel_Interface": {
+      "hostname": "ob",
+      "interface": "Tunnel3"
+     },
+     "Remote_Source_Interface": {
+      "hostname": "oa",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Remote_Tunnel_Interface": {
+      "hostname": "oa",
       "interface": "Tunnel3"
      }
     },
@@ -116,7 +98,7 @@
      },
      "Tunnel_Interface": {
       "hostname": "ia1",
-      "interface": "Tunnel2"
+      "interface": "Tunnel1"
      },
      "Remote_Source_Interface": {
       "hostname": "ib1",
@@ -124,25 +106,43 @@
      },
      "Remote_Tunnel_Interface": {
       "hostname": "ib1",
-      "interface": "Tunnel0"
+      "interface": "Tunnel1"
      }
     },
     {
      "Source_Interface": {
-      "hostname": "ia2",
+      "hostname": "ib1",
       "interface": "GigabitEthernet0/0"
      },
      "Tunnel_Interface": {
-      "hostname": "ia2",
-      "interface": "Tunnel3"
+      "hostname": "ib1",
+      "interface": "Tunnel1"
      },
      "Remote_Source_Interface": {
-      "hostname": "ib2",
+      "hostname": "ia1",
       "interface": "GigabitEthernet0/0"
      },
      "Remote_Tunnel_Interface": {
-      "hostname": "ib2",
+      "hostname": "ia1",
       "interface": "Tunnel1"
+     }
+    },
+    {
+     "Source_Interface": {
+      "hostname": "ib2",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Tunnel_Interface": {
+      "hostname": "ib2",
+      "interface": "Tunnel2"
+     },
+     "Remote_Source_Interface": {
+      "hostname": "ia2",
+      "interface": "GigabitEthernet0/0"
+     },
+     "Remote_Tunnel_Interface": {
+      "hostname": "ia2",
+      "interface": "Tunnel2"
      }
     }
    ],
