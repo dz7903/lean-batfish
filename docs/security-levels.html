@@ -12,9 +12,9 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 @page { margin: 0 }
 @page one { size: 1400px 2633px }
 @page two { size: 1400px 1511px }
-@page three { size: 1400px 2893px }
+@page three { size: 1400px 3010px }
 @page four { size: 1400px 1921px }
-@page five { size: 1400px 2150px }
+@page five { size: 1400px 2294px }
 @page six { size: 1400px 1598px }
 .one { page: one } .two { page: two } .three { page: three } .four { page: four } .five { page: five } .six { page: six }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
@@ -81,7 +81,7 @@ ol .ph { white-space: nowrap }
 .mt li { margin: 0 } .mt ol, .mt ul { margin: 0 0 12px; padding-left: 22px } .mt h4.q { margin: 16px 0 4px; font-size: 17px }
 .mt h3 { margin: 0 0 8px } .mt .lean { background: #f5f6f8 } .mt p:last-child { margin-bottom: 0 } .cm { color: #6b7688 }
 .w1 td:first-child { width: 190px } .w1 .pill { font-size: 14px }
-th[rowspan] { vertical-align: bottom } th.grp { border-bottom: 1px solid #9dbbe4; padding-right: 0 } th.s2 { color: #1d5fb8 } th.g3 { color: #a5620f } th.g1 { color: #0f7566 } .w5 td .s2 { color: #1d5fb8 } .w5 td .g3 { color: #a5620f } .w5 td .g1 { color: #0f7566 } .w5 td span { font-weight: 600 } th.grp5 { border-bottom: 1px solid #b9c2cf }
+th[rowspan] { vertical-align: bottom } th.grp { border-bottom: 1px solid #9dbbe4; padding-right: 0 } th.s2 { color: #1d5fb8 } th.g3 { color: #a5620f } th.g1 { color: #0f7566 } .w5 td .s2 { color: #1d5fb8 } .w5 td .s3 { color: #b02a72 } .w5 td .g3 { color: #a5620f } .w5 td .g1 { color: #0f7566 } .w5 td span { font-weight: 600 } th.grp5 { border-bottom: 1px solid #b9c2cf }
 </style>
 </head>
 <body>
@@ -302,15 +302,16 @@ ends have a common IKE proposal, matching keys, a common group for forward secre
 <tr><td><b>Symbolic</b></td><td>The <b>generating function</b>: a Lean function, <code>configs sites levels</code>, that gives the configuration of the gateway at any site <code>s</code> and level <code>l</code></td><td>16 × 16, 100 × 100, 1000 × 1000, and any size (variables)</td></tr>
 </table>
 
-<h3>Three strategies</h3>
+<h3>Four strategies</h3>
 <p>The property is ∀ <i>a</i>, ∃ <i>b</i>. So a proof has two parts: find a partner <i>b</i> for each gateway <i>a</i>, and show that the two have a tunnel. The strategies we observed differ in how they do each part:</p>
 <table class="w1">
 <tr><th>Strategy</th><th>Find the partner <span style="text-transform:none">b</span></th><th>Show the tunnel</th><th>Result holds for</th></tr>
 <tr><td><span class="pill s2">1. enumerative</span></td><td><b>Enumeratively:</b> Lean tries every <i>b</i></td><td><b>Enumeratively:</b> Lean checks each pair it tries</td><td>one network</td></tr>
 <tr><td><span class="pill g3">2. plan and check</span></td><td><b>Symbolically:</b> the agent writes <i>b</i> as a function of <i>a</i></td><td><b>Enumeratively:</b> Lean checks one pair for each <i>a</i></td><td>one network</td></tr>
 <tr><td><span class="pill g1">3. deductive</span></td><td><b>Symbolically:</b> the same function</td><td><b>Deductively:</b> the agent proves it for variables <code>s</code> and <code>l</code></td><td>one network, or any number of sites and levels</td></tr>
+<tr><td><span class="pill s3">4. lookup and check</span></td><td><b>Enumeratively, but among few:</b> Lean tries the gateways that <i>a</i> has a tunnel with</td><td><b>Enumeratively:</b> Lean checks those at the same level and another site</td><td>one network</td></tr>
 </table>
-<p><i>Enumeratively</i> means that Lean goes through all cases (<code>native_decide</code>). <i>Deductively</i> means that one proof about variables covers all cases. The code below is from the agents' solutions.</p>
+<p><i>Enumeratively</i> means that Lean goes through all cases (<code>native_decide</code>). <i>Deductively</i> means that one proof about variables covers all cases. The first three are explained here, with code from the agents' solutions. The fourth appears only with random connections, and is explained in Section 5.</p>
 
 <div class="mt"><svg viewBox="0 0 372 342" width="372" height="342" role="img" aria-label="The pairs of inner gateways of ipsec-levels3; a dot is a pair with a tunnel">
 <text x="109.0" y="38" class="mn" text-anchor="middle">ia1</text>
@@ -495,7 +496,7 @@ site 2 for site 1 itself, as a site cannot be its own partner. In a less regular
 <ul>
 <li><b>A star:</b> the partner is the site in the center, and any other site for the center itself. <b>A ring:</b> it is the next site.</li>
 <li><b>Some tunnels are missing or broken:</b> the function must avoid them. In the “harmless” network of any size in Section 6, a tunnel between sites 1 and 3 is broken, so both agents take site 1 for site 2, and site 2 for all others.</li>
-<li><b>Random connections:</b> no formula gives the partner. Section 5 shows what agents do then.</li>
+<li><b>Random connections:</b> no formula gives the partner. Agents then use another strategy, lookup and check (Section 5).</li>
 </ul>
 </div></div>
 
@@ -613,10 +614,10 @@ the property would be false (at 100 × 100, about 90% of the gateways would have
 <tr><td><b>4 × 4</b></td><td><span class="s2">1. enumerative</span></td><td>all pairs</td><td><span class="s2">1. enumerative</span></td><td>all pairs</td><td class="n">2,700–4,100</td></tr>
 <tr><td><b>8 × 8</b></td><td><span class="s2">1. enumerative</span></td><td>all pairs</td><td><span class="s2">1. enumerative</span></td><td>all pairs</td><td class="n">3,600–9,700</td></tr>
 <tr><td><b>16 × 16</b></td><td><span class="s2">1. enumerative</span></td><td>all pairs</td><td><span class="s2">1. enumerative</span></td><td>all pairs</td><td class="n">3,000–4,400</td></tr>
-<tr><td><b>100 × 100</b></td><td><span class="g3">2. plan and check</span></td><td>10,000 gateways, each with its partner</td><td><span class="g3">2. plan and check</span></td><td>10,000 gateways, each with its ten peers</td><td class="n">8,900–10,100</td></tr>
-<tr><td><b>1000 × 1000</b></td><td><span class="g1">3. deductive</span></td><td>nothing</td><td><span class="g3">2. plan and check</span></td><td>1,000,000 gateways, each with its ten peers</td><td class="n">9,800–19,700</td></tr>
+<tr><td><b>100 × 100</b></td><td><span class="g3">2. plan and check</span></td><td>10,000 gateways, each with its partner</td><td><span class="s3">4. lookup and check</span></td><td>10,000 gateways, each with its ten peers</td><td class="n">8,900–10,100</td></tr>
+<tr><td><b>1000 × 1000</b></td><td><span class="g1">3. deductive</span></td><td>nothing</td><td><span class="s3">4. lookup and check</span></td><td>1,000,000 gateways, each with its ten peers</td><td class="n">9,800–19,700</td></tr>
 </table>
-<p class="cap">All three trials of a random network use the same strategy. We count the large ones as plan and check, as Lean makes one small check for each gateway. All nine for the small ones write their own check; two of those at 4 × 4 do not yet keep the list of tunnels. One at 16 × 16 goes through the tunnels, not the pairs.</p>
+<p class="cap">All three trials of a random network use the same strategy. All nine for the small ones write their own check; two of those at 4 × 4 do not yet keep the list of tunnels. One at 16 × 16 goes through the tunnels, not the pairs.</p>
 
 <div class="mt"><svg viewBox="0 0 372 428" width="372" height="428" role="img" aria-label="The inner gateway i1-1 of the random 100 by 100 network has ten tunnels, and only the one to i79-1 stays in its level">
 <text x="186" y="20" class="rt" text-anchor="middle">THE TEN TUNNELS OF ONE GATEWAY</text>
@@ -646,9 +647,9 @@ the property would be false (at 100 × 100, about 90% of the gateways would have
 <text x="58" y="250" class="cs" text-anchor="middle">level 1</text>
 <text x="186" y="416" class="cs" text-anchor="middle">only i79-1 can be its partner</text>
 </svg><div>
-<h3>Do agents write <code>partner</code>?</h3>
-<p><b>No. They write where to look, and Lean finds the partner.</b> In all six trials at 100 × 100 and 1000 × 1000 the idea is the same: the partner has a tunnel with the gateway, so it must be one of the gateway's
-own ten peers. The check of a gateway goes through these ten, and not through the whole network:</p>
+<h3>4. Lookup and check</h3>
+<p><b>Key idea: the partner has a tunnel with the gateway, so it must be one of the gateway's own ten peers. Let Lean look there.</b> All six agents at 100 × 100 and 1000 × 1000 do this, and none writes a function
+<code>partner</code>. They write a check of one gateway, which tries its ten peers and not the whole network:</p>
 <pre class="lean"><i>def</i> checkGw (s l : Nat) : Bool :=
   (peersOf s l).any <i>fun</i> (t, m) =>   <span class="cm">-- one of the ten peers (t, m) of gateway (s, l)</span>
     m == l &amp;&amp; t != s &amp;&amp;             <span class="cm">-- is at the same level, at another site,</span>
@@ -657,15 +658,20 @@ own ten peers. The check of a gateway goes through these ten, and not through th
 
 <i>theorem</i> checkGw_all : ∀ s ∈ numbers sites, ∀ l ∈ numbers levels, checkGw s l = true := <i>by</i>
   native_decide</pre>
-<p><b>Where is the partner?</b> It is implicit: if “one of the ten” is true, there is such a <code>(t, m)</code>, and the proof takes it as <i>b</i>. As a function it would be “the first of the ten peers at the same level and another site”.
-No agent gives it a name, and no agent works out the partners elsewhere and writes them into the proof as a list.</p>
-<p><b>What is deductive</b> is the same as before: for any two gateways that pass the check, both are in the network, and Batfish pairs their two tunnel ends.</p>
+<h4 class="q">Where does the partner <i>b</i> come from?</h4>
+<p>A proof of ∃ <i>b</i> must give a <i>b</i>. In plan and check the agent writes it: <i>b</i> is the gateway at site <code>partner s</code>. Here it comes out of the check. If “one of the ten peers passes” is true, then there is a peer
+that passes. The proof calls it <code>(t, m)</code> and takes it as <i>b</i>:</p>
+<pre class="lean">rw [List.any_eq_true] at h        <span class="cm">-- h: the check of gateway (s, l) says yes</span>
+obtain ⟨⟨t, m⟩, _, h⟩ := h        <span class="cm">-- so there is a peer (t, m) that passes</span>
+refine ⟨{ gateway := innerName t m, site := t, level := m }, …⟩   <span class="cm">-- this is b</span></pre>
+<p>So the proof never says which peer it is. For <code>i1-1</code> it is <code>i79-1</code>, but this name is nowhere in the proof.</p>
+<p>A small part is deductive, as in plan and check: for any two gateways that pass the check, both are in the network, and Batfish pairs their two tunnel ends.</p>
 </div></div>
 
 <h3>What changes</h3>
 <ul>
 <li><b>Up to 16 × 16, nothing.</b> Lean tries all pairs, and this does not depend on how the gateways are connected.</li>
-<li><b>At 100 × 100, the plan.</b> A formula for the partner becomes a lookup among the ten peers. The proofs are as long as before (8,500–10,100 tokens for the trivial network).</li>
+<li><b>At 100 × 100, how the partner is found.</b> The agent no longer writes it as a formula; Lean looks it up among the ten peers. The proofs are as long as before (8,500–10,100 tokens for the trivial network).</li>
 <li><b>At 1000 × 1000, the strategy.</b> No agent writes a deductive proof. The configurations are still symbolic, but the function reads a random table, and to know a line of this table one must look at it. So
 all three check the million gateways, which takes Lean about a minute. <b>A deductive proof needs connections that are regular, and not only a generating function.</b></li>
 <li><b>The agents test first.</b> All six run the check on the network before they finish the proof. In the trivial networks of these sizes they wrote down the partner without running anything.</li>
@@ -720,7 +726,7 @@ The faults in symbolic networks are part of the generating function, where an ag
 <a href="https://github.com/dz7903/lean-batfish/tree/experiment-security-levels/experiments/levels">github.com/dz7903/lean-batfish/tree/experiment-security-levels/experiments/levels</a>.
 It has the plan and the report, the networks (<code>spec/</code>), and the agents' solutions, notes and transcripts (<code>trials/</code>). For example, the function <code>partner</code> is in
 <a href="https://github.com/dz7903/lean-batfish/blob/experiment-security-levels/experiments/levels/trials/100x100f-1/Solution.lean#L30"><code>trials/100x100f-1/Solution.lean</code></a>.
-The report there calls the strategies direct and faster check (1), split (2) and quantified (3).</p>
+The report there calls the strategies direct and faster check (1), split (2 and 4) and quantified (3).</p>
 </div>
 </body>
 </html>
