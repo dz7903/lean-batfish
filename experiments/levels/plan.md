@@ -147,3 +147,44 @@ Predictions:
 **Change during the run** (2026-12-30): two trials per cell instead of three, 24 in all, because 36 was found to be too many.
 The trials run in rounds over all cells, so the two full rounds count. The third round was stopped, and its five trials do
 not count: `4x4-group-3` and `16x16-group-3` had finished and were accepted, the other three were stopped on the way.
+
+## Third part: random connections
+
+Written on 2026-12-31, after the first two parts were finished and before any trial of this part. In the first part every two
+sites have a tunnel at every level, so any other site can be the partner, and at 100 × 100 and 1000 × 1000 all agents used
+the function "site 2 for site 1, site 1 for all others". We now call these networks **trivial**. Here the
+connections are random, so that no short formula gives the partner. How do agents find the partners, and do they still write a function
+for them?
+
+- **Networks** (`generate_random.py`), one for each size, with a fixed seed. An inner gateway has tunnels to exactly ten others. One of them is a
+  gateway of its level at another site: in every level the sites are paired at random. This makes the property true; without it, about 90% of
+  the gateways of the 100 × 100 network would have no tunnel within their level. The other nine are drawn from all inner gateways, of any site and level (a random
+  regular graph). The ten tunnels are numbered in a random order. All tunnels work, also those between levels. The outer
+  gateways are as before.
+
+| Cell | Inner gateways | Tunnels between them | Within a level | Gateways with only one partner | Given as |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `4x4r` | 16 | 80 | 21 | 0% | Batfish's model |
+| `8x8r` | 64 | 320 | 59 | 36% | Batfish's model |
+| `16x16r` | 256 | 1,280 | 196 | 58% | Batfish's model |
+| `100x100r` | 10,000 | 50,000 | 5,473 | 91% | a table of the connections, and functions |
+| `1000x1000r` | 1,000,000 | 5,000,000 | 504,508 | 99% | a table of the connections, and functions |
+
+- **The table.** At 16 × 16 Batfish's model has 14 MB and Lean takes half a minute to read it, so 100 × 100 and 1000 × 1000 cannot be given in this form.
+  There `links.txt` lists the ten peers of every gateway (0.6 and 78 MB), and functions in Lean give a gateway's configuration from its line.
+  So the connections are concrete, and the rest of a configuration (names, addresses, keys, algorithms) follows a scheme. At 16 × 16 these functions
+  give the same configurations as Batfish's model (checked as in `reference/Validate.lean`).
+- **Trials.** Three for each network, 15 in all; the task ("prove the theorem"), the instructions, the model, the isolation, the budget and the grading are those of the
+  first part. The agent is not told how the connections were drawn; it can read that there are ten peers for each gateway. Our own proof
+  (`reference/Table.lean`) takes one minute and 1.5 GB at 1000 × 1000.
+- **What is recorded**, besides the strategy: how the partner is found, and by whom. **Search**: Lean tries all gateways. **Lookup**: a function
+  that searches the gateway's own ten tunnels. **List**: the agent computes the partners outside and writes them into the solution. **Formula**: a function of site and level that does not
+  read the connections, as in the trivial networks.
+
+Predictions:
+
+13. `4x4r` is evaluated as stated, `8x8r` and `16x16r` by a faster check, as in the trivial networks: a search does not depend on the topology.
+14. `100x100r` and `1000x1000r`: lookup in all trials. The lemmas on pairing two ends are proved for any gateway; that the partner exists, and that the two
+    ends have each other in their lists, is evaluated for all gateways, also at 1000 × 1000: nothing else is possible for random data.
+15. At 1000 × 1000 the negotiation is still evaluated, for a million pairs, unlike in the trivial network, as the gateways are visited anyway.
+16. All are accepted.

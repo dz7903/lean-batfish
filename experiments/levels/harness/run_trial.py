@@ -100,7 +100,7 @@ def agent_command(container: str, cell: str) -> list[str]:
 
 
 def grade_command(cell: str, run_dir: Path) -> list[str]:
-    script = "rm -rf solution && cp -R /in solution && ./check.sh"
+    script = "cp -R /in/. solution/ && ./check.sh"  # `solution/` is empty in the image
     return ["docker", "run", "--rm", "--network", "none", "--memory", MEMORY, "--cpus", CPUS,
             "-v", f"{run_dir}:/in:ro", image(cell), "bash", "-c", script]
 

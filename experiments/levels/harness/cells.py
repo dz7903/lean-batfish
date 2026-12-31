@@ -10,6 +10,9 @@ FAMILY = {
 }
 # The same functions at a given size (an amendment, see plan.md).
 FIXED = {f"{n}x{n}f": n for n in (16, 100, 1000)}
+# The third part (plan.md): random connections, as Batfish's model, or as a table that the gateways' functions read.
+RANDOM = ["4x4r", "8x8r", "16x16r"]
+TABLE = ["100x100r", "1000x1000r"]
 # The second part (plan.md): networks with a fault, `<size>-<fault>`. The challenge states the property
 # and its negation, and the agent proves the one that holds. `False`: the property does not hold.
 FAULTY = {
@@ -25,13 +28,13 @@ VARIABLES = {
     "SxL-key": "(sites levels : Nat) (h : 2 ≤ sites) (h' : 1 ≤ levels)",
     "SxL-harmless": "(sites levels : Nat) (h : 3 ≤ sites)",
 }
-CELLS = CONCRETE + list(FAMILY) + list(FIXED) + list(FAULTY)
-FUNCTIONS = [*FAMILY, *FIXED, *(c for c in FAULTY if c.startswith("SxL") or c.split("-")[0].endswith("f"))]
+CELLS = CONCRETE + list(FAMILY) + list(FIXED) + list(FAULTY) + RANDOM + TABLE
+FUNCTIONS = [*FAMILY, *FIXED, *TABLE, *(c for c in FAULTY if c.startswith("SxL") or c.split("-")[0].endswith("f"))]
 
 
 def folder(cell: str) -> str:
     """The folder of `spec/` with the cell's network."""
-    if cell not in FUNCTIONS:
+    if cell not in FUNCTIONS or cell in TABLE:
         return cell
     return "family" if cell not in FAULTY else "family-" + cell.split("-")[1]
 
@@ -67,6 +70,8 @@ def statement(cell: str) -> str:
     if cell in FIXED:
         n = FIXED[cell]
         return f"theorem same_level_tunnels :\n    SameLevelTunnels (configs {n} {n}) (innerNetworks {n} {n})"
+    if cell in TABLE:
+        return "theorem same_level_tunnels :\n    SameLevelTunnels configs innerNetworks"
     neg = "¬ " if cell == "1x1" else ""
     return f"theorem {theorem_name(cell)} :\n    {neg}SameLevelTunnels snapshot.configs innerNetworks"
 
@@ -94,13 +99,17 @@ def _count(n: str, one: str, many: str, variable: str) -> str:
 
 
 def readme(cell: str) -> str:
-    s, l = cell.split("-")[0].rstrip("f").split("x")
+    s, l = cell.split("-")[0].rstrip("fr").split("x")
     if cell == "16x16-label":
         l = "17"
     theorem = "the theorem to prove" if cell not in FAULTY else "the two theorems, of which one is to be proved"
     size = (f"{_count(s, 'site', 'sites', 'any number of sites')} and "
             f"{_count(l, 'security level', 'security levels', 'any number of security levels')}")
-    if cell in FUNCTIONS:
+    if cell in TABLE:
+        files = """- `links.txt`: the inner gateways' connections, one line for each gateway.
+- `Model.lean`: the gateways' configurations, as functions that read this table, and the inner networks.
+- `Challenge.lean`: """ + theorem + "."""
+    elif cell in FUNCTIONS:
         files = """- `Model.lean`: the gateways' configurations and the inner networks, as functions of the numbers of
   sites and of levels.
 - `Challenge.lean`: """ + theorem + "."""

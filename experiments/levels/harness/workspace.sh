@@ -51,6 +51,12 @@ for cell in $(cd "$here" && python3 -B -c 'from cells import CELLS; print(*CELLS
   mkdir -p "$spec"
   folder=$(cd "$here" && python3 -B -c 'import sys; from cells import folder; print(folder(sys.argv[1]))' "$cell")
   git -C "$root" archive "HEAD:$exp/spec/$folder" | tar -x -C "$spec"
+  # A table too large for the repository is drawn again; its checksum is in the repository.
+  if [ -f "$spec/links.sha256" ]; then
+    [ -f "$spec/links.txt" ] || { python3 -B "$here/../generate_random.py" "${folder%r}"; cp "$here/../spec/$folder/links.txt" "$spec/"; }
+    (cd "$spec" && shasum -a 256 -c links.sha256)
+    mv "$spec/links.sha256" "$out/$folder.sha256"
+  fi
   [ ! -f "$spec/export/viModel.json.xz" ] || xz -d "$spec/export/viModel.json.xz"
   (cd "$here" && CELL=$cell SPEC=$spec python3 -B -c '
 import os; from pathlib import Path; from cells import challenge, readme

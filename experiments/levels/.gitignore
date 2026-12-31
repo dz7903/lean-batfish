@@ -3,3 +3,4 @@ results/
 runs/
 __pycache__/
 spec/16x16*/export/viModel.json
+spec/1000x1000r/links.txt
