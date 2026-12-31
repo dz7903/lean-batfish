@@ -13,7 +13,7 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 @page one { size: 1400px 2573px }
 @page two { size: 1400px 2115px }
 @page three { size: 1400px 1335px }
-@page four { size: 1400px 2056px }
+@page four { size: 1400px 2431px }
 .one { page: one } .two { page: two } .three { page: three } .four { page: four }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
 body { margin: 0; width: 1400px; color: #1c2430; font: 16px/1.6 "IBM Plex Sans", sans-serif }
@@ -365,20 +365,32 @@ succeeded, all but one in under four minutes.</p>
 
 <h3>Which strategy at which size</h3>
 <table class="res">
-<tr><th>Sites × levels</th><th>Direct</th><th>Faster check</th><th>Split</th><th>Quantified</th><th>What is evaluated</th><th class="n">Tokens written</th></tr>
-<tr><td><b>2 × 1</b></td><td><span class="g2 dots">●●</span></td><td></td><td><span class="g3 dots">●</span></td><td></td><td>the property, or its two halves</td><td class="n">1,400–2,700</td></tr>
-<tr><td><b>2 × 2</b></td><td><span class="g2 dots">●●</span></td><td><span class="s2 dots">●</span></td><td></td><td></td><td>the property, or a check</td><td class="n">2,000–3,000</td></tr>
-<tr><td><b>4 × 4</b></td><td><span class="g2 dots">●</span></td><td><span class="s2 dots">●●</span></td><td></td><td></td><td>the property, or a check</td><td class="n">1,800–3,500</td></tr>
-<tr><td><b>8 × 8</b></td><td></td><td><span class="s2 dots">●●●</span></td><td></td><td></td><td>a check of the whole network</td><td class="n">2,900–5,700</td></tr>
-<tr><td><b>16 × 16</b></td><td></td><td><span class="s2 dots">●●●●●●</span></td><td></td><td></td><td>a check of the whole network</td><td class="n">4,000–6,600</td></tr>
-<tr><td><b>100 × 100</b></td><td></td><td></td><td><span class="g3 dots">●●●</span></td><td></td><td>the negotiation, for each of 10,000 gateways</td><td class="n">8,500–10,100</td></tr>
-<tr><td><b>1000 × 1000</b></td><td></td><td></td><td></td><td><span class="g1 dots">●●●</span></td><td>nothing (one agent: that names up to 1000 differ)</td><td class="n">15,200–17,600</td></tr>
-<tr><td><b>2 × any</b></td><td></td><td></td><td></td><td><span class="g1 dots">●●●</span></td><td>nothing</td><td class="n">8,700–11,200</td></tr>
-<tr><td><b>any × 1</b></td><td></td><td></td><td></td><td><span class="g1 dots">●●●</span></td><td>nothing</td><td class="n">14,800–18,600</td></tr>
-<tr><td><b>any × any</b></td><td></td><td></td><td></td><td><span class="g1 dots">●●●</span></td><td>nothing</td><td class="n">13,500–16,100</td></tr>
+<tr><th>Sites × levels</th><th>Configurations</th><th>Direct</th><th>Faster check</th><th>Split</th><th>Quantified</th><th>What is evaluated</th><th class="n">Tokens written</th></tr>
+<tr><td><b>2 × 1</b></td><td>concrete</td><td><span class="g2 dots">●●</span></td><td></td><td><span class="g3 dots">●</span></td><td></td><td>the property, or its two halves</td><td class="n">1,400–2,700</td></tr>
+<tr><td><b>2 × 2</b></td><td>concrete</td><td><span class="g2 dots">●●</span></td><td><span class="s2 dots">●</span></td><td></td><td></td><td>the property, or a check</td><td class="n">2,000–3,000</td></tr>
+<tr><td><b>4 × 4</b></td><td>concrete</td><td><span class="g2 dots">●</span></td><td><span class="s2 dots">●●</span></td><td></td><td></td><td>the property, or a check</td><td class="n">1,800–3,500</td></tr>
+<tr><td><b>8 × 8</b></td><td>concrete</td><td></td><td><span class="s2 dots">●●●</span></td><td></td><td></td><td>a check of the whole network</td><td class="n">2,900–5,700</td></tr>
+<tr><td><b>16 × 16</b></td><td>concrete</td><td></td><td><span class="s2 dots">●●●</span></td><td></td><td></td><td>a check of the whole network</td><td class="n">4,400–5,200</td></tr>
+<tr><td><b>16 × 16</b></td><td class="s1">symbolic</td><td></td><td><span class="s2 dots">●●●</span></td><td></td><td></td><td>a check of the whole network</td><td class="n">4,000–6,600</td></tr>
+<tr><td><b>100 × 100</b></td><td class="s1">symbolic</td><td></td><td></td><td><span class="g3 dots">●●●</span></td><td></td><td>the negotiation, for each of 10,000 gateways</td><td class="n">8,500–10,100</td></tr>
+<tr><td><b>1000 × 1000</b></td><td class="s1">symbolic</td><td></td><td></td><td></td><td><span class="g1 dots">●●●</span></td><td>nothing (one agent: that names up to 1000 differ)</td><td class="n">15,200–17,600</td></tr>
+<tr><td><b>2 × any</b></td><td class="s1">symbolic</td><td></td><td></td><td></td><td><span class="g1 dots">●●●</span></td><td>nothing</td><td class="n">8,700–11,200</td></tr>
+<tr><td><b>any × 1</b></td><td class="s1">symbolic</td><td></td><td></td><td></td><td><span class="g1 dots">●●●</span></td><td>nothing</td><td class="n">14,800–18,600</td></tr>
+<tr><td><b>any × any</b></td><td class="s1">symbolic</td><td></td><td></td><td></td><td><span class="g1 dots">●●●</span></td><td>nothing</td><td class="n">13,500–16,100</td></tr>
 </table>
-<p class="cap">A dot is one trial. “Any” is a variable in the theorem (at least two sites). The network is Batfish's output up to 16 × 16, and Lean functions of the two numbers from 100 × 100 on;
-16 × 16 was tried both ways, with the same outcome. With one site and one level the property is false, as there is no other site; three agents proved that by logic alone.</p>
+<p class="cap">A dot is one trial. <i>Concrete</i> configurations are Batfish's output, with every gateway written out; <i>symbolic</i> ones are a Lean function of the two numbers.
+“Any” is a variable in the theorem (at least two sites). With one site and one level the property is false, as there is no other site; three agents proved that by logic alone.</p>
+
+<h3>The quantified proofs need symbolic configurations</h3>
+<p>All twelve quantified proofs are about configurations given as a function, <code>configs sites levels</code>, which builds the gateway of site <code>s</code> and level <code>l</code> by one rule
+for all <code>s</code> and <code>l</code>. The agents reason about this rule, and never look at the million gateways of 1000 × 1000.</p>
+<ul>
+<li><b>Concrete configurations have no such rule.</b> Any of them could have a typo, so a proof must look at each at least once. All 15 proofs of the property for concrete networks evaluate
+the network, and none is quantified.</li>
+<li><b>A symbolic configuration is not enough by itself.</b> At 16 × 16 and 100 × 100 agents still evaluate, because they can.</li>
+<li><b>We did not try concrete networks above 16 × 16.</b> So we do not know what agents do when the network is concrete and too large for the faster check. Section 3 shows one
+way: check that each gateway follows the plan, one by one, and apply a general theorem.</li>
+</ul>
 
 <h3>When they change</h3>
 <ul>
@@ -386,11 +398,11 @@ succeeded, all but one in under four minutes.</p>
 tunnels again and again, which takes over 10 minutes at 8 × 8. One of the three agents there tried that first, and then changed; the others wrote the faster check at once.</li>
 <li><b>At 100 × 100 they reason about the structure, and compute the rest.</b> The list of tunnels is out of reach. All three agents prove, for variables <code>s</code> and <code>l</code>, that the two tunnel ends
 exist and are paired, and evaluate only the negotiation, gateway by gateway.</li>
-<li><b>At 1000 × 1000 they turn to quantified reasoning by themselves.</b> The theorem has only fixed numbers, but all three prove their lemmas for any <code>s</code> and <code>l</code>. One
+<li><b>At 1000 × 1000 they turn to quantified reasoning by themselves.</b> The theorem has only fixed numbers, but the configurations are symbolic, and all three prove their lemmas for any <code>s</code> and <code>l</code>. One
 states the theorem for all sizes, and applies it to 1000 × 1000.</li>
 <li><b>With a variable there is no choice,</b> and all nine agents find a quantified proof.</li>
 </ul>
-<p>So agents can reason with quantifiers, but do so only when computing is too expensive. They do not generalize for its own sake: none with one variable proves the version with two.</p>
+<p>So in our trials agents reason with quantifiers only when two things come together: the configurations are symbolic, and computing is too expensive. They do not generalize for its own sake: none with one variable proves the version with two.</p>
 
 <h3>What the quantified proofs look like</h3>
 <p>All twelve follow the same steps, for the gateway of site <code>s</code> and level <code>l</code>:</p>
@@ -404,7 +416,7 @@ states the theorem for all sizes, and applies it to 1000 × 1000.</li>
 more levels do not: <code>l</code> is only carried along. Our own proof (Section 3) uses the same ideas, but allows any labels.</p>
 
 <h3>Limits</h3>
-<p>This is one model, three trials for each network, one property and one regular design. A property of all gateways at once, such as that a level is connected as a whole, may need
+<p>This is one model, three trials for each network, one property and one regular design, with concrete configurations only up to 16 × 16. A property of all gateways at once, such as that a level is connected as a whole, may need
 induction, and may be harder. We added 100 × 100, 1000 × 1000 and the second 16 × 16 after seeing the first seven trials. The plan, solutions and transcripts are on the branch
 <code>experiment-security-levels</code>, in <code>experiments/levels</code>.</p>
 </div>
