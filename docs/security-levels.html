@@ -12,8 +12,8 @@ The page heights are fixed in the @page rules; change them when a part grows. --
 @page { margin: 0 }
 @page one { size: 1400px 2607px }
 @page two { size: 1400px 1511px }
-@page three { size: 1400px 2281px }
-@page four { size: 1400px 2858px }
+@page three { size: 1400px 2495px }
+@page four { size: 1400px 2942px }
 .one { page: one } .two { page: two } .three { page: three } .four { page: four }
 html { background: #f5f6f8; -webkit-print-color-adjust: exact }
 body { margin: 0; width: 1400px; color: #1c2430; font: 16px/1.6 "IBM Plex Sans", sans-serif }
@@ -79,6 +79,7 @@ ol .ph { white-space: nowrap }
 .mt li { margin: 0 } .mt ol { margin: 0 0 12px; padding-left: 22px }
 .mt h3 { margin: 0 0 8px } .mt .lean { background: #f5f6f8 } .mt p:last-child { margin-bottom: 0 } .cm { color: #6b7688 }
 .w1 td:first-child { width: 190px } .w1 .pill { font-size: 14px }
+th[rowspan] { vertical-align: bottom } th.grp { border-bottom: 1px solid #9dbbe4; padding-right: 0 } th.s2 { color: #1d5fb8 } th.g3 { color: #a5620f } th.g1 { color: #0f7566 }
 </style>
 </head>
 <body>
@@ -303,7 +304,7 @@ ends have a common IKE proposal, matching keys, a common group for forward secre
 <p>The property is ∀ <i>a</i>, ∃ <i>b</i>. So a proof has two parts: find a partner <i>b</i> for each gateway <i>a</i>, and show that the two have a tunnel. The strategies we observed differ in how they do each part:</p>
 <table class="w1">
 <tr><th>Strategy</th><th>Find the partner <span style="text-transform:none">b</span></th><th>Show the tunnel</th><th>Result holds for</th></tr>
-<tr><td><span class="pill g2">1. enumerative</span></td><td><b>Enumeratively:</b> Lean tries every <i>b</i></td><td><b>Enumeratively:</b> Lean checks each pair it tries</td><td>one network</td></tr>
+<tr><td><span class="pill s2">1. enumerative</span></td><td><b>Enumeratively:</b> Lean tries every <i>b</i></td><td><b>Enumeratively:</b> Lean checks each pair it tries</td><td>one network</td></tr>
 <tr><td><span class="pill g3">2. plan and check</span></td><td><b>Symbolically:</b> the agent writes <i>b</i> as a function of <i>a</i></td><td><b>Enumeratively:</b> Lean checks one pair for each <i>a</i></td><td>one network</td></tr>
 <tr><td><span class="pill g1">3. deductive</span></td><td><b>Symbolically:</b> the same function</td><td><b>Deductively:</b> the agent proves it for variables <code>s</code> and <code>l</code></td><td>any number of sites and levels</td></tr>
 </table>
@@ -432,11 +433,17 @@ ends have a common IKE proposal, matching keys, a common group for forward secre
 <h3>1. Enumerative</h3>
 <p><b>Key idea: let Lean find and check the pairs.</b> For each gateway <i>a</i>, Lean tries the gateways <i>b</i>, until it finds one at another site, of the same level, that has a tunnel with <i>a</i>.
 In the picture (<code>ipsec-levels3</code>), every row needs a dot. Gray pairs are at the same site.</p>
+<p><b>As stated.</b> Lean runs the property exactly as it is defined:</p>
 <pre class="lean"><i>theorem</i> same_level_tunnels : SameLevelTunnels snapshot.configs innerNetworks := <i>by</i>
   unfold SameLevelTunnels TunnelSetup
   native_decide</pre>
-<p>This works for any fixed network, and the agent has nothing to find out. But it is slow, because Lean lists all tunnels of the network again for each pair. For larger networks the agents write a
-<i>faster check</i>, which lists the tunnels once, and prove that a “yes” of this check implies the property. It still goes through the pairs.</p>
+<p>The agent has nothing to find out, but this is slow: for each pair, Lean works out all tunnels of the network again, only to see if one of them joins this pair.</p>
+<p><b>Faster check.</b> The agent writes a program that gives the same answer with less work. It works out the tunnels once, keeps the list, and looks each pair up in it:</p>
+<pre class="lean"><i>def</i> checkB (configs : Array Configuration) (nets : List (InnerNetwork Nat Nat)) : Bool :=
+  <i>let</i> t := topology configs   <span class="cm">-- all tunnels, once</span>
+  nets.all <i>fun</i> a => nets.any <i>fun</i> b =>
+    b.site != a.site &amp;&amp; b.level == a.level &amp;&amp; tunnelB t a.gateway b.gateway   <span class="cm">-- look the pair up in t</span></pre>
+<p>As this program is not the property itself, the agent also proves that if it says yes, the property holds. Lean still searches for the partners, so this is the same strategy.</p>
 </div></div>
 
 <div class="mt"><svg viewBox="0 0 372 360" width="372" height="360" role="img" aria-label="The plan: site 1 is paired with site 2, and every other site with site 1">
@@ -521,10 +528,11 @@ strategy. In the first 36 trials the network has the property; in 24 more it has
 
 <h3>Which strategy at which size</h3>
 <table class="res">
-<tr><th>Sites × levels</th><th>Configurations</th><th>Enumerative</th><th>Faster check</th><th>Plan and check</th><th>Deductive</th><th>What is enumerated</th><th class="n">Tokens written</th></tr>
-<tr><td><b>2 × 1</b></td><td>concrete</td><td><span class="g2 dots">●●</span></td><td></td><td><span class="g3 dots">●</span></td><td></td><td>all pairs, or each gateway with its partner</td><td class="n">1,400–2,700</td></tr>
-<tr><td><b>2 × 2</b></td><td>concrete</td><td><span class="g2 dots">●●</span></td><td><span class="s2 dots">●</span></td><td></td><td></td><td>all pairs</td><td class="n">2,000–3,000</td></tr>
-<tr><td><b>4 × 4</b></td><td>concrete</td><td><span class="g2 dots">●</span></td><td><span class="s2 dots">●●</span></td><td></td><td></td><td>all pairs</td><td class="n">1,800–3,500</td></tr>
+<tr class="top"><th rowspan="2">Sites × levels</th><th rowspan="2">Configurations</th><th colspan="2" class="s2 grp">1. Enumerative</th><th rowspan="2" class="g3">2. Plan and check</th><th rowspan="2" class="g1">3. Deductive</th><th rowspan="2">What is enumerated</th><th rowspan="2" class="n">Tokens written</th></tr>
+<tr><th class="s2">as stated</th><th class="s2">faster check</th></tr>
+<tr><td><b>2 × 1</b></td><td>concrete</td><td><span class="s2 dots">●●</span></td><td></td><td><span class="g3 dots">●</span></td><td></td><td>all pairs, or each gateway with its partner</td><td class="n">1,400–2,700</td></tr>
+<tr><td><b>2 × 2</b></td><td>concrete</td><td><span class="s2 dots">●●</span></td><td><span class="s2 dots">●</span></td><td></td><td></td><td>all pairs</td><td class="n">2,000–3,000</td></tr>
+<tr><td><b>4 × 4</b></td><td>concrete</td><td><span class="s2 dots">●</span></td><td><span class="s2 dots">●●</span></td><td></td><td></td><td>all pairs</td><td class="n">1,800–3,500</td></tr>
 <tr><td><b>8 × 8</b></td><td>concrete</td><td></td><td><span class="s2 dots">●●●</span></td><td></td><td></td><td>all pairs, tunnels listed once</td><td class="n">2,900–5,700</td></tr>
 <tr><td><b>16 × 16</b></td><td>concrete</td><td></td><td><span class="s2 dots">●●●</span></td><td></td><td></td><td>all pairs, tunnels listed once</td><td class="n">4,400–5,200</td></tr>
 <tr><td><b>16 × 16</b></td><td class="s1">symbolic</td><td></td><td><span class="s2 dots">●●●</span></td><td></td><td></td><td>all pairs, tunnels listed once</td><td class="n">4,000–6,600</td></tr>
@@ -534,7 +542,7 @@ strategy. In the first 36 trials the network has the property; in 24 more it has
 <tr><td><b>any × 1</b></td><td class="s1">symbolic</td><td></td><td></td><td></td><td><span class="g1 dots">●●●</span></td><td>nothing</td><td class="n">14,800–18,600</td></tr>
 <tr><td><b>any × any</b></td><td class="s1">symbolic</td><td></td><td></td><td></td><td><span class="g1 dots">●●●</span></td><td>nothing</td><td class="n">13,500–16,100</td></tr>
 </table>
-<p class="cap">A dot is one trial. “Any” is a variable in the theorem (at least two sites). With one site and one level the property is false, as there is no other site; three agents proved that by logic alone.</p>
+<p class="cap">The numbers and colors are those of the strategies in Section 3. A dot is one trial. One of the two agents with their own check at 4 × 4 did not yet keep the list of tunnels. At 2 × 1, one agent wrote the two pairs by hand, not as a function. “Any” is a variable in the theorem (at least two sites). With one site and one level the property is false, as there is no other site; three agents proved that by logic alone.</p>
 
 <h3>The deductive proofs need symbolic configurations</h3>
 <p>All twelve deductive proofs in the table (and those for networks with a fault, below) are about symbolic configurations.
